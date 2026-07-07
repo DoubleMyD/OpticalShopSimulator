@@ -1,5 +1,4 @@
 using UnityEngine;
-using Unity.Netcode;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -9,11 +8,8 @@ namespace Blocks.Gameplay.Core
     /// A versatile, network-aware interactable object whose behavior is defined by attaching one or more
     /// <see cref="IInteractionEffect"/> components. This modular approach allows for creating complex interactions
     /// (e.g., granting an item, playing a sound, and then despawning) by combining simple, reusable effect scripts.
-    /// This component is an in-scene NetworkObject, meaning it must exist in the scene before the network session starts.
-    /// See: https://docs-multiplayer.unity3d.com/netcode/current/basics/scenemanagement/inscene-placed-networkobjects/
     /// </summary>
-    [RequireComponent(typeof(NetworkObject))]
-    public class ModularInteractable : NetworkBehaviour, IInteractable
+    public class ModularInteractable : MonoBehaviour, IInteractable
     {
         #region Fields & Properties
 
@@ -56,15 +52,14 @@ namespace Blocks.Gameplay.Core
         [SerializeField] private bool useProximityDetection = true;
 
         [Header("Despawn Settings")]
-        [Tooltip("If true, the object will request to be despawned from the network after being interacted with.")]
+        [Tooltip("If true, the object will hide itself after being interacted with.")]
         [SerializeField] private bool despawnAfterInteraction;
 
         [Tooltip("The delay in seconds before the object despawns after a successful interaction. A value of 0 will cause an immediate despawn.")]
         [SerializeField] private float despawnDelay = 3.0f;
 
-        [Header("Events")]
-        [Tooltip("Event raised when a stat is depleted. Used to listen for player elimination.")]
-        [SerializeField] private StatDepletedEvent onStatDepletedEvent;
+        // Flag tracking whether this interactable has been used (for interactOnce behavior)
+        private bool m_HasInteracted;
 
         // Cached list of all IInteractionEffect components attached to this object
         private List<IInteractionEffect> m_InteractionEffects;
@@ -87,16 +82,31 @@ namespace Blocks.Gameplay.Core
         // Flag tracking whether an interaction is currently active
         private bool m_IsInteractionActive;
 
-        // Network-synced flag for interactOnce behavior (false -> true, synced to all clients)
-        private readonly NetworkVariable<bool> m_Interacted = new NetworkVariable<bool>(
-            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-
         // Cooldown timer for automatic physics-based interactions
         private float m_CooldownTimer;
 
         #endregion
 
         #region Unity Methods
+
+        /// <summary>
+        /// Initializes the object when first enabled. Validates effects and resets state.
+        /// </summary>
+        private void Awake()
+        {
+            gameObject.SetActive(true);
+            m_CooldownTimer = 0f;
+            m_HasInteracted = false;
+            m_IsDespawnSequenceActive = false;
+            m_IsInteractionActive = false;
+
+            // Validate that there are interaction effects attached
+            var effects = GetComponents<IInteractionEffect>();
+            if (effects == null || effects.Length == 0)
+            {
+                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: No IInteractionEffect components attached. This interactable will have no effect.", this);
+            }
+        }
 
         /// <summary>
         /// Manages the cooldown timer for automatic interactions.
@@ -112,15 +122,10 @@ namespace Blocks.Gameplay.Core
         /// <summary>
         /// Called by Unity's physics engine when another collider enters this object's trigger.
         /// If the trigger mode is set to OnTriggerEnter, this will initiate the interaction.
-        /// Only triggers for player-owned objects.
         /// </summary>
-        /// <param name="other">The collider that entered the trigger.</param>
         private void OnTriggerEnter(Collider other)
         {
-            // Only the owner of the entering object can trigger the interaction
-            if (triggerMode == InteractionTriggerMode.OnTriggerEnter &&
-                other.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsOwner &&
-                IsPlayer(other.gameObject))
+            if (triggerMode == InteractionTriggerMode.OnTriggerEnter && IsPlayer(other.gameObject))
             {
                 Interact(other.gameObject);
             }
@@ -129,79 +134,14 @@ namespace Blocks.Gameplay.Core
         /// <summary>
         /// Called by Unity's physics engine when a collision occurs.
         /// If the trigger mode is set to OnRigidbodyCollision, this will initiate the interaction.
-        /// Only triggers for player-owned objects.
         /// </summary>
-        /// <param name="collision">The collision data.</param>
         private void OnCollisionEnter(Collision collision)
         {
-            // Only the owner of the colliding object can trigger the interaction
-            if (triggerMode == InteractionTriggerMode.OnRigidbodyCollision &&
-                collision.gameObject.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsOwner &&
-                IsPlayer(collision.gameObject))
+            if (triggerMode == InteractionTriggerMode.OnRigidbodyCollision && IsPlayer(collision.gameObject))
             {
                 Interact(collision.gameObject);
             }
         }
-
-        /// <summary>
-        /// Initializes the object's state when it is spawned on the network.
-        /// Validates interaction effects, subscribes to player elimination events, and resets state.
-        /// </summary>
-        public override void OnNetworkSpawn()
-        {
-            base.OnNetworkSpawn();
-            gameObject.SetActive(true);
-            m_CooldownTimer = 0f;
-
-            ResetObjectRpc();
-
-            if (HasAuthority)
-            {
-                m_IsDespawnSequenceActive = false;
-                m_IsInteractionActive = false;
-            }
-
-            // Validate that there are interaction effects attached
-            var effects = GetComponents<IInteractionEffect>();
-            if (effects == null || effects.Length == 0)
-            {
-                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: No IInteractionEffect components attached. This interactable will have no effect.", this);
-            }
-
-            // Subscribe to player elimination events
-            onStatDepletedEvent?.RegisterListener(HandlePlayerEliminated);
-        }
-
-        /// <summary>
-        /// Cleans up when the object is despawned from the network.
-        /// Hides the object and unsubscribes from player elimination events.
-        /// </summary>
-        public override void OnNetworkDespawn()
-        {
-            base.OnNetworkDespawn();
-
-            gameObject.SetActive(false);
-
-            // Unsubscribe from player elimination events
-            onStatDepletedEvent?.UnregisterListener(HandlePlayerEliminated);
-        }
-
-        // /// <summary>
-        // /// Called when the GameObject becomes active. If this object started inactive at scene load
-        // /// and thus was never spawned by Netcode, force-spawn it now so that network-dependent
-        // /// logic (CanInteract, prompt display, etc.) works correctly.
-        // /// </summary>
-        // private void OnEnable()
-        // {
-        //     if (!gameObject.activeInHierarchy)
-        //         return;
-
-        //     NetworkObject netObj = GetComponent<NetworkObject>();
-        //     if (netObj == null || netObj.IsSpawned)
-        //         return;
-
-        //     netObj.Spawn();
-        // }
 
         #endregion
 
@@ -210,19 +150,16 @@ namespace Blocks.Gameplay.Core
         /// <summary>
         /// Determines if the specified interactor can currently interact with this object.
         /// </summary>
-        /// <param name="interactor">The GameObject attempting to interact.</param>
-        /// <returns>True if the interaction is possible, false otherwise.</returns>
         public bool CanInteract(GameObject interactor)
         {
             bool hasCooldown = IsAutomaticPhysicsInteraction() && m_CooldownTimer > 0;
-            bool hasBeenInteractedOnce = interactOnce && m_Interacted.Value;
-            return this.enabled && IsSpawned && !m_IsInteractionActive && !hasCooldown && !hasBeenInteractedOnce;
+            bool hasBeenInteractedOnce = interactOnce && m_HasInteracted;
+            return this.enabled && gameObject.activeInHierarchy && !m_IsInteractionActive && !hasCooldown && !hasBeenInteractedOnce;
         }
 
         /// <summary>
         /// Executes the primary interaction logic by processing all attached <see cref="IInteractionEffect"/> components.
         /// </summary>
-        /// <param name="interactor">The GameObject that initiated the interaction.</param>
         public void Interact(GameObject interactor)
         {
             if (interactor == null)
@@ -253,17 +190,28 @@ namespace Blocks.Gameplay.Core
         }
 
         /// <summary>
-        /// Initiates the server-authoritative process to despawn this network object.
+        /// Requests to hide this object after the configured delay.
         /// </summary>
         public void RequestDespawn()
         {
-            RequestDespawnRpc();
+            if (m_IsDespawnSequenceActive)
+            {
+                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Despawn request ignored. Despawn sequence is already active.", this);
+                return;
+            }
+
+            if (!gameObject.activeInHierarchy)
+            {
+                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Despawn request ignored. Object is not active.", this);
+                return;
+            }
+
+            StartCoroutine(DestroySequence());
         }
 
         /// <summary>
         /// Gets a collection of all interaction effects that are currently being executed.
         /// </summary>
-        /// <returns>An enumerable collection of the running IInteractionEffect instances.</returns>
         public IEnumerable<IInteractionEffect> GetRunningEffects()
         {
             return m_RunningEffects.Keys;
@@ -272,7 +220,6 @@ namespace Blocks.Gameplay.Core
         /// <summary>
         /// Stops a specific, currently running interaction effect of a given type.
         /// </summary>
-        /// <typeparam name="T">The type of the effect to stop.</typeparam>
         public void StopEffect<T>() where T : class, IInteractionEffect
         {
             IInteractionEffect effectToStop = null;
@@ -308,7 +255,6 @@ namespace Blocks.Gameplay.Core
                 StopCoroutine(m_ProcessEffectsCoroutine);
             }
 
-            // Iterate over a copy as the original collection will be modified
             var activeEffects = new List<KeyValuePair<IInteractionEffect, Coroutine>>(m_RunningEffects.Count);
             foreach (var kvp in m_RunningEffects)
             {
@@ -329,51 +275,8 @@ namespace Blocks.Gameplay.Core
 
         #endregion
 
-        #region RPCs
-
-        [Rpc(SendTo.Server)]
-        public void ResetObjectRpc()
-        {
-            m_Interacted.Value = false;
-        }
-
-        /// <summary>
-        /// An RPC sent to the server to request that this object be despawned.
-        /// This ensures that despawning is handled authoritatively.
-        /// </summary>
-        [Rpc(SendTo.Authority)]
-        private void RequestDespawnRpc()
-        {
-            if (m_IsDespawnSequenceActive)
-            {
-                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Despawn request ignored. Despawn sequence is already active.", this);
-                return;
-            }
-
-            if (!IsSpawned)
-            {
-                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Despawn request ignored. Object is not spawned.", this);
-                return;
-            }
-
-            StartCoroutine(DespawnSequence());
-        }
-
-        [Rpc(SendTo.Authority)]
-        private void SetInteractedRpc()
-        {
-            if (interactOnce)
-                m_Interacted.Value = true;
-        }
-
-        #endregion
-
         #region Private Methods
 
-        /// <summary>
-        /// Checks if the current trigger mode is one that is activated automatically by a physics event.
-        /// </summary>
-        /// <returns>True if the trigger mode is physics-based, false otherwise.</returns>
         private bool IsAutomaticPhysicsInteraction()
         {
             return triggerMode == InteractionTriggerMode.OnCharacterControllerHit ||
@@ -382,14 +285,10 @@ namespace Blocks.Gameplay.Core
         }
 
         /// <summary>
-        /// Checks if the given GameObject is a player by looking for a <see cref="CorePlayerManager"/> component.
+        /// Checks if the given GameObject is a player by tag or layer.
+        /// Customize this for your project (e.g., check a specific component instead).
         /// </summary>
-        /// <param name="obj">The GameObject to check.</param>
-        /// <returns>True if the GameObject has a CorePlayerManager component, false otherwise.</returns>
-        private bool IsPlayer(GameObject obj)
-        {
-            return obj.GetComponent<CorePlayerManager>() != null;
-        }
+        private bool IsPlayer(GameObject obj) => obj.CompareTag("Player");
 
         /// <summary>
         /// Lazily initializes the list of interaction effects by finding all components that implement
@@ -413,11 +312,7 @@ namespace Blocks.Gameplay.Core
 
         /// <summary>
         /// Coroutine that executes each attached <see cref="IInteractionEffect"/> sequentially in order of priority.
-        /// Waits for each effect's coroutine to complete before starting the next one.
-        /// After all effects are processed, may request to despawn itself if configured.
         /// </summary>
-        /// <param name="interactor">The GameObject that initiated the interaction.</param>
-        /// <returns>Enumerator for coroutine execution.</returns>
         private IEnumerator ProcessInteractionEffects(GameObject interactor)
         {
             m_IsInteractionActive = true;
@@ -440,7 +335,6 @@ namespace Blocks.Gameplay.Core
                     continue;
                 }
 
-                // Check if interactor was destroyed during processing
                 if (m_CurrentInteractor == null)
                 {
                     Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Interactor was destroyed during effect processing. Stopping remaining effects.", this);
@@ -459,7 +353,7 @@ namespace Blocks.Gameplay.Core
 
             if (interactOnce)
             {
-                SetInteractedRpc();
+                m_HasInteracted = true;
             }
 
             if (despawnAfterInteraction)
@@ -473,11 +367,9 @@ namespace Blocks.Gameplay.Core
         }
 
         /// <summary>
-        /// Server-side coroutine that handles the delayed despawning of the object.
-        /// Waits for the configured delay, then despawns the NetworkObject if still valid.
+        /// Coroutine that handles the delayed hiding of this object.
         /// </summary>
-        /// <returns>Enumerator for coroutine execution.</returns>
-        private IEnumerator DespawnSequence()
+        private IEnumerator DestroySequence()
         {
             m_IsDespawnSequenceActive = true;
 
@@ -486,52 +378,12 @@ namespace Blocks.Gameplay.Core
                 yield return new WaitForSeconds(despawnDelay);
             }
 
-            // Check if the object still exists before trying to despawn it
             if (this == null)
             {
                 yield break;
             }
 
-            if (IsSpawned && HasAuthority)
-            {
-                NetworkObject.Despawn(false);
-            }
-            else
-            {
-                m_IsDespawnSequenceActive = false;
-            }
-        }
-
-        /// <summary>
-        /// Handles player elimination events from the stat depletion system.
-        /// If the eliminated player is the current interactor, all running effects are stopped
-        /// to prevent interaction with a dead player.
-        /// </summary>
-        /// <param name="payload">The stat depleted payload containing player ID and stat information.</param>
-        private void HandlePlayerEliminated(StatDepletedPayload payload)
-        {
-            // Only handle Health depletion (player elimination)
-            if (payload.statID != StatKeys.Health || !m_IsInteractionActive)
-            {
-                return;
-            }
-
-            // Check if the eliminated player is the current interactor
-            if (m_CurrentInteractor == null)
-            {
-                return;
-            }
-
-            if (!m_CurrentInteractor.TryGetComponent<NetworkObject>(out var netObj))
-            {
-                Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Current interactor '{m_CurrentInteractor.name}' does not have a NetworkObject component.", this);
-                return;
-            }
-
-            if (netObj.OwnerClientId == payload.playerId)
-            {
-                StopAllEffects();
-            }
+            gameObject.SetActive(false);
         }
 
         #endregion
