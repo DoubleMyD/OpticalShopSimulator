@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using DG.Tweening;
 using UnityEngine.UI;
+using Blocks.Gameplay.Core;
 
 [RequireComponent(typeof(UnityEngine.UI.Button))]
 public class UIButtonAnims : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
@@ -16,8 +17,8 @@ public class UIButtonAnims : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     [SerializeField] private float exitDuration = 0.42f;
 
     [Header("Audio Settings")]
-    [SerializeField] private AudioClip hoverSound;
-    [SerializeField] private AudioClip clickSound;
+    [SerializeField] private SoundDef hoverSound;
+    [SerializeField] private SoundDef clickSound;
 
     private Button button;
     private bool isHovered = false;
@@ -33,15 +34,14 @@ public class UIButtonAnims : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     private void OnButtonClicked()
     {
-        if (clickSound != null && SoundManager.Instance != null)
-            SoundManager.Instance.PlaySFX(clickSound);
+        if (clickSound != null)
+            CoreDirector.RequestAudio(clickSound).Play();
     }
-
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (hoverSound != null && SoundManager.Instance != null)
-            SoundManager.Instance.PlaySFX(hoverSound);
+        if (hoverSound != null)
+            CoreDirector.RequestAudio(hoverSound).Play();
         if (!button.interactable || isHovered) return;
         isHovered = true;
 

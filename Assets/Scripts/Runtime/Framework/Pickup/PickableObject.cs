@@ -2,7 +2,6 @@ using System.Linq;
 using UnityEngine;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Core;
-using Unity.Netcode;
 
 /// <summary>
 /// Base component for standard pickable objects. Implements IPickableItem interface with default behavior: return same instance on pickup, empty cleanup hook.
@@ -45,23 +44,18 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     public virtual bool CanInteract(GameObject interactor)
     {
         if (_isHeld || !CanBePickedUp) return false;
-        NetworkObject netObj = GetComponent<NetworkObject>();
-        if (netObj == null || !netObj.IsSpawned) return false;
+        if (!gameObject.activeInHierarchy) return false;
         return true;
     }
 
     public virtual void Interact(GameObject interactor)
     {
         //Debug.Log($"[PickableObject] '{name}' Interact called by '{interactor.name}'");
-        var pickupAddon = interactor.GetComponent<PlayerPickupAddon>();
+        var pickupAddon = interactor.GetComponent<PickupAddon>();
         if (pickupAddon != null)
         {
-            //Debug.Log($"[PickableObject] Found PlayerPickupAddon on '{interactor.name}', calling TryPickUp");
+            //Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
             pickupAddon.TryPickUp(this);
-        }
-        else
-        {
-            //Debug.LogWarning($"[PickableObject] NO PlayerPickupAddon on '{interactor.name}' — checking all components: {string.Join(", ", System.Linq.Enumerable.Cast<Component>(interactor.GetComponents<Component>()).Select(c => c.GetType().Name))}");
         }
     }
 

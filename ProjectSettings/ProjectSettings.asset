@@ -824,7 +824,24 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY
+    Android: DOTWEEN_UITOOLKIT
+    EmbeddedLinux: DOTWEEN_UITOOLKIT
+    GameCoreScarlett: DOTWEEN_UITOOLKIT
+    GameCoreXboxOne: DOTWEEN_UITOOLKIT
+    Kepler: DOTWEEN_UITOOLKIT
+    LinuxHeadlessSimulation: DOTWEEN_UITOOLKIT
+    Nintendo Switch: DOTWEEN_UITOOLKIT
+    Nintendo Switch 2: DOTWEEN_UITOOLKIT
+    PS4: DOTWEEN_UITOOLKIT
+    PS5: DOTWEEN_UITOOLKIT
+    QNX: DOTWEEN_UITOOLKIT
+    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY;DOTWEEN_UITOOLKIT
+    VisionOS: DOTWEEN_UITOOLKIT
+    WebGL: DOTWEEN_UITOOLKIT
+    Windows Store Apps: DOTWEEN_UITOOLKIT
+    XboxOne: DOTWEEN_UITOOLKIT
+    iPhone: DOTWEEN_UITOOLKIT
+    tvOS: DOTWEEN_UITOOLKIT
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

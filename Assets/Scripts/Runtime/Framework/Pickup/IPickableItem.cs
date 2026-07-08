@@ -10,6 +10,16 @@ namespace Blocks.Gameplay.Pickup
     public interface IPickableItem : IInteractable
     {
         /// <summary>
+        /// Whether this item can currently be picked up.
+        /// </summary>
+        bool CanBePickedUp { get; }
+
+        /// <summary>
+        /// The GameObject this pickable item is attached to.
+        /// </summary>
+        UnityEngine.GameObject gameObject { get; }
+
+        /// <summary>
         /// Type of pickup behavior: standard carry or transformative (e.g., paper crumples).
         /// </summary>
         PickupType PickUpAction { get; }

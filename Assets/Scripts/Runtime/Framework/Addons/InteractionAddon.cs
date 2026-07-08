@@ -1,5 +1,4 @@
 using UnityEngine;
-using Unity.Netcode;
 using System.Collections.Generic;
 
 namespace Blocks.Gameplay.Core
@@ -9,7 +8,7 @@ namespace Blocks.Gameplay.Core
     /// It detects targets via raycast (look) and proximity (nearby), manages the "focus" state,
     /// and triggers interactions via input or collision.
     /// </summary>
-    public class InteractionAddon : NetworkBehaviour, IPlayerAddon
+    public class InteractionAddon : MonoBehaviour, IPlayerAddon
     {
         #region Fields & Properties
 
@@ -30,13 +29,9 @@ namespace Blocks.Gameplay.Core
         [Tooltip("GameEvent raised when the player presses the interaction button.")]
         [SerializeField] private GameEvent onInteractPressed;
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the interactor is currently enabled.
-        /// </summary>
         public bool IsEnabled { get; set; } = true;
         public IInteractable CurrentFocusedInteractable => m_CurrentFocusedInteractable;
 
-        private CorePlayerManager m_PlayerManager;
         private Camera m_MainCamera;
         private IInteractable m_CurrentFocusedInteractable;
         private float m_CooldownTimer;
@@ -56,72 +51,39 @@ namespace Blocks.Gameplay.Core
 
         #endregion
 
-        #region Public Methods
+        #region IPlayerAddon Implementation
 
         /// <summary>
-        /// Called by CorePlayerManager during Awake.
+        /// Called when the addon is attached to a player GameObject.
         /// </summary>
-        public void Initialize(CorePlayerManager playerManager)
-        {
-            m_PlayerManager = playerManager;
-        }
+        public void Initialize(GameObject playerObject) { }
 
         /// <summary>
-        /// Called when the player object is spawned.
+        /// Called when the player is ready to play.
         /// </summary>
         public void OnPlayerSpawn()
         {
-            if (m_PlayerManager.IsOwner)
-            {
-                m_MainCamera = Camera.main;
-                onInteractPressed.RegisterListener(TryInteract);
-                IsEnabled = true;
-            }
-            else
-            {
-                enabled = false;
-            }
+            m_MainCamera = Camera.main;
+            onInteractPressed?.RegisterListener(TryInteract);
+            IsEnabled = true;
         }
 
         /// <summary>
-        /// Called when the player object is despawned.
+        /// Called when the player object is destroyed.
         /// </summary>
         public void OnPlayerDespawn()
         {
-            if (m_PlayerManager.IsOwner)
-            {
-                onInteractPressed.UnregisterListener(TryInteract);
-                ClearFocus();
-            }
-        }
-
-        /// <summary>
-        /// Handles lifecycle changes (Eliminated vs Respawned).
-        /// </summary>
-        public void OnLifeStateChanged(PlayerLifeState previousState, PlayerLifeState newState)
-        {
-            if (newState == PlayerLifeState.Eliminated)
-            {
-                IsEnabled = false;
-                ClearFocus();
-            }
-            else if (newState == PlayerLifeState.Respawned || newState == PlayerLifeState.InitialSpawn)
-            {
-                IsEnabled = true;
-                m_CooldownTimer = 0f;
-            }
+            onInteractPressed?.UnregisterListener(TryInteract);
+            ClearFocus();
         }
 
         #endregion
 
         #region Unity Methods
 
-        /// <summary>
-        /// Handles interaction cooldowns and continuously searches for the best interactable target.
-        /// </summary>
         private void Update()
         {
-            if (!IsSpawned || !IsOwner || !IsEnabled) return;
+            if (!IsEnabled) return;
 
             if (m_CooldownTimer > 0)
             {
@@ -131,13 +93,9 @@ namespace Blocks.Gameplay.Core
             FindBestInteractable();
         }
 
-        /// <summary>
-        /// Handles collision events from the CharacterController.
-        /// If the collided object is an interactable with a trigger mode of OnCollision, triggers interaction.
-        /// </summary>
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
-            if (!IsSpawned || !IsOwner || !IsEnabled || m_CooldownTimer > 0) return;
+            if (!IsEnabled || m_CooldownTimer > 0) return;
 
             if (hit.gameObject.TryGetComponent<IInteractable>(out var interactable))
             {
@@ -159,17 +117,12 @@ namespace Blocks.Gameplay.Core
             m_LastEvaluatedPrompt = string.Empty;
         }
 
-        /// <summary>
-        /// Scans for interactable objects via raycast and proximity, then determines the best target.
-        /// </summary>
         private void FindBestInteractable()
         {
             if (m_MainCamera == null) return;
 
             var interactables = new List<IInteractable>();
 
-            // Physics-based trigger modes are handled by Unity's collision callbacks
-            // and should be excluded from the focus system to prevent duplicate interactions
             bool IsPhysicsBased(InteractionTriggerMode mode)
             {
                 return mode == InteractionTriggerMode.OnCharacterControllerHit ||
@@ -179,10 +132,8 @@ namespace Blocks.Gameplay.Core
 
             if (Physics.Raycast(m_MainCamera.transform.position, m_MainCamera.transform.forward, out var hit, raycastDistance, interactionLayer))
             {
-                //Debug.Log($"[InteractionAddon] Raycast hit: '{hit.collider.gameObject.name}' layer={hit.collider.gameObject.layer}");
                 if (hit.collider.TryGetComponent<IInteractable>(out var raycastTarget) && !IsPhysicsBased(raycastTarget.TriggerMode))
                 {
-                    //Debug.Log($"[InteractionAddon] Found IInteractable on hit: '{hit.collider.gameObject.name}', mode={raycastTarget.TriggerMode}, CanInteract={raycastTarget.CanInteract(gameObject)}");
                     interactables.Add(raycastTarget);
                 }
             }
@@ -205,10 +156,7 @@ namespace Blocks.Gameplay.Core
 
             foreach (var candidate in interactables)
             {
-                if (!candidate.CanInteract(gameObject))
-                {
-                    continue;
-                }
+                if (!candidate.CanInteract(gameObject)) continue;
 
                 if (bestTarget == null || candidate.Priority > highestPriority)
                 {
@@ -221,40 +169,27 @@ namespace Blocks.Gameplay.Core
 
             if (bestTarget != m_CurrentFocusedInteractable || currentPrompt != m_LastEvaluatedPrompt)
             {
-                // If we completely changed objects or looked away, clear old focus tracking
                 if (bestTarget != m_CurrentFocusedInteractable && m_CurrentFocusedInteractable != null)
                 {
                     onFocusExit?.Raise();
                 }
 
                 m_CurrentFocusedInteractable = bestTarget;
-                m_LastEvaluatedPrompt = currentPrompt; // Lock in the new state string
+                m_LastEvaluatedPrompt = currentPrompt;
 
-                // Fire enter event after updating focus (handles new focus or focus regained)
                 if (m_CurrentFocusedInteractable != null)
                 {
                     onFocusEnter?.Raise(currentPrompt);
                 }
-
-                // Automatically interact when entering focus for OnFocusEnter trigger mode (existing logic, unchanged)
-                if (bestTarget != null && bestTarget != m_CurrentFocusedInteractable && m_CurrentFocusedInteractable.TriggerMode == InteractionTriggerMode.OnFocusEnter)
-                {
-                    m_CurrentFocusedInteractable.Interact(gameObject);
-                }
             }
         }
 
-        /// <summary>
-        /// Attempts to interact with the currently focused object via input.
-        /// </summary>
         private void TryInteract()
         {
             if (!IsEnabled || m_CooldownTimer > 0 || m_CurrentFocusedInteractable == null) return;
 
             if (m_CurrentFocusedInteractable.TriggerMode != InteractionTriggerMode.OnButtonPress)
-            {
                 return;
-            }
 
             if (!m_CurrentFocusedInteractable.CanInteract(gameObject))
             {
@@ -262,7 +197,6 @@ namespace Blocks.Gameplay.Core
                 return;
             }
 
-            Debug.Log($"[InteractionAddon] TryInteract -> SUCCESS on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
             m_CurrentFocusedInteractable.Interact(gameObject);
             m_CooldownTimer = interactionCooldown;
         }
