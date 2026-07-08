@@ -1,14 +1,8 @@
 using UnityEngine;
-using Unity.Netcode;
 using UnityEngine.InputSystem;
+using Blocks.Gameplay.Core;
 
-namespace Blocks.Gameplay.Core
-{
-    /// <summary>
-    /// Handles core player input using Unity's Input System and broadcasts actions via GameEvents.
-    /// This component handles core movement inputs (Move, Look, Jump, Sprint).
-    /// </summary>
-    public class CoreInputHandler : NetworkBehaviour
+public class StarterAssetsInputs : MonoBehaviour
     {
         #region Fields
 
@@ -31,7 +25,6 @@ namespace Blocks.Gameplay.Core
         [SerializeField] private GameEvent onSecondaryActionPressed;
         [Tooltip("Raised when the secondary action button is released.")]
         [SerializeField] private GameEvent onSecondaryActionReleased;
-
         [Tooltip("Raised when the menu button is pressed.")]
         [SerializeField] private GameEvent onMenuPressed;
 
@@ -39,32 +32,43 @@ namespace Blocks.Gameplay.Core
 
         #endregion
 
-        #region Unity Lifecycle & Network Callbacks
+        [Header("Mouse Cursor Settings")]
+        public bool cursorLocked = true;
+        public bool cursorInputForLook = true;
+
+        #region Unity Lifecycle
 
         private void Awake()
         {
+            // Initialize the auto-generated Input Action class
             m_InputActions = new GameplayInputSystem_Actions();
         }
 
-        public override void OnNetworkSpawn()
+        private void OnEnable()
         {
-            if (IsOwner && m_InputActions != null)
-            {
-                RegisterInputActions();
-                m_InputActions.Player.Enable();
-            }
+            // Enable the action maps and register callbacks
+            m_InputActions.Player.Enable();
+            RegisterInputActions();
         }
 
-        public override void OnNetworkDespawn()
+        private void OnDisable()
         {
-            if (IsOwner && m_InputActions != null)
-            {
-                m_InputActions.Player.Disable();
-                UnregisterInputActions();
-            }
+            // Unregister callbacks and disable the action maps to avoid memory leaks
+            UnregisterInputActions();
+            m_InputActions.Player.Disable();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            SetCursorState(cursorLocked);
         }
 
         #endregion
+
+        private void SetCursorState(bool newState)
+        {
+            Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
+        }
 
         #region Input Registration
 
@@ -118,8 +122,19 @@ namespace Blocks.Gameplay.Core
 
         #region Input Handlers
 
-        private void HandleMove(InputAction.CallbackContext context) => onMoveInput?.Raise(context.ReadValue<Vector2>());
-        private void HandleLook(InputAction.CallbackContext context) => onLookInput?.Raise(context.ReadValue<Vector2>());
+        private void HandleMove(InputAction.CallbackContext context) 
+        {
+            onMoveInput?.Raise(context.ReadValue<Vector2>());
+        }
+
+        private void HandleLook(InputAction.CallbackContext context) 
+        {
+            if (cursorInputForLook)
+            {
+                onLookInput?.Raise(context.ReadValue<Vector2>());
+            }
+        }
+
         private void HandleJumpPressed(InputAction.CallbackContext context) => onJumpPressed?.Raise();
         private void HandleJumpReleased(InputAction.CallbackContext context) => onJumpReleased?.Raise();
         private void HandleSprintState(InputAction.CallbackContext context) => onSprintStateChanged?.Raise(context.ReadValueAsButton());
@@ -131,4 +146,3 @@ namespace Blocks.Gameplay.Core
 
         #endregion
     }
-}
