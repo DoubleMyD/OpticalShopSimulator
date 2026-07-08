@@ -68,5 +68,8 @@
         "*.slnx": "*.csproj"
     },
     "dotnet.defaultSolution": "OpticalShopSimulator.slnx",
-    "dotnet.enableWorkspaceBasedDevelopment": false
+    "dotnet.enableWorkspaceBasedDevelopment": false,
+    "dotrush.roslyn.projectOrSolutionFiles": [
+        "d:\\OpticalShop_Simulator\\OpticalShopSimulator\\OpticalShopSimulator.slnx"
+    ]
 }

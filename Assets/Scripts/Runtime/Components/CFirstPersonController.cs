@@ -1,6 +1,5 @@
 using Blocks.Gameplay.Core;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 public class CFirstPersonController : MonoBehaviour
@@ -36,6 +35,18 @@ public class CFirstPersonController : MonoBehaviour
     public float GroundedRadius = 0.5f;
     public LayerMask GroundLayers;
 
+    [Header("Slope Handling")]
+    public float SlopeForce = 5f;
+    public float SlopeForceRayLength = 1.5f;
+
+    [Header("External Physics")]
+    public float ForceDecayRate = 5f;
+    private Vector3 _externalForce;
+
+    [Header("Juice / Game Feel")]
+    public float CoyoteTime = 0.15f; // Jump window after leaving ground
+    private float _timeLastGrounded;
+
     [Header("Cinemachine")]
     public GameObject CinemachineCameraTarget;
     public float TopClamp = 89.0f;
@@ -43,42 +54,21 @@ public class CFirstPersonController : MonoBehaviour
 
     // Local state copies derived from events
     private Vector2 _moveVector;
-    private Vector2 _lookVector;
     private bool _isSprinting;
     private bool _jumpRequested;
 
-    // cinemachine
-    private float _cinemachineTargetPitch;
-
     // player
     private float _speed;
-    private float _rotationVelocity;
     private float _verticalVelocity;
     private float _terminalVelocity = 53.0f;
-    private float _yMultiplier;
 
     // timeout deltatime
     private float _jumpTimeoutDelta;
     private float _fallTimeoutDelta;
 
     private CharacterController _controller;
+    private CCameraController _cameraController;
     private GameObject _mainCamera;
-
-    private const float _threshold = 0.01f;
-
-    private bool IsCurrentDeviceMouse
-    {
-        get
-        {
-            // Controlla direttamente se l'ultimo dispositivo attivo è una tastiera o un mouse
-            if (InputSystem.devices.Count > 0)
-            {
-                var currentDevice = InputSystem.GetDevice<Mouse>();
-                return currentDevice != null && currentDevice.wasUpdatedThisFrame;
-            }
-            return false;
-        }
-    }
 
     private void Awake()
     {
@@ -86,32 +76,33 @@ public class CFirstPersonController : MonoBehaviour
         {
             _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
         }
+
+        _cameraController = GetComponent<CCameraController>();
+        if (_cameraController == null)
+        {
+            _cameraController = gameObject.AddComponent<CCameraController>();
+        }
     }
 
     private void Start()
     {
         _controller = GetComponent<CharacterController>();
+        _cameraController.Configure(onLookInput, CinemachineCameraTarget, RotationSpeed, InvertYAxis, TopClamp, BottomClamp);
 
         _jumpTimeoutDelta = JumpTimeout;
         _fallTimeoutDelta = FallTimeout;
-
-        SetInvertYAxis(InvertYAxis);
     }
 
     private void OnEnable()
     {
-        // Subscribe to your SO Event architecture
         if (onMoveInput != null) onMoveInput.RegisterListener(HandleMoveInput);
-        if (onLookInput != null) onLookInput.RegisterListener(HandleLookInput);
         if (onJumpPressed != null) onJumpPressed.RegisterListener(HandleJumpPressed);
         if (onSprintStateChanged != null) onSprintStateChanged.RegisterListener(HandleSprintState);
     }
 
     private void OnDisable()
     {
-        // Unsubscribe to protect against memory leaks
         if (onMoveInput != null) onMoveInput.UnregisterListener(HandleMoveInput);
-        if (onLookInput != null) onLookInput.UnregisterListener(HandleLookInput);
         if (onJumpPressed != null) onJumpPressed.UnregisterListener(HandleJumpPressed);
         if (onSprintStateChanged != null) onSprintStateChanged.UnregisterListener(HandleSprintState);
     }
@@ -125,17 +116,16 @@ public class CFirstPersonController : MonoBehaviour
 
     private void LateUpdate()
     {
-        CameraRotation();
+        SyncBodyYawWithCamera();
     }
 
     #region SO Event Callbacks
 
     private void HandleMoveInput(Vector2 value) => _moveVector = value;
-    private void HandleLookInput(Vector2 value) => _lookVector = value;
     private void HandleSprintState(bool value) => _isSprinting = value;
     private void HandleJumpPressed()
     {
-        if (_jumpTimeoutDelta <= 0.0f && Grounded)
+        if (_jumpTimeoutDelta <= 0.0f && (Grounded || (Time.time - _timeLastGrounded <= CoyoteTime)))
         {
             _jumpRequested = true;
         }
@@ -143,31 +133,26 @@ public class CFirstPersonController : MonoBehaviour
 
     #endregion
 
+    private void SyncBodyYawWithCamera()
+    {
+        if (_cameraController == null)
+        {
+            return;
+        }
+
+        Vector3 rotation = transform.eulerAngles;
+        rotation.y = _cameraController.CurrentYaw;
+        transform.rotation = Quaternion.Euler(rotation);
+    }
+
     private void GroundedCheck()
     {
         Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
         Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
-    }
 
-    private void CameraRotation()
-    {
-        if (_lookVector.sqrMagnitude >= _threshold)
+        if (Grounded)
         {
-            float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
-
-            _cinemachineTargetPitch -= _lookVector.y * RotationSpeed * deltaTimeMultiplier * _yMultiplier;
-            _rotationVelocity = _lookVector.x * RotationSpeed * deltaTimeMultiplier;
-
-            _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
-
-            CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
-            transform.Rotate(Vector3.up * _rotationVelocity);
-        }
-
-        // Frame-by-frame mouse input shouldn't carry over continuously if mouse stops moving
-        if (IsCurrentDeviceMouse)
-        {
-            _lookVector = Vector2.zero;
+            _timeLastGrounded = Time.time;
         }
     }
 
@@ -193,14 +178,31 @@ public class CFirstPersonController : MonoBehaviour
             _speed = targetSpeed;
         }
 
-        Vector3 inputDirection = new Vector3(_moveVector.x, 0.0f, _moveVector.y).normalized;
-
+        Vector3 inputDirection = Vector3.zero;
         if (_moveVector != Vector2.zero)
         {
             inputDirection = transform.right * _moveVector.x + transform.forward * _moveVector.y;
         }
+        Vector3 movement = inputDirection.normalized * _speed;
 
-        _controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+        if (_externalForce.magnitude > 0.01f)
+        {
+            movement += _externalForce;
+            _externalForce = Vector3.Lerp(_externalForce, Vector3.zero, ForceDecayRate * Time.deltaTime);
+        }
+        else
+        {
+            _externalForce = Vector3.zero;
+        }
+
+        movement.y = _verticalVelocity;
+
+        if (OnSlope() && _moveVector != Vector2.zero)
+        {
+            movement += Vector3.down * SlopeForce;
+        }
+
+        _controller.Move(movement * Time.deltaTime);
     }
 
     private void JumpAndGravity()
@@ -243,11 +245,15 @@ public class CFirstPersonController : MonoBehaviour
         }
     }
 
-    private static float ClampAngle(float lfAngle, float lfMin, float lfMax)
+    private bool OnSlope()
     {
-        if (lfAngle < -360f) lfAngle += 360f;
-        if (lfAngle > 360f) lfAngle -= 360f;
-        return Mathf.Clamp(lfAngle, lfMin, lfMax);
+        if (_jumpRequested || _verticalVelocity > 0) return false;
+
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, _controller.height / 2f * SlopeForceRayLength, GroundLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.normal != Vector3.up) return true;
+        }
+        return false;
     }
 
     private void OnDrawGizmosSelected()
@@ -261,5 +267,13 @@ public class CFirstPersonController : MonoBehaviour
         Gizmos.DrawSphere(new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z), GroundedRadius);
     }
 
-    public void SetInvertYAxis(bool value) => _yMultiplier = value ? -1f : 1f;
+    public void SetInvertYAxis(bool value)
+    {
+        InvertYAxis = value;
+
+        if (_cameraController != null)
+        {
+            _cameraController.SetInvertYAxis(value);
+        }
+    }
 }
