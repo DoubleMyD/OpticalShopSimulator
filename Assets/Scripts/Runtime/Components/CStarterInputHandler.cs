@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Blocks.Gameplay.Core;
 
-public class StarterAssetsInputs : MonoBehaviour
+public class CStarterInputHandler : MonoBehaviour
     {
         #region Fields
 
