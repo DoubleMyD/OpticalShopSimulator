@@ -99,6 +99,12 @@ public class CPlayerController : MonoBehaviour, IMovementController, IPlayerInpu
         _fallTimeoutDelta = FallTimeout;
     }
 
+    private void OnDestroy()
+    {
+        foreach (var addon in m_Addons)
+            addon.OnPlayerDespawn();
+    }
+
     private void OnEnable()
     {
         if (onMoveInput != null) onMoveInput.RegisterListener(HandleMoveInput);

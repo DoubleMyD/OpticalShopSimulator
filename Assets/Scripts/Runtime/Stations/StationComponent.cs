@@ -1,5 +1,5 @@
-using UnityEngine;
 using Blocks.Gameplay.Core;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
 {
@@ -46,6 +46,7 @@ namespace Blocks.Gameplay.Stations
 
         public bool CanInteract(GameObject interactor)
         {
+            Debug.Log("[StationComponent] CanInteract");
             if (!this.enabled || !gameObject.activeInHierarchy) return false;
             return OnCanInteract(interactor);
         }

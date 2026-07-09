@@ -512,7 +512,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -909,13 +909,41 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7064135151810684130, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 430437140}
   m_SourcePrefab: {fileID: 100100000, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
+--- !u!1 &430437137 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7064135151810684130, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
+  m_PrefabInstance: {fileID: 430437136}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &430437139 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7584916998656032344, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
   m_PrefabInstance: {fileID: 430437136}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &430437140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 430437137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1bbd8fd8fd069e47909d0ad4d8e409d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.ModularInteractable
+  triggerMode: 0
+  priority: 0
+  promptText: Interact
+  autoInteractionCooldown: 0.5
+  interactOnce: 0
+  useProximityDetection: 1
+  despawnAfterInteraction: 0
+  despawnDelay: 3
 --- !u!1001 &554916801
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2817,6 +2845,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1804965407}
   - component: {fileID: 1804965406}
+  - component: {fileID: 1804965408}
   m_Layer: 0
   m_Name: EconomyManager
   m_TagString: Untagged
@@ -2854,6 +2883,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1804965408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804965405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66d363611416e9d47ba6d2dfdeaa7c8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhaseManager
+  morningDuration: 90000
+  openDuration: 600
+  nightDuration: Infinity
+  onPhaseStart: {fileID: 0}
+  onTimerUpdated: {fileID: 0}
 --- !u!1001 &1837635239
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3579,6 +3625,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CPlayerCapsule
       objectReference: {fileID: 0}
+    - target: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: m_Layer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3091726362375408707, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -3617,6 +3667,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3091726362375408707, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4550507116146827849, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

@@ -1,3 +1,4 @@
+using Blocks.Gameplay.Core;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -48,6 +49,7 @@ namespace Blocks.Gameplay.Stations
 
         protected override bool OnCanInteract(GameObject interactor)
         {
+            Debug.Log("ExamChairStation: Chair");
             if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
             {
                 Debug.Log("[ExamChairStation] CanInteract blocked: Morning Phase");
@@ -80,7 +82,7 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void CompleteEyeTest(bool success)
         {
-            var fps = FindObjectOfType<CPlayerController>();
+            var fps = FindAnyObjectByType<CPlayerController>();
             if (fps != null) fps.SetInputEnabled(true);
 
             OnEyeTestCompleted?.Invoke();
