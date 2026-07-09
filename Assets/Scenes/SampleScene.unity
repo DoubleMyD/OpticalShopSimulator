@@ -493,7 +493,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 292853435}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 20a7149505b537945bef50e465874162, type: 3}
+  m_Script: {fileID: 11500000, guid: 09f9ce79b3a125e4ea60220fd5fd1541, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.SnellenChartBlur
   shaderPropertyName: _BlurAmount
@@ -584,15 +584,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 292853435}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 11dd21f849bca8b4d97e51fdff271a19, type: 3}
+  m_Script: {fileID: 11500000, guid: c953776fdc8252e41bf56fb73ebed4ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChairStation
-  triggerMode: 2
-  priority: 10
-  promptText: Examine Eyes
+  triggerMode: 0
+  priority: 0
+  promptText: Interact
   useProximityDetection: 0
-  phoropterTransform: {fileID: 85532249}
-  chairTransform: {fileID: 1459959189}
+  phoropterTransform: {fileID: 1459959189}
+  chairTransform: {fileID: 430437139}
   morningOnly: 0
   testSeatCustomer: 1
 --- !u!1001 &366155498
@@ -909,36 +909,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7064135151810684130, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 430437138}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
---- !u!1 &430437137 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7064135151810684130, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
-  m_PrefabInstance: {fileID: 430437136}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &430437138
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 430437137}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b1bbd8fd8fd069e47909d0ad4d8e409d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.ModularInteractable
-  triggerMode: 0
-  priority: 0
-  promptText: Interact
-  autoInteractionCooldown: 0.5
-  interactOnce: 0
-  useProximityDetection: 1
-  despawnAfterInteraction: 0
-  despawnDelay: 3
 --- !u!4 &430437139 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7584916998656032344, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
@@ -2169,7 +2141,7 @@ GameObject:
   - component: {fileID: 1459959192}
   - component: {fileID: 1459959191}
   - component: {fileID: 1459959190}
-  m_Layer: 3
+  m_Layer: 0
   m_Name: PhoropterDialMesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2200,7 +2172,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1459959188}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15a59db25b2f864479cdd97fa41909ae, type: 3}
+  m_Script: {fileID: 11500000, guid: 576234231a24ee84ca49f4e858a64dc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhoropterDial
   minDiopter: -10
@@ -2208,7 +2180,7 @@ MonoBehaviour:
   sensitivity: 0.5
   dialRaycastLayers:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 9
 --- !u!136 &1459959191
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2970,7 +2942,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1851327856}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 47281e3e3c948044dbf937d6c2b3ebac, type: 3}
+  m_Script: {fileID: 11500000, guid: 9fd340dea798b9340995a67d63bb1abe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.EyeTestUIOverlay
 --- !u!114 &1851327858

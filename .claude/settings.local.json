@@ -12,7 +12,8 @@
       "Bash(curl -s http://localhost:8765/VisualCompanion.html)",
       "Bash(powershell *)",
       "Bash(dotnet build *)",
-      "mcp__ide__getDiagnostics"
+      "mcp__ide__getDiagnostics",
+      "mcp__UnityMCP__find_gameobjects"
     ]
   }
 }

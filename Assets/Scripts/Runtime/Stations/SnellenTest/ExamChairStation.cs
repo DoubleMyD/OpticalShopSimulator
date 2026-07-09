@@ -16,7 +16,7 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] private bool morningOnly = false; // exam chairs not active in Morning Phase
 
         [Header("Testing")]
-        [SerializeField] private bool testSeatCustomer = false; // check this to simulate seated customer for testing
+        [SerializeField] private bool testSeatCustomer = true; // default true for station testing — set false in production when customer AI is wired
 
         private bool isCustomerSeated;
         private ExamChairData currentExamData;
@@ -49,9 +49,14 @@ namespace Blocks.Gameplay.Stations
         protected override bool OnCanInteract(GameObject interactor)
         {
             if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
+            {
+                Debug.Log("[ExamChairStation] CanInteract blocked: Morning Phase");
                 return false;
+            }
 
-            return testSeatCustomer || isCustomerSeated;
+            bool allowed = testSeatCustomer || isCustomerSeated;
+            if (!allowed) Debug.Log($"[ExamChairStation] CanInteract blocked: testSeatCustomer={testSeatCustomer} isCustomerSeated={isCustomerSeated}");
+            return allowed;
         }
 
         protected override void OnInteract(GameObject interactor)
