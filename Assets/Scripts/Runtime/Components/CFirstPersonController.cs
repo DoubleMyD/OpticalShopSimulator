@@ -2,7 +2,7 @@ using Blocks.Gameplay.Core;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public class CFirstPersonController : MonoBehaviour
+public class CFirstPersonController : MonoBehaviour, IMovementController, IPlayerInputLocking
 {
     [Header("Event Listeners")]
     [Tooltip("The same event asset assigned to StarterAssetsInputs for movement.")]
@@ -39,6 +39,11 @@ public class CFirstPersonController : MonoBehaviour
     public float SlopeForce = 5f;
     public float SlopeForceRayLength = 1.5f;
 
+    // IMovementController properties
+    public Vector3 Position => transform.position;
+    public Vector3 Forward => transform.forward;
+    public float VerticalVelocity { get => _verticalVelocity; set => _verticalVelocity = value; }
+
     [Header("External Physics")]
     public float ForceDecayRate = 5f;
     private Vector3 _externalForce;
@@ -46,6 +51,8 @@ public class CFirstPersonController : MonoBehaviour
     [Header("Juice / Game Feel")]
     public float CoyoteTime = 0.15f; // Jump window after leaving ground
     private float _timeLastGrounded;
+
+    private bool _inputEnabled = true;
 
     [Header("Cinemachine")]
     public GameObject CinemachineCameraTarget;
@@ -151,6 +158,8 @@ public class CFirstPersonController : MonoBehaviour
 
     private void Move()
     {
+        if (!_inputEnabled) return;
+
         float targetSpeed = _isSprinting ? SprintSpeed : MoveSpeed;
 
         if (_moveVector == Vector2.zero) targetSpeed = 0.0f;
@@ -265,5 +274,21 @@ public class CFirstPersonController : MonoBehaviour
         {
             _cameraController.SetInvertYAxis(value);
         }
+    }
+
+    // IMovementController
+    public void SetPosition(Vector3 position) => transform.position = position;
+    public void ApplyExternalForce(Vector3 force) { _externalForce += force; }
+    public void SetVerticalVelocity(float velocity) => VerticalVelocity = velocity;
+
+    // IPlayerInputLocking
+    public void SetInputEnabled(bool enabled)
+    {
+        if (_inputEnabled == enabled) return;
+        _inputEnabled = enabled;
+        if (!enabled && onMoveInput != null)
+            onMoveInput.UnregisterListener(HandleMoveInput);
+        else if (enabled && onMoveInput != null)
+            onMoveInput.RegisterListener(HandleMoveInput);
     }
 }
