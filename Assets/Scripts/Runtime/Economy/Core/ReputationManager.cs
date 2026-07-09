@@ -30,9 +30,12 @@ public class ReputationManager
                 CurrentLevel = level.level;
                 OnLevelUp?.Invoke(level.level);
 
-                // Merge unlocks from this level into the HashSet
                 for (int u = 0; u < level.unlocks.Count; u++)
                     _unlockedFeatures.Add(level.unlocks[u]);
+            }
+            else if (CurrentXP < level.xpRequired)
+            {
+                break; // levels are ordered by XP requirement — no more can be reached
             }
         }
     }
@@ -50,7 +53,7 @@ public class ReputationManager
             }
         }
 
-        // Rebuild HashSet from loaded XP state
+        // Must rebuild unlocked set after loading — XP alone doesn't track what's unlocked
         _unlockedFeatures.Clear();
         for (int i = 0; i < _table.levels.Length; i++)
         {
@@ -64,8 +67,6 @@ public class ReputationManager
 
     public bool IsUnlocked(UnlockType type) => _unlockedFeatures.Contains(type);
 
-    // --- helper methods (unchanged) ---
-
     public float GetXPForNextLevel()
     {
         int maxLevelIndex = _table.levels.Length - 1;
@@ -73,10 +74,9 @@ public class ReputationManager
             return 0f;
 
         for (int i = 0; i < _table.levels.Length; i++)
-        {
             if (_table.levels[i].level == CurrentLevel + 1)
                 return _table.levels[i].xpRequired - CurrentXP;
-        }
+
         return 0f;
     }
 
@@ -91,6 +91,7 @@ public class ReputationManager
             if (level.level == CurrentLevel + 1)
                 return Mathf.InverseLerp(level.xpRequired - needed, level.xpRequired, CurrentXP);
         }
+
         return 0f;
     }
 

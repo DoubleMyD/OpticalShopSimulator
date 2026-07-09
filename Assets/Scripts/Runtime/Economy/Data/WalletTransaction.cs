@@ -13,7 +13,7 @@ public struct WalletTransaction
         Amount = amount;
         ItemType = type;
         ItemName = itemName;
-        Timestamp = DateTime.Now;
+        Timestamp = DateTime.UtcNow; // persistable across timezones for save/load consistency
     }
 }
 

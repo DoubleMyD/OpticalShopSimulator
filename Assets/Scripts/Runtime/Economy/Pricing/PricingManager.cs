@@ -42,29 +42,26 @@ public class PricingManager
     public float GetSuggestedPrice(string itemId)
     {
         if (!_catalogLookup.TryGetValue(itemId, out var entry))
-            return entry.baseCost * 2f;
+            return 0f; // no catalog data — caller should use a default
         return (entry.fairPriceMin + entry.fairPriceMax) / 2f;
     }
 
     /// <summary>
-    /// Returns a 0.0-1.0 multiplier for customer conversion rate based on pricing vs fair range.
+    /// Returns a sensitivity multiplier for customer conversion rate based on pricing vs fair range.
+    /// Returns 0 if item not found in catalog. Range: [MinSensitivity..MaxSensitivity].
     /// </summary>
     public float GetMarketSensitivity(string itemId, float price)
     {
         if (!_catalogLookup.TryGetValue(itemId, out var entry))
             return 0f;
 
-        // Within fair range: full conversion
         if (price >= entry.fairPriceMin && price <= entry.fairPriceMax)
             return 1.0f;
 
         if (price > entry.fairPriceMax)
-        {
-            float t = Mathf.InverseLerp(entry.fairPriceMax, entry.baseCost * HighPriceCapMultiplier, price);
-            return Mathf.Lerp(1.0f, MinSensitivity, t);
-        }
+            return Mathf.Lerp(1.0f, MinSensitivity,
+                Mathf.InverseLerp(entry.fairPriceMax, entry.baseCost * HighPriceCapMultiplier, price));
 
-        // Below fair range: bonus acceptance up to MaxSensitivity
         return Mathf.Lerp(1.0f, MaxSensitivity,
             Mathf.InverseLerp(entry.fairPriceMin, entry.baseCost * LowPriceFloorMultiplier, price));
     }
@@ -106,4 +103,5 @@ public class PricingManager
         }
         return results.ToArray();
     }
+
 }

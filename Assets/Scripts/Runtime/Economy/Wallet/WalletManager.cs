@@ -46,9 +46,9 @@ public class WalletManager
         int checks = Math.Min(count, RingBufferSize);
         for (int i = 0; i < checks; i++)
         {
-            int index = (_ringIndex - 1 - i + RingBufferSize) % RingBufferSize;
-            if (_ringBuffer[index].Amount != 0)
-                total += _ringBuffer[index].Amount;
+            var tx = GetTransactionAt(_ringIndex - 1 - i);
+            if (tx.ItemType == type)
+                total += tx.Amount;
         }
         return total;
     }
@@ -58,12 +58,12 @@ public class WalletManager
         int checks = Math.Min(count, RingBufferSize);
         var result = new WalletTransaction[checks];
         for (int i = 0; i < checks; i++)
-        {
-            int index = (_ringIndex - 1 - i + RingBufferSize) % RingBufferSize;
-            result[i] = _ringBuffer[index];
-        }
+            result[i] = GetTransactionAt(_ringIndex - 1 - i);
         return result;
     }
+
+    private WalletTransaction GetTransactionAt(int backwardsOffset) =>
+        _ringBuffer[(_ringIndex + backwardsOffset + RingBufferSize) % RingBufferSize];
 
     public void LoadBalance(float balance)
     {
