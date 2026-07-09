@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a26872ef84f5c48a037726eb2e3e24, type: 3}
+  m_Name: SReputationTable
+  m_EditorClassIdentifier: Assembly-CSharp::SReputationTable
+  levels:
+  - {fileID: 11400000, guid: 8af59cfd99e69a14280b92b8f12c889e, type: 2}
+  - {fileID: 11400000, guid: e251f468b53a5e44089f17b7b0e60237, type: 2}
+  - {fileID: 11400000, guid: 06daa579108461347b238d6143c80d89, type: 2}
+  - {fileID: 11400000, guid: b354371abec10e547903cdc156a4cc7a, type: 2}
+  - {fileID: 11400000, guid: 14b6bca4842cfd947947d91b47df988c, type: 2}
+  - {fileID: 11400000, guid: 3024565d2da8d0f41b5c36fbd7c96c2c, type: 2}

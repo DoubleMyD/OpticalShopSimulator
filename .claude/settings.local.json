@@ -10,7 +10,9 @@
       "Bash(Select-Object FullName)",
       "Bash(python -m http.server 8765)",
       "Bash(curl -s http://localhost:8765/VisualCompanion.html)",
-      "Bash(powershell *)"
+      "Bash(powershell *)",
+      "Bash(dotnet build *)",
+      "mcp__ide__getDiagnostics"
     ]
   }
 }

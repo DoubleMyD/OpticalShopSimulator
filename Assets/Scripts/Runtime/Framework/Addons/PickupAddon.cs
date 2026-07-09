@@ -122,7 +122,7 @@ namespace Blocks.Gameplay.Core
             IPickableItem bestCandidate = null;
             float closestDistance = Mathf.Infinity;
 
-            var allPickables = FindObjectsByType<PickableObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var allPickables = FindObjectsByType<PickableObject>(FindObjectsInactive.Include);
             foreach (var pickable in allPickables)
             {
                 IPickableItem pi = pickable;

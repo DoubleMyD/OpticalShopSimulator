@@ -5,8 +5,6 @@ using System;
 public class UIScreenMusicEffect : UIScreenEffectBase
 {
     [SerializeField] private SoundDef musicSound;
-    [Range(0, 1)][SerializeField] private float musicWeight = 1f;
-    [SerializeField] private bool fadeTransition = true;
 
     public override void PlayShowEffect(Action onComplete)
     {

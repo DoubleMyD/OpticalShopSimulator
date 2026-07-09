@@ -1,0 +1,16 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "SItemDefinition", menuName = "Economy/Item Definition")]
+public class SItemDefinition : ScriptableObject
+{
+    public string itemId;
+    public string displayName;
+    public float baseCost;              // ordering cost to player
+    public float fairPriceMin;          // lower bound of reasonable pricing
+    public float fairPriceMax;          // upper bound of reasonable pricing
+    public ItemCategory category;
+
+    // Runtime/Editor references (populate in Editor)
+    public GameObject previewPrefab;    // 3D preview for laptop UI
+    public Sprite uiSprite;             // icon for laptop UI
+}
