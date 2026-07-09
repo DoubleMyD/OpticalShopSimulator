@@ -1,4 +1,5 @@
 ﻿<Solution>
+  <Project Path="Unity.StarterAssets.csproj" />
   <Project Path="MCPForUnity.Editor.csproj" />
   <Project Path="Boxophobic.Utils.Scripts.csproj" />
   <Project Path="MCPForUnity.Runtime.csproj" />
@@ -6,8 +7,7 @@
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
-  <Project Path="Unity.StarterAssets.Editor.csproj" />
-  <Project Path="Unity.StarterAssets.csproj" />
   <Project Path="Boxophobic.SkyboxCubemapExtended.Editor.csproj" />
+  <Project Path="Unity.StarterAssets.Editor.csproj" />
   <Project Path="URPWizard.csproj" />
 </Solution>
