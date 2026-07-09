@@ -2,7 +2,7 @@ using Blocks.Gameplay.Core;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public class CFirstPersonController : MonoBehaviour, IMovementController, IPlayerInputLocking
+public class CPlayerController : MonoBehaviour, IMovementController, IPlayerInputLocking
 {
     [Header("Event Listeners")]
     [Tooltip("The same event asset assigned to StarterAssetsInputs for movement.")]
@@ -53,6 +53,7 @@ public class CFirstPersonController : MonoBehaviour, IMovementController, IPlaye
     private float _timeLastGrounded;
 
     private bool _inputEnabled = true;
+    private readonly System.Collections.Generic.List<IPlayerAddon> m_Addons = new();
 
     [Header("Cinemachine")]
     public GameObject CinemachineCameraTarget;
@@ -88,6 +89,11 @@ public class CFirstPersonController : MonoBehaviour, IMovementController, IPlaye
     {
         _controller = GetComponent<CharacterController>();
         _cameraController.Configure(onLookInput, CinemachineCameraTarget, RotationSpeed, InvertYAxis, TopClamp, BottomClamp);
+
+        // Initialize all IPlayerAddon components (InteractionAddon, PickupAddon, etc.)
+        GetComponents(m_Addons);
+        foreach (var addon in m_Addons)
+            addon.OnPlayerSpawn();
 
         _jumpTimeoutDelta = JumpTimeout;
         _fallTimeoutDelta = FallTimeout;

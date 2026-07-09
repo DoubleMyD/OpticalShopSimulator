@@ -2,7 +2,7 @@ using Blocks.Gameplay.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class CStarterInputHandler : MonoBehaviour
+public class CInputHandler : MonoBehaviour
 {
     #region Fields
 

@@ -65,7 +65,7 @@ namespace Blocks.Gameplay.Stations
             EyeTestSession.Active.End();
 
             // Restore player input (called by ExamChairStation.CompleteEyeTest)
-            var fps = FindAnyObjectByType<CFirstPersonController>();
+            var fps = FindAnyObjectByType<CPlayerController>();
             if (fps != null) fps.SetInputEnabled(true);
 
             // Notify the station to trigger economy/rep effects

@@ -80,7 +80,7 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void CompleteEyeTest(bool success)
         {
-            var fps = FindObjectOfType<CFirstPersonController>();
+            var fps = FindObjectOfType<CPlayerController>();
             if (fps != null) fps.SetInputEnabled(true);
 
             OnEyeTestCompleted?.Invoke();
