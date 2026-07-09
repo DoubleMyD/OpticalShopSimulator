@@ -68,15 +68,8 @@ public class CFirstPersonController : MonoBehaviour
 
     private CharacterController _controller;
     private CCameraController _cameraController;
-    private GameObject _mainCamera;
-
     private void Awake()
     {
-        if (_mainCamera == null)
-        {
-            _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
-        }
-
         _cameraController = GetComponent<CCameraController>();
         if (_cameraController == null)
         {
@@ -165,12 +158,9 @@ public class CFirstPersonController : MonoBehaviour
         float currentHorizontalSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
         float speedOffset = 0.1f;
 
-        // Assuming default digital movement since analog flag was removed from input script
-        float inputMagnitude = 1f;
-
         if (currentHorizontalSpeed < targetSpeed - speedOffset || currentHorizontalSpeed > targetSpeed + speedOffset)
         {
-            _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * inputMagnitude, Time.deltaTime * SpeedChangeRate);
+            _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed, Time.deltaTime * SpeedChangeRate);
             _speed = Mathf.Round(_speed * 1000f) / 1000f;
         }
         else

@@ -317,11 +317,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5113403946093835550, guid: 3750ffd78952c004fb598f6036dc80d4, type: 3}
   m_PrefabInstance: {fileID: 88270532}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &158723033 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3982614306762047159, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
-  m_PrefabInstance: {fileID: 7464679842830940995}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &288849717
 GameObject:
   m_ObjectHideFlags: 0
@@ -362,29 +357,6 @@ Transform:
   - {fileID: 1102575124}
   m_Father: {fileID: 1194988370}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
---- !u!1 &366123160 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
-  m_PrefabInstance: {fileID: 7464679842830940995}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &366123166
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 366123160}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69d245c6c58c43af99b2f0d2df0c9d66, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CCameraController
-  onLookInput: {fileID: 11400000, guid: 8af931367978e4bc9bae53b88856ff5b, type: 2}
-  cinemachineCameraTarget: {fileID: 158723033}
-  rotationSpeed: 1
-  invertYAxis: 0
-  topClamp: 89
-  bottomClamp: -89
 --- !u!1001 &366155498
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2866,17 +2838,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: -4113637346585369921, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
-      propertyPath: InvertYAxis
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: m_Name
       value: CPlayerCapsule
-      objectReference: {fileID: 0}
-    - target: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3091726362375408707, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2923,9 +2887,56 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
-      insertIndex: 2
-      addedObject: {fileID: 366123166}
+      insertIndex: -1
+      addedObject: {fileID: 7464679842830940998}
+    - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7464679842830940997}
   m_SourcePrefab: {fileID: 100100000, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+--- !u!1 &7464679842830940996 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+  m_PrefabInstance: {fileID: 7464679842830940995}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7464679842830940997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7464679842830940996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22155f6c3792d7b43a3ecb1ee90c608d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.PickupAddon
+  pickupLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  pickupRaycastDistance: 5
+  onInteractPressed: {fileID: 0}
+  onSecondaryActionPressed: {fileID: 0}
+--- !u!114 &7464679842830940998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7464679842830940996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42d1e0091df1d2e4991dae69d4836e86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.InteractionAddon
+  interactionLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  raycastDistance: 5
+  proximityRadius: 2
+  interactionCooldown: 0.2
+  onInteractPressed: {fileID: 0}
+  onFocusEnter: {fileID: 0}
+  onFocusExit: {fileID: 0}
 --- !u!1001 &8218768623949419265
 PrefabInstance:
   m_ObjectHideFlags: 0

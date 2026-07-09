@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3091726362375408707}
   - component: {fileID: 4861386991180128067}
+  - component: {fileID: 7054355985983896809}
   - component: {fileID: -4113637346585369921}
   - component: {fileID: 6283798645968892546}
   - component: {fileID: 1725370499140730857}
@@ -62,6 +63,24 @@ CharacterController:
   m_SkinWidth: 0.02
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0.93, z: 0}
+--- !u!114 &7054355985983896809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839815646187394558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69d245c6c58c43af99b2f0d2df0c9d66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CCameraController
+  onLookInput: {fileID: 11400000, guid: 8af931367978e4bc9bae53b88856ff5b, type: 2}
+  cinemachineCameraTarget: {fileID: 3982614306762047159}
+  rotationSpeed: 1
+  invertYAxis: 0
+  topClamp: 89
+  bottomClamp: -89
 --- !u!114 &-4113637346585369921
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -82,6 +101,7 @@ MonoBehaviour:
   SprintSpeed: 6
   RotationSpeed: 1
   SpeedChangeRate: 10
+  InvertYAxis: 0
   JumpHeight: 1.2
   Gravity: -15
   JumpTimeout: 0.1
@@ -92,6 +112,10 @@ MonoBehaviour:
   GroundLayers:
     serializedVersion: 2
     m_Bits: 1
+  SlopeForce: 5
+  SlopeForceRayLength: 1.5
+  ForceDecayRate: 5
+  CoyoteTime: 0.15
   CinemachineCameraTarget: {fileID: 3982614306762047159}
   TopClamp: 89
   BottomClamp: -89

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Scripts\\\\Editor\")",
+      "Bash(ls \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Scripts\\\\Runtime\")",
+      "Bash(ls \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\GameEvents\")",
+      "Bash(ls \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Prefabs\")",
+      "Bash(ls \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Resources\")",
+      "Bash(Get-ChildItem \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Scripts\\\\Runtime\" -Recurse -Directory)",
+      "Bash(Select-Object FullName)",
+      "Bash(python -m http.server 8765)",
+      "Bash(curl -s http://localhost:8765/VisualCompanion.html)",
+      "Bash(powershell *)"
+    ]
+  }
+}
