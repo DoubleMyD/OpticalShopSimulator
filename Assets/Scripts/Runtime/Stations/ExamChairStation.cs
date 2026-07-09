@@ -15,6 +15,9 @@ namespace Blocks.Gameplay.Stations
         [Header("Phases")]
         [SerializeField] private bool morningOnly = false; // exam chairs not active in Morning Phase
 
+        [Header("Testing")]
+        [SerializeField] private bool testSeatCustomer = false; // check this to simulate seated customer for testing
+
         private bool isCustomerSeated;
         private ExamChairData currentExamData;
 
@@ -28,6 +31,11 @@ namespace Blocks.Gameplay.Stations
         /// Event raised when the eye test completes (success or failure). No payload.
         /// </summary>
         public static System.Action OnEyeTestCompleted;
+
+        /// <summary>
+        /// Event raised with a PrescriptionTicket after session completion for economy/rep effects.
+        /// </summary>
+        public static System.Action<PrescriptionTicket> OnTicketGenerated;
 
         private void Update()
         {
@@ -43,18 +51,21 @@ namespace Blocks.Gameplay.Stations
             if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
                 return false;
 
-            return isCustomerSeated;
+            return testSeatCustomer || isCustomerSeated;
         }
 
         protected override void OnInteract(GameObject interactor)
         {
-            // Lock player input for the minigame
-            var fps = FindObjectOfType<CFirstPersonController>();
-            if (fps != null) fps.SetInputEnabled(false);
+            if (!isCustomerSeated) return;
 
             // Generate random target prescription (-6.0 to +6.0 diopters)
             float targetValue = Random.Range(-6f, 6f);
             currentExamData = new ExamChairData(phoropterTransform, chairTransform, targetValue);
+
+            // Spawn session GameObject that triggers Start() in Awake
+            var go = new GameObject("EyeTestSession");
+            var session = go.AddComponent<EyeTestSession>();
+            session.InitMiniGame(currentExamData);
 
             OnEyeTestStarted?.Invoke(currentExamData);
         }

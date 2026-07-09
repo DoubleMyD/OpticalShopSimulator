@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi:schemaLocation="UnityEngine.UIElements ../../UIElementsSchema/UnityEngine.UIElements.xsd UnityEditor.UIElements ../../UIElementsSchema/UnityEditor.UIElements.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <ui:VisualElement name="eyeTestPanel" class="panel">
+        <ui:Label name="lensValue" text="-5.0 D" class="value-label" />
+        <ui:VisualElement name="toleranceRing" class="ring" />
+        <ui:Button name="stopButton" text="Stop" class="stop-button" />
+    </ui:VisualElement>
+</ui:UXML>
