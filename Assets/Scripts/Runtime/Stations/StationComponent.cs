@@ -4,8 +4,19 @@ using UnityEngine;
 namespace Blocks.Gameplay.Stations
 {
     /// <summary>
-    /// Abstract base class for all station prefabs. Implements IInteractable contract and provides
-    /// template methods so derived classes only need to implement OnCanInteract() and OnInteract().
+    /// Abstract base class for all station prefabs. Implements IInteractable contract via template
+    /// methods so derived classes only override OnCanInteract() and OnInteract().
+    ///
+    /// Interface mapping (IInteractable -> template method):
+    ///   CanInteract()       -> calls OnCanInteract(interactor)
+    ///   Interact()          -> calls OnInteract(interactor)
+    ///   TriggerMode         -> exposed via serialized field
+    ///   Priority            -> exposed via serialized field
+    ///   InteractionPromptText -> exposed via serialized field
+    ///   UseProximityDetection -> exposed via serialized field
+    ///
+    /// Derived classes MUST override OnCanInteract and OnInteract to define station behavior.
+    /// The class automatically implements IInteractable through inheritance - no extra code needed.
     /// Auto-registers to StationRegistry on awake.
     /// </summary>
     public abstract class StationComponent : MonoBehaviour, IInteractable
@@ -28,7 +39,7 @@ namespace Blocks.Gameplay.Stations
 
         /// <summary>
         /// Override to add phase-specific gating (e.g. only allowed in Open Phase).
-        /// Base class already checks IsActive and CurrentPhase == Morning for Morning-only stations.
+        /// Base class checks IsActive before calling this method.
         /// </summary>
         protected virtual bool OnCanInteract(GameObject interactor) => true;
 
@@ -46,7 +57,6 @@ namespace Blocks.Gameplay.Stations
 
         public bool CanInteract(GameObject interactor)
         {
-            Debug.Log("[StationComponent] CanInteract");
             if (!this.enabled || !gameObject.activeInHierarchy) return false;
             return OnCanInteract(interactor);
         }

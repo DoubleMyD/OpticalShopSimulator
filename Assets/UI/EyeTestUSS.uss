@@ -1,36 +1,59 @@
+#EyetestUIDocument-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
 .panel {
+  width: 100%;
+  height: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
 .value-label {
-  font-size: 24px;
-  color: white;
+    font-size: 24px;
+    color: white;
+    height: 40px;
+    width: 100px;
+    -unity-text-align: middle-center;
 }
 
 .ring {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #FF6B6B;
-  margin-top: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgb(255, 107, 107);
+    margin-top: 10px;
 }
 
 .green-ring {
-  background-color: #69F0AE;
+    background-color: rgb(105, 240, 174);
 }
 
 .yellow-ring {
-  background-color: #FFE44D;
+    background-color: rgb(255, 228, 77);
 }
 
 .red-ring {
-  background-color: #FF6B6B;
+    background-color: rgb(255, 107, 107);
 }
-
 .stop-button {
-  margin-top: 20px;
-  font-size: 18px;
-  color: white;
+    /* Proprietà di layout */
+    margin-top: 20px;
+    height: 40px;
+    width: 100px;
+    
+    /* Forza l'aspetto visivo */
+    background-color: #555555; /* Grigio scuro per vedere il rettangolo */
+    border-width: 2px;
+    border-color: white;
+    border-radius: 5px;
+    
+    /* Centratura testo */
+    -unity-text-align: middle-center;
+    color: white;
 }

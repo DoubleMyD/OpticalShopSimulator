@@ -1,5 +1,5 @@
-using UnityEngine;
 using Blocks.Gameplay.Stations;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
 {
@@ -29,7 +29,7 @@ namespace Blocks.Gameplay.Stations
         private static readonly string[] AudioCues = { "Too blurry!", "Getting better...", "Perfect!" };
 
         /// <summary>
-        /// Starts the minigame. Called by ExamChairStation.OnInteract().
+        /// Starts the minigame. Called via IInteractable.Interact() -> StationComponent.OnInteract() chain.
         /// </summary>
         public void InitMiniGame(ExamChairData data)
         {
@@ -37,10 +37,11 @@ namespace Blocks.Gameplay.Stations
 
             Active = this;
             _data = data;
-            _currentValue = data.TargetPrescriptionValue; // start near target
+            _currentValue = 0f;//data.TargetPrescriptionValue; // start near target
             _lastPlayedCue = -1;
             _isActive = true;
 
+            Debug.Log($"[EyeTestSession] Minigame Initialized. Firing OnValueChanged with: {_currentValue}");
             OnValueChanged?.Invoke(_currentValue);
         }
 

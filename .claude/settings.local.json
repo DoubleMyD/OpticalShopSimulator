@@ -13,7 +13,12 @@
       "Bash(powershell *)",
       "Bash(dotnet build *)",
       "mcp__ide__getDiagnostics",
-      "mcp__UnityMCP__find_gameobjects"
+      "mcp__UnityMCP__find_gameobjects",
+      "mcp__UnityMCP__unity_reflect",
+      "mcp__UnityMCP__find_in_file",
+      "mcp__UnityMCP__read_console",
+      "Bash(git stash *)",
+      "Bash(ls -la Assets/Scripts/Runtime/Stations/*.cs.bak Assets/Scripts/Runtime/Stations/*.cs.orig)"
     ]
   }
 }

@@ -1394,6 +1394,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1092994682}
+  - component: {fileID: 1092994683}
   m_Layer: 0
   m_Name: SnellenTestStation
   m_TagString: Untagged
@@ -1420,6 +1421,18 @@ Transform:
   - {fileID: 292853436}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1092994683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092994680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9929edfe77f5284bb8424516d30cbf6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.EyeTestSession
 --- !u!1001 &1102575123
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2991,6 +3004,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fd340dea798b9340995a67d63bb1abe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.EyeTestUIOverlay
+  debugForceShowUI: 1
 --- !u!114 &1851327858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3006,7 +3020,7 @@ MonoBehaviour:
   m_PanelSettings: {fileID: 11400000, guid: 6f80c07efbcffac4380910b5aac93c8d, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 9ef1ac0012d6b7f4cb8695d2d7245dec, type: 3}
-  m_SortingOrder: 0
+  m_SortingOrder: 100
   m_Position: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920

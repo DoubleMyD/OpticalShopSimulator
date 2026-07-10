@@ -1,6 +1,6 @@
+using System.Collections.Generic; // Added to fix the List<> error
 using UnityEngine;
 using UnityEngine.UIElements;
-using System.Collections.Generic; // Added to fix the List<> error
 
 namespace Blocks.Gameplay.Stations
 {
@@ -12,10 +12,16 @@ namespace Blocks.Gameplay.Stations
     [RequireComponent(typeof(UIDocument))]
     public class EyeTestUIOverlay : MonoBehaviour
     {
+        [Header("Debug")]
+        [SerializeField] private bool debugForceShowUI = false; // Check this in the Inspector
+
         private UIDocument _document;
         private VisualElement _root;
+        private VisualElement _mainPanel;
         private Label _valueLabel;
         private VisualElement _toleranceRing;
+        private Button _stopButton;
+        private bool _panelVisible; // tracks whether UI is currently shown on screen
 
         private void Awake()
         {
@@ -29,7 +35,16 @@ namespace Blocks.Gameplay.Stations
 
             _root = _document.rootVisualElement;
 
+            _mainPanel = _root.Q<VisualElement>("eyeTestPanel");
+            Debug.Log($"[DEBUG] Panel found: {_mainPanel != null}");
+            _mainPanel.style.position = Position.Absolute;
+            _mainPanel.style.left = 0;
+            _mainPanel.style.top = 0;
+            _mainPanel.style.right = 0;
+            _mainPanel.style.bottom = 0;
+
             // Debug: show all child names in UXML for troubleshooting
+
             List<VisualElement> children = _root.Query().ToList();
             string childNames = string.Join(", ", children.ConvertAll(e => $"[{e.name}]"));
             Debug.Log($"[EyeTestUIOverlay] UXML root has children: {childNames}", this);
@@ -41,25 +56,55 @@ namespace Blocks.Gameplay.Stations
             _toleranceRing = _root.Q<VisualElement>("toleranceRing");
             if (_toleranceRing == null) Debug.LogError("[EyeTestUIOverlay] Could not find 'toleranceRing' element in UXML. Same fix as above.", this);
 
-            _root.style.display = DisplayStyle.None; // hidden by default
+            _stopButton = _root.Q<Button>("stopButton");
+            if (_stopButton != null)
+            {
+                _stopButton.clicked += OnStopButtonClicked;
+            }
+
+            _mainPanel.style.display = DisplayStyle.None;
+        }
+
+        private void Start()
+        {
+            // If debug is checked, force the panel to show immediately
+            if (debugForceShowUI && _mainPanel != null)
+            {
+                _mainPanel.style.display = DisplayStyle.Flex;
+                _panelVisible = true;
+
+                // Optional: Hardcode some dummy text so it doesn't just say whatever is in the UXML
+                if (_valueLabel != null) _valueLabel.text = "-2.5 D (Debug)";
+            }
         }
 
         private void OnEnable()
         {
+            Debug.Log("[EyeTestUIOverlay] OnEnable: Subscribing to EyeTestSession events.");
             EyeTestSession.OnValueChanged += UpdateFromSession;
+            EyeTestSession.OnTicketGenerated += OnTicketReceived;
         }
 
         private void OnDisable()
         {
             EyeTestSession.OnValueChanged -= UpdateFromSession;
+            EyeTestSession.OnTicketGenerated -= OnTicketReceived;
         }
 
         /// <summary>
-        /// Called by EyeTestSession.OnValueChanged event to update all UI elements.
+        /// Called by EyeTestSession.OnValueChanged event. First call shows the panel (session start).
+        /// Subsequent calls update values during active session.
         /// </summary>
         private void UpdateFromSession(float currentValue)
         {
-            if (_root.style.display == DisplayStyle.None) return; // not active session
+            Debug.Log($"[EyeTestUIOverlay] UpdateFromSession received value: {currentValue}. Current visibility: {_panelVisible}");
+            if (!_panelVisible)
+            {
+                Debug.Log("[EyeTestUIOverlay] Showing panel now.");
+                // Session just started — show panel
+                _mainPanel.style.display = DisplayStyle.Flex;
+                _panelVisible = true;
+            }
 
             _valueLabel.text = $"{currentValue:F1} D";
 
@@ -71,7 +116,6 @@ namespace Blocks.Gameplay.Stations
                     float distance = Mathf.Abs(currentValue - session.Data.TargetPrescriptionValue);
                     float tolerance = GetToleranceForCurrentLevel();
 
-                    // Set ring color based on proximity to target
                     UpdateRingColor(distance, tolerance);
                 }
             }
@@ -99,12 +143,29 @@ namespace Blocks.Gameplay.Stations
             return 5f;
         }
 
+        private void OnTicketReceived(PrescriptionTicket ticket) => HidePanel();
+
+        // Add the click handler
+        private void OnStopButtonClicked()
+        {
+            if (EyeTestSession.Active != null)
+            {
+                // Force complete using the current session value
+                var ticket = EyeTestSession.Active.Complete(EyeTestSession.Active.Data.TargetPrescriptionValue);
+                EyeTestSession.Active.End();
+
+                var fps = FindAnyObjectByType<CPlayerController>();
+                if (fps != null) fps.SetInputEnabled(true);
+            }
+        }
+
         /// <summary>
         /// Called by EyeTestSession.OnTicketGenerated to hide the panel after completion.
         /// </summary>
         public void HidePanel()
         {
-            _root.style.display = DisplayStyle.None;
+            _mainPanel.style.display = DisplayStyle.None;
+            _panelVisible = false;
         }
     }
 }

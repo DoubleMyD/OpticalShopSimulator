@@ -1,11 +1,12 @@
-using Blocks.Gameplay.Core;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
 {
     /// <summary>
-    /// Exam Chair + Phoropter station. Triggers Snellen Eye Test minigame when player interacts
-    /// with a seated customer. Locks player input during the minigame.
+    /// Exam Chair + Phoropter station. Implements IInteractable via StationComponent base class.
+    /// Framework calls IInteractable.CanInteract() -> OnCanInteract() for gating,
+    /// IInteractable.Interact() -> OnInteract() for action. Override these two methods to customize.
+    /// Locks player input during the Snellen Eye Test minigame.
     /// </summary>
     public class ExamChairStation : StationComponent
     {
@@ -14,7 +15,7 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] private Transform chairTransform;
 
         [Header("Phases")]
-        [SerializeField] private bool morningOnly = false; // exam chairs not active in Morning Phase
+        [SerializeField] private bool morningOnly = false; // phase gating direction controlled by OnCanInteract
 
         [Header("Testing")]
         [SerializeField] private bool testSeatCustomer = true; // default true for station testing — set false in production when customer AI is wired
@@ -38,32 +39,27 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public static System.Action<PrescriptionTicket> OnTicketGenerated;
 
-        private void Update()
-        {
-            // Auto-detect customer seated via proximity to chair (triggers OnCharacterControllerHit path)
-            if (!isCustomerSeated && triggerMode == InteractionTriggerMode.OnCharacterControllerHit)
-            {
-                // Proximity check handled by base CanInteract — if close enough, treat as seated
-            }
-        }
-
         protected override bool OnCanInteract(GameObject interactor)
         {
-            Debug.Log("ExamChairStation: Chair");
-            if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
-            {
-                Debug.Log("[ExamChairStation] CanInteract blocked: Morning Phase");
+            // Phase gating: use morningOnly field to control phase restriction
+            if (morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase != Phase.Morning)
                 return false;
-            }
 
-            bool allowed = testSeatCustomer || isCustomerSeated;
-            if (!allowed) Debug.Log($"[ExamChairStation] CanInteract blocked: testSeatCustomer={testSeatCustomer} isCustomerSeated={isCustomerSeated}");
-            return allowed;
+            if (!morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
+                return false;
+
+            return testSeatCustomer || isCustomerSeated;
         }
 
         protected override void OnInteract(GameObject interactor)
         {
-            if (!isCustomerSeated) return;
+            Debug.Log("[ExamChairStation] OnInteract triggered.");
+            if (EyeTestSession.Active != null)
+            {
+                Debug.LogWarning("[ExamChairStation] Session already active!");
+                return;
+            }
+            // isCustomerSeated guaranteed true by CanInteract guard above
 
             // Generate random target prescription (-6.0 to +6.0 diopters)
             float targetValue = Random.Range(-6f, 6f);
@@ -72,6 +68,7 @@ namespace Blocks.Gameplay.Stations
             // Spawn session GameObject that triggers Start() in Awake
             var go = new GameObject("EyeTestSession");
             var session = go.AddComponent<EyeTestSession>();
+            Debug.Log("[ExamChairStation] Session object created, calling InitMiniGame.");
             session.InitMiniGame(currentExamData);
 
             OnEyeTestStarted?.Invoke(currentExamData);

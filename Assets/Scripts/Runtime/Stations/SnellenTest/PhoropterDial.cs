@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Blocks.Gameplay.Stations
 {
@@ -28,9 +29,24 @@ namespace Blocks.Gameplay.Stations
 
         private void Update()
         {
+            // Start drag on mouse press (only when not already dragging)
+            if (!_isDragging && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                Ray mouseRay = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+                if (!Physics.Raycast(mouseRay, out RaycastHit hit, 10f, dialRaycastLayers))
+                    return;
+
+                if (hit.collider.gameObject != gameObject) return;
+
+                if (EyeTestSession.Active == null) return;
+
+                _isDragging = true;
+                _lastMousePos = Mouse.current.position.ReadValue();
+            }
+
             if (!_isDragging) return;
 
-            Vector2 currentMouse = Input.mousePosition;
+            Vector2 currentMouse = Mouse.current.position.ReadValue();
             float deltaSensitivity = (currentMouse - _lastMousePos).magnitude * sensitivity;
             float direction = Mathf.Sign(currentMouse.x - _lastMousePos.x); // left/right drag
 
@@ -39,25 +55,17 @@ namespace Blocks.Gameplay.Stations
             EyeTestSession.Active?.UpdateCurrentValue(_currentDiopter);
 
             _lastMousePos = currentMouse;
+
+            // End drag on mouse release
+            if (Mouse.current.leftButton.wasReleasedThisFrame && _isDragging)
+            {
+                _isDragging = false;
+                CompleteDrag();
+            }
         }
 
-        private void OnMouseDown()
+        private void CompleteDrag()
         {
-            if (EyeTestSession.Active == null) return; // no active session
-
-            Ray mouseRay = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (!Physics.Raycast(mouseRay, out RaycastHit hit, 10f, dialRaycastLayers))
-                return;
-
-            if (hit.collider.gameObject != gameObject) return;
-
-            _isDragging = true;
-            _lastMousePos = Input.mousePosition;
-        }
-
-        private void OnMouseUp()
-        {
-            if (!_isDragging) return;
             _isDragging = false;
 
             // Signal completion — player released the dial

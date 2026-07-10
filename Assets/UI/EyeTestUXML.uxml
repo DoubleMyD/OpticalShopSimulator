@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi:schemaLocation="UnityEngine.UIElements ../../UIElementsSchema/UnityEngine.UIElements.xsd UnityEditor.UIElements ../../UIElementsSchema/UnityEditor.UIElements.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" schemaLocation="UnityEngine.UIElements ../../UIElementsSchema/UnityEngine.UIElements.xsd UnityEditor.UIElements ../../UIElementsSchema/UnityEditor.UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/EyeTestUSS.uss?fileID=7433441132597879392&amp;guid=92d8681c443d10b45ac266d83145d5d4&amp;type=3#EyeTestUSS"/>
     <ui:VisualElement name="eyeTestPanel" class="panel">
-        <ui:Label name="lensValue" text="-5.0 D" class="value-label" />
-        <ui:VisualElement name="toleranceRing" class="ring" />
-        <ui:Button name="stopButton" text="Stop" class="stop-button" />
+        <ui:Label name="lensValue" text="-5.0 D" class="value-label" style="-unity-font-definition: url(&quot;project://database/Library/unity%20default%20resources?fileID=10102&amp;guid=0000000000000000e000000000000000&amp;type=0#LegacyRuntime&quot;);"/>
+        <ui:VisualElement name="toleranceRing" class="ring"/>
+        <ui:Button name="stopButton" text="Stop" class="stop-button" style="-unity-font-definition: resource(&quot;FlatSkin/Font/Roboto-Black&quot;);"/>
     </ui:VisualElement>
 </ui:UXML>
