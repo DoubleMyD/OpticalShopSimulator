@@ -6,7 +6,19 @@ public class CInputHandler : MonoBehaviour
 {
     #region Fields
 
+    [Header("Minigame Settings")]
+    [Tooltip("Event to raise when the player wants to switch to the minigame input map.")]
+    [SerializeField] private GameEvent onSwitchToMinigameInputMap;
+    [Tooltip("Event to raise when the drag start action is pressed.")]
+    [SerializeField] private Vector2Event onDragStart;
+    [Tooltip("Event to raise when the drag action is performed.")]
+    [SerializeField] private Vector2Event onDragPerformed;
+    [Tooltip("Event to raise when the drag end action is released.")]
+    [SerializeField] private GameEvent onDragEnd;
+
     [Header("Core Game Events")]
+    [Tooltip("Raised when the player wants to switch to the player input map.")]
+    [SerializeField] private GameEvent onSwitchToPlayerInputMap;
     [Tooltip("Raised when the player provides movement input.")]
     [SerializeField] private Vector2Event onMoveInput;
     [Tooltip("Raised when the player provides look/camera input.")]
@@ -28,6 +40,10 @@ public class CInputHandler : MonoBehaviour
     [Tooltip("Raised when the menu button is pressed.")]
     [SerializeField] private GameEvent onMenuPressed;
 
+
+
+
+
     private GameplayInputSystem_Actions m_InputActions;
 
     #endregion
@@ -48,14 +64,24 @@ public class CInputHandler : MonoBehaviour
     {
         // Enable the action maps and register callbacks
         m_InputActions.Player.Enable();
-        RegisterInputActions();
+        RegisterPlayerMapInputActions();
+        RegisterMinigameMapInputActions();
+
+        onSwitchToMinigameInputMap.RegisterListener(SwitchToMinigameMode);
+        onSwitchToPlayerInputMap.RegisterListener(SwitchToPlayerMode);
     }
 
     private void OnDisable()
     {
         // Unregister callbacks and disable the action maps to avoid memory leaks
-        UnregisterInputActions();
+        UnregisterPlayerMapInputActions();
+        UnregisterMinigameMapInputActions();
+
+        onSwitchToMinigameInputMap.UnregisterListener(SwitchToMinigameMode);
+        onSwitchToPlayerInputMap.UnregisterListener(SwitchToPlayerMode);
+
         m_InputActions.Player.Disable();
+        m_InputActions.Minigame.Disable();
     }
 
     private void OnApplicationFocus(bool hasFocus)
@@ -72,7 +98,7 @@ public class CInputHandler : MonoBehaviour
 
     #region Input Registration
 
-    private void RegisterInputActions()
+    private void RegisterPlayerMapInputActions()
     {
         m_InputActions.Player.Move.performed += HandleMove;
         m_InputActions.Player.Move.canceled += HandleMove;
@@ -93,9 +119,10 @@ public class CInputHandler : MonoBehaviour
         m_InputActions.Player.SecondaryAction.canceled += HandleSecondaryActionReleased;
 
         m_InputActions.Player.Menu.performed += HandleMenuPressed;
+
     }
 
-    private void UnregisterInputActions()
+    private void UnregisterPlayerMapInputActions()
     {
         m_InputActions.Player.Move.performed -= HandleMove;
         m_InputActions.Player.Move.canceled -= HandleMove;
@@ -118,6 +145,20 @@ public class CInputHandler : MonoBehaviour
         m_InputActions.Player.Menu.performed -= HandleMenuPressed;
     }
 
+    private void RegisterMinigameMapInputActions()
+    {
+        m_InputActions.Minigame.PrimaryAction.performed += HandleMinigamePrimaryActionPressed;
+        m_InputActions.Minigame.PrimaryAction.canceled += HandleMinigamePrimaryActionReleased;
+        m_InputActions.Minigame.Point.performed += HandleMinigamePointerMove;
+    }
+
+    private void UnregisterMinigameMapInputActions()
+    {
+        m_InputActions.Minigame.PrimaryAction.performed -= HandleMinigamePrimaryActionPressed;
+        m_InputActions.Minigame.PrimaryAction.canceled -= HandleMinigamePrimaryActionReleased;
+        m_InputActions.Minigame.Point.performed -= HandleMinigamePointerMove;
+    }
+
     #endregion
 
     #region Input Handlers
@@ -135,6 +176,7 @@ public class CInputHandler : MonoBehaviour
         }
     }
 
+    //player map events
     private void HandleJumpPressed(InputAction.CallbackContext context) => onJumpPressed?.Raise();
     private void HandleJumpReleased(InputAction.CallbackContext context) => onJumpReleased?.Raise();
     private void HandleSprintState(InputAction.CallbackContext context) => onSprintStateChanged?.Raise(context.ReadValueAsButton());
@@ -143,6 +185,29 @@ public class CInputHandler : MonoBehaviour
     private void HandleSecondaryActionPressed(InputAction.CallbackContext context) => onSecondaryActionPressed?.Raise();
     private void HandleSecondaryActionReleased(InputAction.CallbackContext context) => onSecondaryActionReleased?.Raise();
     private void HandleMenuPressed(InputAction.CallbackContext context) => onMenuPressed?.Raise();
+
+    //Minigame map events
+    private void HandleMinigamePrimaryActionPressed(InputAction.CallbackContext context) => onDragStart.Raise(context.ReadValue<Vector2>());
+    private void HandleMinigamePointerMove(InputAction.CallbackContext context) => onDragPerformed.Raise(context.ReadValue<Vector2>());
+    private void HandleMinigamePrimaryActionReleased(InputAction.CallbackContext context) => onDragEnd?.Raise();
+
+    #endregion
+
+    #region Input switching
+
+    public void SwitchToMinigameMode()
+    {
+        m_InputActions.Player.Disable();
+        m_InputActions.Minigame.Enable();
+        SetCursorState(false); // Unlock cursor
+    }
+
+    public void SwitchToPlayerMode()
+    {
+        m_InputActions.Minigame.Disable();
+        m_InputActions.Player.Enable();
+        SetCursorState(true); // Lock cursor
+    }
 
     #endregion
 }
