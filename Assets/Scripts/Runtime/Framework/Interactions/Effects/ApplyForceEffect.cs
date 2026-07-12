@@ -79,17 +79,18 @@ namespace Blocks.Gameplay.Platformer
             // Scale the base impulse by the current multiplier
             Vector3 currentImpulse = impulseVector * m_CurrentForceMultiplier;
 
-            // Handle player character via IMovementController interface
-            var movement = interactor.GetComponent<IMovementController>();
-            if (movement != null)
-            {
-                movement.SetVerticalVelocity(currentImpulse.y);
+            // Handle player character via sub-interfaces
+            var verticalControl = interactor.GetComponent<IVerticalVelocityControl>();
+            var forceApplier = interactor.GetComponent<IExternalForce>();
 
-                // Apply horizontal force separately if present
-                if (currentImpulse.x != 0f || currentImpulse.z != 0f)
+            if (verticalControl != null || forceApplier != null)
+            {
+                if (verticalControl != null) verticalControl.SetVerticalVelocity(currentImpulse.y);
+
+                if (forceApplier != null && (currentImpulse.x != 0f || currentImpulse.z != 0f))
                 {
                     Vector3 horizontalForce = new Vector3(currentImpulse.x, 0f, currentImpulse.z);
-                    movement.ApplyExternalForce(horizontalForce);
+                    forceApplier.ApplyExternalForce(horizontalForce);
                 }
             }
             // Handle standard Rigidbody components
@@ -100,7 +101,7 @@ namespace Blocks.Gameplay.Platformer
             else
             {
                 Debug.LogWarning(
-                    $"Interactor '{interactor.name}' has neither an IMovementController nor a Rigidbody component. Cannot apply impulse.",
+                    $"Interactor '{interactor.name}' has neither IVerticalVelocityControl/IExternalForce nor a Rigidbody component. Cannot apply impulse.",
                     interactor);
             }
 

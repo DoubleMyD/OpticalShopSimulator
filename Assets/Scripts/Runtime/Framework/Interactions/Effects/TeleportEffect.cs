@@ -184,16 +184,9 @@ namespace Blocks.Gameplay.Platformer
         /// <param name="targetPosition">The destination position.</param>
         private void PerformTeleport(GameObject interactor, Vector3 targetPosition)
         {
-            var movement = interactor.GetComponent<IMovementController>();
-            if (movement != null)
-            {
-                movement.SetPosition(targetPosition);
-            }
-            else
-            {
-                Debug.LogWarning($"Interactor '{interactor.name}' has no IMovementController. Using direct transform position.", interactor);
-                interactor.transform.position = targetPosition;
-            }
+            var teleporter = interactor.GetComponent<ITeleport>();
+            if (teleporter != null) { teleporter.SetPosition(targetPosition); }
+            else { Debug.LogWarning($"Interactor '{interactor.name}' has no ITeleport. Using direct transform position.", interactor); interactor.transform.position = targetPosition; }
         }
 
         #endregion

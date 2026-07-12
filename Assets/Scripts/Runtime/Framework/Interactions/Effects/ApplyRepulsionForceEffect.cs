@@ -39,12 +39,14 @@ namespace Blocks.Gameplay.Platformer
         /// <returns>Coroutine enumerator for effect execution.</returns>
         public IEnumerator ApplyEffect(GameObject interactor, GameObject interactable)
         {
-            var movement = interactor.GetComponent<IMovementController>();
-            if (movement != null)
+            var bodyDirection = interactor.GetComponent<IBodyDirection>();
+            var forceApplier = interactor.GetComponent<IExternalForce>();
+
+            if (bodyDirection != null && forceApplier != null)
             {
                 // Player character: repulsion direction is opposite to their facing direction
-                Vector3 forceVector = -movement.Forward * forceMagnitude;
-                movement.ApplyExternalForce(forceVector);
+                Vector3 forceVector = -bodyDirection.Forward * forceMagnitude;
+                forceApplier.ApplyExternalForce(forceVector);
             }
             else if (interactor.TryGetComponent<Rigidbody>(out var rb))
             {
@@ -55,7 +57,7 @@ namespace Blocks.Gameplay.Platformer
             }
             else
             {
-                Debug.LogWarning($"Interactor '{interactor.name}' has neither an IMovementController nor a Rigidbody component. Cannot apply repulsion force.", interactor);
+                Debug.LogWarning($"Interactor '{interactor.name}' has neither IBodyDirection/IExternalForce nor a Rigidbody component. Cannot apply repulsion force.", interactor);
             }
 
             yield return null;

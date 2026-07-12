@@ -1,8 +1,9 @@
+using System.Collections;
 using Blocks.Gameplay.Core;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
-public class CPlayerController : MonoBehaviour, IMovementController, IPlayerInputLocking
+public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, IExternalForce, IVerticalVelocityControl, IBodyDirection, IPlayerInputLocking
 {
     [Header("Event Listeners")]
     [Tooltip("The same event asset assigned to StarterAssetsInputs for movement.")]
@@ -40,13 +41,13 @@ public class CPlayerController : MonoBehaviour, IMovementController, IPlayerInpu
     public float SlopeForceRayLength = 1.5f;
 
     // IMovementController properties
-    public Vector3 Position => transform.position;
     public Vector3 Forward => transform.forward;
     public float VerticalVelocity { get => _verticalVelocity; set => _verticalVelocity = value; }
 
     [Header("External Physics")]
     public float ForceDecayRate = 5f;
     private Vector3 _externalForce;
+    private Coroutine _activeMoveCoroutine;
 
     [Header("Juice / Game Feel")]
     public float CoyoteTime = 0.15f; // Jump window after leaving ground
@@ -293,6 +294,30 @@ public class CPlayerController : MonoBehaviour, IMovementController, IPlayerInpu
     public void ApplyExternalForce(Vector3 force) { _externalForce += force; }
     public void SetVerticalVelocity(float velocity) => VerticalVelocity = velocity;
 
+    /// <summary>Smoothly interpolates position to target over time. Cancel with CancelSmoothMove().</summary>
+    public Coroutine MoveToSmooth(Vector3 target, float duration, bool ignoreY = false)
+    {
+        if (duration <= 0f) throw new System.ArgumentException("Duration must be positive.", nameof(duration));
+        var coroutine = StartCoroutine(MoveToSmoothImpl(target, duration, ignoreY));
+        _activeMoveCoroutine = coroutine;
+        return coroutine;
+    }
+
+    /// <summary>Animated teleport with configurable easing curve. Cancel with CancelSmoothMove().</summary>
+    public Coroutine TeleportWithAnimation(Vector3 target, float duration, System.Func<float, float> easingCurve = null)
+    {
+        if (duration <= 0f) throw new System.ArgumentException("Duration must be positive.", nameof(duration));
+        var coroutine = StartCoroutine(TeleportWithAnimationImpl(target, duration, easingCurve));
+        _activeMoveCoroutine = coroutine;
+        return coroutine;
+    }
+
+    /// <summary>Cancels any active smooth move or teleport animation.</summary>
+    public void CancelSmoothMove()
+    {
+        if (_activeMoveCoroutine != null) { StopCoroutine(_activeMoveCoroutine); _activeMoveCoroutine = null; }
+    }
+
     // IPlayerInputLocking
     public void SetInputEnabled(bool enabled)
     {
@@ -302,5 +327,46 @@ public class CPlayerController : MonoBehaviour, IMovementController, IPlayerInpu
             onMoveInput.UnregisterListener(HandleMoveInput);
         else if (enabled && onMoveInput != null)
             onMoveInput.RegisterListener(HandleMoveInput);
+    }
+
+    private IEnumerator MoveToSmoothImpl(Vector3 target, float duration, bool ignoreY)
+    {
+        Vector3 startPos = transform.position;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            Vector3 result;
+            if (ignoreY)
+            {
+                result = Vector3.LerpUnclamped(startPos, target, t);
+                result.y = startPos.y;
+            }
+            else { result = Vector3.LerpUnclamped(startPos, target, t); }
+            _controller.Move(result - transform.position);
+        }
+        transform.position = target;
+        _activeMoveCoroutine = null;
+    }
+
+    private IEnumerator TeleportWithAnimationImpl(Vector3 target, float duration, System.Func<float, float> easingCurve)
+    {
+        if (easingCurve == null) easingCurve = (t) => Mathf.SmoothStep(0f, 1f, t);
+
+        Vector3 startPos = transform.position;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float eased = easingCurve(t);
+            Vector3 result = Vector3.LerpUnclamped(startPos, target, eased);
+            _controller.Move(result - transform.position);
+        }
+        transform.position = target;
+        _activeMoveCoroutine = null;
     }
 }
