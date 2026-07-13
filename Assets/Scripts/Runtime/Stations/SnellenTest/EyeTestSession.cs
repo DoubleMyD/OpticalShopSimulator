@@ -86,6 +86,7 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void UpdateCurrentValue(float newValue)
         {
+            Debug.Log($"[EyeTestSession] UpdateCurrentValue({newValue:F2}). Was {_currentValue:F2}. OnValueChanged subscribers: {OnValueChanged?.GetInvocationList()?.Length ?? 0}");
             _currentValue = newValue;
             OnValueChanged?.Invoke(_currentValue);
 

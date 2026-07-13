@@ -14,7 +14,7 @@ namespace Blocks.Gameplay.Stations
     {
         [Header("Drag Configuration")]
         [Tooltip("Drag handlers to attach to this object. Add components that implement IDragHandler (e.g., DiopterHandler).")]
-        [SerializeField] private List<IDragHandler> _handlerComponents;
+        [SerializeField] private List<DragHandlerWrapper> _handlerWrappers;
 
         [Header("Events")]
         [SerializeField] private bool isDialEnabled = false;
@@ -32,8 +32,13 @@ namespace Blocks.Gameplay.Stations
 
         private void Awake()
         {
-            if (_handlerComponents != null)
-                _cachedHandlers.AddRange(_handlerComponents);
+            foreach (var wrapper in _handlerWrappers)
+            {
+                if (wrapper.Handler != null)
+                {
+                    _cachedHandlers.Add(wrapper.Handler);
+                }
+            }
 
             if (_diopterHandler != null)
             {
@@ -54,6 +59,7 @@ namespace Blocks.Gameplay.Stations
 
         private void OnDiopterUpdated(float value)
         {
+            Debug.Log($"[PhoropterDial] OnDiopterUpdated({value:F2}). EyeTestSession.Active={EyeTestSession.Active != null}");
             EyeTestSession.Active?.UpdateCurrentValue(value);
         }
 
@@ -95,5 +101,20 @@ namespace Blocks.Gameplay.Stations
 
         public void SetPosition(Vector3 position) => transform.position = position;
         public void SetRotation(Quaternion rotation) => transform.rotation = rotation;
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            foreach (var wrapper in _handlerWrappers)
+            {
+                if (wrapper != null && !wrapper.IsValid)
+                {
+                    Debug.LogError($"[PhoropterDial] Assigned object in wrapper does not implement IDragHandler!", this);
+                }
+            }
+        }
+#endif
+
     }
+
 }

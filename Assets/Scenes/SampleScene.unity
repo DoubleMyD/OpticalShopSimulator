@@ -2596,6 +2596,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 576234231a24ee84ca49f4e858a64dc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhoropterDial
+  _handlerWrappers:
+  - _target: {fileID: 1459959194}
+  - _target: {fileID: 1459959195}
   isDialEnabled: 0
   _diopterHandler: {fileID: 1459959194}
 --- !u!136 &1459959191

@@ -78,6 +78,14 @@ namespace Blocks.Gameplay.Stations
 
             session.StartMiniGame();
 
+            var dial = FindAnyObjectByType<PhoropterDial>();
+            Debug.Log($"[ExamChairStation] PhoropterDial found={dial != null}. Dial parent={phoropterTransform != null}");
+            if (dial != null)
+            {
+                var dh = dial.gameObject.GetComponent<DiopterHandler>();
+                Debug.Log($"[ExamChairStation] DiopterHandler on dial: found={dh != null}, isEnabled={dh?.IsEnabled}");
+            }
+
             OnEyeTestStarted?.Invoke(currentExamData);
         }
 
