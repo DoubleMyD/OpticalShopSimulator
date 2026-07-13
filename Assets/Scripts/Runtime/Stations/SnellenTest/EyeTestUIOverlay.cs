@@ -20,6 +20,7 @@ namespace Blocks.Gameplay.Stations
         private VisualElement _mainPanel;
         private Label _valueLabel;
         private VisualElement _toleranceRing;
+        private Button _confirmButton;
         private Button _stopButton;
         private bool _panelVisible; // tracks whether UI is currently shown on screen
 
@@ -56,10 +57,16 @@ namespace Blocks.Gameplay.Stations
             _toleranceRing = _root.Q<VisualElement>("toleranceRing");
             if (_toleranceRing == null) Debug.LogError("[EyeTestUIOverlay] Could not find 'toleranceRing' element in UXML. Same fix as above.", this);
 
+            _confirmButton = _root.Q<Button>("confirmButton");
+            if (_confirmButton != null)
+            {
+                _confirmButton.clicked += OnConfirmButtonClicked;
+            }
+
             _stopButton = _root.Q<Button>("stopButton");
             if (_stopButton != null)
             {
-                _stopButton.clicked += OnStopButtonClicked;
+                _stopButton.clicked += OnCancelButtonClicked;
             }
 
             _mainPanel.style.display = DisplayStyle.None;
@@ -145,17 +152,33 @@ namespace Blocks.Gameplay.Stations
 
         private void OnTicketReceived(PrescriptionTicket ticket) => HidePanel();
 
-        // Add the click handler
-        private void OnStopButtonClicked()
+        // Confirm button: accept current dial value and complete the test
+        private void OnConfirmButtonClicked()
+        {
+            var active = EyeTestSession.Active;
+            if (active == null) return;
+
+            var dial = FindAnyObjectByType<PhoropterDial>();
+            if (dial == null || dial.gameObject.GetComponent<DiopterHandler>() == null)
+            {
+                Debug.LogWarning("[EyeTestUIOverlay] No DiopterHandler found to read value from.", this);
+                return;
+            }
+
+            var currentDiopter = dial.gameObject.GetComponent<DiopterHandler>().CurrentDiopter;
+            var ticket = active.Complete(currentDiopter);
+            active.End();
+
+            HidePanel();
+        }
+
+        // Cancel button: abandon test without saving any value
+        private void OnCancelButtonClicked()
         {
             if (EyeTestSession.Active != null)
             {
-                // Force complete using the current session value
-                var ticket = EyeTestSession.Active.Complete(EyeTestSession.Active.Data.TargetPrescriptionValue);
-                EyeTestSession.Active.End();
-
-                var fps = FindAnyObjectByType<CPlayerController>();
-                if (fps != null) fps.SetInputEnabled(true);
+                EyeTestSession.Active.Cancel();
+                HidePanel();
             }
         }
 

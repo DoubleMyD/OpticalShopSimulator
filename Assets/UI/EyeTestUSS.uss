@@ -46,14 +46,35 @@
     margin-top: 20px;
     height: 40px;
     width: 100px;
-    
+
     /* Forza l'aspetto visivo */
     background-color: #555555; /* Grigio scuro per vedere il rettangolo */
     border-width: 2px;
     border-color: white;
     border-radius: 5px;
-    
+
     /* Centratura testo */
+    -unity-text-align: middle-center;
+    color: white;
+}
+
+.bottom-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.confirm-button {
+    margin-right: 10px;
+    height: 40px;
+    width: 100px;
+
+    background-color: #4CAF50;
+    border-width: 2px;
+    border-color: white;
+    border-radius: 5px;
+
     -unity-text-align: middle-center;
     color: white;
 }

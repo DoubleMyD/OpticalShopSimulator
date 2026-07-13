@@ -86,7 +86,6 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void UpdateCurrentValue(float newValue)
         {
-            Debug.Log($"[EyeTestSession] UpdateCurrentValue({newValue:F2}). Was {_currentValue:F2}. OnValueChanged subscribers: {OnValueChanged?.GetInvocationList()?.Length ?? 0}");
             _currentValue = newValue;
             OnValueChanged?.Invoke(_currentValue);
 
@@ -134,6 +133,21 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void End()
         {
+            _config.onSwitchToPlayerInputMap.Raise();
+
+            _dialParent.SetPositionAndRotation(_dialOriginalPosition, _dialOriginalRotation);
+
+            if (Active == this) Active = null;
+            Destroy(gameObject);
+        }
+
+        /// <summary>
+        /// Cancels the eye test without saving any value. No ticket generated.
+        /// Cleans up session state and returns player to normal input.
+        /// </summary>
+        public void Cancel()
+        {
+            _isActive = false;
             _config.onSwitchToPlayerInputMap.Raise();
 
             _dialParent.SetPositionAndRotation(_dialOriginalPosition, _dialOriginalRotation);

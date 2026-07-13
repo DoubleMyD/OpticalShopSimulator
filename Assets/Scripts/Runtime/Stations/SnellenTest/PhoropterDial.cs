@@ -59,33 +59,13 @@ namespace Blocks.Gameplay.Stations
 
         private void OnDiopterUpdated(float value)
         {
-            Debug.Log($"[PhoropterDial] OnDiopterUpdated({value:F2}). EyeTestSession.Active={EyeTestSession.Active != null}");
             EyeTestSession.Active?.UpdateCurrentValue(value);
         }
 
         private void HandleDragEnded()
         {
-            CompleteDrag();
-        }
-
-        private void CompleteDrag()
-        {
-            // Why null guard: session could be destroyed externally mid-drag.
-            var active = EyeTestSession.Active;
-            if (active == null) return;
-
-            // Why read from handler: _diopterHandler owns the accumulated state after drag ends,
-            // PhoropterDial no longer tracks a local _currentDiopter field.
-            var ticket = active.Complete(_diopterHandler.CurrentDiopter);
-            active.End();
-
-            //TODO: may be not necessary since we change input map when eyeTestSession Start
-            var fps = FindAnyObjectByType<CPlayerController>();
-            if (fps != null) fps.SetInputEnabled(true);
-
-            OnDialReleased?.Invoke(ticket);
-
-            Debug.Log($"[PhoropterDial] Eye test complete: Myopia={ticket.MyopiaValue:F1}, Perfect={ticket.PerfectFit}");
+            // Why no-op: auto-complete removed; user must explicitly confirm or cancel.
+            // This method exists only to satisfy the event subscription.
         }
 
         public void SetDialEnabled(bool enabled)

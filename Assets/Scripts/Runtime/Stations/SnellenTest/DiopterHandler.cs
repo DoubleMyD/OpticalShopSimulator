@@ -34,27 +34,20 @@ namespace Blocks.Gameplay.Stations
 
         public void OnDragStart(IDraggable target)
         {
-            Debug.Log($"[DiopterHandler] OnDragStart. isEnabled={isEnabled}, EyeTestSession.Active={EyeTestSession.Active != null}");
-
             // Why both checks: isEnabled gates manual toggling (e.g. during transitions);
             // EyeTestSession.Active gates on mini-game session state set by ExamChairStation.
             if (!isEnabled || EyeTestSession.Active == null)
             {
                 _canDrag = false;
-                string reason = !isEnabled ? "isEnabled=false" : "EyeTestSession.Active==null";
-                Debug.LogWarning($"[DiopterHandler] Drag REJECTED: {reason}");
                 return;
             }
 
             _currentDiopter = 0f; // reset to neutral before accumulating deltas
             _canDrag = true;
-            Debug.Log("[DiopterHandler] Drag ACCEPTED.");
         }
 
         public bool OnDrag(IDraggable target, Vector3 delta)
         {
-            Debug.Log($"[DiopterHandler] OnDrag. _canDrag={_canDrag}, delta.x={delta.x:F3}");
-
             if (!_canDrag) return false; // rejected in OnDragStart — cancel remaining handlers
 
             float prev = _currentDiopter;
@@ -63,8 +56,6 @@ namespace Blocks.Gameplay.Stations
             _currentDiopter = Mathf.Clamp(
                 _currentDiopter + deltaContrib,
                 minDiopter, maxDiopter);
-
-            Debug.Log($"[DiopterHandler] {prev:F2} -> {_currentDiopter:F2} (deltaContrib={deltaContrib:F3})");
 
             // Why Approximately check: avoid spurious callbacks when clamp prevents any value change.
             if (!Mathf.Approximately(prev, _currentDiopter))

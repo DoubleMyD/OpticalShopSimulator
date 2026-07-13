@@ -56,30 +56,17 @@ public class DragManager : MonoBehaviour
         Ray ray = _mainCamera.ScreenPointToRay(position);
         if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, dragLayers))
         {
-            var draggable = hit.collider.GetComponent<IDraggable>();
-            Debug.Log($"[DragManager] Hit collider={hit.collider.gameObject.name}, IDraggable={draggable != null}");
-            StartDrag(draggable, position, hit.distance);
-        }
-        else
-        {
-            Debug.Log("[DragManager] Raycast MISS. dragLayers mask=" + dragLayers);
+            StartDrag(hit.collider.GetComponent<IDraggable>(), position, hit.distance);
         }
     }
 
     private void StartDrag(IDraggable target, Vector2 position, float depth)
     {
-        MonoBehaviour monoBehaviour = target as MonoBehaviour;
-        if (target == null || target.Handlers == null || target.Handlers.Count == 0)
-        {
-            Debug.LogWarning($"[DragManager] Cannot start drag. target={monoBehaviour?.gameObject.name ?? "null"}, handlers={target?.Handlers?.Count ?? -1}");
-            return;
-        }
+        if (target == null || target.Handlers == null || target.Handlers.Count == 0) return;
 
         _currentTarget = target;
         _lastPointerPosition = position;
         _dragDepth = depth;
-
-        Debug.Log($"[DragManager] Drag STARTED on {monoBehaviour?.gameObject.name ?? "null"}. Handlers count={_currentTarget.Handlers.Count}, depth={depth:F2}");
 
         foreach (var h in _currentTarget.Handlers)
             h.OnDragStart(_currentTarget);
