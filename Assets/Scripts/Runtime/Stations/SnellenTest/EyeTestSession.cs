@@ -1,3 +1,4 @@
+using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Stations;
 using UnityEngine;
 
@@ -10,6 +11,15 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class EyeTestSession : MonoBehaviour
     {
+        private EyeTestConfig _config;
+        private ExamChairData _data;
+        private CPlayerController _player;
+        private PhoropterDial _dial;
+        private Transform _playerMinigamePosition;
+        private Transform _phoropterTargetPosition;
+
+        private Transform _dialParent;
+
         public static EyeTestSession Active { get; private set; }
 
         // Events for subscriber components (PhoropterDial, SnellenChartBlur, EyeTestUIOverlay)
@@ -20,26 +30,52 @@ namespace Blocks.Gameplay.Stations
         public ExamChairData Data => _data;
 
         private bool _isActive;
-        private ExamChairData _data;
         private float _currentValue;
         private int _lastPlayedCue;  // prevents repeated audio triggers
+
+        private Vector3 _dialOriginalPosition;
+        private Quaternion _dialOriginalRotation;
 
         // Tolerance tiers by reputation level
         private static readonly float[] ToleranceTiers = { 5.0f, 2.0f, 0.5f }; // Rep 1-2, Rep 3-4, 5+
         private static readonly string[] AudioCues = { "Too blurry!", "Getting better...", "Perfect!" };
 
+
+        public void Initialize(ExamChairData data, EyeTestConfig config, Transform playerMinigamePosition, Transform phoropterTargetPosition)
+        {
+            _data = data;
+            _config = config;
+            _playerMinigamePosition = playerMinigamePosition;
+            _phoropterTargetPosition = phoropterTargetPosition;
+
+            // Find persistent scene references
+            _player = FindAnyObjectByType<CPlayerController>();
+            _dial = FindAnyObjectByType<PhoropterDial>();
+            _dialParent = _dial.transform.parent;
+        }
+
         /// <summary>
         /// Starts the minigame. Called via IInteractable.Interact() -> StationComponent.OnInteract() chain.
         /// </summary>
-        public void InitMiniGame(ExamChairData data)
+        public void StartMiniGame()
         {
             if (_isActive) return; // session already active
 
+            _dialOriginalPosition = _dialParent.position;
+            _dialOriginalRotation = _dialParent.rotation;
+
+
+            _player.TeleportWithAnimation(_playerMinigamePosition.position, _playerMinigamePosition.rotation, _config.playerTeleportDuration, _config.playerTeleportEasingCurve.Evaluate);
+
+            _dialParent.SetPositionAndRotation(_phoropterTargetPosition.position, _phoropterTargetPosition.rotation);
+
+
             Active = this;
-            _data = data;
-            _currentValue = 0f;//data.TargetPrescriptionValue; // start near target
+            _currentValue = _data.TargetPrescriptionValue; // start near target
             _lastPlayedCue = -1;
             _isActive = true;
+
+            _config.onSwitchToMinigameInputMap.Raise();
 
             Debug.Log($"[EyeTestSession] Minigame Initialized. Firing OnValueChanged with: {_currentValue}");
             OnValueChanged?.Invoke(_currentValue);
@@ -97,6 +133,10 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void End()
         {
+            _config.onSwitchToPlayerInputMap.Raise();
+
+            _dialParent.SetPositionAndRotation(_dialOriginalPosition, _dialOriginalRotation);
+
             if (Active == this) Active = null;
             Destroy(gameObject);
         }

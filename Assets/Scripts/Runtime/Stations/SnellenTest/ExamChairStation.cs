@@ -10,6 +10,11 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class ExamChairStation : StationComponent
     {
+        [Header("Session Configuration")]
+        [SerializeField] private EyeTestConfig eyeTestConfig;
+        [SerializeField] private Transform playerMinigamePosition;
+        [SerializeField] private Transform phoropterTargetPosition;
+
         [Header("Chair Setup")]
         [SerializeField] private Transform phoropterTransform;
         [SerializeField] private Transform chairTransform;
@@ -69,7 +74,9 @@ namespace Blocks.Gameplay.Stations
             var go = new GameObject("EyeTestSession");
             var session = go.AddComponent<EyeTestSession>();
             Debug.Log("[ExamChairStation] Session object created, calling InitMiniGame.");
-            session.InitMiniGame(currentExamData);
+            session.Initialize(currentExamData, eyeTestConfig, playerMinigamePosition, phoropterTargetPosition);
+
+            session.StartMiniGame();
 
             OnEyeTestStarted?.Invoke(currentExamData);
         }

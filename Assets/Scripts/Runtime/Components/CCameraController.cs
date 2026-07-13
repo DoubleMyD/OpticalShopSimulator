@@ -127,4 +127,9 @@ public class CCameraController : MonoBehaviour
         if (angle > 360f) angle -= 360f;
         return Mathf.Clamp(angle, min, max);
     }
+
+    public void SetYaw(float newYaw)
+    {
+        _yaw = newYaw;
+    }
 }

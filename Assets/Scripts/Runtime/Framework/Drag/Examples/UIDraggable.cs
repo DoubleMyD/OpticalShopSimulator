@@ -31,7 +31,7 @@ public class UIDraggable : IDraggable, IDisposable
         return _basePosition.Value;
     }
 
-    public void ApplyPosition(Vector3 delta)
+    public void ApplyDragPosition(Vector3 delta)
     {
         if (_element == null) return;
 
@@ -40,7 +40,7 @@ public class UIDraggable : IDraggable, IDisposable
         _element.style.top = origin.y + delta.y;
     }
 
-    public void ApplyRotation(Quaternion delta)
+    public void ApplyDragRotation(Quaternion delta)
     {
         if (_element == null) return;
         var angles = delta.eulerAngles;

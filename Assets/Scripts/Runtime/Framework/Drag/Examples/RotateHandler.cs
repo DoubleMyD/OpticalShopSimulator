@@ -10,7 +10,7 @@ public class RotateHandler : MonoBehaviour, IDragHandler
     {
         // DragManager already filters by minDeltaThreshold before calling.
         var rot = Quaternion.Euler(-delta.y * sensitivity, delta.x * sensitivity, 0);
-        target.ApplyRotation(rot);
+        target.ApplyDragRotation(rot);
         return true;
     }
 

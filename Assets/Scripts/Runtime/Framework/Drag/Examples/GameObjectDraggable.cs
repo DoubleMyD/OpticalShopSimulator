@@ -17,6 +17,6 @@ public class GameObjectDraggable : MonoBehaviour, IDraggable
             _cachedHandlers.AddRange(_handlerComponents);
     }
 
-    public void ApplyPosition(Vector3 delta) => transform.position += delta;
-    public void ApplyRotation(Quaternion delta) => transform.rotation *= delta;
+    public void ApplyDragPosition(Vector3 delta) => transform.position += delta;
+    public void ApplyDragRotation(Quaternion delta) => transform.rotation *= delta;
 }

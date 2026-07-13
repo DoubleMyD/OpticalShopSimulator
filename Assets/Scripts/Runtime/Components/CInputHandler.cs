@@ -16,6 +16,8 @@ public class CInputHandler : MonoBehaviour
     [Tooltip("Event to raise when the drag end action is released.")]
     [SerializeField] private GameEvent onDragEnd;
 
+    private Vector2 _currentPointerPosition;
+
     [Header("Core Game Events")]
     [Tooltip("Raised when the player wants to switch to the player input map.")]
     [SerializeField] private GameEvent onSwitchToPlayerInputMap;
@@ -187,8 +189,14 @@ public class CInputHandler : MonoBehaviour
     private void HandleMenuPressed(InputAction.CallbackContext context) => onMenuPressed?.Raise();
 
     //Minigame map events
-    private void HandleMinigamePrimaryActionPressed(InputAction.CallbackContext context) => onDragStart.Raise(context.ReadValue<Vector2>());
-    private void HandleMinigamePointerMove(InputAction.CallbackContext context) => onDragPerformed.Raise(context.ReadValue<Vector2>());
+    private void HandleMinigamePrimaryActionPressed(InputAction.CallbackContext context) => onDragStart?.Raise(_currentPointerPosition);
+
+    private void HandleMinigamePointerMove(InputAction.CallbackContext context)
+    {
+        _currentPointerPosition = context.ReadValue<Vector2>();
+        onDragPerformed?.Raise(_currentPointerPosition);
+
+    }
     private void HandleMinigamePrimaryActionReleased(InputAction.CallbackContext context) => onDragEnd?.Raise();
 
     #endregion

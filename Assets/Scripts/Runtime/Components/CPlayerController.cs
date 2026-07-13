@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, IExternalForce, IVerticalVelocityControl, IBodyDirection, IPlayerInputLocking
 {
+    #region Fields
+
     [Header("Event Listeners")]
     [Tooltip("The same event asset assigned to StarterAssetsInputs for movement.")]
     [SerializeField] private Vector2Event onMoveInput;
@@ -70,6 +72,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     private float _speed;
     private float _verticalVelocity;
     private float _terminalVelocity = 53.0f;
+    private bool _isTeleporting = false;
 
     // timeout deltatime
     private float _jumpTimeoutDelta;
@@ -77,6 +80,11 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     private CharacterController _controller;
     private CCameraController _cameraController;
+
+    #endregion
+
+    #region Unity Lifecycle Methods
+
     private void Awake()
     {
         _cameraController = GetComponent<CCameraController>();
@@ -132,6 +140,8 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         SyncBodyYawWithCamera();
     }
 
+    #endregion
+
     #region SO Event Callbacks
 
     private void HandleMoveInput(Vector2 value) => _moveVector = value;
@@ -146,9 +156,66 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     #endregion
 
+    #region Public Methods
+
+    public void SetInvertYAxis(bool value)
+    {
+        InvertYAxis = value;
+
+        if (_cameraController != null)
+        {
+            _cameraController.SetInvertYAxis(value);
+        }
+    }
+
+    // IMovementController
+    public void SetPosition(Vector3 position) => transform.position = position;
+    public void SetRotation(Quaternion rotation) => transform.rotation = rotation;
+    public void ApplyExternalForce(Vector3 force) { _externalForce += force; }
+    public void SetVerticalVelocity(float velocity) => VerticalVelocity = velocity;
+
+    /// <summary>Smoothly interpolates position to target over time. Cancel with CancelSmoothMove().</summary>
+    public Coroutine MoveToSmooth(Vector3 target, Quaternion lookRotation, float duration, bool ignoreY = false)
+    {
+        if (duration <= 0f) throw new System.ArgumentException("Duration must be positive.", nameof(duration));
+        var coroutine = StartCoroutine(MoveToSmoothImpl(target, lookRotation, duration, ignoreY));
+        _activeMoveCoroutine = coroutine;
+        return coroutine;
+    }
+
+    /// <summary>Animated teleport with configurable easing curve. Cancel with CancelSmoothMove().</summary>
+    public Coroutine TeleportWithAnimation(Vector3 target, Quaternion lookRotation, float duration, System.Func<float, float> easingCurve = null)
+    {
+        if (duration <= 0f) throw new System.ArgumentException("Duration must be positive.", nameof(duration));
+        var coroutine = StartCoroutine(TeleportWithAnimationImpl(target, lookRotation, duration, easingCurve));
+        _activeMoveCoroutine = coroutine;
+        return coroutine;
+    }
+
+    /// <summary>Cancels any active smooth move or teleport animation.</summary>
+    public void CancelSmoothMove()
+    {
+        if (_activeMoveCoroutine != null) { StopCoroutine(_activeMoveCoroutine); _activeMoveCoroutine = null; }
+    }
+
+    // IPlayerInputLocking
+    public void SetInputEnabled(bool enabled)
+    {
+        if (_inputEnabled == enabled) return;
+        _inputEnabled = enabled;
+        if (!enabled && onMoveInput != null)
+            onMoveInput.UnregisterListener(HandleMoveInput);
+        else if (enabled && onMoveInput != null)
+            onMoveInput.RegisterListener(HandleMoveInput);
+    }
+
+    #endregion
+
+    #region Private Methods
+
     private void SyncBodyYawWithCamera()
     {
-        if (_cameraController == null)
+        if (_cameraController == null || _isTeleporting)
         {
             return;
         }
@@ -279,57 +346,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         Gizmos.DrawSphere(new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z), GroundedRadius);
     }
 
-    public void SetInvertYAxis(bool value)
-    {
-        InvertYAxis = value;
-
-        if (_cameraController != null)
-        {
-            _cameraController.SetInvertYAxis(value);
-        }
-    }
-
-    // IMovementController
-    public void SetPosition(Vector3 position) => transform.position = position;
-    public void ApplyExternalForce(Vector3 force) { _externalForce += force; }
-    public void SetVerticalVelocity(float velocity) => VerticalVelocity = velocity;
-
-    /// <summary>Smoothly interpolates position to target over time. Cancel with CancelSmoothMove().</summary>
-    public Coroutine MoveToSmooth(Vector3 target, float duration, bool ignoreY = false)
-    {
-        if (duration <= 0f) throw new System.ArgumentException("Duration must be positive.", nameof(duration));
-        var coroutine = StartCoroutine(MoveToSmoothImpl(target, duration, ignoreY));
-        _activeMoveCoroutine = coroutine;
-        return coroutine;
-    }
-
-    /// <summary>Animated teleport with configurable easing curve. Cancel with CancelSmoothMove().</summary>
-    public Coroutine TeleportWithAnimation(Vector3 target, float duration, System.Func<float, float> easingCurve = null)
-    {
-        if (duration <= 0f) throw new System.ArgumentException("Duration must be positive.", nameof(duration));
-        var coroutine = StartCoroutine(TeleportWithAnimationImpl(target, duration, easingCurve));
-        _activeMoveCoroutine = coroutine;
-        return coroutine;
-    }
-
-    /// <summary>Cancels any active smooth move or teleport animation.</summary>
-    public void CancelSmoothMove()
-    {
-        if (_activeMoveCoroutine != null) { StopCoroutine(_activeMoveCoroutine); _activeMoveCoroutine = null; }
-    }
-
-    // IPlayerInputLocking
-    public void SetInputEnabled(bool enabled)
-    {
-        if (_inputEnabled == enabled) return;
-        _inputEnabled = enabled;
-        if (!enabled && onMoveInput != null)
-            onMoveInput.UnregisterListener(HandleMoveInput);
-        else if (enabled && onMoveInput != null)
-            onMoveInput.RegisterListener(HandleMoveInput);
-    }
-
-    private IEnumerator MoveToSmoothImpl(Vector3 target, float duration, bool ignoreY)
+    private IEnumerator MoveToSmoothImpl(Vector3 target, Quaternion lookRotation, float duration, bool ignoreY)
     {
         Vector3 startPos = transform.position;
         float elapsed = 0f;
@@ -345,14 +362,20 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
                 result.y = startPos.y;
             }
             else { result = Vector3.LerpUnclamped(startPos, target, t); }
+
             _controller.Move(result - transform.position);
+            transform.rotation = Quaternion.Lerp(transform.rotation, lookRotation, t);
         }
-        transform.position = target;
+
+        transform.SetPositionAndRotation(target, lookRotation);
+
         _activeMoveCoroutine = null;
     }
 
-    private IEnumerator TeleportWithAnimationImpl(Vector3 target, float duration, System.Func<float, float> easingCurve)
+    private IEnumerator TeleportWithAnimationImpl(Vector3 target, Quaternion lookRotation, float duration, System.Func<float, float> easingCurve)
     {
+        _isTeleporting = true;
+
         if (easingCurve == null) easingCurve = (t) => Mathf.SmoothStep(0f, 1f, t);
 
         Vector3 startPos = transform.position;
@@ -364,9 +387,20 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
             float t = Mathf.Clamp01(elapsed / duration);
             float eased = easingCurve(t);
             Vector3 result = Vector3.LerpUnclamped(startPos, target, eased);
+
             _controller.Move(result - transform.position);
+            transform.rotation = Quaternion.Lerp(transform.rotation, lookRotation, t);
         }
-        transform.position = target;
+        transform.SetPositionAndRotation(target, lookRotation);
+
+        if (_cameraController != null)
+        {
+            _cameraController.SetYaw(lookRotation.eulerAngles.y);
+        }
+
         _activeMoveCoroutine = null;
+        _isTeleporting = false;
     }
+
+    #endregion
 }

@@ -10,6 +10,6 @@ using UnityEngine;
 public interface IDraggable
 {
     IReadOnlyList<IDragHandler> Handlers { get; }
-    void ApplyPosition(Vector3 delta);
-    void ApplyRotation(Quaternion delta);
+    void ApplyDragPosition(Vector3 delta);
+    void ApplyDragRotation(Quaternion delta);
 }

@@ -18,7 +18,10 @@
       "mcp__UnityMCP__find_in_file",
       "mcp__UnityMCP__read_console",
       "Bash(git stash *)",
-      "Bash(ls -la Assets/Scripts/Runtime/Stations/*.cs.bak Assets/Scripts/Runtime/Stations/*.cs.orig)"
+      "Bash(ls -la Assets/Scripts/Runtime/Stations/*.cs.bak Assets/Scripts/Runtime/Stations/*.cs.orig)",
+      "Bash(cmd *)",
+      "PowerShell(Move-Item *)",
+      "Bash(git diff *)"
     ]
   }
 }
