@@ -97,10 +97,10 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         private void UpdateFromSession(float currentValue)
         {
-            Debug.Log($"[EyeTestUIOverlay] UpdateFromSession received value: {currentValue}. Current visibility: {_panelVisible}");
+            //Debug.Log($"[EyeTestUIOverlay] UpdateFromSession received value: {currentValue}. Current visibility: {_panelVisible}");
             if (!_panelVisible)
             {
-                Debug.Log("[EyeTestUIOverlay] Showing panel now.");
+                //Debug.Log("[EyeTestUIOverlay] Showing panel now.");
                 // Session just started — show panel
                 _mainPanel.style.display = DisplayStyle.Flex;
                 _panelVisible = true;

@@ -2709,7 +2709,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1fb3c06761f9c94ebee6a27748a6e9d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RotateHandler
-  sensitivity: 1
+  sensitivity: 0.01
+  rotationSpace: 1
+  rotateX: 0
+  rotateY: 1
+  rotateZ: 0
 --- !u!1 &1482646325
 GameObject:
   m_ObjectHideFlags: 0

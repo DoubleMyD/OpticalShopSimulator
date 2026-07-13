@@ -60,7 +60,7 @@ namespace Blocks.Gameplay.Stations
             if (_material != null)
                 _material.SetFloat(shaderPropertyName, _currentBlurAmount);
 
-            Debug.Log($"[SnellenChartBlur] Value={currentValue:F1}, Target={session.Data.TargetPrescriptionValue:F1}, Blur={_currentBlurAmount:F2}");
+            //Debug.Log($"[SnellenChartBlur] Value={currentValue:F1}, Target={session.Data.TargetPrescriptionValue:F1}, Blur={_currentBlurAmount:F2}");
         }
 
         // Helper for tolerance — mirrors EyeTestSession logic
