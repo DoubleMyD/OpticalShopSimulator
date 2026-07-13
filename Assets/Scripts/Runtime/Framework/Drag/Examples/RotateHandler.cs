@@ -4,13 +4,16 @@ public class RotateHandler : MonoBehaviour, IDragHandler
 {
     public float sensitivity = 1.0f;
 
-    public void OnDrag(IDraggable target, Vector3 delta)
+    public void OnDragStart(IDraggable target) { }
+
+    public bool OnDrag(IDraggable target, Vector3 delta)
     {
-        // Here we use the logic: drag x maps to rotation around local Y
-        Quaternion rotation = Quaternion.Euler(0, -delta.x * sensitivity, 0);
-        target.ApplyRotation(rotation);
+        if (delta.sqrMagnitude < float.Epsilon) return true;
+
+        var rot = Quaternion.Euler(-delta.y * sensitivity, delta.x * sensitivity, 0);
+        target.ApplyRotation(rot);
+        return true;
     }
 
-    public void OnDragStart(IDraggable target) { }
     public void OnDragEnd(IDraggable target) { }
 }
