@@ -2693,9 +2693,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9ad42c9e8a79cc499eabfa719c3d743, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.DiopterHandler
-  sensitivity: 0.5
-  minDiopter: -10
-  maxDiopter: 10
+  sensitivity: 0.05
+  minDiopter: -15
+  maxDiopter: 15
   isEnabled: 1
 --- !u!114 &1459959195
 MonoBehaviour:
@@ -2709,11 +2709,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1fb3c06761f9c94ebee6a27748a6e9d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RotateHandler
-  sensitivity: 0.01
+  sensitivity: 0.05
   rotationSpace: 1
   rotateX: 0
   rotateY: 1
   rotateZ: 0
+  useRangeMapping: 1
+  inputDragRange: {x: -15, y: 15}
+  outputRotationMin: {x: 0, y: -90, z: 0}
+  outputRotationMax: {x: 0, y: 90, z: 0}
 --- !u!1 &1482646325
 GameObject:
   m_ObjectHideFlags: 0
