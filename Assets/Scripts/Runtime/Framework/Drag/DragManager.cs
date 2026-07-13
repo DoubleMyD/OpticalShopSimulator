@@ -22,6 +22,7 @@ public class DragManager : MonoBehaviour
     private IDraggable _currentTarget;
     private Camera _mainCamera;
     private Vector2 _lastPointerPosition;
+    private float _dragDepth;
     private float _lastDeltaThresholdSqr;
 
     private void Awake()
@@ -44,12 +45,6 @@ public class DragManager : MonoBehaviour
         onDragEnd.UnregisterListener(OnDragEnd);
     }
 
-    private void OnDestroy()
-    {
-        if (_currentTarget != null)
-            _currentTarget = null;
-    }
-
     private void HandleDragStart(Vector2 position)
     {
         if (_mainCamera == null)
@@ -61,16 +56,17 @@ public class DragManager : MonoBehaviour
         Ray ray = _mainCamera.ScreenPointToRay(position);
         if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, dragLayers))
         {
-            OnDragStart(hit.collider.GetComponent<IDraggable>(), position, hit.distance);
+            StartDrag(hit.collider.GetComponent<IDraggable>(), position, hit.distance);
         }
     }
 
-    private void OnDragStart(IDraggable target, Vector2 position, float raycastDistance)
+    private void StartDrag(IDraggable target, Vector2 position, float depth)
     {
         if (target == null || target.Handlers == null || target.Handlers.Count == 0) return;
 
         _currentTarget = target;
         _lastPointerPosition = position;
+        _dragDepth = depth;
 
         foreach (var h in _currentTarget.Handlers)
             h.OnDragStart(_currentTarget);
@@ -80,7 +76,7 @@ public class DragManager : MonoBehaviour
     {
         if (_currentTarget == null || _currentTarget.Handlers == null) return;
 
-        Vector3 delta = CalculateDelta(_lastPointerPosition, currentPosition, raycastDistance: 0f);
+        Vector3 delta = CalculateDelta(_lastPointerPosition, currentPosition, _dragDepth);
         if (delta.sqrMagnitude < _lastDeltaThresholdSqr) return;
 
         var handlers = _currentTarget.Handlers;
@@ -103,13 +99,13 @@ public class DragManager : MonoBehaviour
         _currentTarget = null;
     }
 
-    private Vector3 CalculateDelta(Vector2 start, Vector2 current, float raycastDistance)
+    private Vector3 CalculateDelta(Vector2 start, Vector2 current, float depth)
     {
         if (_mainCamera == null) return Vector3.zero;
 
         var screenDelta = new Vector2(current.x - start.x, current.y - start.y);
         var baseDelta = InteractionUtils.ProjectToCameraSpace(screenDelta, _mainCamera);
-        // Scale by distance so dragging feels consistent at any depth (perspective-correct).
-        return baseDelta * raycastDistance;
+        // Scale by depth for perspective-correct dragging (pixels at far distance = larger world displacement).
+        return baseDelta * depth;
     }
 }

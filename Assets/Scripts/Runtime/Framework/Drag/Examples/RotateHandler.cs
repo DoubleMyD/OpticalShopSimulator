@@ -8,8 +8,7 @@ public class RotateHandler : MonoBehaviour, IDragHandler
 
     public bool OnDrag(IDraggable target, Vector3 delta)
     {
-        if (delta.sqrMagnitude < float.Epsilon) return true;
-
+        // DragManager already filters by minDeltaThreshold before calling.
         var rot = Quaternion.Euler(-delta.y * sensitivity, delta.x * sensitivity, 0);
         target.ApplyRotation(rot);
         return true;

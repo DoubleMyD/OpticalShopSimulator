@@ -9,16 +9,35 @@ public class UIDraggable : IDraggable, IDisposable
     private readonly List<IDragHandler> _handlers = new();
     public IReadOnlyList<IDragHandler> Handlers => _handlers;
 
-    private readonly Vector2 _basePosition = Vector2.zero;
+    /// <summary>Base position captured after first layout pass. Used as the origin for all drag offsets.</summary>
+    private Vector2? _basePosition;
 
-    public UIDraggable(VisualElement element) => (_element, _basePosition) = (element, new Vector2(element.layout.x, element.layout.y));
+    public UIDraggable(VisualElement element) => _element = element;
+
+    /// <summary>
+    /// Adds a handler to this draggable. Call before starting to drag.
+    /// </summary>
+    public void AddHandler(IDragHandler handler) => _handlers.Add(handler);
+
+    /// <summary>
+    /// Removes a previously added handler.
+    /// </summary>
+    public void RemoveHandler(IDragHandler handler) => _handlers.Remove(handler);
+
+    private Vector2 EnsureBasePosition()
+    {
+        if (_basePosition == null)
+            _basePosition = new Vector2(_element.layout.x, _element.layout.y);
+        return _basePosition.Value;
+    }
 
     public void ApplyPosition(Vector3 delta)
     {
         if (_element == null) return;
-        var offset = new Vector2(_basePosition.x + delta.x, _basePosition.y + delta.y);
-        _element.style.left = offset.x;
-        _element.style.top = offset.y;
+
+        var origin = EnsureBasePosition();
+        _element.style.left = origin.x + delta.x;
+        _element.style.top = origin.y + delta.y;
     }
 
     public void ApplyRotation(Quaternion delta)
