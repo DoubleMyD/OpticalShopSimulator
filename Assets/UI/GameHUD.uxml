@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="UnityEngine.UIElements.xsd">
+    <Style src="project://database/Assets/UI/GameHUD.uss?fileID=7433441132597879392&amp;guid=&amp;type=3"/>
+
+    <!-- Top-Left: Reputation -->
+    <ui:VisualElement name="repZone" class="hud-zone-left">
+        <ui:Label name="repLevelLabel" text="Rep Level 1" class="rep-level"/>
+        <ui:VisualElement name="repBarTrack" class="rep-bar-track">
+            <ui:VisualElement name="repBarFill" class="rep-bar-fill" style="-unity-scaled-width: 0%"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Top-Right: Money -->
+    <ui:VisualElement name="moneyZone" class="hud-zone-right">
+        <ui:Label name="moneyLabel" text="$0.00" class="money-label"/>
+    </ui:VisualElement>
+
+    <!-- Center-Bottom: Cursor Pointer + Prompt -->
+    <ui:VisualElement name="cursorZone" class="hud-zone-bottom-center">
+        <ui:Label name="cursorPointer" text="▼" class="cursor-pointer"/>
+        <ui:Label name="cursorPrompt" text="" class="cursor-prompt" style="display: none;"/>
+    </ui:VisualElement>
+</ui:UXML>
