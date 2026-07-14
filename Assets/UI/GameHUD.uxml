@@ -1,22 +1,17 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="UnityEngine.UIElements.xsd">
-    <Style src="project://database/Assets/UI/GameHUD.uss?fileID=7433441132597879392&amp;guid=&amp;type=3"/>
-
-    <!-- Top-Left: Reputation -->
-    <ui:VisualElement name="repZone" class="hud-zone-left">
-        <ui:Label name="repLevelLabel" text="Rep Level 1" class="rep-level"/>
-        <ui:VisualElement name="repBarTrack" class="rep-bar-track">
-            <ui:VisualElement name="repBarFill" class="rep-bar-fill" style="-unity-scaled-width: 0%"/>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <ui:VisualElement class="panel-center-dock" style="flex-grow: 1;">
+        <ui:VisualElement name="repZone" class="zone-left">
+            <ui:Label name="repLevelLabel" text="Rep Level 1" class="label-heading label--large"/>
+            <ui:VisualElement name="repBarTrack" class="progress-bar progress-bar-track">
+                <ui:VisualElement name="repBarFill" class="progress-bar-fill" style="-unity-scaled-width: 0%;"/>
+            </ui:VisualElement>
         </ui:VisualElement>
-    </ui:VisualElement>
-
-    <!-- Top-Right: Money -->
-    <ui:VisualElement name="moneyZone" class="hud-zone-right">
-        <ui:Label name="moneyLabel" text="$0.00" class="money-label"/>
-    </ui:VisualElement>
-
-    <!-- Center-Bottom: Cursor Pointer + Prompt -->
-    <ui:VisualElement name="cursorZone" class="hud-zone-bottom-center">
-        <ui:Label name="cursorPointer" text="▼" class="cursor-pointer"/>
-        <ui:Label name="cursorPrompt" text="" class="cursor-prompt" style="display: none;"/>
+        <ui:VisualElement name="moneyZone" class="zone-right">
+            <ui:Label name="moneyLabel" text="$0.00" class="label-label label--success label--large"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="cursorZone" class="zone-bottom-center">
+            <ui:Label name="cursorPointer" text="&#9660;" class="label-body"/>
+            <ui:Label name="cursorPrompt" text="" class="label-caption" style="display: none;"/>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

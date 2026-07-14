@@ -1,0 +1,27 @@
+/* Game HUD Layout -- zone positioning rules only */
+@namespace u url("urn:unity:ui");
+
+.zone-left {
+    position: absolute;
+    left: var(--size-panel-padding);
+    top: var(--size-panel-padding);
+    width: 200px;
+    flex-direction: column;
+}
+
+.zone-right {
+    position: absolute;
+    right: var(--size-panel-padding);
+    top: var(--size-panel-padding);
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.zone-bottom-center {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: column;
+    align-items: center;
+}

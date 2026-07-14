@@ -130,16 +130,16 @@ namespace Blocks.Gameplay.Stations
 
         private void UpdateRingColor(float distance, float tolerance)
         {
-            _toleranceRing?.RemoveFromClassList("green-ring");
-            _toleranceRing?.RemoveFromClassList("yellow-ring");
-            _toleranceRing?.RemoveFromClassList("red-ring");
+            _toleranceRing?.RemoveFromClassList("ring-status--success");
+            _toleranceRing?.RemoveFromClassList("ring-status--warning");
+            _toleranceRing?.RemoveFromClassList("ring-status--danger");
 
             if (distance <= 0.1f)
-                _toleranceRing?.AddToClassList("green-ring");
+                _toleranceRing?.AddToClassList("ring-status--success");
             else if (distance <= tolerance)
-                _toleranceRing?.AddToClassList("yellow-ring");
+                _toleranceRing?.AddToClassList("ring-status--warning");
             else
-                _toleranceRing?.AddToClassList("red-ring");
+                _toleranceRing?.AddToClassList("ring-status--danger");
         }
 
         private float GetToleranceForCurrentLevel()

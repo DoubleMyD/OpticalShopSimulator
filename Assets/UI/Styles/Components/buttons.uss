@@ -1,0 +1,39 @@
+/* BEM Button Components -- shared by both EyeTest and HUD */
+@namespace u url("urn:unity:ui");
+
+.btn {
+    height: var(--size-btn-height);
+    width: var(--size-btn-width);
+    background-color: var(--color-bg-button-base);
+    border-width: var(--border-width);
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+
+    -unity-font-size: var(--font-size-md);
+    -unity-font-weight: var(--font-weight-bold);
+    -unity-text-align: middle-center;
+    color: var(--color-text-primary);
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+.btn:active {
+    scale: 0.95;
+}
+
+/* -- Modifier: primary action (green) -- */
+.btn--primary {
+    background-color: var(--color-bg-button-primary);
+}
+
+/* -- Modifier: secondary/neutral action (gray) -- */
+.btn--secondary {
+    background-color: var(--color-bg-button-base);
+}
+
+/* -- Modifier: destructive/action (red) -- */
+.btn--danger {
+    background-color: var(--color-danger);
+}

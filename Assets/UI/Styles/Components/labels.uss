@@ -1,0 +1,41 @@
+/* BEM Label / Typography Components -- text hierarchies */
+@namespace u url("urn:unity:ui");
+
+.label-heading {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    -unity-font-weight: var(--font-weight-bold);
+}
+
+.label-body {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    -unity-font-weight: var(--font-weight-normal);
+}
+
+.label-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    -unity-font-weight: var(--font-weight-normal);
+}
+
+.label-caption {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-sm);
+}
+
+/* -- Tint / size modifiers -- */
+.label--success {
+    color: var(--color-success);
+}
+
+.label--large {
+    font-size: var(--font-size-lg);
+    -unity-font-weight: var(--font-weight-bold);
+}
+
+.label--title {
+    font-size: var(--font-size-xl);
+    -unity-font-weight: var(--font-weight-bold);
+}
