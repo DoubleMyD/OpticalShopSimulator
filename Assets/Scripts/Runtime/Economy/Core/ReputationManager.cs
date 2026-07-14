@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Blocks.Gameplay.Core;
 
 public class ReputationManager
 {

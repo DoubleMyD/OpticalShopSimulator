@@ -9,6 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98af7a8fff56be941a1c06f4ec4674ce, type: 3}
-  m_Name: OnShowContextualTip
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.StringEvent
+  m_Script: {fileID: 11500000, guid: 20c13179e88764296b07f9e2c67599df, type: 3}
+  m_Name: OnCursorFocusExit
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.GameEvent
