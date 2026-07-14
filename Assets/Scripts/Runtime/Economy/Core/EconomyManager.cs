@@ -13,6 +13,9 @@ public class EconomyManager : MonoBehaviour
     private PricingManager _pricing;
     private ReputationManager _reputation;
 
+    public event System.Action<float> OnWalletChanged;
+    public event System.Action<RepData> OnRepChanged;
+
     public float WalletBalance => _wallet.Balance;
     public int ReputationLevel => _reputation.CurrentLevel;
 
@@ -41,6 +44,10 @@ public class EconomyManager : MonoBehaviour
 
         _reputation = new ReputationManager();
         _reputation.Initialize(_reputationTable);
+
+        // Wire up economy event delegation.
+        _wallet.OnWalletChanged += balance => OnWalletChanged?.Invoke(balance);
+        _reputation.OnRepChanged += repData => OnRepChanged?.Invoke(repData);
 
         // Cross-wire: money earned triggers XP progression
         _wallet.OnTransactionRecorded += OnWalletTransaction;
@@ -92,6 +99,8 @@ public class EconomyManager : MonoBehaviour
     public void AddReputationXP(float xp) => _reputation.AddXP(xp);
 
     public float GetProgressToNextRepLevel() => _reputation.GetProgressToNextLevel();
+
+    public RepData GetCurrentRepData() => new RepData(_reputation.CurrentLevel, _reputation.CurrentXP, _reputation.GetXPForNextLevel());
 
     // === Persistence ===
 

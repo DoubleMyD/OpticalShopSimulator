@@ -3,22 +3,17 @@ using UnityEngine;
 namespace Blocks.Gameplay.Core
 {
     /// <summary>
-    /// MVP Presenter: subscribes to economy events and cursor interaction events, drives the View.
-    /// Attach to a persistent manager GameObject (e.g. GameManager). Wire event assets in Inspector.
+    /// MVP Presenter: subscribes to EconomyManager events and cursor interaction events, drives the View.
+    /// Attach to a persistent manager GameObject (e.g. GameManager). No ScriptableObject wiring needed for economy.
+    /// Wire only cursor StringEvent/GameEvent in Inspector from InteractionAddon.
     /// </summary>
     public class GameHUDPresenter : MonoBehaviour
     {
-        [Header("Event Assets")]
-        [Tooltip("Raised by the economy system when reputation changes.")]
-        [SerializeField] private RepDataEvent onRepChanged;
-
-        [Tooltip("Raised by the economy system when wallet changes.")]
-        [SerializeField] private MoneyDataEvent onMoneyChanged;
-
-        [Tooltip("Raised by InteractionAddon.OnFocusEnter with prompt text.")]
+        [Header("Cursor Events (from InteractionAddon)")]
+        [Tooltip("Raised when an interactable gains focus. Passes the prompt text.")]
         [SerializeField] private StringEvent onCursorFocusEnter;
 
-        [Tooltip("Raised by InteractionAddon.OnFocusExit when focus is lost or moves away.")]
+        [Tooltip("Raised when focus is lost or moves away.")]
         [SerializeField] private GameEvent onCursorFocusExit;
 
         [Header("Presenter State")]
@@ -32,24 +27,38 @@ namespace Blocks.Gameplay.Core
 
         public void Awake()
         {
-            // Auto-find GameHUDView on same or child GameObject.
             if (hudView == null)
                 hudView = GetComponent<GameHUDView>();
 
             if (hudView == null)
-                Debug.LogError("[GameHUDPresenter] No GameHUDView found. Attach to same GameObject or wire in Inspector.", gameObject);
+                Debug.LogError("[GameHUDPresenter] No GameHUDView found.", gameObject);
 
-            // Register event listeners.
-            onRepChanged?.RegisterListener(OnRepChanged);
-            onMoneyChanged?.RegisterListener(OnMoneyChanged);
+            // Subscribe to economy events via EconomyManager singleton.
+            var economy = EconomyManager.Instance;
+            if (economy != null)
+            {
+                economy.OnWalletChanged += OnMoneyChanged;
+                economy.OnRepChanged += OnRepChanged;
+
+                // Populate initial values from current economy state.
+                OnMoneyChanged(economy.WalletBalance);
+                OnRepChanged(economy.GetCurrentRepData());
+            }
+
+            // Subscribe to cursor events.
             onCursorFocusEnter?.RegisterListener(OnCursorFocusEnter);
             onCursorFocusExit?.RegisterListener(OnCursorFocusExit);
         }
 
         public void OnDestroy()
         {
-            onRepChanged?.UnregisterListener(OnRepChanged);
-            onMoneyChanged?.UnregisterListener(OnMoneyChanged);
+            var economy = EconomyManager.Instance;
+            if (economy != null)
+            {
+                economy.OnWalletChanged -= OnMoneyChanged;
+                economy.OnRepChanged -= OnRepChanged;
+            }
+
             onCursorFocusEnter?.UnregisterListener(OnCursorFocusEnter);
             onCursorFocusExit?.UnregisterListener(OnCursorFocusExit);
         }
@@ -58,17 +67,13 @@ namespace Blocks.Gameplay.Core
 
         #region Event Handlers
 
-        private void OnRepChanged(RepData data)
-        {
-            hudView.SetRepData(data);
-        }
+        private void OnRepChanged(RepData data) => hudView.SetRepData(data);
 
-        private void OnMoneyChanged(MoneyData data)
+        private void OnMoneyChanged(float moneyAmount)
         {
-            // Avoid redundant UI updates for no-op changes.
-            if (Mathf.Approximately(m_CurrentMoney, data.amount)) return;
-            m_CurrentMoney = data.amount;
-            hudView.SetMoney(data);
+            if (Mathf.Approximately(m_CurrentMoney, moneyAmount)) return;
+            m_CurrentMoney = moneyAmount;
+            hudView.SetMoney(new MoneyData(moneyAmount));
         }
 
         private void OnCursorFocusEnter(string promptText)

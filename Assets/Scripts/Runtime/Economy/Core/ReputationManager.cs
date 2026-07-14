@@ -8,6 +8,9 @@ public class ReputationManager
     public float CurrentXP { get; private set; }
     public event Action<int> OnLevelUp;
 
+    /// <summary>Emitted on every XP change and level load. Payload: currentLevel, currentXP, xpToNextLevel.</summary>
+    public event Action<RepData> OnRepChanged;
+
     private SReputationTable _table;
     private HashSet<UnlockType> _unlockedFeatures = new HashSet<UnlockType>();
 
@@ -38,6 +41,14 @@ public class ReputationManager
                 break; // levels are ordered by XP requirement — no more can be reached
             }
         }
+
+        OnRepChanged?.Invoke(GetRepData());
+    }
+
+    private RepData GetRepData()
+    {
+        float needed = GetXPForNextLevel();
+        return new RepData(CurrentLevel, CurrentXP, needed);
     }
 
     public void LoadXP(float xp)
@@ -63,6 +74,8 @@ public class ReputationManager
                     _unlockedFeatures.Add(unlock);
             }
         }
+
+        OnRepChanged?.Invoke(GetRepData());
     }
 
     public bool IsUnlocked(UnlockType type) => _unlockedFeatures.Contains(type);

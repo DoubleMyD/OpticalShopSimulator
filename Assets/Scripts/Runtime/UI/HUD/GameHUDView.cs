@@ -52,7 +52,7 @@ namespace Blocks.Gameplay.Core
             if (m_repLevelLabel != null)
                 m_repLevelLabel.text = $"Rep Level {data.level}";
             if (m_repBarFill != null)
-                m_repBarFill.style.unityScaledWidth = data.progress * 100f;
+                m_repBarFill.style.width = new Length(data.progress * 100f, LengthUnit.Percent);
         }
 
         public void SetMoney(MoneyData data)
