@@ -1,7 +1,14 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <ui:VisualElement name="eyeTestPanel" class="panel-center-dock overlay-root">
-        <ui:Label name="lensValue" text="-5.0 D" class="tolerance-label"/>
-        <ui:VisualElement name="toleranceRing" class="ring-status ring-status--success"/>
+    <Style src="project://database/Assets/UI/Styles/_base.uss?fileID=7433441132597879392&amp;guid=61f3da5d99914014c81de0ecf3766a88&amp;type=3#_base"/>
+    <Style src="project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&amp;guid=b947df03e500d614ab038380925135ed&amp;type=3#_variables"/>
+    <Style src="project://database/Assets/UI/Styles/Components/buttons.uss?fileID=7433441132597879392&amp;guid=8eb05029542c8b14ba375f6e938249e1&amp;type=3#buttons"/>
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss?fileID=7433441132597879392&amp;guid=bad5721e548db73469c26b4993254934&amp;type=3#indicators"/>
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/eye_test.uss?fileID=7433441132597879392&amp;guid=416d8411129eb7345ac28364e7a77b80&amp;type=3#eye_test"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
+    <ui:VisualElement name="eyeTestPanel" enabled="true" class="panel-center-dock" style="flex-grow: 0; height: auto; position: relative; top: auto; left: auto; right: auto; bottom: auto;">
+        <ui:Label name="lensValue" text="-5.0 D" class="tolerance-label" style="flex-grow: 1;"/>
+        <ui:VisualElement name="toleranceRing" class="ring-status ring-status--success" style="flex-grow: 1; height: 40px;"/>
         <ui:VisualElement name="bottomRow" class="layout-button-row">
             <ui:Button name="confirmButton" text="Confirm" class="btn btn--primary"/>
             <ui:Button name="stopButton" text="Stop" class="btn btn--secondary"/>

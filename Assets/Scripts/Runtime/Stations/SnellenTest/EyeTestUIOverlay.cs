@@ -48,7 +48,7 @@ namespace Blocks.Gameplay.Stations
 
             List<VisualElement> children = _root.Query().ToList();
             string childNames = string.Join(", ", children.ConvertAll(e => $"[{e.name}]"));
-            Debug.Log($"[EyeTestUIOverlay] UXML root has children: {childNames}", this);
+            //Debug.Log($"[EyeTestUIOverlay] UXML root has children: {childNames}", this);
 
             // Find elements from UXML — Q() searches by name attribute
             _valueLabel = _root.Q<Label>("lensValue");

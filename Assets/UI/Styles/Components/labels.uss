@@ -4,19 +4,19 @@
 .label-heading {
     font-size: var(--font-size-md);
     color: var(--color-text-primary);
-    -unity-font-weight: var(--font-weight-bold);
+-unity-font-style: var(--font-style-bold);
 }
 
 .label-body {
     font-size: var(--font-size-md);
     color: var(--color-text-primary);
-    -unity-font-weight: var(--font-weight-normal);
+-unity-font-style: var(--font-style-normal);
 }
 
 .label-label {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    -unity-font-weight: var(--font-weight-normal);
+-unity-font-style: var(--font-style-normal);
 }
 
 .label-caption {
@@ -32,10 +32,10 @@
 
 .label--large {
     font-size: var(--font-size-lg);
-    -unity-font-weight: var(--font-weight-bold);
+-unity-font-style: var(--font-style-bold);
 }
 
 .label--title {
     font-size: var(--font-size-xl);
-    -unity-font-weight: var(--font-weight-bold);
+-unity-font-style: var(--font-style-bold);
 }

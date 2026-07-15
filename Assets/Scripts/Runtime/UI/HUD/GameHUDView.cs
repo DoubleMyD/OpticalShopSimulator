@@ -11,6 +11,7 @@ namespace Blocks.Gameplay.Core
     {
         #region Elements
 
+        [SerializeField] private UIDocument m_uidocument;
         private Label m_repLevelLabel;
         private VisualElement m_repBarFill;
         private Label m_moneyLabel;
@@ -24,14 +25,13 @@ namespace Blocks.Gameplay.Core
         public void Awake()
         {
             // Find the root visual element from the UIDocument on this or any sibling GameObject.
-            var document = GetComponentInChildren<UIDocument>();
-            if (document == null)
+            if (m_uidocument == null)
             {
                 Debug.LogError("[GameHUDView] No UIDocument found on this GameObject or children.", gameObject);
                 return;
             }
 
-            var root = document.rootVisualElement;
+            var root = m_uidocument.rootVisualElement;
 
             m_repLevelLabel = root.Q<Label>("repLevelLabel");
             m_repBarFill = root.Q<VisualElement>("repBarFill");

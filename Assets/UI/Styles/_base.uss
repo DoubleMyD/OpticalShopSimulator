@@ -1,16 +1,14 @@
-/* Global resets for UI Toolkit elements */
-@namespace u url("urn:unity:ui");
-
 * {
-    -unity-font: var(--font-body);
 }
 
 Label {
-    -unity-font: var(--font-body);
-    -unity-font-size: var(--font-size-md);
+    font-size: var(--font-size-md);
     color: var(--color-text-primary);
 }
 
 VisualElement {
     background-color: transparent;
+}
+
+.unity-text-element {
 }

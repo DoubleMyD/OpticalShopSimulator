@@ -1,7 +1,8 @@
-@import url("project://Assets/UI/Styles/_base.uss");
-@import url("project://Assets/UI/Styles/_variables.uss");
-@import url("project://Assets/UI/Styles/Components/buttons.uss");
-@import url("project://Assets/UI/Styles/Components/indicators.uss");
-@import url("project://Assets/UI/Styles/Components/labels.uss");
-@import url("project://Assets/UI/Styles/Layouts/game_hud.uss");
-@import url("project://Assets/UI/Styles/Layouts/eye_test.uss");
+
+@import url("/Assets/UI/Styles/_base.uss");
+@import url("/Assets/UI/Styles/_variables.uss");
+@import url("/Assets/UI/Styles/Components/buttons.uss");
+@import url("/Assets/UI/Styles/Components/indicators.uss");
+@import url("/Assets/UI/Styles/Components/labels.uss");
+@import url("/Assets/UI/Styles/Layouts/eye_test.uss");
+@import url("/Assets/UI/Styles/Layouts/game_hud.uss");

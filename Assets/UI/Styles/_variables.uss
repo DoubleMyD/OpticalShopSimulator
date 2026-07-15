@@ -1,32 +1,17 @@
-/* Design tokens for UI Toolkit theme */
-@namespace u url("urn:unity:ui");
-
-/* -- Colors (semantic) -- */
 :root {
-    /* Success / confirmation green (was rgb(105, 240, 174)) */
     --color-success: rgb(105, 240, 174);
-
-    /* Warning yellow */
     --color-warning: rgb(255, 228, 77);
-
-    /* Danger / error red (was rgb(255, 107, 107)) */
     --color-danger: rgb(255, 107, 107);
-
-    /* Neutral palette */
     --color-bg-dark: rgb(30, 30, 30);
     --color-bg-overlay: rgba(255, 255, 255, 0.15);
-    --color-bg-button-base: #555555;
-    --color-bg-button-primary: #4CAF50;
-
+    --color-bg-button-base: rgb(85, 85, 85);
+    --color-bg-button-primary: rgb(76, 175, 80);
     --color-text-primary: white;
     --color-text-secondary: rgba(255, 255, 255, 0.7);
-
-    /* Border */
     --color-border: white;
     --border-width: 2px;
 }
 
-/* -- Spacing tokens -- */
 :root {
     --spacing-xs: 2px;
     --spacing-sm: 4px;
@@ -35,33 +20,30 @@
     --spacing-xl: 40px;
 }
 
-/* -- Typography tokens -- */
 :root {
-    --font-body: resource("unity-default");
     --font-size-xs: 12px;
     --font-size-sm: 16px;
     --font-size-md: 18px;
     --font-size-lg: 22px;
     --font-size-xl: 24px;
-
-    --font-weight-normal: normal;
-    --font-weight-bold: bold;
-
+    --font-style-normal: normal;
+    --font-style-bold: bold;
     --line-height-tight: 1.2;
 }
 
-/* -- Border radius tokens -- */
 :root {
     --radius-sm: 5px;
     --radius-md: 4px;
     --radius-full: 50%;
 }
 
-/* -- Sizing tokens -- */
 :root {
     --size-ring: 40px;
     --size-bar-height: 8px;
     --size-btn-height: 40px;
     --size-btn-width: 100px;
     --size-panel-padding: 20px;
+}
+
+.tolerance-label {
 }
