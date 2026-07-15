@@ -12,10 +12,11 @@ namespace Blocks.Gameplay.Stations
     [RequireComponent(typeof(UIDocument))]
     public class EyeTestUIOverlay : MonoBehaviour
     {
+        [SerializeField]  private UIDocument m_uidocument;
+
         [Header("Debug")]
         [SerializeField] private bool debugForceShowUI = false; // Check this in the Inspector
 
-        private UIDocument _document;
         private VisualElement _root;
         private VisualElement _mainPanel;
         private Label _valueLabel;
@@ -26,15 +27,17 @@ namespace Blocks.Gameplay.Stations
 
         private void Awake()
         {
-            _document = GetComponent<UIDocument>();
-            if (_document == null || _document.rootVisualElement == null)
+            m_uidocument = GetComponent<UIDocument>();
+            if (m_uidocument == null || m_uidocument.rootVisualElement == null)
             {
                 Debug.LogError("[EyeTestUIOverlay] UIDocument or rootVisualElement is null. Check that 'UI Source File' is linked in the UIDocument inspector.", this);
                 enabled = false;
                 return;
             }
 
-            _root = _document.rootVisualElement;
+            m_uidocument.sortingOrder = 20;
+
+            _root = m_uidocument.rootVisualElement;
 
             _mainPanel = _root.Q<VisualElement>("eyeTestPanel");
             Debug.Log($"[DEBUG] Panel found: {_mainPanel != null}");
