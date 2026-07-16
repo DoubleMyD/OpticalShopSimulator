@@ -490,9 +490,13 @@ GameObject:
   m_Component:
   - component: {fileID: 3872419077201051493}
   - component: {fileID: 4629063449772241781}
-  - component: {fileID: 6902562004998928281}
+  - component: {fileID: 1668385272823663614}
+  - component: {fileID: 51372040529602241}
+  - component: {fileID: 7994415996855812837}
+  - component: {fileID: 1971573744261727003}
+  - component: {fileID: 239596425518108808}
   m_Layer: 0
-  m_Name: casual_Female_K
+  m_Name: Ccasual_Female_K
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -538,7 +542,29 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &6902562004998928281
+--- !u!195 &1668385272823663614
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.8
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
+--- !u!114 &51372040529602241
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -547,11 +573,78 @@ MonoBehaviour:
   m_GameObject: {fileID: 5415223199554756443}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 54f141628068b9b4493f69f797f003b2, type: 3}
+  m_Script: {fileID: 11500000, guid: 322b14751c6890d4fb571c791b9de53e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
-  AutoPlayAnimations: 1
-  PaletteOverride: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerNavigator
+--- !u!114 &7994415996855812837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc5b324b683048440b020faa425fc1f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerPatience
+  maxPatience: 100
+  baseDecayRate: 5
+  OnPatienceDepleted:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1971573744261727003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4526bcb6762fdda4d9b342aca3738d45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerStateMachine
+  InteractionEvent: {fileID: 11400000, guid: bb9399467a21cba41b8686340db0fc54, type: 2}
+--- !u!114 &239596425518108808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25e7057fb0afb6e479fcdff3fb346ed3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerVisuals
+  paletteMaterials:
+  - {fileID: 2100000, guid: c2de9ee12d731e14e93392e0a8046454, type: 2}
+  - {fileID: 2100000, guid: 328c5091a8ee294469abd999a91ef5cc, type: 2}
+  - {fileID: 2100000, guid: 1d95677abf7c15c4db76fd18761f08c2, type: 2}
+  - {fileID: 2100000, guid: 359837a54b0753e46b013482470eb04b, type: 2}
+  - {fileID: 2100000, guid: a53b5cf10715ebd49b6eb951b3b62c7a, type: 2}
+  - {fileID: 2100000, guid: fad8ac2b16585714b9d210f49e9cd5c9, type: 2}
+  - {fileID: 2100000, guid: 214522dcab1b87643901ca3e37cb7f5a, type: 2}
+  - {fileID: 2100000, guid: 8a4c0608505ce7f48a34133b4e28f67f, type: 2}
+  - {fileID: 2100000, guid: 9b60aefc9654bf242a2d750f05757cab, type: 2}
+  - {fileID: 2100000, guid: f06d56350a4f9b541b307e1a36ea9144, type: 2}
+  - {fileID: 2100000, guid: 4039c59d1f427ea46898e48023494d5c, type: 2}
+  - {fileID: 2100000, guid: a7f5d31735ea3364eb13ebcddfa6fa13, type: 2}
+  - {fileID: 2100000, guid: 82c4123564d8c434394d3990eff760c3, type: 2}
+  - {fileID: 2100000, guid: 02cbbe825fdd71a4a9158ac61c12851a, type: 2}
+  - {fileID: 2100000, guid: 8e31d621a5287f34eadf2de69c322457, type: 2}
+  - {fileID: 2100000, guid: 5f1f813d6374c8942a690118d2c0c070, type: 2}
+  - {fileID: 2100000, guid: 08a4b6d08b95d134587198c1b6620853, type: 2}
+  - {fileID: 2100000, guid: f308cbced2742374193e414b55e6a073, type: 2}
+  - {fileID: 2100000, guid: d326e4d2c16efea41870b40bfcd95ca0, type: 2}
+  - {fileID: 2100000, guid: ed00d8d27abc09440b121cddf9012484, type: 2}
+  - {fileID: 2100000, guid: 82f0aa2bc0c03634193a2331e5b66c6f, type: 2}
+  - {fileID: 2100000, guid: 3cda4225e521fd9419bf97dc1205c59d, type: 2}
+  - {fileID: 2100000, guid: 332f4309b323cbc48a1f24a96458342a, type: 2}
+  - {fileID: 2100000, guid: 8238944ae648836429d082891f2f3cb8, type: 2}
+  idleShuffleInterval: 15
+  idleShuffleVariance: 5
 --- !u!1 &5806402840972407319
 GameObject:
   m_ObjectHideFlags: 0
