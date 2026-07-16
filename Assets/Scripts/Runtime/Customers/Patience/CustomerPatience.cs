@@ -1,0 +1,73 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Blocks.Gameplay.Customers
+{
+    /// <summary>
+    /// Manages the patience value of a customer entirely independently of the FSM.
+    /// Fires an event when patience runs out.
+    /// </summary>
+    public class CustomerPatience : MonoBehaviour
+    {
+        [Header("Patience Settings")]
+        [SerializeField] private float maxPatience = 100f;
+        [SerializeField] private float baseDecayRate = 5f; // Amount lost per second
+        
+        [Header("Events")]
+        public UnityEvent OnPatienceDepleted;
+
+        public float CurrentPatience { get; private set; }
+        public bool IsDepleted => CurrentPatience <= 0f;
+
+        private bool isPaused = false;
+        private float currentMultiplier = 1f;
+
+        private void Awake()
+        {
+            ResetPatience();
+        }
+
+        private void Update()
+        {
+            if (isPaused || IsDepleted) return;
+
+            CurrentPatience -= (baseDecayRate * currentMultiplier) * Time.deltaTime;
+
+            if (CurrentPatience <= 0f)
+            {
+                CurrentPatience = 0f;
+                OnPatienceDepleted?.Invoke();
+            }
+        }
+
+        public void PauseDecay()
+        {
+            isPaused = true;
+        }
+
+        public void ResumeDecay()
+        {
+            isPaused = false;
+        }
+
+        public void SetDecayMultiplier(float multiplier)
+        {
+            currentMultiplier = multiplier;
+        }
+
+        public void ResetPatience(float? targetValue = null)
+        {
+            CurrentPatience = targetValue ?? maxPatience;
+            isPaused = false;
+        }
+        
+        /// <summary>
+        /// Adds or subtracts patience (clamped between 0 and max).
+        /// Useful for adding a bonus after a perfect minigame.
+        /// </summary>
+        public void ModifyPatience(float amount)
+        {
+            CurrentPatience = Mathf.Clamp(CurrentPatience + amount, 0f, maxPatience);
+        }
+    }
+}

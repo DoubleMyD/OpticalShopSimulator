@@ -1,0 +1,109 @@
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using Blocks.Gameplay.Stations;
+
+namespace Blocks.Gameplay.Customers
+{
+    public class CustomerManager : MonoBehaviour
+    {
+        public static CustomerManager Instance { get; private set; }
+
+        [Header("Spawning Settings")]
+        [SerializeField] private GameObject customerPrefab;
+        [SerializeField] private Transform spawnPoint;
+        [SerializeField] private float baseSpawnInterval = 10f;
+        
+        [SerializeField] private int currentReputationLevel = 1; // Mocked until Economy integration
+
+        private Coroutine spawnCoroutine;
+        private Queue<GameObject> pool = new Queue<GameObject>();
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+        }
+
+        private void Start()
+        {
+            // Subscribe to phase changes
+            PhaseManager.OnPhaseChanged += HandlePhaseChanged;
+            
+            // If we start the scene directly in Open phase (for testing)
+            if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Open)
+            {
+                HandlePhaseChanged(Phase.Open);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            PhaseManager.OnPhaseChanged -= HandlePhaseChanged;
+        }
+
+        private void HandlePhaseChanged(Phase newPhase)
+        {
+            if (newPhase == Phase.Open)
+            {
+                if (spawnCoroutine == null)
+                {
+                    spawnCoroutine = StartCoroutine(SpawnRoutine());
+                }
+            }
+            else
+            {
+                if (spawnCoroutine != null)
+                {
+                    StopCoroutine(spawnCoroutine);
+                    spawnCoroutine = null;
+                }
+            }
+        }
+
+        private IEnumerator SpawnRoutine()
+        {
+            while (true)
+            {
+                // Wait for the interval first
+                float interval = baseSpawnInterval / Mathf.Max(1, currentReputationLevel * 0.5f);
+                // Bouncer sabotage logic can multiply interval here
+                yield return new WaitForSeconds(interval);
+
+                SpawnCustomer();
+            }
+        }
+
+        private void SpawnCustomer()
+        {
+            GameObject customerObj = null;
+
+            if (pool.Count > 0)
+            {
+                customerObj = pool.Dequeue();
+                customerObj.transform.position = spawnPoint.position;
+                customerObj.SetActive(true);
+            }
+            else
+            {
+                if (customerPrefab != null && spawnPoint != null)
+                {
+                    customerObj = Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Called by Exit states to reuse the NPC.
+        /// </summary>
+        public void ReturnToPool(GameObject customerObj)
+        {
+            customerObj.SetActive(false);
+            pool.Enqueue(customerObj);
+        }
+    }
+}

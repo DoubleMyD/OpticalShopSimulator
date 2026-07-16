@@ -25,6 +25,7 @@
 }
 
 .tolerance-label {
+    
     font-size: var(--font-size-xl);
     color: var(--color-text-primary);
     height: 40px;

@@ -1,0 +1,88 @@
+using UnityEngine;
+using System.Collections.Generic;
+using System;
+
+namespace Blocks.Gameplay.Customers
+{
+    [RequireComponent(typeof(CustomerNavigator))]
+    [RequireComponent(typeof(CustomerPatience))]
+    public class CustomerStateMachine : MonoBehaviour
+    {
+        public CustomerNavigator Navigator { get; private set; }
+        public CustomerPatience Patience { get; private set; }
+        public Animator Animator { get; private set; }
+
+        [Header("Global Events")]
+        public Blocks.Gameplay.Customers.Events.CustomerInteractionEvent InteractionEvent;
+
+        private CustomerState currentState;
+        private Dictionary<Type, CustomerState> states = new Dictionary<Type, CustomerState>();
+
+        private void Awake()
+        {
+            Navigator = GetComponent<CustomerNavigator>();
+            Patience = GetComponent<CustomerPatience>();
+            Animator = GetComponentInChildren<Animator>();
+
+            // Register all states
+            RegisterState(new SpawnState());
+            RegisterState(new EvaluateSpaceState());
+            RegisterState(new WaitState());
+            RegisterState(new QueueState());
+            RegisterState(new InteractState());
+            RegisterState(new ExitSatisfiedState());
+            RegisterState(new ExitAngryState());
+            
+            // Listen to patience depletion
+            Patience.OnPatienceDepleted.AddListener(HandlePatienceDepleted);
+        }
+
+        private void Start()
+        {
+            TransitionTo<SpawnState>();
+        }
+
+        private void RegisterState(CustomerState state)
+        {
+            state.Initialize(this);
+            states.Add(state.GetType(), state);
+        }
+
+        private void Update()
+        {
+            currentState?.Update();
+        }
+
+        public void TransitionTo<T>() where T : CustomerState
+        {
+            var type = typeof(T);
+            if (states.TryGetValue(type, out var newState))
+            {
+                currentState?.Exit();
+                currentState = newState;
+                currentState.Enter();
+            }
+            else
+            {
+                Debug.LogError($"[CustomerStateMachine] State {type} is not registered.");
+            }
+        }
+
+        private void HandlePatienceDepleted()
+        {
+            // Instantly override current state, unless we are already exiting angry
+            if (currentState.GetType() != typeof(ExitAngryState))
+            {
+                TransitionTo<ExitAngryState>();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Patience != null)
+            {
+                Patience.OnPatienceDepleted.RemoveListener(HandlePatienceDepleted);
+            }
+        }
+    }
+}
