@@ -35,17 +35,10 @@ namespace Blocks.Gameplay.Stations
                 return;
             }
 
-            m_uidocument.sortingOrder = 20;
-
             _root = m_uidocument.rootVisualElement;
 
             _mainPanel = _root.Q<VisualElement>("eyeTestPanel");
             Debug.Log($"[DEBUG] Panel found: {_mainPanel != null}");
-            _mainPanel.style.position = Position.Absolute;
-            _mainPanel.style.left = 0;
-            _mainPanel.style.top = 0;
-            _mainPanel.style.right = 0;
-            _mainPanel.style.bottom = 0;
 
             // Debug: show all child names in UXML for troubleshooting
 

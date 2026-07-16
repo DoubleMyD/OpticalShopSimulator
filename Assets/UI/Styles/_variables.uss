@@ -21,6 +21,7 @@
 }
 
 :root {
+    -unity-font-definition: url("/Assets/Resources/Fonts & Materials/Kenney_Future_SDF.asset");    
     --font-size-xs: 12px;
     --font-size-sm: 16px;
     --font-size-md: 18px;
