@@ -7,7 +7,7 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (animator != null) animator.SetBool("IsWalking", false);
+            if (visuals != null) visuals.SetWalking(false);
             // Initialize basic data like request type, then transition
             stateMachine.TransitionTo<EvaluateSpaceState>();
         }
@@ -18,8 +18,8 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             // The customer queries the environment for empty chairs or queues.
-            // Placeholder: instantly go to queue.
-            stateMachine.TransitionTo<QueueState>();
+            // Placeholder: instantly go to wait.
+            stateMachine.TransitionTo<WaitState>();
         }
     }
 
@@ -27,12 +27,17 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (animator != null) animator.SetBool("IsWalking", false);
+            if (visuals != null)
+            {
+                visuals.SetWalking(false);
+                visuals.StartIdleShuffle(); // replaces CityPeople auto-play
+            }
             patience.SetDecayMultiplier(0.5f); // sits down, slower decay
         }
 
         public override void Exit()
         {
+            if (visuals != null) visuals.StopIdleShuffle();
             patience.SetDecayMultiplier(1.0f);
         }
     }
@@ -43,9 +48,9 @@ namespace Blocks.Gameplay.Customers
 
         public override void Enter()
         {
-            if (animator != null) animator.SetBool("IsWalking", true);
+            if (visuals != null) visuals.SetWalking(true);
             // Move to queue position (Placeholder)
-            targetPos = customerObj.transform.position + new Vector3(2f, 0, 2f); 
+            targetPos = customerObj.transform.position + new Vector3(2f, 0, 2f);
             navigator.MoveTo(targetPos);
         }
 
@@ -53,7 +58,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator.HasReachedDestination())
             {
-                if (animator != null) animator.SetBool("IsWalking", false);
+                if (visuals != null) visuals.SetWalking(false);
                 stateMachine.TransitionTo<InteractState>();
             }
         }
@@ -63,7 +68,7 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (animator != null) animator.SetBool("IsWalking", false);
+            if (visuals != null) visuals.SetWalking(false);
             patience.PauseDecay();
 
             if (stateMachine.InteractionEvent != null)
@@ -91,13 +96,9 @@ namespace Blocks.Gameplay.Customers
             if (payload.CustomerObj == customerObj)
             {
                 if (payload.WasSuccessful)
-                {
                     stateMachine.TransitionTo<ExitSatisfiedState>();
-                }
                 else
-                {
                     stateMachine.TransitionTo<ExitAngryState>();
-                }
             }
         }
     }
@@ -106,10 +107,13 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (animator != null) animator.SetBool("IsWalking", true);
-            if (animator != null) animator.SetTrigger("HappyReaction");
-            // Add reputation, process payment here
-            
+            if (visuals != null)
+            {
+                visuals.SetWalking(true);
+                visuals.PlayHappyReaction();
+            }
+            // TODO: Add reputation, process payment here
+
             navigator.MoveTo(new Vector3(0, 0, -10f)); // Mock door position
         }
 
@@ -129,10 +133,13 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (animator != null) animator.SetBool("IsWalking", true);
-            if (animator != null) animator.SetTrigger("AngryReaction");
-            // Subtract reputation here
-            
+            if (visuals != null)
+            {
+                visuals.SetWalking(true);
+                visuals.PlayAngryReaction();
+            }
+            // TODO: Subtract reputation here
+
             navigator.MoveTo(new Vector3(0, 0, -10f)); // Mock door position
         }
 

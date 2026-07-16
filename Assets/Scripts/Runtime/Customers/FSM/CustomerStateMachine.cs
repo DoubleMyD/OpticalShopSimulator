@@ -11,6 +11,7 @@ namespace Blocks.Gameplay.Customers
         public CustomerNavigator Navigator { get; private set; }
         public CustomerPatience Patience { get; private set; }
         public Animator Animator { get; private set; }
+        public CustomerVisuals Visuals { get; private set; }
 
         [Header("Global Events")]
         public Blocks.Gameplay.Customers.Events.CustomerInteractionEvent InteractionEvent;
@@ -23,6 +24,7 @@ namespace Blocks.Gameplay.Customers
             Navigator = GetComponent<CustomerNavigator>();
             Patience = GetComponent<CustomerPatience>();
             Animator = GetComponentInChildren<Animator>();
+            Visuals = GetComponent<CustomerVisuals>();
 
             // Register all states
             RegisterState(new SpawnState());

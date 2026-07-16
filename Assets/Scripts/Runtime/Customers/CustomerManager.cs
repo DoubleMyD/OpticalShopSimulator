@@ -87,12 +87,15 @@ namespace Blocks.Gameplay.Customers
                 customerObj = pool.Dequeue();
                 customerObj.transform.position = spawnPoint.position;
                 customerObj.SetActive(true);
+                // Re-randomize palette on reuse so returning customers look different
+                customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
             }
             else
             {
                 if (customerPrefab != null && spawnPoint != null)
                 {
                     customerObj = Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation);
+                    customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
                 }
             }
         }
