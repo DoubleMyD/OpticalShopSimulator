@@ -12,7 +12,7 @@ namespace Blocks.Gameplay.Customers
         [Header("Patience Settings")]
         [SerializeField] private float maxPatience = 100f;
         [SerializeField] private float baseDecayRate = 5f; // Amount lost per second
-        
+
         [Header("Events")]
         public UnityEvent OnPatienceDepleted;
 
@@ -55,12 +55,15 @@ namespace Blocks.Gameplay.Customers
             currentMultiplier = multiplier;
         }
 
+        /// <summary>
+        /// Resets the patience value to the maximum (default) or a specified value and restarts the decay.
+        /// </summary>
         public void ResetPatience(float? targetValue = null)
         {
             CurrentPatience = targetValue ?? maxPatience;
             isPaused = false;
         }
-        
+
         /// <summary>
         /// Adds or subtracts patience (clamped between 0 and max).
         /// Useful for adding a bonus after a perfect minigame.

@@ -18,6 +18,8 @@ namespace Blocks.Gameplay.Stations
         [Header("Chair Setup")]
         [SerializeField] private Transform phoropterTransform;
         [SerializeField] private Transform chairTransform;
+        [SerializeField] private Transform approachPoint;
+        [SerializeField] private Transform sitPoint;
 
         [Header("Phases")]
         [SerializeField] private bool morningOnly = false; // phase gating direction controlled by OnCanInteract
@@ -76,9 +78,26 @@ namespace Blocks.Gameplay.Stations
             Debug.Log("[ExamChairStation] Session object created, calling InitMiniGame.");
             session.Initialize(currentExamData, eyeTestConfig, playerMinigamePosition, phoropterTargetPosition);
 
+            EyeTestSession.OnTicketGenerated += HandleTicketGenerated;
+            EyeTestSession.OnSessionCancelled += HandleSessionCancelled;
+
             session.StartMiniGame();
 
             OnEyeTestStarted?.Invoke(currentExamData);
+        }
+
+        private void HandleTicketGenerated(PrescriptionTicket ticket)
+        {
+            EyeTestSession.OnTicketGenerated -= HandleTicketGenerated;
+            EyeTestSession.OnSessionCancelled -= HandleSessionCancelled;
+            CompleteInteraction(true);
+        }
+
+        private void HandleSessionCancelled()
+        {
+            EyeTestSession.OnTicketGenerated -= HandleTicketGenerated;
+            EyeTestSession.OnSessionCancelled -= HandleSessionCancelled;
+            CompleteInteraction(false);
         }
 
         /// <summary>
@@ -100,6 +119,19 @@ namespace Blocks.Gameplay.Stations
             isCustomerSeated = seated;
         }
 
+        #region Customer API Implementation
+
+        public override Transform GetApproachPoint() => approachPoint != null ? approachPoint : transform;
+        public override Transform GetWaitPoint() => sitPoint != null ? sitPoint : transform;
+        public override string GetWaitAnimationTrigger() => "Sit";
+        
+        public override void NotifyCustomerArrived(GameObject customer)
+        {
+            SetCustomerSeated(true);
+        }
+
+        #endregion
+
         /// <summary>
         /// Resets station state (called at start of each Open Phase).
         /// </summary>
@@ -107,6 +139,7 @@ namespace Blocks.Gameplay.Stations
         {
             isCustomerSeated = false;
             currentExamData = null;
+            ReleaseStation();
         }
     }
 }

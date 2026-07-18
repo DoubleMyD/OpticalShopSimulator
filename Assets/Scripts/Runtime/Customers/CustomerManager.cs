@@ -14,6 +14,10 @@ namespace Blocks.Gameplay.Customers
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private float baseSpawnInterval = 10f;
         
+        [Header("Routing Settings")]
+        [SerializeField] private StationComponent[] availableStations;
+        [SerializeField] private Transform queuePoint;
+
         [SerializeField] private int currentReputationLevel = 1; // Mocked until Economy integration
 
         private Coroutine spawnCoroutine;
@@ -80,6 +84,25 @@ namespace Blocks.Gameplay.Customers
 
         private void SpawnCustomer()
         {
+            StationComponent freeStation = null;
+            if (availableStations != null)
+            {
+                foreach (var station in availableStations)
+                {
+                    if (station != null && station.TryReserve())
+                    {
+                        freeStation = station;
+                        break;
+                    }
+                }
+            }
+
+            if (freeStation == null)
+            {
+                Debug.Log("[CustomerManager] No free stations available. Skipping spawn.");
+                return;
+            }
+
             GameObject customerObj = null;
 
             if (pool.Count > 0)
@@ -96,6 +119,15 @@ namespace Blocks.Gameplay.Customers
                 {
                     customerObj = Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation);
                     customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
+                }
+            }
+
+            if (customerObj != null)
+            {
+                var fsm = customerObj.GetComponent<CustomerStateMachine>();
+                if (fsm != null)
+                {
+                    fsm.InitializeForStation(freeStation, queuePoint);
                 }
             }
         }

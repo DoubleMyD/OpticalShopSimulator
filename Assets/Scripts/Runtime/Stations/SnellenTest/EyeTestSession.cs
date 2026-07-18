@@ -26,6 +26,7 @@ namespace Blocks.Gameplay.Stations
         public static event System.Action<float> OnValueChanged;  // current dial value
         public static event System.Action<string> OnAudioCue;     // cue type string
         public static event System.Action<PrescriptionTicket> OnTicketGenerated;
+        public static event System.Action OnSessionCancelled;
 
         public ExamChairData Data => _data;
 
@@ -149,6 +150,8 @@ namespace Blocks.Gameplay.Stations
         {
             _isActive = false;
             _config.onSwitchToPlayerInputMap.Raise();
+            
+            OnSessionCancelled?.Invoke();
 
             _dialParent.SetPositionAndRotation(_dialOriginalPosition, _dialOriginalRotation);
 

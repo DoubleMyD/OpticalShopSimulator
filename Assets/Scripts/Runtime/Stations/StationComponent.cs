@@ -48,6 +48,35 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         protected abstract void OnInteract(GameObject interactor);
 
+        #region Customer API
+
+        public bool IsReserved { get; protected set; }
+
+        public virtual bool TryReserve()
+        {
+            if (IsReserved) return false;
+            IsReserved = true;
+            return true;
+        }
+
+        public virtual void ReleaseStation()
+        {
+            IsReserved = false;
+        }
+
+        public virtual Transform GetApproachPoint() => transform;
+        public virtual Transform GetWaitPoint() => transform;
+        public virtual string GetWaitAnimationTrigger() => "Idle";
+        public virtual void NotifyCustomerArrived(GameObject customer) {}
+
+        public event System.Action<bool> OnInteractionFinished;
+        protected void CompleteInteraction(bool success)
+        {
+            OnInteractionFinished?.Invoke(success);
+        }
+
+        #endregion
+
         #region IInteractable Implementation
 
         public InteractionTriggerMode TriggerMode => triggerMode;

@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using Blocks.Gameplay.Stations;
 
 namespace Blocks.Gameplay.Customers
 {
@@ -13,8 +14,17 @@ namespace Blocks.Gameplay.Customers
         public Animator Animator { get; private set; }
         public CustomerVisuals Visuals { get; private set; }
 
+        public StationComponent AssignedStation { get; private set; }
+        public Transform QueuePoint { get; private set; }
+
         [Header("Global Events")]
         public Blocks.Gameplay.Customers.Events.CustomerInteractionEvent InteractionEvent;
+
+        public void InitializeForStation(StationComponent station, Transform queuePoint)
+        {
+            AssignedStation = station;
+            QueuePoint = queuePoint;
+        }
 
         private CustomerState currentState;
         private Dictionary<Type, CustomerState> states = new Dictionary<Type, CustomerState>();
@@ -28,8 +38,8 @@ namespace Blocks.Gameplay.Customers
 
             // Register all states
             RegisterState(new SpawnState());
-            RegisterState(new EvaluateSpaceState());
-            RegisterState(new WaitState());
+            RegisterState(new NavigateToStationState());
+            RegisterState(new WaitAtStationState());
             RegisterState(new QueueState());
             RegisterState(new InteractState());
             RegisterState(new ExitSatisfiedState());
