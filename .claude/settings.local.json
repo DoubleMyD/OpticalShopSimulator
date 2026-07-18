@@ -26,7 +26,9 @@
       "mcp__UnityMCP__manage_components",
       "mcp__UnityMCP__unity_docs",
       "mcp__UnityMCP__manage_scene",
-      "mcp__UnityMCP__manage_gameobject"
+      "mcp__UnityMCP__manage_gameobject",
+      "Bash(dir *)",
+      "mcp__UnityMCP__manage_animation"
     ]
   }
 }

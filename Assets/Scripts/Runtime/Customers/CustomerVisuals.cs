@@ -1,48 +1,37 @@
 using UnityEngine;
+using Blocks.Gameplay.Customers.Animations;
 
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
     /// Replaces the CityPeople.cs asset script.
-    /// Handles two concerns from that script natively:
+    /// Handles two concerns:
     ///   1. Palette/clothing material randomization at spawn.
-    ///   2. Idle animation randomization while the customer is waiting.
-    ///
-    /// The FSM states call this component instead of interacting with
-    /// the Animator or CityPeople script directly.
+    ///   2. Animation playback — idle shuffle and reaction triggers.
+    /// All animator parameters and clip names live in CustomerAnimations.
     /// </summary>
     [RequireComponent(typeof(Animator))]
     public class CustomerVisuals : MonoBehaviour
     {
         [Header("Palette Randomization")]
-        [Tooltip("Assign all the 'people_pal_...' materials from the CityPeople asset here.")]
         [SerializeField] private Material[] paletteMaterials;
 
         [Header("Idle Animation Shuffle")]
-        [Tooltip("How often (in seconds) the idle animation changes while waiting.")]
         [SerializeField] private float idleShuffleInterval = 15f;
         [SerializeField] private float idleShuffleVariance = 5f;
 
         private Animator animator;
-        private AnimationClip[] availableClips;
+        private CustomerAnimations.ClipLookup clips;
         private System.Collections.IEnumerator idleShuffleCoroutine;
 
-        private void Awake()
+        public void Initialize(RuntimeAnimatorController controller)
         {
             animator = GetComponent<Animator>();
-
-            if (animator.runtimeAnimatorController != null)
-            {
-                availableClips = animator.runtimeAnimatorController.animationClips;
-            }
+            CustomerAnimations.LoadClips(controller, out clips);
         }
 
         // ─── Palette ───────────────────────────────────────────────────────────────
 
-        /// <summary>
-        /// Picks a random palette material from the assigned list and applies it
-        /// to all child renderers. Called by CustomerManager on spawn.
-        /// </summary>
         public void RandomizePalette()
         {
             if (paletteMaterials == null || paletteMaterials.Length == 0)
@@ -56,30 +45,21 @@ namespace Blocks.Gameplay.Customers
 
             foreach (var r in renderers)
             {
-                // Only replace materials that follow the palette naming convention
                 if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("people_pal"))
-                {
                     r.material = chosen;
-                }
             }
         }
 
-        // ─── Idle Animation Shuffle ─────────────────────────────────────────────────
+        // ─── Idle Animation Shuffle ───────────────────────────────────────────────
 
-        /// <summary>
-        /// Starts randomly cycling idle animations. Called by WaitState.Enter().
-        /// </summary>
         public void StartIdleShuffle()
         {
-            StopIdleShuffle(); // ensure no duplicate coroutines
-            PlayRandomClip();
+            StopIdleShuffle();
+            PlayRandomIdle();
             idleShuffleCoroutine = IdleShuffleRoutine();
             StartCoroutine(idleShuffleCoroutine);
         }
 
-        /// <summary>
-        /// Stops idle animation shuffling. Called by WaitState.Exit().
-        /// </summary>
         public void StopIdleShuffle()
         {
             if (idleShuffleCoroutine != null)
@@ -95,32 +75,52 @@ namespace Blocks.Gameplay.Customers
             {
                 float wait = idleShuffleInterval + Random.Range(0f, idleShuffleVariance);
                 yield return new WaitForSeconds(wait);
-                PlayRandomClip();
+                PlayRandomIdle();
             }
         }
 
-        private void PlayRandomClip()
+        private void PlayRandomIdle()
         {
-            if (availableClips == null || availableClips.Length == 0) return;
-            var clip = availableClips[Random.Range(0, availableClips.Length)];
-            animator.CrossFadeInFixedTime(clip.name, 0.5f, -1, Random.value * clip.length);
+            string[] idleClips = new[]
+            {
+                CustomerAnimations.ClipNames.IdleV1,
+                CustomerAnimations.ClipNames.IdleV2,
+                CustomerAnimations.ClipNames.IdleV3,
+            };
+
+            string name = idleClips[Random.Range(0, idleClips.Length)];
+            if (clips.TryGet(name, out AnimationClip clip))
+                animator.CrossFadeInFixedTime(clip.name, 0f, -1, Random.value * clip.length);
         }
 
-        // ─── FSM Animator Helpers ─────────────────────────────────────────────────
+        // ─── FSM Animator Helpers ──────────────────────────────────────────────────
 
-        public void SetWalking(bool isWalking) 
+        public void SetWalking(bool isWalking)
         {
-            animator.SetBool("IsWalking", isWalking);
+            animator.SetBool(CustomerAnimations.ParamIsWalking, isWalking);
         }
 
-        public void PlayHappyReaction() 
+        public void PlayHappyReaction()
         {
-            animator.SetTrigger("HappyReaction");
+            animator.SetTrigger(CustomerAnimations.ParamHappyReaction);
         }
 
-        public void PlayAngryReaction() 
+        public void PlayAngryReaction()
         {
-            animator.SetTrigger("AngryReaction");
+            animator.SetTrigger(CustomerAnimations.ParamAngryReaction);
+        }
+
+        /// <summary>
+        /// Play a specific animation clip by its known name.
+        /// Returns false if the clip isn't found in the controller.
+        /// </summary>
+        public bool TryPlayClip(string clipName, float normalizedTime = 0f)
+        {
+            if (!clips.TryGet(clipName, out AnimationClip clip))
+                return false;
+
+            animator.CrossFadeInFixedTime(clip.name, 0f, -1, normalizedTime);
+            return true;
         }
     }
 }
