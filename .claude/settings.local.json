@@ -28,7 +28,12 @@
       "mcp__UnityMCP__manage_scene",
       "mcp__UnityMCP__manage_gameobject",
       "Bash(dir *)",
-      "mcp__UnityMCP__manage_animation"
+      "mcp__UnityMCP__manage_animation",
+      "mcp__ai-game-developer__animator-get-data"
     ]
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "ai-game-developer"
+  ]
 }
