@@ -37,11 +37,11 @@ namespace Blocks.Gameplay.Customers
         {
             // Subscribe to phase changes
             PhaseManager.OnPhaseChanged += HandlePhaseChanged;
-            
-            // If we start the scene directly in Open phase (for testing)
+
+            // If we start in an active phase (Open or any timed phase), kick off spawning immediately.
             if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Open)
             {
-                HandlePhaseChanged(Phase.Open);
+                StartSpawnCoroutine();
             }
         }
 
@@ -52,20 +52,30 @@ namespace Blocks.Gameplay.Customers
 
         private void HandlePhaseChanged(Phase newPhase)
         {
-            if (newPhase == Phase.Open)
+            if (newPhase == Phase.Open && spawnCoroutine == null)
             {
-                if (spawnCoroutine == null)
-                {
-                    spawnCoroutine = StartCoroutine(SpawnRoutine());
-                }
+                StartSpawnCoroutine();
             }
-            else
+            else if (newPhase != Phase.Open)
             {
-                if (spawnCoroutine != null)
-                {
-                    StopCoroutine(spawnCoroutine);
-                    spawnCoroutine = null;
-                }
+                StopSpawnCoroutine();
+            }
+        }
+
+        private void StartSpawnCoroutine()
+        {
+            if (spawnCoroutine == null)
+            {
+                spawnCoroutine = StartCoroutine(SpawnRoutine());
+            }
+        }
+
+        private void StopSpawnCoroutine()
+        {
+            if (spawnCoroutine != null)
+            {
+                StopCoroutine(spawnCoroutine);
+                spawnCoroutine = null;
             }
         }
 
@@ -124,6 +134,15 @@ namespace Blocks.Gameplay.Customers
 
             if (customerObj != null)
             {
+                // Initialize visuals before FSM Start() triggers first state
+                var visuals = customerObj.GetComponent<CustomerVisuals>();
+                if (visuals != null)
+                {
+                    var animator = customerObj.GetComponent<Animator>();
+                    if (animator && animator.runtimeAnimatorController != null)
+                        visuals.Initialize(animator.runtimeAnimatorController);
+                }
+
                 var fsm = customerObj.GetComponent<CustomerStateMachine>();
                 if (fsm != null)
                 {

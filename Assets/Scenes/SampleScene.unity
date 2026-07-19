@@ -3872,6 +3872,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Ccasual_Female_K
       objectReference: {fileID: 0}
+    - target: {fileID: 5415223199554756443, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4452,8 +4456,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66d363611416e9d47ba6d2dfdeaa7c8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhaseManager
-  morningDuration: 90000
-  openDuration: 600
+  startPhase: 1
+  morningDuration: 10
+  openDuration: Infinity
   nightDuration: Infinity
   onPhaseStart: {fileID: 0}
   onTimerUpdated: {fileID: 0}

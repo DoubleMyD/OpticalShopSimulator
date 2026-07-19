@@ -9,7 +9,6 @@ namespace Blocks.Gameplay.Customers
         {
             if (visuals != null) visuals.SetWalking(false);
 
-
             if (stateMachine.AssignedStation != null)
             {
                 stateMachine.TransitionTo<NavigateToStationState>();

@@ -12,9 +12,12 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class PhaseManager : MonoBehaviour
     {
+        [Header("Test Phase Controls")]
+        [SerializeField] private Phase startPhase = Phase.Morning;
+
         public static PhaseManager Instance { get; private set; }
 
-        public Phase CurrentPhase { get; private set; } = Phase.Morning;
+        public Phase CurrentPhase { get; private set; }
 
         public float TimerRemaining { get; private set; }
 
@@ -52,6 +55,11 @@ namespace Blocks.Gameplay.Stations
             durationMap[Phase.Morning] = morningDuration;
             durationMap[Phase.Open] = openDuration;
             durationMap[Phase.Night] = nightDuration;
+        }
+
+        private void Start()
+        {
+            SetPhase(startPhase);
         }
 
         private void Update()

@@ -1,5 +1,5 @@
-using UnityEngine;
 using Blocks.Gameplay.Customers.Animations;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
@@ -97,16 +97,31 @@ namespace Blocks.Gameplay.Customers
 
         public void SetWalking(bool isWalking)
         {
+            if (animator == null)
+            {
+                Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
+                return;
+            }
             animator.SetBool(CustomerAnimations.ParamIsWalking, isWalking);
         }
 
         public void PlayHappyReaction()
         {
+            if (animator == null)
+            {
+                Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
+                return;
+            }
             animator.SetTrigger(CustomerAnimations.ParamHappyReaction);
         }
 
         public void PlayAngryReaction()
         {
+            if (animator == null)
+            {
+                Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
+                return;
+            }
             animator.SetTrigger(CustomerAnimations.ParamAngryReaction);
         }
 
@@ -116,8 +131,16 @@ namespace Blocks.Gameplay.Customers
         /// </summary>
         public bool TryPlayClip(string clipName, float normalizedTime = 0f)
         {
-            if (!clips.TryGet(clipName, out AnimationClip clip))
+            if (animator == null)
+            {
+                Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
                 return false;
+            }
+            if (!clips.TryGet(clipName, out AnimationClip clip))
+            {
+                Debug.LogWarning($"[CustomerVisuals] Clip '{clipName}' not found. LoadClips needs controller assigned.", this);
+                return false;
+            }
 
             animator.CrossFadeInFixedTime(clip.name, 0f, -1, normalizedTime);
             return true;
