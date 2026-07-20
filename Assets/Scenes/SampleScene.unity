@@ -834,8 +834,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChairStation
   triggerMode: 0
-  priority: 0
-  promptText: Interact
+  priority: 29
+  promptText: Interactaaaa
   useProximityDetection: 1
   eyeTestConfig: {fileID: 11400000, guid: 8c0c016e9d5dd2a41a595c84b32edbfd, type: 2}
   playerMinigamePosition: {fileID: 992029961}
@@ -4534,6 +4534,7 @@ GameObject:
   - component: {fileID: 1851327859}
   - component: {fileID: 1851327858}
   - component: {fileID: 1851327857}
+  - component: {fileID: 1851327860}
   m_Layer: 0
   m_Name: EyetestUIDocument
   m_TagString: Untagged
@@ -4553,7 +4554,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fd340dea798b9340995a67d63bb1abe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.EyeTestUIOverlay
-  m_uidocument: {fileID: 1851327858}
+  view: {fileID: 1851327860}
   debugForceShowUI: 0
 --- !u!114 &1851327858
 MonoBehaviour:
@@ -4593,6 +4594,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1851327860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851327856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aa59ec35832e2c4ca5d9cdeb30ddeae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.EyeTestView
+  m_uidocument: {fileID: 1851327858}
 --- !u!1 &1855098968
 GameObject:
   m_ObjectHideFlags: 0

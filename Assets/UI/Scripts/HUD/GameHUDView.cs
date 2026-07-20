@@ -13,7 +13,7 @@ namespace Blocks.Gameplay.Core
 
         [SerializeField] private UIDocument m_uidocument;
         private Label m_repLevelLabel;
-        private VisualElement m_repBarFill;
+        private ProgressBar m_repProgressBar;
         private Label m_moneyLabel;
         private Label m_cursorPointer;
         private Label m_cursorPrompt;
@@ -34,7 +34,7 @@ namespace Blocks.Gameplay.Core
             var root = m_uidocument.rootVisualElement;
 
             m_repLevelLabel = root.Q<Label>("repLevelLabel");
-            m_repBarFill = root.Q<VisualElement>("repBarFill");
+            m_repProgressBar = root.Q<ProgressBar>("repProgressBar");
             m_moneyLabel = root.Q<Label>("moneyLabel");
             m_cursorPointer = root.Q<Label>("cursorPointer");
             m_cursorPrompt = root.Q<Label>("cursorPrompt");
@@ -50,8 +50,9 @@ namespace Blocks.Gameplay.Core
             {
                 m_cursorPrompt.style.display = DisplayStyle.None;
             }
-            
-            if (m_repLevelLabel == null || m_repBarFill == null || m_moneyLabel == null || m_cursorPointer == null)
+
+
+            if (m_repLevelLabel == null || m_repProgressBar == null || m_moneyLabel == null || m_cursorPointer == null)
                 Debug.LogWarning("[GameHUDView] Some elements not found. Ensure uXML is correctly linked.", gameObject);
 
         }
@@ -64,8 +65,8 @@ namespace Blocks.Gameplay.Core
         {
             if (m_repLevelLabel != null)
                 m_repLevelLabel.text = $"Rep Level {data.level}";
-            if (m_repBarFill != null)
-                m_repBarFill.style.width = new Length(data.progress * 100f, LengthUnit.Percent);
+            if (m_repProgressBar != null)
+                m_repProgressBar.value = data.progress * 100f;
         }
 
         public void SetMoney(MoneyData data)

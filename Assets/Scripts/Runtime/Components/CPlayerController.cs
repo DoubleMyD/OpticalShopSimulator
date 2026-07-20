@@ -376,6 +376,8 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     {
         _isTeleporting = true;
 
+        _controller.attachedRigidbody.isKinematic = true;
+
         if (easingCurve == null) easingCurve = (t) => Mathf.SmoothStep(0f, 1f, t);
 
         Vector3 startPos = transform.position;
@@ -397,6 +399,8 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         {
             _cameraController.SetYaw(lookRotation.eulerAngles.y);
         }
+
+        _controller.attachedRigidbody.isKinematic = false;
 
         _activeMoveCoroutine = null;
         _isTeleporting = false;

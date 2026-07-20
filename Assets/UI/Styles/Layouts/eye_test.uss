@@ -1,10 +1,12 @@
 /* Eye Test Layout -- panel docking, row layout only */
 @namespace u url("urn:unity:ui");
+@import url("../_variables.uss");
 
 .panel-center-dock {
-    flex-grow: 1;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
     flex-direction: column;
     align-items: center;
 }

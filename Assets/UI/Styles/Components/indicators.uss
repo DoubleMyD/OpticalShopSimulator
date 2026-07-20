@@ -1,5 +1,5 @@
 /* BEM Indicator Components -- rings, progress bars */
-@namespace u url("urn:unity:ui");
+/*@namespace u url("urn:unity:ui");*/
 @import url("../_variables.uss");
 
 /* --- Ring Status (circular tolerance indicator) --- */
@@ -15,19 +15,33 @@
 .ring-status--warning { background-color: var(--color-warning); }
 .ring-status--danger  { background-color: var(--color-danger); }
 
-/* --- Progress Bar --- */
-.progress-bar {
+/* --- Unity Default Progress Bar Styling --- */
+
+/* Root Element */
+.unity-progress-bar {
     width: 100%;
-    height: var(--size-bar-height);
-    border-radius: var(--radius-md);
-    overflow: hidden;
+    height: var(--size-bar-height, 24px);
 }
 
-.progress-bar-track {
-    background-color: var(--color-bg-overlay);
-}
-
-.progress-bar-fill {
+/* Ensure the main inner container expands */
+.unity-progress-bar__container {
+    min-height: var(--size-bar-height, 24px);
     height: 100%;
-    background-color: var(--color-success);
+}
+
+/* Track / Background */
+.unity-progress-bar__background {
+    background-color: var(--color-bg-overlay, rgba(0, 0, 0, 0.5));
+    border-radius: var(--radius-md, 4px);
+    border-width: 0;
+    overflow: hidden;
+    height: 100%;
+}
+
+/* Fill */
+.unity-progress-bar__progress {
+    background-color: var(--color-success, #22c55e);
+    border-radius: var(--radius-md, 4px);
+    margin: 0;
+    height: 100%;
 }

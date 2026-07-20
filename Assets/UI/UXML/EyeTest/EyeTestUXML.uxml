@@ -6,9 +6,9 @@
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/eye_test.uss?fileID=7433441132597879392&amp;guid=416d8411129eb7345ac28364e7a77b80&amp;type=3#eye_test"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
-    <ui:VisualElement name="eyeTestPanel" enabled="true" class="panel-center-dock" style="flex-grow: 0; height: auto; position: relative; top: auto; left: auto; right: auto; bottom: auto;">
-        <ui:Label name="lensValue" text="-5.0 D" class="tolerance-label" style="flex-grow: 1;"/>
-        <ui:VisualElement name="toleranceRing" class="ring-status ring-status--success" style="flex-grow: 1; height: 40px;"/>
+    <ui:VisualElement name="eyeTestPanel" enabled="true" class="panel-center-dock">
+        <ui:Label name="lensValue" text="-5.0 D" class="tolerance-label"/>
+        <ui:VisualElement name="toleranceRing" class="ring-status ring-status--success"/>
         <ui:VisualElement name="bottomRow" class="layout-button-row">
             <ui:Button name="confirmButton" text="Confirm" class="btn btn--primary"/>
             <ui:Button name="stopButton" text="Stop" class="btn btn--secondary"/>
