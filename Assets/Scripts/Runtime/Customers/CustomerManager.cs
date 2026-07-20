@@ -148,20 +148,21 @@ namespace Blocks.Gameplay.Customers
                 }
 
                 var fsm = customerObj.GetComponent<CustomerStateMachine>();
-                if (fsm != null)
+                if (fsm != null && pool.Count == 0)
                 {
                     fsm.InitializeForStation(freeStation, queuePoint);
                 }
 
-                // --- Billboard: destroy old (pool reuse), create fresh, wire patience bar ---
+                // --- Billboard Setup ---
+                // Clean up old billboard if reusing from pool
                 var oldBillboardGO = customerObj.transform.Find("CustomerBillboard")?.gameObject;
                 if (oldBillboardGO != null)
                     Destroy(oldBillboardGO);
 
                 var billboardGO = new GameObject("CustomerBillboard");
+                billboardGO.transform.SetParent(customerObj.transform, false);
                 var billboard = billboardGO.AddComponent<CustomerBillboardRoot>();
 
-                billboardGO.transform.SetParent(customerObj.transform, false);
                 billboard.Initialize();
 
                 PatienceBarUI patienceUI = billboardGO.AddComponent<PatienceBarUI>();

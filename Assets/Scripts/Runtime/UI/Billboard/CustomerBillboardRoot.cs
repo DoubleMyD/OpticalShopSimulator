@@ -4,108 +4,93 @@ using UnityEngine.UIElements;
 namespace Blocks.Gameplay.Customers.UI
 {
     /// <summary>
-    /// Root component for a WorldSpace UIDocument billboard attached to a customer.
-    /// Creates Canvas+UIDocument at runtime, manages camera-facing rotation,
-    /// provides slot access for future UI components.
+    /// Pure UI Toolkit world-space billboard component.
+    /// Manages UIDocument creation, panel settings, and billboarding rotation.
     /// </summary>
     public class CustomerBillboardRoot : MonoBehaviour
     {
-        [Header("Canvas Settings")]
-        [SerializeField] private float referenceResolution = 120f;
-        [SerializeField] private float scaleFactor = 1f;
-        [SerializeField] private float billboardScale = 0.3f;
-        [SerializeField] private Vector3 panelOffset = new Vector3(0f, 0.15f, 0f);
+        [Header("Billboard Settings")]
+        [SerializeField] private float billboardScale = 0.005f; // Small scale for UI Toolkit pixel unit mapping
+        [SerializeField] private Vector3 panelOffset = new Vector3(0f, 2.0f, 0f);
+        [SerializeField] private PanelSettings panelSettings;
 
-        private Canvas m_canvas;
-        private UIDocument m_uidocument;
-        private VisualElement m_root;
         private GameObject m_billboardGO;
+        private UIDocument m_uiDocument;
+        private VisualElement m_root;
+        private VisualTreeAsset m_customUxml;
 
-        public Canvas Canvas => m_canvas;
-        public UIDocument UIDocument => m_uidocument;
-        public VisualElement RootVisualElement => m_root;
+        public VisualElement RootElement => m_root;
 
-        public void SetUXMLSource(TextAsset source) { } // Reserved for future use
+        /// <summary>
+        /// Optional runtime override for UXML layout asset.
+        /// </summary>
+        public void SetUXMLSource(VisualTreeAsset uxml)
+        {
+            m_customUxml = uxml;
+        }
+
 
         public void Initialize()
         {
-            // Create billboard visual (scale plane)
-            m_billboardGO = new GameObject("BillboardPlane");
-            m_canvas = m_billboardGO.AddComponent<Canvas>();
-            m_canvas.renderMode = RenderMode.WorldSpace;
-            m_canvas.worldCamera = Camera.main;
-            m_canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.None;
+            // 1. Create Billboard GameObject
+            m_billboardGO = new GameObject("Billboard");
+            m_billboardGO.transform.SetParent(transform, false);
+            m_billboardGO.transform.localPosition = panelOffset;
+            m_billboardGO.transform.localScale = Vector3.one * billboardScale;
 
-            // UIDocument: build root tree manually via code (no external UXML parsing)
-            var uidocGO = new GameObject("UIDocument");
-            uidocGO.transform.SetParent(m_billboardGO.transform, false);
-            m_uidocument = uidocGO.AddComponent<UIDocument>();
+            // 2. Add UI Toolkit UIDocument (NO Canvas component needed)
+            m_uiDocument = m_billboardGO.AddComponent<UIDocument>();
 
-            m_canvas.enabled = true;
+            // 3. Assign PanelSettings (Required by UI Toolkit)
+            if (panelSettings != null)
+            {
+                m_uiDocument.panelSettings = panelSettings;
+            }
+            else
+            {
+                m_uiDocument.panelSettings = Resources.Load<PanelSettings>("DefaultPanelSettings");
+            }
 
-            // Build root tree manually — no uiSourceFile (API not public in this Unity version)
-            m_root = CreateBillboardTree();
+            // 4. Load VisualTreeAsset (UXML)
+            VisualTreeAsset uxml = m_customUxml != null
+                ? m_customUxml
 
-            // Assign to UIDocument: rootVisualElement is readonly, use reflection
-            SetUIDocumentRoot(m_uidocument, m_root);
+                : Resources.Load<VisualTreeAsset>("patience_bar_panel");
 
-            // Load USS stylesheets from Resources at runtime
+            if (uxml == null)
+            {
+                Debug.LogError("[CustomerBillboardRoot] UXML asset not found or assigned.", gameObject);
+                return;
+            }
+
+            m_uiDocument.visualTreeAsset = uxml;
+            m_root = m_uiDocument.rootVisualElement;
+
+            if (m_root == null)
+            {
+                Debug.LogError("[CustomerBillboardRoot] rootVisualElement is null after visualTreeAsset assignment.", gameObject);
+                return;
+            }
+
+            // 5. Apply USS Stylesheets
             var variables = Resources.Load<StyleSheet>("Stylesheets/_bb_variables");
-            var progressBar = Resources.Load<StyleSheet>("Stylesheets/b_bb_progress");
+            var progressStyles = Resources.Load<StyleSheet>("Stylesheets/b_bb_progress");
             if (variables != null) m_root.styleSheets.Add(variables);
-            if (progressBar != null) m_root.styleSheets.Add(progressBar);
-
-            // Billboard transform
-            var billboardTransform = m_billboardGO.transform;
-            billboardTransform.SetParent(transform, false);
-            billboardTransform.localPosition += panelOffset * 2.5f;
-            billboardTransform.localEulerAngles = Vector3.zero;
-            billboardTransform.localScale = Vector3.one * billboardScale;
-        }
-
-        private static void SetUIDocumentRoot(UIDocument doc, VisualElement root)
-        {
-            // rootVisualElement is readonly in this Unity version; set backing field via reflection
-            var field = typeof(UIDocument).GetField("m_RootElements", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (field != null)
-                field.SetValue(doc, root);
-        }
-
-        private VisualElement CreateBillboardTree()
-        {
-            var panel = new VisualElement();
-            panel.name = "bbRoot";
-            panel.AddToClassList("bb-progress-bar");
-
-            var label = new Label("Patience: 100%") { name = "bbLabel" };
-            label.style.fontSize = 10f;
-            panel.Add(label);
-
-            var track = new VisualElement() { name = "bbTrack" };
-            track.AddToClassList("bb-progress-bar-track");
-            panel.Add(track);
-
-            var fill = new VisualElement() { name = "bbFill" };
-            fill.AddToClassList("bb-progress-bar-fill");
-            fill.AddToClassList("bb-progress-bar-fill--success");
-            fill.style.width = new Length(100f, LengthUnit.Percent);
-            track.Add(fill);
-
-            return panel;
+            if (progressStyles != null) m_root.styleSheets.Add(progressStyles);
         }
 
         private void LateUpdate()
         {
             if (Camera.main != null && m_billboardGO != null)
             {
-                Quaternion targetRot = Quaternion.LookRotation(-Camera.main.transform.forward);
-                m_billboardGO.transform.rotation = targetRot;
+                // Align panel rotation to face camera forward
+                m_billboardGO.transform.rotation = Quaternion.LookRotation(-Camera.main.transform.forward);
             }
         }
 
-        public VisualElement GetSlot(string name)
+        public GameObject GetSlot(string name)
         {
-            return m_root.Q<VisualElement>(name);
+            return m_billboardGO?.transform.Find(name)?.gameObject;
         }
     }
 }

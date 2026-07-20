@@ -1,21 +1,21 @@
+using Blocks.Gameplay.Customers;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Blocks.Gameplay.Customers;
 
 namespace Blocks.Gameplay.Customers.UI
 {
     /// <summary>
     /// Component slot for patience progress bar.
-    /// Subscribes to CustomerPatience.OnPatienceChanged, drives fill width + color state.
+    /// Subscribes to CustomerPatience.OnPatienceChanged, drives fill width + color via USS class toggle.
     /// </summary>
     [RequireComponent(typeof(CustomerBillboardRoot))]
     public class PatienceBarUI : MonoBehaviour
     {
-        private VisualElement m_fill;
+        private VisualElement m_fillElement;
         private Label m_label;
         private CustomerPatience m_patienceSource;
 
-        private void Awake()
+        private void Start()
         {
             m_patienceSource = GetComponentInParent<CustomerPatience>();
             if (m_patienceSource == null)
@@ -25,17 +25,18 @@ namespace Blocks.Gameplay.Customers.UI
             }
 
             var root = GetComponent<CustomerBillboardRoot>();
-            if (root == null || root.RootVisualElement == null)
+            if (root == null || root.RootElement == null)
             {
                 Debug.LogError("[PatienceBarUI] Billboard not initialized. Call CustomerBillboardRoot.Initialize() first.", gameObject);
                 return;
             }
 
-            m_fill = root.GetSlot("bbFill");
-            m_label = root.GetSlot("bbLabel") as Label;
+            // Query elements from UXML visual tree
+            m_label = root.RootElement.Q<Label>("bbLabel");
+            m_fillElement = root.RootElement.Q<VisualElement>("bbFill");
 
-            if (m_fill == null)
-                Debug.LogWarning("[PatienceBarUI] bbFill element not found in UXML.", gameObject);
+            if (m_fillElement == null)
+                Debug.LogWarning("[PatienceBarUI] bbFill VisualElement not found.", gameObject);
 
             m_patienceSource.OnPatienceChanged += OnPatienceChanged;
 
@@ -54,34 +55,28 @@ namespace Blocks.Gameplay.Customers.UI
             ApplyVisuals(data.current, data.max);
         }
 
-        /// <summary>
-        /// Reactive setter: update bar from external callers.
-        /// </summary>
-        public void SetPatience(float current, float max)
-        {
-            ApplyVisuals(current, max);
-        }
-
         private void ApplyVisuals(float current, float max)
         {
             float progress = Mathf.Clamp01(current / max);
 
-            if (m_fill != null)
-                m_fill.style.width = new Length(progress * 100f, LengthUnit.Percent);
-
-            // Color state classes
-            if (m_fill != null)
+            if (m_fillElement != null)
             {
-                m_fill.RemoveFromClassList("bb-progress-bar-fill--success");
-                m_fill.RemoveFromClassList("bb-progress-bar-fill--warning");
-                m_fill.RemoveFromClassList("bb-progress-bar-fill--danger");
+                m_fillElement.style.width = new Length(100f * progress, LengthUnit.Percent);
+
+                string successClass = "bb-progress-bar-fill--success";
+                string warningClass = "bb-progress-bar-fill--warning";
+                string dangerClass = "bb-progress-bar-fill--danger";
+
+                m_fillElement.RemoveFromClassList(successClass);
+                m_fillElement.RemoveFromClassList(warningClass);
+                m_fillElement.RemoveFromClassList(dangerClass);
 
                 if (progress > 0.6f)
-                    m_fill.AddToClassList("bb-progress-bar-fill--success");
+                    m_fillElement.AddToClassList(successClass);
                 else if (progress >= 0.3f)
-                    m_fill.AddToClassList("bb-progress-bar-fill--warning");
+                    m_fillElement.AddToClassList(warningClass);
                 else
-                    m_fill.AddToClassList("bb-progress-bar-fill--danger");
+                    m_fillElement.AddToClassList(dangerClass);
             }
 
             if (m_label != null)

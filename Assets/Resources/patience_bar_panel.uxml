@@ -1,8 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
     <ui:VisualElement name="bbRoot" class="bb-progress-bar">
-        <ui:Label name="bbLabel" text="Patience: 100%" style="-unity-font-size: 10px; -unity-text-color: rgb(255, 255, 255); padding-top: 2px;"/>
+        <ui:Label name="bbLabel" text="Patience: 100%" class="label-caption" style="-unity-font-size: 10px; -unity-text-color: rgb(255, 255, 255); padding-top: 2px;"/>
         <ui:VisualElement name="bbTrack" class="bb-progress-bar-track">
-            <ui:VisualElement name="bbFill" class="bb-progress-bar-fill bb-progress-bar-fill--success" style="-unity-scaled-width: 100%;"/>
+            <ui:VisualElement name="bbFill" class="bb-progress-bar-fill bb-progress-bar-fill--success" style="width: 100%;"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
