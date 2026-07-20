@@ -154,18 +154,11 @@ namespace Blocks.Gameplay.Customers
                 }
 
                 // --- Billboard Setup ---
-                // Clean up old billboard if reusing from pool
-                var oldBillboardGO = customerObj.transform.Find("CustomerBillboard")?.gameObject;
-                if (oldBillboardGO != null)
-                    Destroy(oldBillboardGO);
-
-                var billboardGO = new GameObject("CustomerBillboard");
-                billboardGO.transform.SetParent(customerObj.transform, false);
-                var billboard = billboardGO.AddComponent<CustomerBillboardRoot>();
-
-                billboard.Initialize();
-
-                PatienceBarUI patienceUI = billboardGO.AddComponent<PatienceBarUI>();
+                var billboard = customerObj.GetComponentInChildren<CustomerBillboardRoot>(true);
+                if (billboard != null)
+                {
+                    billboard.Initialize();
+                }
             }
         }
 

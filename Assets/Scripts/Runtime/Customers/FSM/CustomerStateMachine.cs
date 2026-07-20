@@ -18,9 +18,6 @@ namespace Blocks.Gameplay.Customers
 
         public CustomerState CurrentState => currentState;
 
-        [Header("Global Events")]
-        public Blocks.Gameplay.Customers.Events.CustomerInteractionEvent InteractionEvent;
-
         public void InitializeForStation(StationComponent station, Transform queuePoint)
         {
             AssignedStation = station;

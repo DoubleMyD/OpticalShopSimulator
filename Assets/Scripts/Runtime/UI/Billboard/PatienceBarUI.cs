@@ -18,18 +18,7 @@ namespace Blocks.Gameplay.Customers.UI
         private void Start()
         {
             m_patienceSource = GetComponentInParent<CustomerPatience>();
-            if (m_patienceSource == null)
-            {
-                Debug.LogError("[PatienceBarUI] No CustomerPatience found on parent chain.", gameObject);
-                return;
-            }
-
             var root = GetComponent<CustomerBillboardRoot>();
-            if (root == null || root.RootElement == null)
-            {
-                Debug.LogError("[PatienceBarUI] Billboard not initialized. Call CustomerBillboardRoot.Initialize() first.", gameObject);
-                return;
-            }
 
             // Query elements from UXML visual tree
             m_label = root.RootElement.Q<Label>("bbLabel");
