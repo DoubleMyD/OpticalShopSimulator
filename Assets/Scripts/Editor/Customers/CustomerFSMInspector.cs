@@ -1,0 +1,126 @@
+using System;
+using Blocks.Gameplay.Customers;
+using Blocks.Gameplay.Stations;
+using UnityEditor;
+using UnityEngine;
+
+namespace Blocks.Editor
+{
+    [CustomEditor(typeof(CustomerStateMachine))]
+    public class CustomerFSMInspector : UnityEditor.Editor
+    {
+        private const float HeaderHeight = 42f;
+        private static readonly Color StateGreen = new(0.25f, 0.75f, 0.35f);
+        private static readonly Color StateYellow = new(0.85f, 0.65f, 0.15f);
+        private static readonly Color StateRed = new(0.8f, 0.2f, 0.25f);
+
+        public override void OnInspectorGUI()
+        {
+            if (!Application.isPlaying)
+            {
+                base.OnInspectorGUI();
+                return;
+            }
+
+            var sm = (CustomerStateMachine)target;
+
+            // Header bar with colored state name
+            var smState = sm.CurrentState;
+            var stateType = smState?.GetType().Name ?? "None";
+            DrawHeader(stateType, GetStateColor(stateType));
+
+            GUILayout.Space(4f);
+
+            // Patience section
+            DrawPatienceSection(sm.Patience);
+
+            // Station section
+            DrawStationSection(sm.AssignedStation);
+
+            // Movement section
+            DrawMovementSection(sm.Navigator);
+        }
+
+        private void DrawHeader(string stateName, Color color)
+        {
+            var rect = EditorGUILayout.GetControlRect(false, HeaderHeight);
+
+            // Background
+            GUI.color = new(color.r * 0.3f, color.g * 0.3f, color.b * 0.3f);
+            GUI.DrawTexture(rect, EditorGUIUtility.whiteTexture);
+            GUI.color = Color.white;
+
+            // State name - white text on colored background
+            var style = new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 14, normal = new() { textColor = Color.white } };
+            GUI.Label(rect, stateName, style);
+        }
+
+        private void DrawPatienceSection(CustomerPatience patience)
+        {
+            if (patience == null) return;
+
+            GUILayout.Label("PATIENCE", EditorStyles.miniLabel);
+            var progress = patience.CurrentPatience / patience.MaxPatience;
+            var pctText = $"{progress:P0}";
+
+            // Color bar
+            var color = GetPatienceColor(progress);
+            var barHeight = 8f;
+            var barRect = EditorGUILayout.GetControlRect(false, barHeight);
+            EditorGUI.DrawRect(barRect, new Color(0.2f, 0.2f, 0.2f));
+            EditorGUI.DrawRect(new Rect(barRect.x, barRect.y, barRect.width * Mathf.Clamp01(progress), barHeight), color);
+
+            // Percentage label below bar
+            var pctStyle = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter };
+            EditorGUILayout.LabelField(pctText, pctStyle);
+
+            if (patience.IsPaused)
+                EditorGUILayout.HelpBox("Decay paused", MessageType.Info);
+        }
+
+        private void DrawStationSection(StationComponent station)
+        {
+            GUILayout.Label("STATION", EditorStyles.miniLabel);
+            var name = station != null ? station.gameObject.name : "None";
+            EditorGUI.BeginDisabledGroup(true);
+            EditorGUILayout.TextField(name, EditorStyles.textField);
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+        }
+
+        private void DrawMovementSection(CustomerNavigator navigator)
+        {
+            if (navigator == null) return;
+
+            GUILayout.Label("MOVEMENT", EditorStyles.miniLabel);
+            var walking = navigator.IsWalking;
+            var dotColor = walking ? StateYellow : new(0.3f, 0.65f, 0.35f);
+            var statusText = walking ? ">> Moving to destination" : "● Stationary";
+
+            var rect = EditorGUILayout.GetControlRect(false, 14f);
+
+            // Dot indicator
+            Rect dotRect = new(rect.xMin + 8f, rect.yMax - 7f, 12f, 12f);
+            EditorGUI.DrawRect(dotRect, dotColor);
+
+            // Status text next to dot
+            var statusStyle = new GUIStyle(EditorStyles.miniLabel) { fontSize = 9 };
+            GUI.Label(new Rect(dotRect.xMax + 4f, rect.yMin, rect.width - 50f, 14f), statusText, statusStyle);
+        }
+
+        private static Color GetStateColor(string stateName) => stateName switch
+        {
+            "ExitSatisfiedState" or "SpawnState" => StateGreen,
+            "NavigateToStationState" or "WaitAtStationState" or "InteractState" or "QueueState" => StateYellow,
+            "ExitAngryState" => StateRed,
+            _ => new(0.45f, 0.45f, 0.45f)
+        };
+
+        private static Color GetPatienceColor(float progress) => progress switch
+        {
+            > 0.6f => new(0.3f, 0.75f, 0.4f),
+            > 0.3f => StateYellow,
+            _ => StateRed
+        };
+    }
+}
