@@ -101,7 +101,7 @@ public class EconomyManager : MonoBehaviour
 
     public float GetProgressToNextRepLevel() => _reputation.GetProgressToNextLevel();
 
-    public RepData GetCurrentRepData() => new RepData(_reputation.CurrentLevel, _reputation.CurrentXP, _reputation.GetXPForNextLevel());
+    public RepData GetCurrentRepData() => new RepData(_reputation.CurrentLevel, _reputation.CurrentXP, _reputation.GetXPForNextLevel(), Mathf.Clamp01(_reputation.CurrentXP / (_reputation.CurrentXP + _reputation.GetXPForNextLevel())));
 
     // === Persistence ===
 

@@ -12,15 +12,14 @@ namespace Blocks.Gameplay.Core
         public int level;
         public float currentXP;
         public float xpToNextLevel;
+        public float progress; // Value clamped between 0.0f and 1.0f
 
-        public RepData(int level, float currentXP, float xpToNextLevel)
+        public RepData(int level, float currentXP, float xpToNextLevel, float progress)
         {
             this.level = level;
             this.currentXP = currentXP;
             this.xpToNextLevel = xpToNextLevel;
+            this.progress = progress;
         }
-
-        /// <summary>Progress within current level as 0-1.</summary>
-        public float progress => Mathf.Clamp01(currentXP / (currentXP + xpToNextLevel));
     }
 }

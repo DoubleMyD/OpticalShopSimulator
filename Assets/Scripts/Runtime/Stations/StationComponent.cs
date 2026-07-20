@@ -71,6 +71,11 @@ namespace Blocks.Gameplay.Stations
         public virtual void NotifyCustomerArrived(GameObject customer) { }
 
         public event System.Action<bool> OnInteractionFinished;
+        /// <summary>Fired when a minigame/session begins (distinct from completion). Used to transition NPC FSM between states.</summary>
+        public event System.Action OnMinigameStarted;
+        /// <summary>Subclasses invoke this to fire OnMinigameStarted (derived classes cannot directly invoke base events).</summary>
+        protected void FireMinigameStarted() => OnMinigameStarted?.Invoke();
+
         protected void CompleteInteraction(bool success)
         {
             OnInteractionFinished?.Invoke(success);

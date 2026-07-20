@@ -1,5 +1,6 @@
 /* BEM Label / Typography Components -- text hierarchies */
 @namespace u url("urn:unity:ui");
+@import url("../_variables.uss");
 
 .label-heading {
     font-size: var(--font-size-md);

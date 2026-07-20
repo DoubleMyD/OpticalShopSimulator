@@ -84,6 +84,8 @@ namespace Blocks.Gameplay.Stations
 
             session.StartMiniGame();
 
+            // Signal NPCs that the minigame has started — they transition to WaitMinigameEndState (patience paused)
+            FireMinigameStarted();
             OnEyeTestStarted?.Invoke(currentExamData);
         }
 

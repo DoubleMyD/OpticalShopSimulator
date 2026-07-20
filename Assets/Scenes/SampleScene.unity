@@ -836,7 +836,7 @@ MonoBehaviour:
   triggerMode: 0
   priority: 0
   promptText: Interact
-  useProximityDetection: 0
+  useProximityDetection: 1
   eyeTestConfig: {fileID: 11400000, guid: 8c0c016e9d5dd2a41a595c84b32edbfd, type: 2}
   playerMinigamePosition: {fileID: 992029961}
   phoropterTargetPosition: {fileID: 1431250866}

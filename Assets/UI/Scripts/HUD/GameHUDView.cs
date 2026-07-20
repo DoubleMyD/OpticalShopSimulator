@@ -39,8 +39,21 @@ namespace Blocks.Gameplay.Core
             m_cursorPointer = root.Q<Label>("cursorPointer");
             m_cursorPrompt = root.Q<Label>("cursorPrompt");
 
+            // Ensure the central crosshair is always displayed by default
+            if (m_cursorPointer != null)
+            {
+                m_cursorPointer.style.display = DisplayStyle.Flex;
+            }
+
+            // Hide the prompt initially
+            if (m_cursorPrompt != null)
+            {
+                m_cursorPrompt.style.display = DisplayStyle.None;
+            }
+            
             if (m_repLevelLabel == null || m_repBarFill == null || m_moneyLabel == null || m_cursorPointer == null)
                 Debug.LogWarning("[GameHUDView] Some elements not found. Ensure uXML is correctly linked.", gameObject);
+
         }
 
         #endregion
@@ -63,7 +76,6 @@ namespace Blocks.Gameplay.Core
 
         public void ShowCursorPrompt(string promptText)
         {
-            if (m_cursorPointer != null) m_cursorPointer.style.display = DisplayStyle.Flex;
             if (m_cursorPrompt != null)
             {
                 m_cursorPrompt.text = promptText;
@@ -73,7 +85,6 @@ namespace Blocks.Gameplay.Core
 
         public void HideCursorPrompt()
         {
-            if (m_cursorPointer != null) m_cursorPointer.style.display = DisplayStyle.None;
             if (m_cursorPrompt != null) m_cursorPrompt.style.display = DisplayStyle.None;
         }
 

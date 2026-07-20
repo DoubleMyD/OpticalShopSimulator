@@ -151,6 +151,7 @@ namespace Blocks.Gameplay.Customers
                 if (fsm != null && pool.Count == 0)
                 {
                     fsm.InitializeForStation(freeStation, queuePoint);
+                    fsm.TransitionTo<SpawnState>();
                 }
 
                 // --- Billboard Setup ---

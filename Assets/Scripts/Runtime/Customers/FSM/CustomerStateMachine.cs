@@ -40,6 +40,7 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new QueueState());
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitAngryState());
+            RegisterState(new WaitMinigameEndState());
 
             // Listen to patience depletion
 
@@ -83,7 +84,7 @@ namespace Blocks.Gameplay.Customers
         private void HandlePatienceDepleted()
         {
             // Instantly override current state, unless we are already exiting angry
-            if (currentState.GetType() != typeof(ExitAngryState))
+            if (currentState != null && currentState.GetType() != typeof(ExitAngryState))
             {
                 TransitionTo<ExitAngryState>();
             }

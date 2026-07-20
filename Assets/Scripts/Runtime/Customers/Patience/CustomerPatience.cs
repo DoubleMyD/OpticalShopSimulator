@@ -40,6 +40,7 @@ namespace Blocks.Gameplay.Customers
         private float currentMultiplier = 1f;
         private float m_LastEventProgress = -1f;
         private const float DebounceThreshold = 0.5f;
+        private bool hasFiredDepletion;
 
         private void Awake()
         {
@@ -62,7 +63,11 @@ namespace Blocks.Gameplay.Customers
             if (CurrentPatience <= 0f)
             {
                 CurrentPatience = 0f;
-                OnPatienceDepleted?.Invoke();
+                if (!hasFiredDepletion)
+                {
+                    hasFiredDepletion = true;
+                    OnPatienceDepleted?.Invoke();
+                }
             }
         }
 
@@ -87,6 +92,7 @@ namespace Blocks.Gameplay.Customers
         public void ResetPatience(float? targetValue = null)
         {
             CurrentPatience = targetValue ?? maxPatience;
+            hasFiredDepletion = false;
             m_LastEventProgress = -1f; // Force update next frame
             isPaused = false;
             OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
@@ -99,6 +105,7 @@ namespace Blocks.Gameplay.Customers
         public void ModifyPatience(float amount)
         {
             CurrentPatience = Mathf.Clamp(CurrentPatience + amount, 0f, maxPatience);
+            if (CurrentPatience > 0f) hasFiredDepletion = false;
             float progress = CurrentPatience / maxPatience;
             if (Mathf.Abs(m_LastEventProgress - progress) >= DebounceThreshold / 100f)
             {

@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
+    /// <summary>Why: initial validation state. Ensures station assignment exists before starting movement. Transitions to navigation on next frame.</summary>
     public class SpawnState : CustomerState
     {
         public override void Enter()
@@ -22,6 +23,7 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
+    /// <summary>Why: transfers control to the NavMesh agent. Once reached, NPC is at the correct station and transitions to waiting.</summary>
     public class NavigateToStationState : CustomerState
     {
         public override void Enter()
@@ -48,6 +50,7 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
+    /// <summary>Why: NPC has arrived at the station and is standing with full patience, waiting for player interaction. Hands off to WaitMinigameEndState when minigame starts. Re-enters on cancel with fresh patience reset.</summary>
     public class WaitAtStationState : CustomerState
     {
         private StationComponent subscribedStation;
@@ -63,25 +66,67 @@ namespace Blocks.Gameplay.Customers
 
             if (visuals != null)
             {
-                // Apply whatever pose the station requires (Sitting, Standing, etc.)
                 visuals.SetPose(stateMachine.AssignedStation.WaitPose);
             }
 
             // Snap to wait point
-
             customerObj.transform.position = stateMachine.AssignedStation.GetWaitPoint().position;
             customerObj.transform.rotation = stateMachine.AssignedStation.GetWaitPoint().rotation;
 
-            // Restore patience and notify station
+            // Full patience restore on arrival — fresh session start
             patience.ResetPatience();
             stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
 
-            // Wait for player to trigger interact
+            // Only listen to OnMinigameStarted — this state exits on that signal exclusively.
+            // OnInteractionFinished is NOT handled here; only WaitMinigameEndState processes completion outcomes.
+            subscribedStation.OnMinigameStarted += OnMinigameStarted;
+        }
+
+        public override void Exit()
+        {
+            if (subscribedStation != null)
+            {
+                subscribedStation.OnMinigameStarted -= OnMinigameStarted;
+                subscribedStation = null;
+            }
+        }
+
+        /// <summary>Why: player triggered interaction — transition to the state that owns minigame-wait (patience paused).</summary>
+        private void OnMinigameStarted()
+        {
+            patience.PauseDecay();
+            stateMachine.TransitionTo<WaitMinigameEndState>();
+        }
+    }
+
+    /// <summary>Why: separate from WaitAtStation because patience semantics differ — decay is paused during player-controlled minigame. Owns the full pause/resume lifecycle and success/cancel transitions.</summary>
+    public class WaitMinigameEndState : CustomerState
+    {
+        private StationComponent subscribedStation;
+
+        public override void Enter()
+        {
+            // Patience must not drain while player controls the pace
+            patience.PauseDecay();
+
+            subscribedStation = stateMachine.AssignedStation;
+            if (subscribedStation == null)
+            {
+                patience.ResumeDecay();
+                stateMachine.TransitionTo<ExitAngryState>();
+                return;
+            }
+
+            visuals.SetPose(stateMachine.AssignedStation.WaitPose);
+
+            // Listen for minigame completion (success or cancel)
             subscribedStation.OnInteractionFinished += OnInteractionFinished;
         }
 
         public override void Exit()
         {
+            // Always restore decay when leaving, regardless of outcome
+            patience.ResumeDecay();
             if (subscribedStation != null)
             {
                 subscribedStation.OnInteractionFinished -= OnInteractionFinished;
@@ -89,18 +134,23 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
+        /// <summary>Why: success → full patience restore (reward). Cancel → resume decay from current value (no free-reset exploit).</summary>
         private void OnInteractionFinished(bool wasSuccessful)
         {
             if (wasSuccessful)
+            {
+                patience.ResetPatience();
                 stateMachine.TransitionTo<QueueState>();
+            }
             else
             {
-                // Minigame cancelled mid-session, stay in WaitAtStationState (patience resumes implicitly since we don't leave state)
                 patience.ResumeDecay();
+                stateMachine.TransitionTo<WaitAtStationState>();
             }
         }
     }
 
+    /// <summary>Why: post-interaction waiting area before departure. Reclaims station reservation, moves NPC to queue point. Purely transitional.</summary>
     public class QueueState : CustomerState
     {
         public override void Enter()
@@ -138,6 +188,7 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
+    /// <summary>Why: NPC completed its visit successfully. Rewards patience, plays happy reaction, walks to exit and returns to pool.</summary>
     public class ExitSatisfiedState : CustomerState
     {
         public override void Enter()
@@ -166,6 +217,7 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
+    /// <summary>Why: patience depleted at any point triggers this emergency exit. NPC abandons the queue, plays angry reaction, and returns to pool.</summary>
     public class ExitAngryState : CustomerState
     {
         public override void Enter()

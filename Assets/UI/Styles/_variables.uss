@@ -10,18 +10,14 @@
     --color-text-secondary: rgba(255, 255, 255, 0.7);
     --color-border: white;
     --border-width: 2px;
-}
 
-:root {
     --spacing-xs: 2px;
     --spacing-sm: 4px;
     --spacing-md: 10px;
     --spacing-lg: 20px;
     --spacing-xl: 40px;
-}
 
-:root {
-    -unity-font-definition: url("/Assets/Resources/Fonts & Materials/Kenney_Future_SDF.asset");    
+    -unity-font-definition: url("project://database/Assets/Resources/Fonts%20&%20Materials/Kenney_Future_SDF.asset?fileID=11400000&guid=78d3bd24894bf694abb200a7a9a613c4&type=2#Kenney_Future_SDF");
     --font-size-xs: 12px;
     --font-size-sm: 16px;
     --font-size-md: 18px;
@@ -30,21 +26,17 @@
     --font-style-normal: normal;
     --font-style-bold: bold;
     --line-height-tight: 1.2;
-}
 
-:root {
     --radius-sm: 5px;
     --radius-md: 4px;
     --radius-full: 50%;
-}
 
-:root {
     --size-ring: 40px;
     --size-bar-height: 8px;
     --size-btn-height: 40px;
     --size-btn-width: 100px;
     --size-panel-padding: 20px;
+
 }
 
-.tolerance-label {
-}
+

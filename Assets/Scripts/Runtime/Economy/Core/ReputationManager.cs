@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Blocks.Gameplay.Core;
+using UnityEngine;
 
 public class ReputationManager
 {
@@ -48,8 +48,8 @@ public class ReputationManager
 
     private RepData GetRepData()
     {
-        float needed = GetXPForNextLevel();
-        return new RepData(CurrentLevel, CurrentXP, needed);
+        float xpToNextLevel = GetXPForNextLevel();
+        return new RepData(CurrentLevel, CurrentXP, xpToNextLevel, Mathf.Clamp01(CurrentXP / (CurrentXP + xpToNextLevel)));
     }
 
     public void LoadXP(float xp)

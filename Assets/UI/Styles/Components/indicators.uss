@@ -1,5 +1,6 @@
 /* BEM Indicator Components -- rings, progress bars */
 @namespace u url("urn:unity:ui");
+@import url("../_variables.uss");
 
 /* --- Ring Status (circular tolerance indicator) --- */
 .ring-status {

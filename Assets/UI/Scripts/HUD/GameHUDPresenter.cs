@@ -32,25 +32,25 @@ namespace Blocks.Gameplay.Core
 
             if (hudView == null)
                 Debug.LogError("[GameHUDPresenter] No GameHUDView found.", gameObject);
+        }
 
-            // Subscribe to economy events via EconomyManager singleton.
+        private void OnEnable()
+        {
             var economy = EconomyManager.Instance;
             if (economy != null)
             {
                 economy.OnWalletChanged += OnMoneyChanged;
                 economy.OnRepChanged += OnRepChanged;
 
-                // Populate initial values from current economy state.
                 OnMoneyChanged(economy.WalletBalance);
                 OnRepChanged(economy.GetCurrentRepData());
             }
 
-            // Subscribe to cursor events.
             onCursorFocusEnter?.RegisterListener(OnCursorFocusEnter);
             onCursorFocusExit?.RegisterListener(OnCursorFocusExit);
         }
 
-        public void OnDestroy()
+        private void OnDisable()
         {
             var economy = EconomyManager.Instance;
             if (economy != null)
