@@ -13,14 +13,33 @@ namespace Blocks.Gameplay.Customers
         [SerializeField] private float maxPatience = 100f;
         [SerializeField] private float baseDecayRate = 5f; // Amount lost per second
 
+        [System.Serializable]
+        public struct PatienceData
+        {
+            public float current;
+            public float max;
+            public float progress => Mathf.Clamp01(current / max);
+
+            public PatienceData(float current, float max) : this()
+            {
+                this.current = current;
+                this.max = max;
+            }
+        }
+
         [Header("Events")]
         public UnityEvent OnPatienceDepleted;
+        public System.Action<PatienceData> OnPatienceChanged;
 
         public float CurrentPatience { get; private set; }
         public bool IsDepleted => CurrentPatience <= 0f;
+        public bool IsPaused => isPaused;
+        public float MaxPatience => maxPatience; // Public read-only access for UI
 
         private bool isPaused = false;
         private float currentMultiplier = 1f;
+        private float m_LastEventProgress = -1f;
+        private const float DebounceThreshold = 0.5f;
 
         private void Awake()
         {
@@ -32,6 +51,13 @@ namespace Blocks.Gameplay.Customers
             if (isPaused || IsDepleted) return;
 
             CurrentPatience -= (baseDecayRate * currentMultiplier) * Time.deltaTime;
+
+            float progress = Mathf.Clamp01(CurrentPatience / maxPatience);
+            if (Mathf.Abs(m_LastEventProgress - progress) >= DebounceThreshold / 100f)
+            {
+                m_LastEventProgress = progress;
+                OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
+            }
 
             if (CurrentPatience <= 0f)
             {
@@ -61,7 +87,9 @@ namespace Blocks.Gameplay.Customers
         public void ResetPatience(float? targetValue = null)
         {
             CurrentPatience = targetValue ?? maxPatience;
+            m_LastEventProgress = -1f; // Force update next frame
             isPaused = false;
+            OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
         }
 
         /// <summary>
@@ -71,6 +99,12 @@ namespace Blocks.Gameplay.Customers
         public void ModifyPatience(float amount)
         {
             CurrentPatience = Mathf.Clamp(CurrentPatience + amount, 0f, maxPatience);
+            float progress = CurrentPatience / maxPatience;
+            if (Mathf.Abs(m_LastEventProgress - progress) >= DebounceThreshold / 100f)
+            {
+                m_LastEventProgress = progress;
+                OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
+            }
         }
     }
 }

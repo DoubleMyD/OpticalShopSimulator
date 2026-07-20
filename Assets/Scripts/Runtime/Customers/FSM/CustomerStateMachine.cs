@@ -17,6 +17,8 @@ namespace Blocks.Gameplay.Customers
         public StationComponent AssignedStation { get; private set; }
         public Transform QueuePoint { get; private set; }
 
+        public CustomerState CurrentState => currentState;
+
         [Header("Global Events")]
         public Blocks.Gameplay.Customers.Events.CustomerInteractionEvent InteractionEvent;
 

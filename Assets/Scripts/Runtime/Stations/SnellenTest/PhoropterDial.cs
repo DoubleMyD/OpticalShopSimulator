@@ -28,7 +28,7 @@ namespace Blocks.Gameplay.Stations
 
         [SerializeField] private DiopterHandler _diopterHandler;
 
-        public static event System.Action<PrescriptionTicket> OnDialReleased;
+        //public static event System.Action<PrescriptionTicket> OnDialReleased;
 
         private void Awake()
         {

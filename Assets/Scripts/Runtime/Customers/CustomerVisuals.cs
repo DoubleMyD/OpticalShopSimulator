@@ -102,7 +102,12 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
                 return;
             }
-            animator.SetBool(CustomerAnimations.ParamIsWalking, isWalking);
+            animator.SetBool(CustomerAnimations.Params.IsWalking, isWalking);
+        }
+
+        public void SetSitting(bool isSitting)
+        {
+            animator.SetBool(CustomerAnimations.Params.IsSitting, isSitting);
         }
 
         public void PlayHappyReaction()
@@ -112,7 +117,7 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
                 return;
             }
-            animator.SetTrigger(CustomerAnimations.ParamHappyReaction);
+            animator.SetTrigger(CustomerAnimations.Params.HappyReactionTrigger);
         }
 
         public void PlayAngryReaction()
@@ -122,8 +127,10 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
                 return;
             }
-            animator.SetTrigger(CustomerAnimations.ParamAngryReaction);
+            animator.SetTrigger(CustomerAnimations.Params.AngryReactionTrigger);
         }
+
+
 
         /// <summary>
         /// Play a specific animation clip by its known name.

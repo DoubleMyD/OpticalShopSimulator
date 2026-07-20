@@ -2,6 +2,8 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Customers.UI;
+using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Customers
 {
@@ -148,6 +150,19 @@ namespace Blocks.Gameplay.Customers
                 {
                     fsm.InitializeForStation(freeStation, queuePoint);
                 }
+
+                // --- Billboard: destroy old (pool reuse), create fresh, wire patience bar ---
+                Destroy(customerObj.GetComponentInChildren<CustomerBillboardRoot>(true));
+                var billboardGO = new GameObject("CustomerBillboard");
+                var billboard = billboardGO.AddComponent<CustomerBillboardRoot>();
+
+                // Load UXML panel from Resources at runtime
+                billboard.SetUXMLSource(Resources.Load<TextAsset>("patience_bar_panel"));
+
+                billboardGO.transform.SetParent(customerObj.transform, false);
+                billboard.Initialize();
+
+                billboardGO.AddComponent<PatienceBarUI>();
             }
         }
 

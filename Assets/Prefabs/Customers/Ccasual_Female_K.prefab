@@ -31,6 +31,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6291398636867762592}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &420580511075052103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3024994388849477781}
+  - component: {fileID: 5760438617795178655}
+  - component: {fileID: 6324072764372849648}
+  m_Layer: 0
+  m_Name: billboard_root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3024994388849477781
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420580511075052103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.83, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3872419077201051493}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5760438617795178655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420580511075052103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b348a6b326cc9448ab508b2c314ff6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.UI.CustomerBillboardRoot
+  referenceResolution: 1920
+  scaleFactor: 1
+  billboardScale: 0.3
+  panelOffset: {x: 0, y: 0.15, z: 0}
+--- !u!114 &6324072764372849648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420580511075052103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cbbcd1e53b7e224cabd89ac9a0ecb82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.UI.PatienceBarUI
 --- !u!1 &644181745289551176
 GameObject:
   m_ObjectHideFlags: 0
@@ -518,6 +579,7 @@ Transform:
   - {fileID: 546283158728346551}
   - {fileID: 1784430322928775803}
   - {fileID: 6638378699804638519}
+  - {fileID: 3024994388849477781}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &4629063449772241781
@@ -1166,6 +1228,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1784430322928775803}
   - component: {fileID: 8740120830363906331}
+  - component: {fileID: 6171759925564722307}
   m_Layer: 0
   m_Name: casual_Female_K
   m_TagString: Untagged
@@ -1277,6 +1340,27 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.094721615, y: -0.0028750896, z: 0.0000006556511}
     m_Extent: {x: 0.8517217, y: 0.21320954, z: 0.7793898}
   m_DirtyAABB: 0
+--- !u!65 &6171759925564722307
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8337789301720284995}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.8092998, y: 0.4264261, z: 1.7034446}
+  m_Center: {x: -0.0000006703516, y: 0.019539734, z: 0.8438723}
 --- !u!1 &8675052884798316467
 GameObject:
   m_ObjectHideFlags: 0

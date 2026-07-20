@@ -74,5 +74,7 @@ namespace Blocks.Gameplay.Customers
                 agent.speed = speed;
             }
         }
+
+        public bool IsWalking => agent.velocity.sqrMagnitude > 0.01f;
     }
 }

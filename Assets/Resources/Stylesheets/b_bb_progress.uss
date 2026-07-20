@@ -1,0 +1,21 @@
+@namespace u url("urn:unity:ui");
+
+.bb-progress-bar {
+    width: 100%;
+    height: var(--bb-size-bar-height);
+    border-radius: var(--bb-radius-md);
+    overflow: hidden;
+}
+
+.bb-progress-bar-track {
+    background-color: var(--bb-color-bg-overlay);
+}
+
+.bb-progress-bar-fill {
+    height: 100%;
+    background-color: var(--bb-color-success);
+}
+
+.bb-progress-bar-fill--success { background-color: var(--bb-color-success); }
+.bb-progress-bar-fill--warning { background-color: var(--bb-color-warning); }
+.bb-progress-bar-fill--danger  { background-color: var(--bb-color-danger); }

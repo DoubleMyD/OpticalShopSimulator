@@ -1,0 +1,10 @@
+@namespace u url("urn:unity:ui");
+
+:root {
+    --bb-color-success: rgb(105, 240, 174);
+    --bb-color-warning: rgb(255, 228, 77);
+    --bb-color-danger: rgb(255, 107, 107);
+    --bb-color-bg-overlay: rgba(255, 255, 255, 0.15);
+    --bb-size-bar-height: 8px;
+    --bb-radius-md: 4px;
+}

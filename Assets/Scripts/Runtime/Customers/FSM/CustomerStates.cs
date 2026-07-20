@@ -62,7 +62,7 @@ namespace Blocks.Gameplay.Customers
                 visuals.SetWalking(false);
                 if (stateMachine.Animator != null)
                 {
-                    stateMachine.Animator.SetTrigger(stateMachine.AssignedStation.GetWaitAnimationTrigger());
+                    stateMachine.Animator.SetBool(stateMachine.AssignedStation.GetWaitAnimationTrigger(), true);
                 }
             }
 

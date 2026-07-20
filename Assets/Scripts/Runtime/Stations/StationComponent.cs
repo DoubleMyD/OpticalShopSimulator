@@ -1,4 +1,5 @@
 using Blocks.Gameplay.Core;
+using Blocks.Gameplay.Customers.Animations;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -66,8 +67,8 @@ namespace Blocks.Gameplay.Stations
 
         public virtual Transform GetApproachPoint() => transform;
         public virtual Transform GetWaitPoint() => transform;
-        public virtual string GetWaitAnimationTrigger() => "Idle";
-        public virtual void NotifyCustomerArrived(GameObject customer) {}
+        public virtual string GetWaitAnimationTrigger() => CustomerAnimations.Params.IsWalking;
+        public virtual void NotifyCustomerArrived(GameObject customer) { }
 
         public event System.Action<bool> OnInteractionFinished;
         protected void CompleteInteraction(bool success)

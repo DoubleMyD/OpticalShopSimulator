@@ -2179,7 +2179,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerManager
   customerPrefab: {fileID: 5415223199554756443, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
   spawnPoint: {fileID: 574289387}
-  baseSpawnInterval: 10
+  baseSpawnInterval: 5
   availableStations:
   - {fileID: 292853441}
   queuePoint: {fileID: 1976220501}
