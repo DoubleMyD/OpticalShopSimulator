@@ -834,9 +834,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChairStation
   triggerMode: 0
-  priority: 29
-  promptText: Interactaaaa
-  useProximityDetection: 1
+  priority: 0
+  promptText: Start Snellen Test
+  useProximityDetection: 0
   eyeTestConfig: {fileID: 11400000, guid: 8c0c016e9d5dd2a41a595c84b32edbfd, type: 2}
   playerMinigamePosition: {fileID: 992029961}
   phoropterTargetPosition: {fileID: 1431250866}
@@ -4541,7 +4541,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1851327857
 MonoBehaviour:
   m_ObjectHideFlags: 0

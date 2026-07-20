@@ -13,9 +13,9 @@
         <ui:VisualElement name="moneyZone" class="zone-right">
             <ui:Label name="moneyLabel" text="$0.00" class="label-label label--success label--large"/>
         </ui:VisualElement>
-        <ui:VisualElement name="cursorZone" class="zone-center" style="height: 15%; width: 20%;">
-            <ui:Image source="project://database/Assets/OthersAssets/nappin/OfficeEssentialsPack/Textures/(Txt)GradientBeige.png?fileID=2800000&amp;guid=ce207ba7fd9e7f047867bbf272711c24&amp;type=3#(Txt)GradientBeige" enabled="true" style="height: 50%; display: flex;"/>
-            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" class="label-caption" style="display: flex; height: 50%; text-overflow: clip; white-space: pre-wrap; -unity-background-image-tint-color: rgb(255, 255, 255); background-color: rgba(29, 41, 55, 0.47); font-size: 14px; border-top-width: 6px; border-right-width: 6px; border-bottom-width: 6px; border-left-width: 6px; border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; border-left-color: rgb(74, 74, 74); border-right-color: rgb(74, 74, 74); border-top-color: rgb(74, 74, 74); border-bottom-color: rgb(74, 74, 74);"/>
+        <ui:VisualElement name="cursorZone" class="zone-center" style="height: 15%; width: 20%; justify-content: flex-start; top: 65%;">
+            <ui:Image source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(0, 0, 0)" style="height: 15%; display: flex; justify-content: flex-start;"/>
+            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" class="label-caption" style="display: flex; height: 50%; text-overflow: clip; white-space: pre-wrap; -unity-background-image-tint-color: rgb(255, 255, 255); background-color: rgba(29, 41, 55, 0.86); font-size: 14px; border-top-width: 6px; border-right-width: 6px; border-bottom-width: 6px; border-left-width: 6px; border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; border-left-color: rgb(74, 74, 74); border-right-color: rgb(74, 74, 74); border-top-color: rgb(74, 74, 74); border-bottom-color: rgb(74, 74, 74);"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
