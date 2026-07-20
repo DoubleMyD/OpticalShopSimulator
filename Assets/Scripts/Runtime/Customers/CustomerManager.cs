@@ -1,8 +1,8 @@
-using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Customers.UI;
+using Blocks.Gameplay.Stations;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Customers
@@ -15,7 +15,8 @@ namespace Blocks.Gameplay.Customers
         [SerializeField] private GameObject customerPrefab;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private float baseSpawnInterval = 10f;
-        
+
+
         [Header("Routing Settings")]
         [SerializeField] private StationComponent[] availableStations;
         [SerializeField] private Transform queuePoint;
@@ -122,6 +123,7 @@ namespace Blocks.Gameplay.Customers
                 customerObj = pool.Dequeue();
                 customerObj.transform.position = spawnPoint.position;
                 customerObj.SetActive(true);
+                customerObj.GetComponent<CustomerStateMachine>()?.Restart(freeStation, queuePoint);
                 // Re-randomize palette on reuse so returning customers look different
                 customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
             }
@@ -152,17 +154,17 @@ namespace Blocks.Gameplay.Customers
                 }
 
                 // --- Billboard: destroy old (pool reuse), create fresh, wire patience bar ---
-                Destroy(customerObj.GetComponentInChildren<CustomerBillboardRoot>(true));
+                var oldBillboardGO = customerObj.transform.Find("CustomerBillboard")?.gameObject;
+                if (oldBillboardGO != null)
+                    Destroy(oldBillboardGO);
+
                 var billboardGO = new GameObject("CustomerBillboard");
                 var billboard = billboardGO.AddComponent<CustomerBillboardRoot>();
-
-                // Load UXML panel from Resources at runtime
-                billboard.SetUXMLSource(Resources.Load<TextAsset>("patience_bar_panel"));
 
                 billboardGO.transform.SetParent(customerObj.transform, false);
                 billboard.Initialize();
 
-                billboardGO.AddComponent<PatienceBarUI>();
+                PatienceBarUI patienceUI = billboardGO.AddComponent<PatienceBarUI>();
             }
         }
 

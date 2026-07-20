@@ -11,7 +11,6 @@ namespace Blocks.Gameplay.Customers
         protected GameObject customerObj;
         protected CustomerNavigator navigator;
         protected CustomerPatience patience;
-        protected Animator animator;
         protected CustomerVisuals visuals;
 
         public virtual void Initialize(CustomerStateMachine sm)
@@ -20,7 +19,6 @@ namespace Blocks.Gameplay.Customers
             customerObj = sm.gameObject;
             navigator = sm.Navigator;
             patience = sm.Patience;
-            animator = sm.Animator;
             visuals = sm.Visuals;
         }
 

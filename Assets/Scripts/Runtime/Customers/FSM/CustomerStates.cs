@@ -1,4 +1,6 @@
+using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Customers.Events;
+using Blocks.Gameplay.Stations;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -49,9 +51,12 @@ namespace Blocks.Gameplay.Customers
 
     public class WaitAtStationState : CustomerState
     {
+        private StationComponent subscribedStation;
+
         public override void Enter()
         {
-            if (stateMachine.AssignedStation == null)
+            subscribedStation = stateMachine.AssignedStation; //[cite: 4]
+            if (subscribedStation == null)
             {
                 stateMachine.TransitionTo<ExitAngryState>();
                 return;
@@ -59,11 +64,8 @@ namespace Blocks.Gameplay.Customers
 
             if (visuals != null)
             {
-                visuals.SetWalking(false);
-                if (stateMachine.Animator != null)
-                {
-                    stateMachine.Animator.SetBool(stateMachine.AssignedStation.GetWaitAnimationTrigger(), true);
-                }
+                // Apply whatever pose the station requires (Sitting, Standing, etc.)
+                visuals.SetPose(stateMachine.AssignedStation.WaitPose);
             }
 
             // Snap to wait point
@@ -76,25 +78,15 @@ namespace Blocks.Gameplay.Customers
             stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
 
             // Wait for player to trigger interact
-            stateMachine.AssignedStation.OnInteractionFinished += OnInteractionFinished;
-
-            // Also listen to the CustomerInteractionEvent in case legacy system uses it
-
-            if (stateMachine.InteractionEvent != null)
-            {
-                stateMachine.InteractionEvent.RegisterListener(OnLegacyInteractionCompleted);
-            }
+            subscribedStation.OnInteractionFinished += OnInteractionFinished;
         }
 
         public override void Exit()
         {
-            if (stateMachine.AssignedStation != null)
+            if (subscribedStation != null)
             {
-                stateMachine.AssignedStation.OnInteractionFinished -= OnInteractionFinished;
-            }
-            if (stateMachine.InteractionEvent != null)
-            {
-                stateMachine.InteractionEvent.UnregisterListener(OnLegacyInteractionCompleted);
+                subscribedStation.OnInteractionFinished -= OnInteractionFinished;
+                subscribedStation = null;
             }
         }
 
@@ -107,31 +99,6 @@ namespace Blocks.Gameplay.Customers
                 // Minigame cancelled mid-session, stay in WaitAtStationState (patience resumes implicitly since we don't leave state)
                 patience.ResumeDecay();
             }
-        }
-
-        private void OnLegacyInteractionCompleted(CustomerInteractionPayload payload)
-        {
-            if (payload.CustomerObj == customerObj)
-            {
-                OnInteractionFinished(payload.WasSuccessful);
-            }
-        }
-    }
-
-    public class InteractState : CustomerState
-    {
-        public override void Enter()
-        {
-            if (visuals != null) visuals.SetWalking(false);
-            patience.PauseDecay();
-
-            // We can transition to InteractState when minigame starts. 
-            // Wait, who transitions us to InteractState? 
-            // If the station doesn't actively tell us "Interact Started", we might just stay in WaitAtStationState 
-            // and pause patience when OnEyeTestStarted fires, but that couples us.
-            // Let's rely on WaitAtStationState handling the completion for now. 
-            // So InteractState is unused unless we explicitly trigger it.
-
         }
     }
 
@@ -147,12 +114,7 @@ namespace Blocks.Gameplay.Customers
 
             if (visuals != null)
             {
-                visuals.SetWalking(true);
-                if (stateMachine.Animator != null)
-                {
-                    // Reset animation trigger, e.g. "Walk"
-                    stateMachine.Animator.SetTrigger("Walk");
-                }
+                visuals.SetPose(StationPose.Walking);
             }
 
             if (stateMachine.QueuePoint != null)

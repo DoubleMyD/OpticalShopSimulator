@@ -1,7 +1,7 @@
-using UnityEngine;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using Blocks.Gameplay.Stations;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
@@ -11,7 +11,6 @@ namespace Blocks.Gameplay.Customers
     {
         public CustomerNavigator Navigator { get; private set; }
         public CustomerPatience Patience { get; private set; }
-        public Animator Animator { get; private set; }
         public CustomerVisuals Visuals { get; private set; }
 
         public StationComponent AssignedStation { get; private set; }
@@ -35,7 +34,6 @@ namespace Blocks.Gameplay.Customers
         {
             Navigator = GetComponent<CustomerNavigator>();
             Patience = GetComponent<CustomerPatience>();
-            Animator = GetComponentInChildren<Animator>();
             Visuals = GetComponent<CustomerVisuals>();
 
             // Register all states
@@ -43,17 +41,20 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new NavigateToStationState());
             RegisterState(new WaitAtStationState());
             RegisterState(new QueueState());
-            RegisterState(new InteractState());
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitAngryState());
-            
+
             // Listen to patience depletion
+
             Patience.OnPatienceDepleted.AddListener(HandlePatienceDepleted);
         }
 
-        private void Start()
+        public void Restart(StationComponent station, Transform queuePoint)
         {
-            TransitionTo<SpawnState>();
+            AssignedStation = station; //
+            QueuePoint = queuePoint;   //
+
+            TransitionTo<SpawnState>(); //[cite: 4]
         }
 
         private void RegisterState(CustomerState state)

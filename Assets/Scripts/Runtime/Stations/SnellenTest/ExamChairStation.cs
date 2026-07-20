@@ -124,8 +124,7 @@ namespace Blocks.Gameplay.Stations
 
         public override Transform GetApproachPoint() => approachPoint != null ? approachPoint : transform;
         public override Transform GetWaitPoint() => sitPoint != null ? sitPoint : transform;
-        public override string GetWaitAnimationTrigger() => CustomerAnimations.Params.IsSitting;
-
+        public override StationPose WaitPose => StationPose.Sitting;
 
         public override void NotifyCustomerArrived(GameObject customer)
         {

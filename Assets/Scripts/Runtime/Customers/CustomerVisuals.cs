@@ -30,7 +30,7 @@ namespace Blocks.Gameplay.Customers
             CustomerAnimations.LoadClips(controller, out clips);
         }
 
-        // ─── Palette ───────────────────────────────────────────────────────────────
+        #region Palette
 
         public void RandomizePalette()
         {
@@ -50,7 +50,9 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-        // ─── Idle Animation Shuffle ───────────────────────────────────────────────
+        #endregion
+
+        #region Idel Animation Shuffle
 
         public void StartIdleShuffle()
         {
@@ -92,17 +94,47 @@ namespace Blocks.Gameplay.Customers
             if (clips.TryGet(name, out AnimationClip clip))
                 animator.CrossFadeInFixedTime(clip.name, 0f, -1, Random.value * clip.length);
         }
+        #endregion
 
-        // ─── FSM Animator Helpers ──────────────────────────────────────────────────
+        #region FSM Animator Helpers
+
+        public void SetPose(StationPose pose)
+        {
+            if (animator == null) return;
+
+            switch (pose)
+            {
+                case StationPose.Sitting:
+                    animator.SetBool(CustomerAnimations.Params.IsWalking, false);
+                    animator.SetBool(CustomerAnimations.Params.IsSitting, true);
+                    break;
+
+                case StationPose.Standing:
+                    animator.SetBool(CustomerAnimations.Params.IsWalking, false);
+                    animator.SetBool(CustomerAnimations.Params.IsSitting, false);
+                    break;
+
+                case StationPose.Walking:
+                    animator.SetBool(CustomerAnimations.Params.IsWalking, true);
+                    animator.SetBool(CustomerAnimations.Params.IsSitting, false);
+                    break;
+
+                default:
+                    break;
+            }
+        }
 
         public void SetWalking(bool isWalking)
         {
-            if (animator == null)
-            {
-                Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
-                return;
-            }
+            if (animator == null) return;
+
             animator.SetBool(CustomerAnimations.Params.IsWalking, isWalking);
+
+            // If the customer starts walking, they naturally stand up
+            if (isWalking)
+            {
+                animator.SetBool(CustomerAnimations.Params.IsSitting, false);
+            }
         }
 
         public void SetSitting(bool isSitting)
@@ -129,6 +161,20 @@ namespace Blocks.Gameplay.Customers
             }
             animator.SetTrigger(CustomerAnimations.Params.AngryReactionTrigger);
         }
+
+        public void SitIdle()
+        {
+            animator.SetBool(CustomerAnimations.Params.IsWalking, false);
+            animator.SetBool(CustomerAnimations.Params.IsSitting, true);
+        }
+
+        public void StandIdle()
+        {
+            animator.SetBool(CustomerAnimations.Params.IsWalking, true);
+            animator.SetBool(CustomerAnimations.Params.IsSitting, false);
+        }
+
+        #endregion
 
 
 

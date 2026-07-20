@@ -67,7 +67,7 @@ namespace Blocks.Gameplay.Stations
 
         public virtual Transform GetApproachPoint() => transform;
         public virtual Transform GetWaitPoint() => transform;
-        public virtual string GetWaitAnimationTrigger() => CustomerAnimations.Params.IsWalking;
+        public virtual StationPose WaitPose => StationPose.Standing;
         public virtual void NotifyCustomerArrived(GameObject customer) { }
 
         public event System.Action<bool> OnInteractionFinished;
