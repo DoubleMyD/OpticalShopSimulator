@@ -6,3 +6,7 @@ Label {
 VisualElement {
     background-color: transparent;
 }
+
+.is-hidden {
+    visibility: hidden;
+}

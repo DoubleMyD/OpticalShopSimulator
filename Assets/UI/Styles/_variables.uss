@@ -45,3 +45,10 @@
     --size-btn-width: 100px;
     --size-panel-padding: 20px;
 }
+
+:root {
+    --color-bg-tooltip: rgba(29, 41, 55, 0.86);
+    --color-border-tooltip: rgb(74, 74, 74);
+    --radius-lg: 8px;
+    --border-width-thick: 6px;
+}

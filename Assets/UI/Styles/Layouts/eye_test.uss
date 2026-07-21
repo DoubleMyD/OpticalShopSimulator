@@ -4,9 +4,11 @@
 
 .panel-center-dock {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 30%;
+    left: 30%;
+     
     translate: -50% -50%;
+    
     flex-direction: column;
     align-items: center;
 }

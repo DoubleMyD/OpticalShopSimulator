@@ -22,9 +22,9 @@ namespace Blocks.Gameplay.Core
 
         #region Unity Lifecycle
 
-        public void Awake()
+
+        private void OnEnable()
         {
-            // Find the root visual element from the UIDocument on this or any sibling GameObject.
             if (m_uidocument == null)
             {
                 Debug.LogError("[GameHUDView] No UIDocument found on this GameObject or children.", gameObject);
@@ -33,24 +33,11 @@ namespace Blocks.Gameplay.Core
 
             var root = m_uidocument.rootVisualElement;
 
-            m_repLevelLabel = root.Q<Label>("repLevelLabel");
-            m_repProgressBar = root.Q<ProgressBar>("repProgressBar");
-            m_moneyLabel = root.Q<Label>("moneyLabel");
-            m_cursorPointer = root.Q<Image>("cursorPointer");
-            m_cursorPrompt = root.Q<Label>("cursorPrompt");
-
-            // Ensure the central crosshair is always displayed by default
-            if (m_cursorPointer != null)
-            {
-                m_cursorPointer.style.display = DisplayStyle.Flex;
-            }
-
-            // Hide the prompt initially
-            if (m_cursorPrompt != null)
-            {
-                m_cursorPrompt.style.display = DisplayStyle.None;
-            }
-
+            m_repLevelLabel ??= root.Q<Label>("repLevelLabel");
+            m_repProgressBar ??= root.Q<ProgressBar>("repProgressBar");
+            m_moneyLabel ??= root.Q<Label>("moneyLabel");
+            m_cursorPointer ??= root.Q<Image>("cursorPointer");
+            m_cursorPrompt ??= root.Q<Label>("cursorPrompt");
 
             if (m_repLevelLabel == null)
                 Debug.LogError("[GameHUDView] m_repLevelLabel not found. Ensure uXML is correctly linked.", gameObject);
@@ -63,6 +50,11 @@ namespace Blocks.Gameplay.Core
             if (m_cursorPrompt == null)
                 Debug.LogError("[GameHUDView] m_cursorPrompt not found. Ensure uXML is correctly linked.", gameObject);
 
+
+            // Ensure the central crosshair is always displayed by default
+            m_cursorPointer.RemoveFromClassList(UIConstants.HiddenClass);
+            // Hide the prompt initially
+            m_cursorPrompt.AddToClassList(UIConstants.HiddenClass);
         }
 
         #endregion
@@ -71,30 +63,24 @@ namespace Blocks.Gameplay.Core
 
         public void SetRepData(RepData data)
         {
-            if (m_repLevelLabel != null)
-                m_repLevelLabel.text = $"Rep Level {data.level}";
-            if (m_repProgressBar != null)
-                m_repProgressBar.value = data.progress * 100f;
+            m_repLevelLabel.text = $"Rep Level {data.level}";
+            m_repProgressBar.value = data.progress * 100f;
         }
 
         public void SetMoney(MoneyData data)
         {
-            if (m_moneyLabel != null)
-                m_moneyLabel.text = data.formatted;
+            m_moneyLabel.text = data.formatted;
         }
 
         public void ShowCursorPrompt(string promptText)
         {
-            if (m_cursorPrompt != null)
-            {
-                m_cursorPrompt.text = promptText;
-                m_cursorPrompt.style.display = DisplayStyle.Flex;
-            }
+            m_cursorPrompt.text = promptText;
+            m_cursorPrompt.RemoveFromClassList(UIConstants.HiddenClass);
         }
 
         public void HideCursorPrompt()
         {
-            if (m_cursorPrompt != null) m_cursorPrompt.style.display = DisplayStyle.None;
+            m_cursorPrompt.AddToClassList(UIConstants.HiddenClass);
         }
 
         #endregion

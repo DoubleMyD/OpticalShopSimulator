@@ -34,33 +34,56 @@ namespace Blocks.Gameplay.Stations
 
         private void OnEnable()
         {
+            if (m_uidocument == null)
+                m_uidocument = GetComponent<UIDocument>();
+
+            var root = m_uidocument.rootVisualElement;
+            m_mainPanel ??= root.Q<VisualElement>("eyeTestPanel");
+            m_valueLabel ??= root.Q<Label>("lensValue");
+            m_toleranceRing ??= root.Q<VisualElement>("toleranceRing");
+            m_confirmButton ??= root.Q<Button>("confirmButton");
+            m_stopButton ??= root.Q<Button>("stopButton");
+
+            if (m_mainPanel == null) Debug.LogError("EyeTestView: Main panel not found");
+            if (m_valueLabel == null) Debug.LogError("EyeTestView: Value label not found");
+            if (m_toleranceRing == null) Debug.LogError("EyeTestView: Tolerance ring not found");
+            if (m_confirmButton == null) Debug.LogError("EyeTestView: Confirm button not found");
+            if (m_stopButton == null) Debug.LogError("EyeTestView: Stop button not found");
+
+            SetVisible(false);
+
             if (m_confirmButton != null) m_confirmButton.clicked += HandleConfirm;
             if (m_stopButton != null) m_stopButton.clicked += HandleStop;
         }
 
         private void OnDisable()
         {
-            if (m_confirmButton != null) m_confirmButton.clicked -= HandleConfirm;
-            if (m_stopButton != null) m_stopButton.clicked -= HandleStop;
+            m_confirmButton.clicked -= HandleConfirm;
+            m_stopButton.clicked -= HandleStop;
         }
 
         public void SetVisible(bool isVisible)
         {
-            if (m_mainPanel != null)
-                m_mainPanel.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (isVisible)
+            {
+                m_mainPanel.RemoveFromClassList(UIConstants.HiddenClass);
+            }
+            else
+            {
+                m_mainPanel.AddToClassList(UIConstants.HiddenClass);
+            }
         }
 
         public void SetLensValueText(string text)
         {
-            if (m_valueLabel != null) m_valueLabel.text = text;
+            m_valueLabel.text = text;
         }
 
         public void SetRingState(string statusClass)
         {
-            if (m_toleranceRing == null) return;
-            m_toleranceRing.RemoveFromClassList("ring-status--success");
-            m_toleranceRing.RemoveFromClassList("ring-status--warning");
-            m_toleranceRing.RemoveFromClassList("ring-status--danger");
+            m_toleranceRing.RemoveFromClassList(UIConstants.RingSuccess);
+            m_toleranceRing.RemoveFromClassList(UIConstants.RingWarning);
+            m_toleranceRing.RemoveFromClassList(UIConstants.RingDanger);
 
             m_toleranceRing.AddToClassList(statusClass);
         }

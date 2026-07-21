@@ -4,18 +4,19 @@
     <Style src="project://database/Assets/UI/Styles/Components/buttons.uss?fileID=7433441132597879392&amp;guid=8eb05029542c8b14ba375f6e938249e1&amp;type=3#buttons"/>
     <Style src="project://database/Assets/UI/Styles/Components/indicators.uss?fileID=7433441132597879392&amp;guid=bad5721e548db73469c26b4993254934&amp;type=3#indicators"/>
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
+    <Style src="project://database/Assets/UI/Styles/Components/tooltip.uss?fileID=7433441132597879392&amp;guid=e89dc86958bd61d4e8cb560a543e1748&amp;type=3#tooltip"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
-    <ui:VisualElement class="panel-center-dock" style="flex-grow: 1; width: 100%; height: 100%;">
-        <ui:VisualElement name="repZone" class="zone-left" style="height: 10%;">
+    <ui:VisualElement class="hud-root">
+        <ui:VisualElement name="repZone" class="zone-left">
             <ui:Label name="repLevelLabel" text="Rep Level 1" class="label-heading label--large"/>
             <ui:ProgressBar name="repProgressBar" value="31.5"/>
         </ui:VisualElement>
         <ui:VisualElement name="moneyZone" class="zone-right">
             <ui:Label name="moneyLabel" text="$0.00" class="label-label label--success label--large"/>
         </ui:VisualElement>
-        <ui:VisualElement name="cursorZone" class="zone-center" style="height: 15%; width: 20%; justify-content: flex-start; top: 65%;">
-            <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(0, 0, 0)" style="height: 15%; display: flex; justify-content: flex-start;"/>
-            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" class="label-caption" style="display: flex; height: 50%; text-overflow: clip; white-space: pre-wrap; -unity-background-image-tint-color: rgb(255, 255, 255); background-color: rgba(29, 41, 55, 0.86); font-size: 14px; border-top-width: 6px; border-right-width: 6px; border-bottom-width: 6px; border-left-width: 6px; border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-bottom-left-radius: 8px; border-left-color: rgb(74, 74, 74); border-right-color: rgb(74, 74, 74); border-top-color: rgb(74, 74, 74); border-bottom-color: rgb(74, 74, 74);"/>
+        <ui:VisualElement name="cursorZone" class="zone-center">
+            <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(0, 0, 0)" class="cursor-pointer"/>
+            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" class="label-caption cursor-prompt-box"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
