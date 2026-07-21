@@ -15,7 +15,7 @@ namespace Blocks.Gameplay.Core
         private Label m_repLevelLabel;
         private ProgressBar m_repProgressBar;
         private Label m_moneyLabel;
-        private Label m_cursorPointer;
+        private Image m_cursorPointer;
         private Label m_cursorPrompt;
 
         #endregion
@@ -36,7 +36,7 @@ namespace Blocks.Gameplay.Core
             m_repLevelLabel = root.Q<Label>("repLevelLabel");
             m_repProgressBar = root.Q<ProgressBar>("repProgressBar");
             m_moneyLabel = root.Q<Label>("moneyLabel");
-            m_cursorPointer = root.Q<Label>("cursorPointer");
+            m_cursorPointer = root.Q<Image>("cursorPointer");
             m_cursorPrompt = root.Q<Label>("cursorPrompt");
 
             // Ensure the central crosshair is always displayed by default
@@ -52,8 +52,16 @@ namespace Blocks.Gameplay.Core
             }
 
 
-            if (m_repLevelLabel == null || m_repProgressBar == null || m_moneyLabel == null || m_cursorPointer == null)
-                Debug.LogWarning("[GameHUDView] Some elements not found. Ensure uXML is correctly linked.", gameObject);
+            if (m_repLevelLabel == null)
+                Debug.LogError("[GameHUDView] m_repLevelLabel not found. Ensure uXML is correctly linked.", gameObject);
+            if (m_repProgressBar == null)
+                Debug.LogError("[GameHUDView] m_repProgressBar not found. Ensure uXML is correctly linked.", gameObject);
+            if (m_moneyLabel == null)
+                Debug.LogError("[GameHUDView] m_moneyLabel not found. Ensure uXML is correctly linked.", gameObject);
+            if (m_cursorPointer == null)
+                Debug.LogError("[GameHUDView] m_cursorPointer not found. Ensure uXML is correctly linked.", gameObject);
+            if (m_cursorPrompt == null)
+                Debug.LogError("[GameHUDView] m_cursorPrompt not found. Ensure uXML is correctly linked.", gameObject);
 
         }
 
