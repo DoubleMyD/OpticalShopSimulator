@@ -10,7 +10,7 @@ namespace Blocks.Gameplay.Stations
 
         private VisualElement m_mainPanel;
         private Label m_valueLabel;
-        private VisualElement m_toleranceRing;
+        //private VisualElement m_toleranceRing;
         private Button m_confirmButton;
         private Button m_stopButton;
 
@@ -25,7 +25,7 @@ namespace Blocks.Gameplay.Stations
             var root = m_uidocument.rootVisualElement;
             m_mainPanel = root.Q<VisualElement>("eyeTestPanel");
             m_valueLabel = root.Q<Label>("lensValue");
-            m_toleranceRing = root.Q<VisualElement>("toleranceRing");
+            //m_toleranceRing = root.Q<VisualElement>("toleranceRing");
             m_confirmButton = root.Q<Button>("confirmButton");
             m_stopButton = root.Q<Button>("stopButton");
 
@@ -40,13 +40,13 @@ namespace Blocks.Gameplay.Stations
             var root = m_uidocument.rootVisualElement;
             m_mainPanel ??= root.Q<VisualElement>("eyeTestPanel");
             m_valueLabel ??= root.Q<Label>("lensValue");
-            m_toleranceRing ??= root.Q<VisualElement>("toleranceRing");
+            //m_toleranceRing ??= root.Q<VisualElement>("toleranceRing");
             m_confirmButton ??= root.Q<Button>("confirmButton");
             m_stopButton ??= root.Q<Button>("stopButton");
 
             if (m_mainPanel == null) Debug.LogError("EyeTestView: Main panel not found");
             if (m_valueLabel == null) Debug.LogError("EyeTestView: Value label not found");
-            if (m_toleranceRing == null) Debug.LogError("EyeTestView: Tolerance ring not found");
+            //if (m_toleranceRing == null) Debug.LogError("EyeTestView: Tolerance ring not found");
             if (m_confirmButton == null) Debug.LogError("EyeTestView: Confirm button not found");
             if (m_stopButton == null) Debug.LogError("EyeTestView: Stop button not found");
 
@@ -81,11 +81,13 @@ namespace Blocks.Gameplay.Stations
 
         public void SetRingState(string statusClass)
         {
+            /*
             m_toleranceRing.RemoveFromClassList(UIConstants.RingSuccess);
             m_toleranceRing.RemoveFromClassList(UIConstants.RingWarning);
             m_toleranceRing.RemoveFromClassList(UIConstants.RingDanger);
 
             m_toleranceRing.AddToClassList(statusClass);
+            */
         }
 
         private void HandleConfirm() => OnConfirmClicked?.Invoke();

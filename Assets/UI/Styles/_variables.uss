@@ -42,7 +42,7 @@
     --size-ring: 40px;
     --size-bar-height: 8px;
     --size-btn-height: 40px;
-    --size-btn-width: 100px;
+    --size-btn-width: 150px;
     --size-panel-padding: 20px;
 }
 

@@ -22,6 +22,8 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public abstract class StationComponent : MonoBehaviour, IInteractable
     {
+        protected GameObject m_currentCustomer;
+
         [Header("Interaction Settings")]
         [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
         [SerializeField] protected int priority = 0;
@@ -50,12 +52,6 @@ namespace Blocks.Gameplay.Stations
         {
             StationRegistry.Instance?.Unregister(this);
         }
-
-        #endregion
-
-        #region IInteractable
-
-
 
         #endregion
 

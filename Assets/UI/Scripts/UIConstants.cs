@@ -7,4 +7,5 @@ public static class UIConstants
     public const string BbWarning = "bb-progress-bar-fill--warning";
     public const string BbDanger = "bb-progress-bar-fill--danger";
     public const string HiddenClass = "is-hidden";
+    public const string NotDisplayedClass = "is-not-displayed";
 }

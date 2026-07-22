@@ -4,6 +4,7 @@
 
 .panel-center-dock {
     position: absolute;
+    width: auto;
     top: 30%;
     left: 30%;
      
@@ -14,6 +15,7 @@
 }
 
 .layout-button-row {
+    width: auto;
     flex-direction: row;
     align-items: center;
     justify-content: center;

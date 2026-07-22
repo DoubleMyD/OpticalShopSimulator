@@ -8,7 +8,7 @@
     <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
     <ui:VisualElement name="eyeTestPanel" enabled="true" class="panel-center-dock">
         <ui:Label name="lensValue" text="-5.0 D" class="tolerance-label"/>
-        <ui:VisualElement name="toleranceRing" class="ring-status ring-status--success"/>
+        <ui:VisualElement class="ring-status ring-status--success" style="display: none;"/>
         <ui:VisualElement name="bottomRow" class="layout-button-row">
             <ui:Button name="confirmButton" text="Confirm" class="btn btn--primary"/>
             <ui:Button name="stopButton" text="Stop" class="btn btn--secondary"/>

@@ -1,4 +1,5 @@
 using Blocks.Gameplay.Customers.Animations;
+using Blocks.Gameplay.Customers.UI;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -75,6 +76,10 @@ namespace Blocks.Gameplay.Stations
             }
             // isCustomerSeated guaranteed true by CanInteract guard above
 
+            // Hide patience bar for this NPC during minigame
+            var patienceBar = m_currentCustomer?.GetComponentInChildren<PatienceBarController>();
+            patienceBar?.HidePatienceBar();
+
             // Generate random target prescription (-6.0 to +6.0 diopters)
             float targetValue = Random.Range(-15f, 15f);
             currentExamData = new ExamChairData(phoropterTransform, chairTransform, targetValue);
@@ -117,6 +122,11 @@ namespace Blocks.Gameplay.Stations
             var fps = FindAnyObjectByType<CPlayerController>();
             if (fps != null) fps.SetInputEnabled(true);
 
+            // Show patience bar after test completes
+            var patienceBar = m_currentCustomer?.GetComponent<PatienceBarController>();
+            patienceBar?.ShowPatienceBar();
+
+            m_currentCustomer = null;
             OnEyeTestCompleted?.Invoke();
         }
 
@@ -137,6 +147,7 @@ namespace Blocks.Gameplay.Stations
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
+            m_currentCustomer = customer;
             SetCustomerSeated(true);
         }
 

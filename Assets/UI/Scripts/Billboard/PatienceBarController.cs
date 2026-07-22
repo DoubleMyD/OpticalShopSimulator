@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Blocks.Gameplay.Customers.UI
 {
     [RequireComponent(typeof(CustomerBillboardRoot))]
-    public class PatienceBarUI : MonoBehaviour
+    public class PatienceBarController : MonoBehaviour
     {
         [SerializeField] private CustomerPatience m_patienceSource;
         [SerializeField] private PatienceBarView m_view;
@@ -37,5 +37,8 @@ namespace Blocks.Gameplay.Customers.UI
         {
             m_view?.UpdateVisuals(data.current, data.max);
         }
+
+        public void HidePatienceBar() => m_view.HidePatienceBar();
+        public void ShowPatienceBar() => m_view.ShowPatienceBar();
     }
 }

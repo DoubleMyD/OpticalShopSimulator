@@ -65,10 +65,9 @@ namespace Blocks.Gameplay.Stations
             _dialOriginalPosition = _dialParent.position;
             _dialOriginalRotation = _dialParent.rotation;
 
-
             _player.TeleportWithAnimation(_playerMinigamePosition.position, _playerMinigamePosition.rotation, _config.playerTeleportDuration, _config.playerTeleportEasingCurve.Evaluate);
-
             _dialParent.SetPositionAndRotation(_phoropterTargetPosition.position, _phoropterTargetPosition.rotation);
+
 
 
             Active = this;
@@ -150,7 +149,8 @@ namespace Blocks.Gameplay.Stations
         {
             _isActive = false;
             _config.onSwitchToPlayerInputMap.Raise();
-            
+
+
             OnSessionCancelled?.Invoke();
 
             _dialParent.SetPositionAndRotation(_dialOriginalPosition, _dialOriginalRotation);
