@@ -42,7 +42,7 @@ GameObject:
   - component: {fileID: 3024994388849477781}
   - component: {fileID: 8721507726833511499}
   - component: {fileID: 8447934573880107153}
-  - component: {fileID: 7168406509861602722}
+  - component: {fileID: 1571059003234416957}
   m_Layer: 0
   m_Name: BillboardUIDocument
   m_TagString: Untagged
@@ -101,7 +101,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.UI.CustomerBillboardRoot
   panelOffset: {x: 0, y: 2, z: 0}
---- !u!114 &7168406509861602722
+--- !u!114 &1571059003234416957
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -110,9 +110,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 420580511075052103}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0cbbcd1e53b7e224cabd89ac9a0ecb82, type: 3}
+  m_Script: {fileID: 11500000, guid: 96c7d4972bdae734abe2db7d27142d4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.UI.PatienceBarUI
+  m_patienceSource: {fileID: 7994415996855812837}
+  m_billboardRoot: {fileID: 8447934573880107153}
 --- !u!1 &644181745289551176
 GameObject:
   m_ObjectHideFlags: 0

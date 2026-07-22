@@ -21,6 +21,10 @@ namespace Blocks.Gameplay.Core
         [Tooltip("Reference to the GameHUDView component (auto-finds sibling GameHUDView).")]
         [SerializeField] private GameHUDView hudView;
 
+        [Header("Minigame Toggle Events")]
+        [SerializeField] private GameEvent onSwitchToMinigameInputMap;
+        [SerializeField] private GameEvent onSwitchToPlayerInputMap;
+
         private float m_CurrentMoney = 0f;
         private bool m_IsPromptVisible = false;
 
@@ -38,6 +42,8 @@ namespace Blocks.Gameplay.Core
         {
             onCursorFocusEnter?.RegisterListener(OnCursorFocusEnter);
             onCursorFocusExit?.RegisterListener(OnCursorFocusExit);
+            onSwitchToMinigameInputMap?.RegisterListener(OnMinigameStarted);
+            onSwitchToPlayerInputMap?.RegisterListener(OnMinigameEnded);
 
             if (!m_Initialized)
                 StartCoroutine(LateInitialize());
@@ -48,6 +54,8 @@ namespace Blocks.Gameplay.Core
             UnsubscribeFromEconomy();
             onCursorFocusEnter?.UnregisterListener(OnCursorFocusEnter);
             onCursorFocusExit?.UnregisterListener(OnCursorFocusExit);
+            onSwitchToMinigameInputMap?.UnregisterListener(OnMinigameStarted);
+            onSwitchToPlayerInputMap?.UnregisterListener(OnMinigameEnded);
         }
 
         private IEnumerator LateInitialize()
@@ -124,6 +132,23 @@ namespace Blocks.Gameplay.Core
             if (!m_IsPromptVisible) return;
             m_IsPromptVisible = false;
             hudView.HideCursorPrompt();
+        }
+
+        private void OnMinigameStarted()
+        {
+            if (hudView != null)
+            {
+                hudView.HideCursorPointer();
+                hudView.HideCursorPrompt();
+            }
+        }
+
+        private void OnMinigameEnded()
+        {
+            if (hudView != null)
+            {
+                hudView.ShowCursorPointer();
+            }
         }
 
         #endregion

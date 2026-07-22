@@ -19,10 +19,6 @@ namespace Blocks.Gameplay.Stations
         [Header("Events")]
         [SerializeField] private bool isDialEnabled = false;
 
-        // Why kept: old input system used this as a public trigger; removing it would break external scripts.
-        // Legacy hook — no longer called by any active flow.
-        private void OnInteractionDetected() { }
-
         private readonly List<IDragHandler> _cachedHandlers = new();
         public IReadOnlyList<IDragHandler> Handlers => _cachedHandlers;
 
@@ -40,11 +36,20 @@ namespace Blocks.Gameplay.Stations
                 }
             }
 
+            if (_cachedHandlers.Count == 0)
+            {
+                Debug.LogError("[PhoropterDial] No handlers cached! Dial will NOT process drags.", this);
+            }
+
             if (_diopterHandler != null)
             {
                 // Why callbacks: decouples PhoropterDial from DragManager's GameEvent system.
                 _diopterHandler.OnDragUpdated += OnDiopterUpdated;
                 _diopterHandler.OnDragEnded += HandleDragEnded;
+            }
+            else
+            {
+                Debug.LogError("[PhoropterDial] _diopterHandler reference is NULL!", this);
             }
         }
 

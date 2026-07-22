@@ -26,10 +26,16 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] private bool morningOnly = false; // phase gating direction controlled by OnCanInteract
 
         [Header("Testing")]
-        [SerializeField] private bool testSeatCustomer = true; // default true for station testing — set false in production when customer AI is wired
+        [SerializeField] private bool testSeatCustomer = false; // default true for station testing — set false in production when customer AI is wired
 
         private bool isCustomerSeated;
         private ExamChairData currentExamData;
+
+        public override void ReleaseStation()
+        {
+            base.ReleaseStation();
+            isCustomerSeated = false;
+        }
 
         /// <summary>
         /// Event raised when a Snellen Eye Test begins. Payload contains phoropter + prescription data.
@@ -70,7 +76,7 @@ namespace Blocks.Gameplay.Stations
             // isCustomerSeated guaranteed true by CanInteract guard above
 
             // Generate random target prescription (-6.0 to +6.0 diopters)
-            float targetValue = Random.Range(-6f, 6f);
+            float targetValue = Random.Range(-15f, 15f);
             currentExamData = new ExamChairData(phoropterTransform, chairTransform, targetValue);
 
             // Spawn session GameObject that triggers Start() in Awake

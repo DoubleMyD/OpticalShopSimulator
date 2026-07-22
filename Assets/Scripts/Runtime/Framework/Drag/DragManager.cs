@@ -49,20 +49,43 @@ public class DragManager : MonoBehaviour
     {
         if (_mainCamera == null)
         {
-            Debug.LogWarning("DragManager: no MainCamera in scene. Drag will not work.", this);
             return;
         }
 
         Ray ray = _mainCamera.ScreenPointToRay(position);
-        if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, dragLayers))
+
+        RaycastHit[] hits = Physics.RaycastAll(ray, Mathf.Infinity, dragLayers);
+        if (hits.Length > 0)
         {
-            StartDrag(hit.collider.GetComponent<IDraggable>(), position, hit.distance);
+            // Sort hits by distance from camera (closest first)
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            // Iterate through hits to find the first valid IDraggable (ignores obstructing chair/NPC if they aren't draggable)
+            foreach (var hit in hits)
+            {
+                IDraggable draggable = hit.collider.GetComponent<IDraggable>();
+                if (draggable != null)
+                {
+                    StartDrag(draggable, position, hit.distance);
+                    return;
+                }
+            }
         }
     }
 
     private void StartDrag(IDraggable target, Vector2 position, float depth)
     {
-        if (target == null || target.Handlers == null || target.Handlers.Count == 0) return;
+        if (target == null)
+        {
+            Debug.LogWarning("[DragManager] Hit object does not implement IDraggable. ");
+            return;
+        }
+
+        if (target.Handlers == null || target.Handlers.Count == 0)
+        {
+            Debug.LogWarning($"[DragManager] Draggable {target} has 0 handlers.");
+            return;
+        }
 
         _currentTarget = target;
         _lastPointerPosition = position;
@@ -82,7 +105,10 @@ public class DragManager : MonoBehaviour
         var handlers = _currentTarget.Handlers;
         for (int i = 0; i < handlers.Count; i++)
         {
-            if (!handlers[i].OnDrag(_currentTarget, delta)) break; // handler cancelled drag
+            if (!handlers[i].OnDrag(_currentTarget, delta))
+            {
+                break; // handler cancelled drag
+            }
         }
 
         _lastPointerPosition = currentPosition;

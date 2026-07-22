@@ -1,0 +1,43 @@
+@namespace u url("urn:unity:ui");
+
+.bb-progress-bar {
+    width: 100%;
+    height: var(--size-bar-height);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.bb-progress-bar .unity-progress-bar__background {
+    background-color: var(--color-bg-overlay);
+}
+
+.bb-progress-bar .unity-progress-bar__progress {
+    height: 100%;
+    background-color: var(--color-success);
+}
+
+.bb-progress-bar .bb-progress-bar-fill--success { background-color: var(--color-success); }
+.bb-progress-bar .bb-progress-bar-fill--warning { background-color: var(--color-warning); }
+.bb-progress-bar .bb-progress-bar-fill--danger  { background-color: var(--color-danger); }
+
+.bb-progress-bar .unity-progress-bar__title {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    -unity-font-style: var(--font-style-normal);
+    padding-top: 0px;
+    padding-bottom: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
+/* Optional: If you want to use your .label-heading or .label--large style variants on the progress bar text */
+.bb-progress-bar.label-heading .unity-progress-bar__title {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    -unity-font-style: var(--font-style-bold);
+}
+
+.bb-progress-bar.label--large .unity-progress-bar__title {
+    font-size: var(--font-size-lg);
+    -unity-font-style: var(--font-style-bold);
+}

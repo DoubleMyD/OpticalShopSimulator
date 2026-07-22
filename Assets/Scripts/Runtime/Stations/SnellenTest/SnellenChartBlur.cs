@@ -8,15 +8,17 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class SnellenChartBlur : MonoBehaviour
     {
+        [SerializeField] private Renderer _renderer;
+
         [Header("Shader Settings")]
         [SerializeField] private string shaderPropertyName = "_BlurAmount";
+        [SerializeField] private float startBlurAmount = 0f;
 
         private Material _material;
-        private Renderer _renderer;
+        private float _currentBlurAmount = 0f;
 
         private void Awake()
         {
-            _renderer = GetComponent<Renderer>();
             if (_renderer == null || _renderer.sharedMaterial == null)
             {
                 Debug.LogError($"[SnellenChartBlur] No Renderer or Material found on {gameObject.name}. Ensure the chart has a MeshRenderer with an assigned material.", this);
@@ -25,6 +27,10 @@ namespace Blocks.Gameplay.Stations
             }
 
             _material = _renderer.sharedMaterial;
+
+            _currentBlurAmount = startBlurAmount;
+            _material.SetFloat(shaderPropertyName, _currentBlurAmount);
+
         }
 
         private void OnEnable()
@@ -37,11 +43,10 @@ namespace Blocks.Gameplay.Stations
             EyeTestSession.OnValueChanged -= UpdateBlurFromSession;
         }
 
+
         /// <summary>
         /// Called by EyeTestSession.OnValueChanged event. Computes blur amount from current dial vs target.
         /// </summary>
-        private float _currentBlurAmount = 0f;
-
         private void UpdateBlurFromSession(float currentValue)
         {
             var session = EyeTestSession.Active;

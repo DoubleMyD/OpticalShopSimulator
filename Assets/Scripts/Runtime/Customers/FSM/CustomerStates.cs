@@ -33,7 +33,8 @@ namespace Blocks.Gameplay.Customers
 
             if (stateMachine.AssignedStation != null)
             {
-                navigator.MoveTo(stateMachine.AssignedStation.GetApproachPoint().position);
+                Transform approachPoint = stateMachine.AssignedStation.GetApproachPoint();
+                navigator.MoveTo(approachPoint.position, approachPoint.rotation);
             }
             else
             {
@@ -69,7 +70,6 @@ namespace Blocks.Gameplay.Customers
                 visuals.SetPose(stateMachine.AssignedStation.WaitPose);
             }
 
-            patience.ResetPatience();
             stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
 
             subscribedStation.OnMinigameStarted += OnMinigameStarted;
@@ -114,16 +114,13 @@ namespace Blocks.Gameplay.Customers
             Transform targetPoint = stateMachine.AssignedStation.GetWaitMinigamePoint();
 
             // Smoothly slide/rotate into the chair over 0.3 seconds instead of teleporting
-            customerObj.GetComponent<MonoBehaviour>().StartCoroutine(
-                navigator.SmoothMoveAndRotateTo(targetPoint, 1f, () =>
+            navigator.SmoothMoveToTarget(targetPoint, 1f, () =>
+            {
+                if (visuals != null)
                 {
-                    // Triggered once the smooth blend finishes
-                    if (visuals != null)
-                    {
-                        visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
-                    }
-                })
-            );
+                    visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
+                }
+            });
 
             // Listen for minigame completion (success or cancel)
 

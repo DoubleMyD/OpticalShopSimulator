@@ -92,6 +92,18 @@ namespace Blocks.Gameplay.Core
             m_cursorPrompt.AddToClassList(UIConstants.HiddenClass);
         }
 
+        public void HideCursorPointer()
+        {
+            if (m_cursorPointer != null)
+                m_cursorPointer.AddToClassList(UIConstants.HiddenClass);
+        }
+
+        public void ShowCursorPointer()
+        {
+            if (m_cursorPointer != null)
+                m_cursorPointer.RemoveFromClassList(UIConstants.HiddenClass);
+        }
+
         #endregion
     }
 }

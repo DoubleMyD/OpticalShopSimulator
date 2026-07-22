@@ -1,8 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <ui:VisualElement name="bbRoot" class="bb-progress-bar">
-        <ui:Label name="bbLabel" text="Patience: 100%" class="label-caption" style="-unity-font-size: 10px; -unity-text-color: rgb(255, 255, 255); padding-top: 2px;"/>
-        <ui:VisualElement name="bbTrack" class="bb-progress-bar-track">
-            <ui:VisualElement name="bbFill" class="bb-progress-bar-fill bb-progress-bar-fill--success" style="-unity-scaled-width: 100%;"/>
-        </ui:VisualElement>
+    <Style src="project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&amp;guid=b947df03e500d614ab038380925135ed&amp;type=3#_variables"/>
+    <Style src="project://database/Assets/UI/Styles/_base.uss?fileID=7433441132597879392&amp;guid=61f3da5d99914014c81de0ecf3766a88&amp;type=3#_base"/>
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss?fileID=7433441132597879392&amp;guid=bad5721e548db73469c26b4993254934&amp;type=3#indicators"/>
+    <Style src="project://database/Assets/UI/Styles/Components/npcProgressBar.uss?fileID=7433441132597879392&amp;guid=c595fefdadb4d4e49a3e29b1c7d3defd&amp;type=3#npcProgressBar"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/npc_progress_bar.uss?fileID=7433441132597879392&amp;guid=52b3478a4f78cb843928d281b708bf5d&amp;type=3#npc_progress_bar"/>
+    <ui:VisualElement name="bbRoot" class="npc-progress-bar">
+        <ui:ProgressBar value="22" title="90%" name="patiencebar" class="bb-progress-bar"/>
     </ui:VisualElement>
 </ui:UXML>

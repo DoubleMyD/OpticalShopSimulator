@@ -112,7 +112,6 @@ namespace Blocks.Gameplay.Customers
 
             if (freeStation == null)
             {
-                Debug.Log("[CustomerManager] No free stations available. Skipping spawn.");
                 return;
             }
 

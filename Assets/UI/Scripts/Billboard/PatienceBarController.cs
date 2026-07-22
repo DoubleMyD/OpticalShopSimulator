@@ -1,0 +1,41 @@
+using Blocks.Gameplay.Customers;
+using UnityEngine;
+
+namespace Blocks.Gameplay.Customers.UI
+{
+    [RequireComponent(typeof(CustomerBillboardRoot))]
+    public class PatienceBarUI : MonoBehaviour
+    {
+        [SerializeField] private CustomerPatience m_patienceSource;
+        [SerializeField] private PatienceBarView m_view;
+        [SerializeField] private CustomerBillboardRoot m_billboardRoot;
+
+        private void Start()
+        {
+            // Ensure root initializes document and stylesheets
+            m_billboardRoot.Initialize();
+
+            // Instantiate the View layer, passing the root element
+            m_view = new PatienceBarView(m_billboardRoot.RootElement);
+
+            // Subscribe to model changes
+            m_patienceSource.OnPatienceChanged += OnPatienceChanged;
+
+            // Initial sync
+            m_view.UpdateVisuals(m_patienceSource.CurrentPatience, m_patienceSource.MaxPatience);
+        }
+
+        private void OnDestroy()
+        {
+            if (m_patienceSource != null)
+            {
+                m_patienceSource.OnPatienceChanged -= OnPatienceChanged;
+            }
+        }
+
+        private void OnPatienceChanged(CustomerPatience.PatienceData data)
+        {
+            m_view?.UpdateVisuals(data.current, data.max);
+        }
+    }
+}

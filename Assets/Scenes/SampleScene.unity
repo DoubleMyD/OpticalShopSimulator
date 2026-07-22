@@ -638,7 +638,7 @@ MonoBehaviour:
   minDeltaThreshold: 0.5
   dragLayers:
     serializedVersion: 2
-    m_Bits: 41
+    m_Bits: 64
 --- !u!4 &156364286
 Transform:
   m_ObjectHideFlags: 0
@@ -742,7 +742,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09f9ce79b3a125e4ea60220fd5fd1541, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.SnellenChartBlur
+  _renderer: {fileID: 292853439}
   shaderPropertyName: _BlurAmount
+  startBlurAmount: 0
 --- !u!65 &292853438
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -845,7 +847,7 @@ MonoBehaviour:
   approachPoint: {fileID: 402312291}
   sitPoint: {fileID: 1399793496}
   morningOnly: 0
-  testSeatCustomer: 1
+  testSeatCustomer: 0
 --- !u!1001 &366155498
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1225,6 +1227,10 @@ PrefabInstance:
     - target: {fileID: 551027613321140630, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 3730382700859462624, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7064135151810684130, guid: 5d8b976fab3c41f4cb03fe912a97d039, type: 3}
       propertyPath: m_Name
@@ -1654,7 +1660,7 @@ GameObject:
   - component: {fileID: 781166874}
   - component: {fileID: 781166876}
   - component: {fileID: 781166875}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3191,6 +3197,8 @@ MonoBehaviour:
   onCursorFocusEnter: {fileID: 11400000, guid: 9238c6683a23b6441ac35f1185a8f1b9, type: 2}
   onCursorFocusExit: {fileID: 11400000, guid: 1db86db376ba9c045ba74e0732d07883, type: 2}
   hudView: {fileID: 1296230212}
+  onSwitchToMinigameInputMap: {fileID: 11400000, guid: 43918b2fb39a8334ab26fda6a1b51b3a, type: 2}
+  onSwitchToPlayerInputMap: {fileID: 11400000, guid: b7e943e6d58236e4c8d953d523b6d634, type: 2}
 --- !u!114 &1296230214
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3533,7 +3541,7 @@ GameObject:
   - component: {fileID: 1459959190}
   - component: {fileID: 1459959194}
   - component: {fileID: 1459959195}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: PhoropterDialMesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
