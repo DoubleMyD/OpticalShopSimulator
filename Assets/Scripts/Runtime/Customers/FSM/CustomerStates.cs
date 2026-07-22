@@ -57,7 +57,7 @@ namespace Blocks.Gameplay.Customers
 
         public override void Enter()
         {
-            subscribedStation = stateMachine.AssignedStation; //[cite: 4]
+            subscribedStation = stateMachine.AssignedStation;
             if (subscribedStation == null)
             {
                 stateMachine.TransitionTo<ExitAngryState>();
@@ -69,16 +69,9 @@ namespace Blocks.Gameplay.Customers
                 visuals.SetPose(stateMachine.AssignedStation.WaitPose);
             }
 
-            // Snap to wait point
-            customerObj.transform.position = stateMachine.AssignedStation.GetWaitMinigamePoint().position;
-            customerObj.transform.rotation = stateMachine.AssignedStation.GetWaitMinigamePoint().rotation;
-
-            // Full patience restore on arrival — fresh session start
             patience.ResetPatience();
             stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
 
-            // Only listen to OnMinigameStarted — this state exits on that signal exclusively.
-            // OnInteractionFinished is NOT handled here; only WaitMinigameEndState processes completion outcomes.
             subscribedStation.OnMinigameStarted += OnMinigameStarted;
         }
 
@@ -118,9 +111,22 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            navigator.MoveTo(subscribedStation.GetWaitMinigamePoint().position);
+            Transform targetPoint = stateMachine.AssignedStation.GetWaitMinigamePoint();
+
+            // Smoothly slide/rotate into the chair over 0.3 seconds instead of teleporting
+            customerObj.GetComponent<MonoBehaviour>().StartCoroutine(
+                navigator.SmoothMoveAndRotateTo(targetPoint, 1f, () =>
+                {
+                    // Triggered once the smooth blend finishes
+                    if (visuals != null)
+                    {
+                        visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
+                    }
+                })
+            );
 
             // Listen for minigame completion (success or cancel)
+
             subscribedStation.OnInteractionFinished += OnInteractionFinished;
         }
 

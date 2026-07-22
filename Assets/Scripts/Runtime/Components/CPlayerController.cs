@@ -348,6 +348,8 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     private IEnumerator MoveToSmoothImpl(Vector3 target, Quaternion lookRotation, float duration, bool ignoreY)
     {
+        _inputEnabled = false;
+
         Vector3 startPos = transform.position;
         float elapsed = 0f;
         while (elapsed < duration)
@@ -363,12 +365,11 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
             }
             else { result = Vector3.LerpUnclamped(startPos, target, t); }
 
-            _controller.Move(result - transform.position);
-            transform.rotation = Quaternion.Lerp(transform.rotation, lookRotation, t);
+            transform.SetPositionAndRotation(result, Quaternion.Lerp(transform.rotation, lookRotation, t));
         }
-
         transform.SetPositionAndRotation(target, lookRotation);
 
+        _inputEnabled = true;
         _activeMoveCoroutine = null;
     }
 
@@ -376,7 +377,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     {
         _isTeleporting = true;
 
-        _controller.attachedRigidbody.isKinematic = true;
+        _inputEnabled = false;
 
         if (easingCurve == null) easingCurve = (t) => Mathf.SmoothStep(0f, 1f, t);
 
@@ -388,10 +389,8 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             float eased = easingCurve(t);
-            Vector3 result = Vector3.LerpUnclamped(startPos, target, eased);
 
-            _controller.Move(result - transform.position);
-            transform.rotation = Quaternion.Lerp(transform.rotation, lookRotation, t);
+            transform.SetPositionAndRotation(Vector3.LerpUnclamped(startPos, target, eased), Quaternion.Lerp(transform.rotation, lookRotation, t));
         }
         transform.SetPositionAndRotation(target, lookRotation);
 
@@ -400,8 +399,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
             _cameraController.SetYaw(lookRotation.eulerAngles.y);
         }
 
-        _controller.attachedRigidbody.isKinematic = false;
-
+        _inputEnabled = true;
         _activeMoveCoroutine = null;
         _isTeleporting = false;
     }
