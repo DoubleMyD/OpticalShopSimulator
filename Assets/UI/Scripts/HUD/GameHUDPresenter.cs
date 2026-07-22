@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Core
@@ -25,32 +26,52 @@ namespace Blocks.Gameplay.Core
 
         #region Unity Lifecycle
 
+        private bool m_Initialized = false;
+
         public void Awake()
         {
             if (hudView == null)
                 hudView = GetComponent<GameHUDView>();
-
-            if (hudView == null)
-                Debug.LogError("[GameHUDPresenter] No GameHUDView found.", gameObject);
         }
 
         private void OnEnable()
         {
-            var economy = EconomyManager.Instance;
-            if (economy != null)
-            {
-                economy.OnWalletChanged += OnMoneyChanged;
-                economy.OnRepChanged += OnRepChanged;
-
-                OnMoneyChanged(economy.WalletBalance);
-                OnRepChanged(economy.GetCurrentRepData());
-            }
-
             onCursorFocusEnter?.RegisterListener(OnCursorFocusEnter);
             onCursorFocusExit?.RegisterListener(OnCursorFocusExit);
+
+            if (!m_Initialized)
+                StartCoroutine(LateInitialize());
         }
 
         private void OnDisable()
+        {
+            UnsubscribeFromEconomy();
+            onCursorFocusEnter?.UnregisterListener(OnCursorFocusEnter);
+            onCursorFocusExit?.UnregisterListener(OnCursorFocusExit);
+        }
+
+        private IEnumerator LateInitialize()
+        {
+            var economy = EconomyManager.Instance;
+            int frames = 0;
+            while (economy == null && frames < 60)
+            {
+                yield return null;
+                economy = EconomyManager.Instance;
+                frames++;
+            }
+
+            if (economy == null)
+            {
+                Debug.LogError("[GameHUDPresenter] LateInitialize: EconomyManager never appeared!");
+                yield break;
+            }
+
+            SubscribeToEconomy(economy);
+            m_Initialized = true;
+        }
+
+        private void UnsubscribeFromEconomy()
         {
             var economy = EconomyManager.Instance;
             if (economy != null)
@@ -58,16 +79,31 @@ namespace Blocks.Gameplay.Core
                 economy.OnWalletChanged -= OnMoneyChanged;
                 economy.OnRepChanged -= OnRepChanged;
             }
+        }
 
-            onCursorFocusEnter?.UnregisterListener(OnCursorFocusEnter);
-            onCursorFocusExit?.UnregisterListener(OnCursorFocusExit);
+        private void SubscribeToEconomy(EconomyManager economy)
+        {
+            economy.OnWalletChanged += OnMoneyChanged;
+            economy.OnRepChanged += OnRepChanged;
+
+            OnMoneyChanged(economy.WalletBalance);
+            OnRepChanged(economy.GetCurrentRepData());
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeFromEconomy();
         }
 
         #endregion
 
         #region Event Handlers
 
-        private void OnRepChanged(RepData data) => hudView.SetRepData(data);
+        private void OnRepChanged(RepData data)
+        {
+            if (hudView != null)
+                hudView.SetRepData(data);
+        }
 
         private void OnMoneyChanged(float moneyAmount)
         {

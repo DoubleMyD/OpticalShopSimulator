@@ -20,6 +20,8 @@ public class ReputationManager
         _table = table;
         CurrentLevel = 1;
         CurrentXP = 0f;
+
+        OnRepChanged?.Invoke(GetRepData());
     }
 
     public void AddXP(float amount)
@@ -49,7 +51,8 @@ public class ReputationManager
     private RepData GetRepData()
     {
         float xpToNextLevel = GetXPForNextLevel();
-        return new RepData(CurrentLevel, CurrentXP, xpToNextLevel, Mathf.Clamp01(CurrentXP / (CurrentXP + xpToNextLevel)));
+        float progress = xpToNextLevel <= 0f ? 1f : Mathf.InverseLerp(0f, xpToNextLevel, CurrentXP);
+        return new RepData(CurrentLevel, CurrentXP, xpToNextLevel, progress);
     }
 
     public void LoadXP(float xp)

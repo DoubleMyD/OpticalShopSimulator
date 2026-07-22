@@ -17,8 +17,10 @@ public class EconomyManager : MonoBehaviour
     public event System.Action<float> OnWalletChanged;
     public event System.Action<RepData> OnRepChanged;
 
-    public float WalletBalance => _wallet.Balance;
-    public int ReputationLevel => _reputation.CurrentLevel;
+    public bool IsReady => _reputation != null;
+
+    public float WalletBalance => _wallet?.Balance ?? 0f;
+    public int ReputationLevel => _reputation?.CurrentLevel ?? 0;
 
     private void Awake()
     {
@@ -101,9 +103,16 @@ public class EconomyManager : MonoBehaviour
 
     public float GetProgressToNextRepLevel() => _reputation.GetProgressToNextLevel();
 
-    public RepData GetCurrentRepData() => new RepData(_reputation.CurrentLevel, _reputation.CurrentXP, _reputation.GetXPForNextLevel(), Mathf.Clamp01(_reputation.CurrentXP / (_reputation.CurrentXP + _reputation.GetXPForNextLevel())));
+    public RepData GetCurrentRepData()
+    {
+        float xpToNext = _reputation.GetXPForNextLevel();
+        float progress = xpToNext <= 0f ? 1f : Mathf.InverseLerp(0f, xpToNext, _reputation.CurrentXP);
+        return new RepData(_reputation.CurrentLevel, _reputation.CurrentXP, xpToNext, progress);
+    }
+
 
     // === Persistence ===
+
 
     public Dictionary<string, float> SavePricing() => _pricing.SavePlayerPrices();
 

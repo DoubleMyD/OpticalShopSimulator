@@ -125,8 +125,9 @@ namespace Blocks.Gameplay.Stations
         #region Customer API Implementation
 
         public override Transform GetApproachPoint() => approachPoint != null ? approachPoint : transform;
-        public override Transform GetWaitPoint() => sitPoint != null ? sitPoint : transform;
-        public override StationPose WaitPose => StationPose.Sitting;
+        public override StationPose WaitPose => StationPose.Standing;
+        public override Transform GetWaitMinigamePoint() => sitPoint != null ? sitPoint : transform;
+        public override StationPose WaitMinigamePose => StationPose.Sitting;
 
         public override void NotifyCustomerArrived(GameObject customer)
         {

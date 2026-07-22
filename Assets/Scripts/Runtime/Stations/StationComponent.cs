@@ -22,16 +22,6 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public abstract class StationComponent : MonoBehaviour, IInteractable
     {
-        private void Awake()
-        {
-            StationRegistry.Instance?.Register(this);
-        }
-
-        private void OnDestroy()
-        {
-            StationRegistry.Instance?.Unregister(this);
-        }
-
         [Header("Interaction Settings")]
         [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
         [SerializeField] protected int priority = 0;
@@ -49,7 +39,28 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         protected abstract void OnInteract(GameObject interactor);
 
+        #region Unity lifecycle
+
+        private void Awake()
+        {
+            StationRegistry.Instance?.Register(this);
+        }
+
+        private void OnDestroy()
+        {
+            StationRegistry.Instance?.Unregister(this);
+        }
+
+        #endregion
+
+        #region IInteractable
+
+
+
+        #endregion
+
         #region Customer API
+
 
         public bool IsReserved { get; protected set; }
 
@@ -66,8 +77,9 @@ namespace Blocks.Gameplay.Stations
         }
 
         public virtual Transform GetApproachPoint() => transform;
-        public virtual Transform GetWaitPoint() => transform;
         public virtual StationPose WaitPose => StationPose.Standing;
+        public virtual Transform GetWaitMinigamePoint() => transform;
+        public virtual StationPose WaitMinigamePose => StationPose.Sitting;
         public virtual void NotifyCustomerArrived(GameObject customer) { }
 
         public event System.Action<bool> OnInteractionFinished;

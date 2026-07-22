@@ -70,8 +70,8 @@ namespace Blocks.Gameplay.Customers
             }
 
             // Snap to wait point
-            customerObj.transform.position = stateMachine.AssignedStation.GetWaitPoint().position;
-            customerObj.transform.rotation = stateMachine.AssignedStation.GetWaitPoint().rotation;
+            customerObj.transform.position = stateMachine.AssignedStation.GetWaitMinigamePoint().position;
+            customerObj.transform.rotation = stateMachine.AssignedStation.GetWaitMinigamePoint().rotation;
 
             // Full patience restore on arrival — fresh session start
             patience.ResetPatience();
@@ -102,6 +102,7 @@ namespace Blocks.Gameplay.Customers
     /// <summary>Why: separate from WaitAtStation because patience semantics differ — decay is paused during player-controlled minigame. Owns the full pause/resume lifecycle and success/cancel transitions.</summary>
     public class WaitMinigameEndState : CustomerState
     {
+        private bool arrived = false;
         private StationComponent subscribedStation;
 
         public override void Enter()
@@ -117,7 +118,7 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            visuals.SetPose(stateMachine.AssignedStation.WaitPose);
+            navigator.MoveTo(subscribedStation.GetWaitMinigamePoint().position);
 
             // Listen for minigame completion (success or cancel)
             subscribedStation.OnInteractionFinished += OnInteractionFinished;
@@ -132,6 +133,16 @@ namespace Blocks.Gameplay.Customers
                 subscribedStation.OnInteractionFinished -= OnInteractionFinished;
                 subscribedStation = null;
             }
+        }
+
+        public override void Update()
+        {
+            if (navigator.HasReachedDestination() && !arrived)
+            {
+                visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
+                arrived = true;
+            }
+
         }
 
         /// <summary>Why: success → full patience restore (reward). Cancel → resume decay from current value (no free-reset exploit).</summary>

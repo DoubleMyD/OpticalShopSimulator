@@ -63,8 +63,17 @@ namespace Blocks.Gameplay.Core
 
         public void SetRepData(RepData data)
         {
-            m_repLevelLabel.text = $"Rep Level {data.level}";
-            m_repProgressBar.value = data.progress * 100f;
+            if (m_repLevelLabel != null)
+                m_repLevelLabel.text = $"Rep Level {data.level}";
+
+            if (m_repProgressBar != null)
+            {
+                float newValue = data.progress * 100f;
+                if (float.IsNaN(newValue) || float.IsInfinity(newValue))
+                    Debug.LogError($"[GameHUDView] SetRepData - VALUE IS INVALID: {newValue}! Progress was {data.progress}");
+
+                m_repProgressBar.value = newValue;
+            }
         }
 
         public void SetMoney(MoneyData data)
