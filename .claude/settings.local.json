@@ -30,7 +30,9 @@
       "mcp__ai-game-developer__animator-get-data",
       "mcp__ai-game-developer__animator-modify",
       "mcp__UnityMCP__manage_asset",
-      "mcp__UnityMCP__create_script"
+      "mcp__UnityMCP__create_script",
+      "Bash(Get-ChildItem -Recurse \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Scripts_Runtime\\\\Economy\")",
+      "Bash(Select-Object FullName, Length)"
     ]
   },
   "enableAllProjectMcpServers": true,

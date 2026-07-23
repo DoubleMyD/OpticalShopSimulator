@@ -102,6 +102,9 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         // Initialize all IPlayerAddon components (InteractionAddon, PickupAddon, etc.)
         GetComponents(m_Addons);
         foreach (var addon in m_Addons)
+            addon.Initialize(this.gameObject);
+
+        foreach (var addon in m_Addons)
             addon.OnPlayerSpawn();
 
         _jumpTimeoutDelta = JumpTimeout;

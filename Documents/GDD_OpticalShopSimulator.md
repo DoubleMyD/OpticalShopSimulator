@@ -199,8 +199,9 @@ IN-TRANSIT (Ordered via Laptop) → BOXED (Delivered to door) → ON SHELF (Sell
 ### 4.2 Box Handling (FPS Physical Flow)
 
 1. Delivery boxes appear at the front door each Morning Phase.
-2. Player physically picks up each box (E to grab → walk → E on shelf to stock).
-3. Boxes cannot be left in walkways — they block customer pathing. This creates light time pressure in the Morning Phase.
+2. Player physically picks up a delivery box. This opens a **Box Interface** (UI) where the player can select a specific item type contained within that box.
+3. While holding the box and having an item selected, the player aims at a valid position on a shelf and presses [E] to place the item physically on the shelf.
+4. Boxes cannot be left in walkways — they block customer pathing. This creates light time pressure in the Morning Phase.
 
 ---
 

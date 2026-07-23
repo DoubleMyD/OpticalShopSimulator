@@ -1,7 +1,7 @@
 using System.Linq;
-using UnityEngine;
-using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Core;
+using Blocks.Gameplay.Pickup;
+using UnityEngine;
 
 /// <summary>
 /// Base component for standard pickable objects. Implements IPickableItem interface with default behavior: return same instance on pickup, empty cleanup hook.
@@ -45,16 +45,18 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     {
         if (_isHeld || !CanBePickedUp) return false;
         if (!gameObject.activeInHierarchy) return false;
+
+        Debug.Log("[PickableObject] CanInteract called by '" + interactor.name + "'");
         return true;
     }
 
     public virtual void Interact(GameObject interactor)
     {
-        //Debug.Log($"[PickableObject] '{name}' Interact called by '{interactor.name}'");
+        Debug.Log($"[PickableObject] '{name}' Interact called by '{interactor.name}'");
         var pickupAddon = interactor.GetComponent<PickupAddon>();
         if (pickupAddon != null)
         {
-            //Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
+            Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
             pickupAddon.TryPickUp(this);
         }
     }
@@ -67,9 +69,7 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     {
         _isHeld = true;
         transform.parent = null;
-        transform.position = holdPosition.position;
-        transform.rotation = holdPosition.rotation;
-
+        transform.SetPositionAndRotation(holdPosition.position, holdPosition.rotation);
         return gameObject;
     }
 
