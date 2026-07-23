@@ -18,5 +18,6 @@ MonoBehaviour:
   fairPriceMin: 60
   fairPriceMax: 120
   category: 1
+  requiredUnlock: 1
   previewPrefab: {fileID: 0}
   uiSprite: {fileID: 0}

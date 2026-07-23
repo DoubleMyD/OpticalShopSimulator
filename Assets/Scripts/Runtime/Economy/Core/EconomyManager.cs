@@ -20,6 +20,7 @@ public class EconomyManager : MonoBehaviour
     public bool IsReady => _reputation != null;
 
     public float WalletBalance => _wallet?.Balance ?? 0f;
+    public ReputationManager ReputationManager => _reputation;
     public int ReputationLevel => _reputation?.CurrentLevel ?? 0;
 
     private void Awake()

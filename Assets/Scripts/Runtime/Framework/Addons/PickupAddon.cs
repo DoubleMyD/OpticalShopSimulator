@@ -23,6 +23,19 @@ namespace Blocks.Gameplay.Pickup
         [Tooltip("Smoothing speed for camera-relative hold position. Higher = snappier, lower = smoother but laggy")]
         [Range(0.1f, 60f)][SerializeField] private float holdSmoothness = 30f;
 
+        [Header("Collision Settings (Retraction)")]
+        [Tooltip("Layers that block the held object from passing through (e.g., Default, Environment). MUST exclude Player layer!")]
+        [SerializeField] private LayerMask obstacleLayers = ~0;
+
+        [Tooltip("Radius of the spherecast used to prevent clipping. Increase if the item still clips slightly.")]
+        [SerializeField] private float collisionRadius = 0.15f;
+
+        [Tooltip("Minimum distance the object can be pulled towards the camera to prevent clipping into the view.")]
+        [SerializeField] private float minHoldDistance = 0.5f;
+
+        [Tooltip("If true, crushing the item against a wall drops it. If false, it stops retracting and clips the wall instead of the camera.")]
+        [SerializeField] private bool dropIfCrushed = false;
+
         [Header("References")]
         [Tooltip("InteractionAddon component on the same player object — used to read current focus for use-target validation")]
         [SerializeField] private InteractionAddon interactionAddon;
@@ -183,6 +196,25 @@ namespace Blocks.Gameplay.Pickup
             if (heldObj == null) return;
             if (!heldObj.activeInHierarchy) return;
 
+            if (cam != null)
+            {
+                Vector3 rayOrigin = cam.transform.position;
+                Vector3 rayDir = heldObj.transform.position - rayOrigin;
+                float currentDist = rayDir.magnitude;
+
+                if (currentDist > 0.01f)
+                {
+                    rayDir.Normalize();
+                    // Check if there is an obstacle between the camera and the object's current position
+                    if (Physics.SphereCast(rayOrigin, collisionRadius, rayDir, out RaycastHit hit, currentDist, obstacleLayers, QueryTriggerInteraction.Ignore))
+                    {
+                        // Pull the object back behind the wall contact point with a small safety offset
+                        float safeDistance = Mathf.Max(hit.distance - 0.05f, 0.1f);
+                        heldObj.transform.position = rayOrigin + rayDir * safeDistance;
+                    }
+                }
+            }
+
             // Unparent from player back to world space
             heldObj.transform.SetParent(null);
 
@@ -196,7 +228,7 @@ namespace Blocks.Gameplay.Pickup
                 heldRb.useGravity = true;
                 // Throw object using camera forward (player's look direction), scaled by item mass and throw multiplier
                 Vector3 throwDir = cam != null ? cam.transform.forward : mainTransform.forward;
-                heldRb.AddForce(throwDir * this.throwForce * HeldItem.ThrowForce * heldRb.mass, ForceMode.Impulse);
+                heldRb.AddForce(HeldItem.ThrowForce * heldRb.mass * this.throwForce * throwDir, ForceMode.Impulse);
             }
 
             if (heldObj.TryGetComponent<IPickableItem>(out var ip))
@@ -235,11 +267,61 @@ namespace Blocks.Gameplay.Pickup
             Vector2 vp = new Vector2(
                 Mathf.Clamp01(holdViewportPosition.x),
                 Mathf.Clamp01(holdViewportPosition.y));
-            Vector3 targetPos = cam.ViewportToWorldPoint(new Vector3(vp.x, vp.y, holdDistanceFromCamera));
+            Vector3 idealTargetPos = cam.ViewportToWorldPoint(new Vector3(vp.x, vp.y, holdDistanceFromCamera));
+
+            Vector3 rayOrigin = cam.transform.position;
+            Vector3 rayDir = idealTargetPos - rayOrigin;
+            float maxDist = rayDir.magnitude;
+            rayDir.Normalize();
+
+            Vector3 finalTargetPos = idealTargetPos;
+
+            // 3. Temporarily disable the held item's collider so the SphereCast doesn't hit it
+            bool wasColliderEnabled = false;
+            if (heldCol != null)
+            {
+                wasColliderEnabled = heldCol.enabled;
+                heldCol.enabled = false;
+            }
+
+            // 4. Cast a sphere forward to detect tables/walls
+            if (Physics.SphereCast(rayOrigin, collisionRadius, rayDir, out RaycastHit hit, maxDist, obstacleLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance < minHoldDistance)
+                {
+                    if (dropIfCrushed)
+                    {
+                        // The player smashed the item into a wall, force drop it
+                        ForceDropObject();
+
+                        // Re-enable the collider we disabled in Step 3 before exiting the method
+
+                        if (heldCol != null) heldCol.enabled = wasColliderEnabled;
+                        return;
+
+                    }
+                    else
+                    {
+                        // Soft Clamp: Enforce the minimum distance to protect the camera view
+                        finalTargetPos = rayOrigin + rayDir * minHoldDistance;
+                    }
+                }
+                else
+                {
+                    // Normal behavior: Pull the target position back to where the sphere hit the wall
+                    finalTargetPos = rayOrigin + rayDir * hit.distance;
+                }
+            }
+
+            // 5. Restore the held item's collider
+            if (heldCol != null)
+            {
+                heldCol.enabled = wasColliderEnabled;
+            }
 
             // Smooth interpolation toward targets
             float t = Mathf.Min(holdSmoothness * Time.deltaTime, 1f);
-            smoothHoldPos = Vector3.Lerp(smoothHoldPos, targetPos, t);
+            smoothHoldPos = Vector3.Lerp(smoothHoldPos, finalTargetPos, t);
 
             heldObj.transform.position = smoothHoldPos;
 

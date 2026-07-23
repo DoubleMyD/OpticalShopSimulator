@@ -1,5 +1,6 @@
 public enum UnlockType
 {
+    None,
     // Frames
     MetalFrames,
     PremiumAcetate,

@@ -113,4 +113,6 @@ public class ReputationManager
     }
 
     public int GetMaxLevel() => _table.levels[_table.levels.Length - 1].level;
+
+    public SReputationTable Table => _table;
 }

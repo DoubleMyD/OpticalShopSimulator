@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SReputationLevel
   level: 5
   xpRequired: 7000
-  unlocks: 07000000
+  unlocks: 08000000

@@ -29,19 +29,13 @@ namespace Blocks.Gameplay.Inventory
 
         // === Laptop Ordering API ===
 
-        public bool OrderItems(string itemId, int quantity, float totalCost, ItemCategory category)
+        public bool OrderItems(string itemId, int quantity)
         {
-            if (EconomyManager.Instance == null) return false;
-
-            if (EconomyManager.Instance.Spend(totalCost, category, itemId))
-            {
-                if (_inTransit.ContainsKey(itemId))
-                    _inTransit[itemId] += quantity;
-                else
-                    _inTransit[itemId] = quantity;
-                return true;
-            }
-            return false;
+            if (_inTransit.ContainsKey(itemId))
+                _inTransit[itemId] += quantity;
+            else
+                _inTransit[itemId] = quantity;
+            return true;
         }
 
         // === Morning Phase Delivery ===
