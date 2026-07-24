@@ -1,6 +1,6 @@
-using UnityEngine;
 using System.Collections;
 using Blocks.Gameplay.Core;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Platformer
 {
@@ -13,6 +13,10 @@ namespace Blocks.Gameplay.Platformer
     public class ApplyForceEffect : MonoBehaviour, IInteractionEffect
     {
         #region Fields & Properties
+
+        [Header("Effect Settings")]
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
 
         [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
         [SerializeField] private int priority = 0;
@@ -46,6 +50,8 @@ namespace Blocks.Gameplay.Platformer
         private float m_LastInteractionTime;
 
         public int Priority => priority;
+
+        public EffectTiming Timing => timing;
 
         #endregion
 

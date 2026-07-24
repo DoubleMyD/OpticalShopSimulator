@@ -1,13 +1,28 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Core
 {
+    /// <summary>
+    /// Defines when an interaction effect should be triggered.
+    /// </summary>
+    public enum EffectTiming
+    {
+        OnSuccess,
+        OnFailure,
+        Always
+    }
+
     /// <summary>
     /// Defines a single, reusable action that can occur as part of an interaction.
     /// </summary>
     public interface IInteractionEffect
     {
+        /// <summary>
+        /// Determines in which moment this effect should be processed.
+        /// </summary>
+        EffectTiming Timing { get; }
+
         /// <summary>
         /// Gets the priority of this effect. Effects with higher priority values are executed first.
         /// </summary>

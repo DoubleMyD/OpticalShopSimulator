@@ -1,14 +1,20 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="mainContainer" style="flex-grow: 1;">
-        <ui:VisualElement name="titleContainer">
-            <ui:Label text="Label" name="title"/>
+    <Style src="project://database/Assets/UI/Styles/_base.uss?fileID=7433441132597879392&amp;guid=61f3da5d99914014c81de0ecf3766a88&amp;type=3#_base"/>
+    <Style src="project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&amp;guid=b947df03e500d614ab038380925135ed&amp;type=3#_variables"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/shop.uss?fileID=7433441132597879392&amp;guid=a7c8f9e3d4b611ef8a9c0242ac120003&amp;type=3#shop"/>
+
+    <ui:VisualElement name="mainContainer" class="shop-root" style="flex-grow: 1;">
+        <ui:VisualElement name="titleContainer" class="title-zone">
+            <ui:Label name="title" text="Title"/>
         </ui:VisualElement>
-        <ui:VisualElement name="catalogContainer">
-            <ui:ScrollView name="filterScrollView" mode="Horizontal"/>
-            <ui:ScrollView name="itemScrollView"/>
+
+        <ui:VisualElement name="catalogContainer" class="catalog-area">
+            <ui:VisualElement name="filterScrollView" horizontal-scrolling-enabled="true" class="filter-zone"/>
+            <ui:VisualElement name="itemScrollView" class="item-zone"/>
         </ui:VisualElement>
-        <ui:VisualElement name="sideBar">
-            <ui:Button text="Button"/>
+
+        <ui:VisualElement name="sideBar" class="sidebar-zone">
+            <ui:Button name="buy-button" text="Buy"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

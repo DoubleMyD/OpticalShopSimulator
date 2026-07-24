@@ -18,6 +18,8 @@ namespace Blocks.Gameplay.Platformer
         [Header("Effect Settings")]
         [Tooltip("The priority of this effect. Higher values execute first. It's recommended to give teleports a high priority to ensure they happen before other effects like despawning.")]
         [SerializeField] private int priority = 10;
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
         [Tooltip("The Transform representing the destination point for the teleport.")]
         [SerializeField] private Transform destination;
 
@@ -46,6 +48,8 @@ namespace Blocks.Gameplay.Platformer
         [SerializeField] private bool disableMovementDuringTeleport = true;
 
         public int Priority => priority;
+
+        public EffectTiming Timing => timing;
 
         #endregion
 

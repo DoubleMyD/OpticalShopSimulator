@@ -41,10 +41,17 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
 
     #region IInteractable Implementation
 
+    public virtual bool CanBeFocused(GameObject interactor)
+    {
+        // If it is already held or deactivated in the scene, make it invisible to the UI.
+        if (_isHeld || !gameObject.activeInHierarchy) return false;
+
+        return true;
+    }
+
     public virtual bool CanInteract(GameObject interactor)
     {
-        if (_isHeld || !CanBePickedUp) return false;
-        if (!gameObject.activeInHierarchy) return false;
+        if (!CanBePickedUp) return false;
 
         Debug.Log("[PickableObject] CanInteract called by '" + interactor.name + "'");
         return true;
@@ -59,6 +66,13 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
             Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
             pickupAddon.TryPickUp(this);
         }
+    }
+
+    public virtual void InteractionFailed(GameObject interactor)
+    {
+        Debug.Log($"[PickableObject] '{name}' Interaction failed (CanBePickedUp is false).");
+        // Because this is virtual, any specific keys, tools, or heavy objects 
+        // that inherit from PickableObject can override this to play custom sounds.
     }
 
     #endregion

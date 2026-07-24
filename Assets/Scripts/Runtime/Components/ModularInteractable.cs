@@ -1,11 +1,11 @@
-using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Core
 {
     /// <summary>
-    /// A versatile, network-aware interactable object whose behavior is defined by attaching one or more
+    /// A versatile, interactable object whose behavior is defined by attaching one or more
     /// <see cref="IInteractionEffect"/> components. This modular approach allows for creating complex interactions
     /// (e.g., granting an item, playing a sound, and then despawning) by combining simple, reusable effect scripts.
     /// </summary>
@@ -148,6 +148,17 @@ namespace Blocks.Gameplay.Core
         #region Public Methods
 
         /// <summary>
+        /// Determines if the object should even be detected by the raycast/proximity checks.
+        /// </summary>
+        public bool CanBeFocused(GameObject interactor)
+        {
+            // If the object is disabled or inactive, it cannot be focused.
+            // You could also add logic here to check if the interactor has specific items required to even see the prompt.
+            return this.enabled && gameObject.activeInHierarchy;
+        }
+
+
+        /// <summary>
         /// Determines if the specified interactor can currently interact with this object.
         /// </summary>
         public bool CanInteract(GameObject interactor)
@@ -186,7 +197,21 @@ namespace Blocks.Gameplay.Core
                 m_CooldownTimer = autoInteractionCooldown;
             }
 
-            m_ProcessEffectsCoroutine = StartCoroutine(ProcessInteractionEffects(interactor));
+            m_ProcessEffectsCoroutine = StartCoroutine(ProcessInteractionEffects(interactor, true));
+        }
+
+        /// <summary>
+        /// Executes when the player attempts to interact, but CanInteract returns false.
+        /// </summary>
+        public void InteractionFailed(GameObject interactor)
+        {
+            // Prevent overlapping interaction processing if one is already running
+            if (m_IsInteractionActive) return;
+
+            InitializeEffects();
+
+            // Pass false to indicate a failed interaction
+            m_ProcessEffectsCoroutine = StartCoroutine(ProcessInteractionEffects(interactor, false));
         }
 
         /// <summary>
@@ -311,9 +336,9 @@ namespace Blocks.Gameplay.Core
         }
 
         /// <summary>
-        /// Coroutine that executes each attached <see cref="IInteractionEffect"/> sequentially in order of priority.
+        /// Coroutine that executes each attached <see cref="IInteractionEffect"/> sequentially in order of priority, filtering by success or failure.
         /// </summary>
-        private IEnumerator ProcessInteractionEffects(GameObject interactor)
+        private IEnumerator ProcessInteractionEffects(GameObject interactor, bool isSuccess)
         {
             m_IsInteractionActive = true;
             m_CurrentInteractor = interactor;
@@ -335,6 +360,12 @@ namespace Blocks.Gameplay.Core
                     continue;
                 }
 
+                // Filter out effects that don't match the current interaction result
+                bool runOnSuccess = isSuccess && (effect.Timing == EffectTiming.OnSuccess || effect.Timing == EffectTiming.Always);
+                bool runOnFailure = !isSuccess && (effect.Timing == EffectTiming.OnFailure || effect.Timing == EffectTiming.Always);
+
+                if (!runOnSuccess && !runOnFailure) continue;
+
                 if (m_CurrentInteractor == null)
                 {
                     Debug.LogWarning($"[ModularInteractable] {gameObject.name}: Interactor was destroyed during effect processing. Stopping remaining effects.", this);
@@ -351,14 +382,11 @@ namespace Blocks.Gameplay.Core
                 }
             }
 
-            if (interactOnce)
+            // Only trigger one-time state changes and despawns if the interaction was successful
+            if (isSuccess)
             {
-                m_HasInteracted = true;
-            }
-
-            if (despawnAfterInteraction)
-            {
-                RequestDespawn();
+                if (interactOnce) m_HasInteracted = true;
+                if (despawnAfterInteraction) RequestDespawn();
             }
 
             m_IsInteractionActive = false;

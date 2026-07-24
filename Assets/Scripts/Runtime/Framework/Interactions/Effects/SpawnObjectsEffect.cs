@@ -8,8 +8,11 @@ public class SpawnObjectsEffect : MonoBehaviour, IInteractionEffect
     [Header("Effect Settings")]
     [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
     [SerializeField] private int priority = 10;
+    [Tooltip("When this effect should be applied.")]
+    [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
 
     public int Priority => priority;
+    public EffectTiming Timing => timing;
 
     [Header("Prefabs to Spawn")]
     [Tooltip("The prefabs to spawn when this interaction is triggered.")]

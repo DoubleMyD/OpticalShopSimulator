@@ -12,6 +12,8 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class ExamChairStation : StationComponent
     {
+        #region Fields & Properties
+
         [Header("Session Configuration")]
         [SerializeField] private EyeTestConfig eyeTestConfig;
         [SerializeField] private Transform playerMinigamePosition;
@@ -32,12 +34,6 @@ namespace Blocks.Gameplay.Stations
         private bool isCustomerSeated;
         private ExamChairData currentExamData;
 
-        public override void ReleaseStation()
-        {
-            base.ReleaseStation();
-            isCustomerSeated = false;
-        }
-
         /// <summary>
         /// Event raised when a Snellen Eye Test begins. Payload contains phoropter + prescription data.
         /// Minigame UI subscribes to this event.
@@ -54,15 +50,42 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public static System.Action<PrescriptionTicket> OnTicketGenerated;
 
-        protected override bool OnCanInteract(GameObject interactor)
+        #endregion
+
+        public override void ReleaseStation()
         {
-            // Phase gating: use morningOnly field to control phase restriction
+            base.ReleaseStation();
+            isCustomerSeated = false;
+        }
+
+        #region Dynamic Prompt & Focus Logic
+
+        public override string InteractionPromptText
+        {
+            get
+            {
+                if (testSeatCustomer || isCustomerSeated)
+                {
+                    return promptText; // e.g., "Start Eye Test"
+                }
+
+                return "Waiting for Customer";
+            }
+        }
+
+        protected override bool OnCanBeFocused(GameObject interactor)
+        {
             if (morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase != Phase.Morning)
                 return false;
 
             if (!morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
                 return false;
 
+            return true;
+        }
+
+        protected override bool OnCanInteract(GameObject interactor)
+        {
             return testSeatCustomer || isCustomerSeated;
         }
 
@@ -99,6 +122,16 @@ namespace Blocks.Gameplay.Stations
             FireMinigameStarted();
             OnEyeTestStarted?.Invoke(currentExamData);
         }
+
+        protected override void OnInteractionFailed(GameObject interactor)
+        {
+            Debug.Log("[ExamChairStation] Cannot start exam: No customer is seated in the chair!");
+            // Optional: Play a "station unavailable" audio clip or show a quick banner
+        }
+
+        #endregion
+
+        #region EyeTest Session Callbacks
 
         private void HandleTicketGenerated(PrescriptionTicket ticket)
         {
@@ -137,6 +170,8 @@ namespace Blocks.Gameplay.Stations
         {
             isCustomerSeated = seated;
         }
+
+        #endregion
 
         #region Customer API Implementation
 

@@ -42,6 +42,8 @@ namespace Blocks.Gameplay.Platformer
 
         [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
         [SerializeField] private int priority = 0;
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
 
         [Tooltip("Defines how long to wait before proceeding to the next effect.")]
         [SerializeField] private WaitMode waitMode = WaitMode.None;
@@ -50,6 +52,7 @@ namespace Blocks.Gameplay.Platformer
         [SerializeField] private float waitTime = 0f;
 
         public int Priority => priority;
+        public EffectTiming Timing => timing;
 
         #endregion
 

@@ -15,6 +15,8 @@ namespace Blocks.Gameplay.Core
         [Header("Sound Configuration")]
         [Tooltip("The sound definition to play when this effect is triggered.")]
         [SerializeField] private SoundDef soundToPlay;
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
 
         [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
         [SerializeField] private int priority = 0;
@@ -33,6 +35,7 @@ namespace Blocks.Gameplay.Core
         [SerializeField] private bool forceSolo = false;
 
         public int Priority => priority;
+        public EffectTiming Timing => timing;
 
         #endregion
 

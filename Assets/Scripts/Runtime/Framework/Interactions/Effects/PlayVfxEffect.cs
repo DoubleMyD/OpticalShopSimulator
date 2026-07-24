@@ -1,7 +1,7 @@
-using UnityEngine;
-using UnityEngine.VFX;
 using System.Collections;
 using Blocks.Gameplay.Core;
+using UnityEngine;
+using UnityEngine.VFX;
 
 namespace Blocks.Gameplay.Platformer
 {
@@ -37,6 +37,8 @@ namespace Blocks.Gameplay.Platformer
         [SerializeField] private GameObject effectPrefab;
         [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
         [SerializeField] private int priority = 0;
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
         [Tooltip("The duration in seconds before the instantiated effect GameObject is automatically destroyed.")]
         [SerializeField] private float effectDuration = 2f;
         [Tooltip("Whether to use the interactor's or interactable's position and rotation for the VFX.")]
@@ -45,6 +47,7 @@ namespace Blocks.Gameplay.Platformer
         [SerializeField] private Vector3 offset;
 
         public int Priority => priority;
+        public EffectTiming Timing => timing;
 
         #endregion
 

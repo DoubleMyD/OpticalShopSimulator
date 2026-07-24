@@ -1,0 +1,58 @@
+@import url("../_variables.uss");
+
+.shop-root {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    flex-direction: column;
+}
+
+/* ── Title bar ─────────────────────────────── */
+
+.title-zone {
+    height: 10%;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+}
+
+.title-zone Label {
+    font-size: var(--font-size-xl);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+    -unity-line-height: var(--line-height-tight);
+}
+
+/* ── Catalog area (filters + items) ─────────── */
+
+.catalog-area {
+    flex-grow: 1;
+    flex-direction: row;
+    padding: var(--spacing-sm);
+    flex-gap: var(--spacing-xs);
+}
+
+.filter-zone {
+    height: auto;
+    padding-bottom: var(--spacing-sm);
+}
+
+.item-zone {
+    flex-grow: 1;
+    padding: var(--size-panel-padding);
+}
+
+/* ── Sidebar (~30% width) ──────────────────── */
+
+.sidebar-zone {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 30%;
+    height: 100%;
+    background-color: var(--color-bg-dark);
+}
+
+.sidebar-zone Button {
+    width: var(--size-btn-width);
+    height: var(--size-btn-height);
+}

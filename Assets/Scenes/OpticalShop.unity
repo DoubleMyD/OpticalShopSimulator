@@ -615,7 +615,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &117443224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2318,7 +2318,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4191761070576162638, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1113459128}
   m_SourcePrefab: {fileID: 100100000, guid: a5ac041b79f79364ca8481b503332787, type: 3}
 --- !u!4 &993577481 stripped
 Transform:
@@ -3153,6 +3156,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Inventory.DeliverySpawner
   _deliveryBoxPrefab: {fileID: 1506407843656683116, guid: 01eb5c558741d9f40a93997186879bfd, type: 3}
   _spawnPoint: {fileID: 1322871479}
+--- !u!1 &1113459123 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4191761070576162638, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+  m_PrefabInstance: {fileID: 993577480}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1113459128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113459123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fa4d79e52ca43d4c80e9ec2022349ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ShopApp.ShopPCStation
+  triggerMode: 0
+  priority: 0
+  promptText: Open Shop
+  useProximityDetection: 0
+  _shopUIDocument: {fileID: 117443224}
 --- !u!1001 &1144650993
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6474,6 +6499,9 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 7464679842830941005}
+    - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 7464679842830940998}
     - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       insertIndex: -1
@@ -6530,6 +6558,18 @@ MonoBehaviour:
   onInteractPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
   onFocusEnter: {fileID: 11400000, guid: 9238c6683a23b6441ac35f1185a8f1b9, type: 2}
   onFocusExit: {fileID: 11400000, guid: 1db86db376ba9c045ba74e0732d07883, type: 2}
+--- !u!114 &7464679842830941005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7464679842830940996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d35fbd0007fcb4182ba221af42617f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.PlayerAddonHost
 --- !u!1001 &8218768623949419265
 PrefabInstance:
   m_ObjectHideFlags: 0

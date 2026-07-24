@@ -5,6 +5,10 @@ using UnityEngine;
 
 public class ActivateObjectsEffect : MonoBehaviour, IInteractionEffect
 {
+    [Header("Effect Timing")]
+    [Tooltip("When this effect should be applied.")]
+    [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
+
     [Header("Objects to Activate")]
     [Tooltip("The objects to activate when this interaction is triggered.")]
     [SerializeField] private List<GameObject> objectsToActivate;
@@ -14,6 +18,8 @@ public class ActivateObjectsEffect : MonoBehaviour, IInteractionEffect
     [SerializeField] private int priority = 10;
 
     public int Priority => priority;
+
+    public EffectTiming Timing => timing;
 
     private void ActivateObjects()
     {

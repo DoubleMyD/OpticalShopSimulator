@@ -21,7 +21,7 @@ namespace Blocks.Gameplay.Stations.Shelves
         private GameObject _visualMesh;
         private string _stockedItemId;
 
-        public bool CanInteract(GameObject interactor)
+        public bool CanBeFocused(GameObject interactor)
         {
             // Can only interact if the slot is empty and player has selected an item to unpack
             if (!string.IsNullOrEmpty(_stockedItemId)) return false;
@@ -29,7 +29,12 @@ namespace Blocks.Gameplay.Stations.Shelves
 
             if (BoxInterfaceController.Instance == null) return false;
 
+            return true;
+        }
 
+
+        public bool CanInteract(GameObject interactor)
+        {
             return !string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId);
         }
 
@@ -62,5 +67,14 @@ namespace Blocks.Gameplay.Stations.Shelves
                 _visualMesh = null;
             }
         }
+
+
+
+
+        public void InteractionFailed(GameObject interactor)
+        {
+            Debug.Log("[ShelfSlot] Interaction failed");
+        }
+
     }
 }

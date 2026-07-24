@@ -1,6 +1,6 @@
-using UnityEngine;
 using System.Collections;
 using Blocks.Gameplay.Core;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Platformer
 {
@@ -14,9 +14,13 @@ namespace Blocks.Gameplay.Platformer
     {
         #region Fields & Properties
 
+
         [Header("Effect Settings")]
         [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
         [SerializeField] private int priority = 0;
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
+
 
         [Tooltip("The magnitude of the initial force impulse to apply to the interactor.")]
         [SerializeField] private float forceMagnitude = 10f;
@@ -25,6 +29,8 @@ namespace Blocks.Gameplay.Platformer
         [SerializeField] private ForceMode forceMode = ForceMode.Impulse;
 
         public int Priority => priority;
+
+        public EffectTiming Timing => timing;
 
         #endregion
 

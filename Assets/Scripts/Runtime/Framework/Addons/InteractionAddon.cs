@@ -156,7 +156,7 @@ namespace Blocks.Gameplay.Core
 
             foreach (var candidate in interactables)
             {
-                if (!candidate.CanInteract(gameObject)) continue;
+                if (!candidate.CanBeFocused(gameObject)) continue;
 
                 if (bestTarget == null || candidate.Priority > highestPriority)
                 {
@@ -194,6 +194,8 @@ namespace Blocks.Gameplay.Core
             if (!m_CurrentFocusedInteractable.CanInteract(gameObject))
             {
                 Debug.Log($"[InteractionAddon] TryInteract -> blocked: CanInteract=false on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
+                m_CurrentFocusedInteractable.InteractionFailed(gameObject);
+                m_CooldownTimer = interactionCooldown; // Optional: Still apply cooldown on failure to prevent audio spam
                 return;
             }
 

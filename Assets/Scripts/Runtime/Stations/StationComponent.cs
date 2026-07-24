@@ -30,17 +30,6 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] protected string promptText = "Interact";
         [SerializeField] protected bool useProximityDetection = false;
 
-        /// <summary>
-        /// Override to add phase-specific gating (e.g. only allowed in Open Phase).
-        /// Base class checks IsActive before calling this method.
-        /// </summary>
-        protected virtual bool OnCanInteract(GameObject interactor) => true;
-
-        /// <summary>
-        /// Override with station-specific interaction logic (open UI, trigger minigame, etc.).
-        /// </summary>
-        protected abstract void OnInteract(GameObject interactor);
-
         #region Unity lifecycle
 
         private void Awake()
@@ -91,22 +80,56 @@ namespace Blocks.Gameplay.Stations
 
         #endregion
 
+        #region Template Hooks for Subclasses
+
+        /// <summary>
+        /// Override to dictate if the station is focusable by raycast/proximity.
+        /// Ideal for phase-gating (e.g. station disabled during Morning phase).
+        /// </summary>
+        protected virtual bool OnCanBeFocused(GameObject interactor) => true;
+
+        /// <summary>
+        /// Override to dictate if the interaction can actually execute right now.
+        /// </summary>
+        protected virtual bool OnCanInteract(GameObject interactor) => true;
+
+        /// <summary>
+        /// Override to add feedback when the player tries to interact while OnCanInteract returns false.
+        /// </summary>
+        protected virtual void OnInteractionFailed(GameObject interactor) { }
+
+        /// <summary>
+        /// Override with station-specific interaction logic.
+        /// </summary>
+        protected abstract void OnInteract(GameObject interactor);
+
+        #endregion
+
         #region IInteractable Implementation
 
         public InteractionTriggerMode TriggerMode => triggerMode;
         public int Priority => priority;
-        public string InteractionPromptText => promptText;
+        public virtual string InteractionPromptText => promptText;
         public bool UseProximityDetection => useProximityDetection;
+
+        public bool CanBeFocused(GameObject interactor)
+        {
+            if (!this.enabled || !gameObject.activeInHierarchy) return false;
+            return OnCanBeFocused(interactor);
+        }
 
         public bool CanInteract(GameObject interactor)
         {
-            if (!this.enabled || !gameObject.activeInHierarchy) return false;
             return OnCanInteract(interactor);
+        }
+
+        public void InteractionFailed(GameObject interactor)
+        {
+            OnInteractionFailed(interactor);
         }
 
         public void Interact(GameObject interactor)
         {
-            if (!CanInteract(interactor)) return;
             OnInteract(interactor);
         }
 

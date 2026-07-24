@@ -13,9 +13,12 @@ namespace Blocks.Gameplay.Core
     {
         #region Fields & Properties
 
+
         [Header("Effect Settings")]
         [Tooltip("The priority of this effect in the interaction chain. Higher values are executed first.")]
         [SerializeField] private int priority = 0;
+        [Tooltip("When this effect should be applied.")]
+        [SerializeField] private EffectTiming timing = EffectTiming.OnSuccess;
 
         [Header("Camera Shake Configuration")]
         [Tooltip("Duration of the camera shake impulse in seconds.")]
@@ -42,6 +45,8 @@ namespace Blocks.Gameplay.Core
         [SerializeField] private bool syncToAllClients = true;
 
         public int Priority => priority;
+
+        public EffectTiming Timing => timing;
 
         #endregion
 

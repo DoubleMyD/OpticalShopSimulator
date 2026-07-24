@@ -32,14 +32,27 @@ namespace Blocks.Gameplay.Core
         bool UseProximityDetection { get; }
 
         /// <summary>
-        /// Determines if the specified interactor can currently interact with this object.
+        /// Determines if the object should even be detected by the raycast/proximity checks.
+        /// Return false to make the object completely "invisible" to the interaction system.
+        /// </summary>
+        bool CanBeFocused(GameObject interactor);
+
+        /// <summary>
+        /// Determines if the interaction logic can successfully execute right now.
+        /// If this returns false while the object is focused, TryInteract will call OnInteractionFailed.
         /// </summary>
         bool CanInteract(GameObject interactor);
 
         /// <summary>
-        /// Executes the interaction logic.
+        /// Executes the primary interaction logic.
         /// </summary>
         void Interact(GameObject interactor);
+
+        /// <summary>
+        /// Executes when the player attempts to interact, but CanInteract returns false.
+        /// Ideal for "door locked" sounds or warning messages.
+        /// </summary>
+        void InteractionFailed(GameObject interactor);
     }
 }
 
