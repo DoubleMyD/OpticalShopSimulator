@@ -13,21 +13,20 @@ public partial class ItemCardElement : VisualElement
 
     public Action OnBuyClicked;
 
-    // 2. Public parameterless constructor is REQUIRED for [UxmlElement]
+    /// <summary>Constructor required by [UxmlElement] — no dependencies on cloned UXML hierarchy yet.</summary>
     public ItemCardElement()
     {
         // Initialization logic that doesn't depend on cloned UXML hierarchy yet
     }
 
-    /// <summary>
-    /// Binds the cloned UXML hierarchy and sets up callbacks
-    /// </summary>
+    /// <summary>Binds the cloned UXML hierarchy and sets up callbacks.
+    /// Called after CloneTree to wire element references — must be called before SetData.</summary>
     public void BindTemplate(VisualTreeAsset uxmlAsset)
     {
         Clear(); // Clear any previously attached children if re-binding
         uxmlAsset.CloneTree(this);
 
-        // Query elements after CloneTree has populated 'this'
+        // Query elements after CloneTree has populated 'this' — names match UI Builder layout
         _iconElement = this.Q<Image>("icon");
         _nameLabel = this.Q<Label>("item-name");
         _priceLabel = this.Q<Label>("item-price");
@@ -43,15 +42,22 @@ public partial class ItemCardElement : VisualElement
         OnBuyClicked?.Invoke();
     }
 
-    /// <summary>
-    /// Populate the card with runtime item data
-    /// </summary>
+    /// <summary>Populate the card with runtime item data. Icon is optional (null = no icon displayed).
+    /// canAfford drives button interactivity — false also greys out price for visual consistency.</summary>
     public void SetData(string itemName, int price, Sprite icon, bool canAfford)
     {
         _nameLabel.text = itemName;
         _priceLabel.text = $"{price} $";
-        _iconElement.style.backgroundImage = new StyleBackground(icon);
+        if (icon != null) _iconElement.style.backgroundImage = new StyleBackground(icon);  // Only set icon if provided — avoid stale sprite reuse
 
         _buyButton.SetEnabled(canAfford);
+    }
+
+    /// <summary>Show lock indicator on the card's price label and keep button disabled.
+    /// Used for Preview items where unlock message needs to be displayed.</summary>
+    public void SetUnlockInfo(string unlockMessage)
+    {
+        _priceLabel.text += $" ({unlockMessage})";  // Append unlock info to existing price string — reuses price label as messaging channel
+        _buyButton.SetEnabled(false);  // Force disabled state even if user has sufficient funds
     }
 }

@@ -630,7 +630,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 6f80c07efbcffac4380910b5aac93c8d, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 39e4057f3acc9a84b82cfddd8ad43253, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 754d5afc7bbadcc4f888e1f572d38cd3, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -668,6 +668,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.UI.Laptop.ShopAppController
   _uiDocument: {fileID: 117443224}
   _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
+  _itemCardUxml: {fileID: 9197481963319205126, guid: 39e4057f3acc9a84b82cfddd8ad43253, type: 3}
 --- !u!4 &128031452 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8648633669659566933, guid: cd87cb73bef3f03439a9449bd63718e5, type: 3}
