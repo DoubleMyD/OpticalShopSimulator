@@ -56,7 +56,6 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     private float _timeLastGrounded;
 
     private bool _inputEnabled = true;
-    private readonly System.Collections.Generic.List<IPlayerAddon> m_Addons = new();
 
     [Header("Cinemachine")]
     public GameObject CinemachineCameraTarget;
@@ -99,22 +98,14 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         _controller = GetComponent<CharacterController>();
         _cameraController.Configure(onLookInput, CinemachineCameraTarget, RotationSpeed, InvertYAxis, TopClamp, BottomClamp);
 
-        // Initialize all IPlayerAddon components (InteractionAddon, PickupAddon, etc.)
-        GetComponents(m_Addons);
-        foreach (var addon in m_Addons)
-            addon.Initialize(this.gameObject);
-
-        foreach (var addon in m_Addons)
-            addon.OnPlayerSpawn();
-
         _jumpTimeoutDelta = JumpTimeout;
         _fallTimeoutDelta = FallTimeout;
     }
 
     private void OnDestroy()
     {
-        foreach (var addon in m_Addons)
-            addon.OnPlayerDespawn();
+        // foreach (var addon in m_Addons)
+        //     addon.OnPlayerDespawn();
     }
 
     private void OnEnable()
