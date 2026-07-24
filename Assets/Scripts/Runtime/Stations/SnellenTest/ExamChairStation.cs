@@ -81,7 +81,7 @@ namespace Blocks.Gameplay.Stations
             if (!morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
                 return false;
 
-            return true;
+            return isCustomerSeated;
         }
 
         protected override bool OnCanInteract(GameObject interactor)
