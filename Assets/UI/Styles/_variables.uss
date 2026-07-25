@@ -4,6 +4,7 @@
     --color-danger: rgb(255, 107, 107);
     --color-bg-dark: rgb(30, 30, 30);
     --color-bg-overlay: rgba(255, 255, 255, 0.15);
+    --color-bg-surface: rgba(255,240,240, 0.8);
     --color-bg-button-base: rgb(85, 85, 85);
     --color-bg-button-primary: rgb(76, 175, 80);
     --color-text-primary: white;

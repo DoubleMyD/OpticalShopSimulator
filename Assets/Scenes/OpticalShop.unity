@@ -609,13 +609,14 @@ GameObject:
   - component: {fileID: 117443225}
   - component: {fileID: 117443224}
   - component: {fileID: 117443226}
+  - component: {fileID: 117443227}
   m_Layer: 0
   m_Name: LaptopShopUIDocument
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &117443224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -628,10 +629,10 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6f80c07efbcffac4380910b5aac93c8d, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 942a8091f4e38054ba1096df997b98b2, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 754d5afc7bbadcc4f888e1f572d38cd3, type: 3}
-  m_SortingOrder: 0
+  m_SortingOrder: 30
   m_Position: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
@@ -666,9 +667,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b042fce78b797dd498961c474ace2485, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.UI.Laptop.ShopAppController
-  _uiDocument: {fileID: 117443224}
+  _view: {fileID: 117443227}
   _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
+  onSwitchToPlayerInputMap: {fileID: 11400000, guid: b7e943e6d58236e4c8d953d523b6d634, type: 2}
+  onSwitchToUIInputMap: {fileID: 11400000, guid: 12c243fda02f8d343bdc2927159d66ba, type: 2}
+--- !u!114 &117443227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 117443223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67fac0cbe23bbdb48a9a69329c46b532, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.UI.Laptop.ShopAppView
+  _uiDocument: {fileID: 117443224}
   _itemCardUxml: {fileID: 9197481963319205126, guid: 39e4057f3acc9a84b82cfddd8ad43253, type: 3}
+  _filterChipUxml: {fileID: 9197481963319205126, guid: d81e481cfc83fcd469e917cb8053c483, type: 3}
 --- !u!4 &128031452 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8648633669659566933, guid: cd87cb73bef3f03439a9449bd63718e5, type: 3}
@@ -2271,6 +2288,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1002431270}
     m_Modifications:
+    - target: {fileID: 1649508701665923132, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+      propertyPath: m_Size.x
+      value: 0.17174906
+      objectReference: {fileID: 0}
+    - target: {fileID: 1649508701665923132, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+      propertyPath: m_Center.x
+      value: -0.049820162
+      objectReference: {fileID: 0}
     - target: {fileID: 2624671227268106405, guid: a5ac041b79f79364ca8481b503332787, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2319,9 +2344,12 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4191761070576162638, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 3397794668357964319, guid: a5ac041b79f79364ca8481b503332787, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1113459128}
+      addedObject: {fileID: 1617056186}
+    - targetCorrespondingSourceObject: {fileID: 5239277993684838431, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1894982446}
   m_SourcePrefab: {fileID: 100100000, guid: a5ac041b79f79364ca8481b503332787, type: 3}
 --- !u!4 &993577481 stripped
 Transform:
@@ -3156,28 +3184,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Inventory.DeliverySpawner
   _deliveryBoxPrefab: {fileID: 1506407843656683116, guid: 01eb5c558741d9f40a93997186879bfd, type: 3}
   _spawnPoint: {fileID: 1322871479}
---- !u!1 &1113459123 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4191761070576162638, guid: a5ac041b79f79364ca8481b503332787, type: 3}
-  m_PrefabInstance: {fileID: 993577480}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1113459128
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1113459123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9fa4d79e52ca43d4c80e9ec2022349ad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ShopApp.ShopPCStation
-  triggerMode: 0
-  priority: 0
-  promptText: Open Shop
-  useProximityDetection: 0
-  _shopUIDocument: {fileID: 117443224}
 --- !u!1001 &1144650993
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4707,6 +4713,28 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5113403946093835550, guid: 3750ffd78952c004fb598f6036dc80d4, type: 3}
   m_PrefabInstance: {fileID: 1600792222}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1617056185 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3397794668357964319, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+  m_PrefabInstance: {fileID: 993577480}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1617056186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617056185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fa4d79e52ca43d4c80e9ec2022349ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ShopApp.ShopPCStation
+  triggerMode: 0
+  priority: 0
+  promptText: Open Shop
+  useProximityDetection: 0
+  _shopAppController: {fileID: 117443226}
 --- !u!1001 &1636908047
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5165,7 +5193,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6f80c07efbcffac4380910b5aac93c8d, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 942a8091f4e38054ba1096df997b98b2, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 0}
   m_SortingOrder: 0
@@ -5435,6 +5463,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8726307594562951021, guid: bac57a7e197f33846a88a72f8d5e041b, type: 3}
   m_PrefabInstance: {fileID: 1882890569}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1894982441 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5239277993684838431, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+  m_PrefabInstance: {fileID: 993577480}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1894982446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894982441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac26c1cb16706404097bc169e15c1e7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.InteractableProxy
+  targetInteractable: {fileID: 1617056186}
 --- !u!1001 &1919186488
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6486,6 +6532,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 024b2efff6fc73642923faf3becb9cd5, type: 2}
     - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: onSwitchToUIInputMap
+      value: 
+      objectReference: {fileID: 11400000, guid: 12c243fda02f8d343bdc2927159d66ba, type: 2}
+    - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: onSwitchToPlayerInputMap
       value: 
       objectReference: {fileID: 11400000, guid: b7e943e6d58236e4c8d953d523b6d634, type: 2}
@@ -6552,9 +6602,10 @@ MonoBehaviour:
   interactionLayer:
     serializedVersion: 2
     m_Bits: 1
-  raycastDistance: 5
+  raycastDistance: 3.5
   proximityRadius: 2
   interactionCooldown: 0.2
+  viewportCrosshairPosition: {x: 0.5, y: 0.315}
   onInteractPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
   onFocusEnter: {fileID: 11400000, guid: 9238c6683a23b6441ac35f1185a8f1b9, type: 2}
   onFocusExit: {fileID: 11400000, guid: 1db86db376ba9c045ba74e0732d07883, type: 2}

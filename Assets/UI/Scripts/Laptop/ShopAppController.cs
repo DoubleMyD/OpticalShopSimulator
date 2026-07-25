@@ -19,23 +19,17 @@ namespace Blocks.Gameplay.UI.Laptop
     /// </summary>
     public class ShopAppController : MonoBehaviour
     {
-        [SerializeField] private UIDocument _uiDocument;               // Hosts the shop UI panel — queries elements from this root
+        [SerializeField] private ShopAppView _view;               // Hosts the shop UI panel — queries elements from this root
         [SerializeField] private SItemCatalog _itemCatalog;            // Single source of truth for all purchasable items
 
+        [Header("Input Map Switching")]
+        [SerializeField] private GameEvent onSwitchToPlayerInputMap;
+        [SerializeField] private GameEvent onSwitchToUIInputMap;
         // === Model Data ===
 
         private ReputationManager _repManager;                         // Cached during Start to avoid repeated static lookups
         private HashSet<UnlockType> _nextLevelUnlocks = new();        // Precomputed unlocks at rep+1 for Preview gating
         private List<ShopItemModel> _items = new();                   // Current shop state — immutable from outside
-
-        /// <summary>Fired whenever item list changes (new eval, purchase, level-up). View subscribes to re-render.</summary>
-        public event Action<List<ShopItemModel>> OnItemsChanged;
-
-        // === View Elements ===
-
-        [SerializeField] private VisualTreeAsset _itemCardUxml;        // UXML template cloned per item (ItemCard.uxml)
-        private VisualElement _shopContainer;                          // Parent element where cards are placed
-        private ScrollView _filterScrollView;                          // Hosts category filter chips — queried from root UXML
 
         // === Active Filter State ===
 
@@ -45,6 +39,8 @@ namespace Blocks.Gameplay.UI.Laptop
 
         /// <summary>State machine for card rendering: Available=buyable, Preview=greyed+lockIcon, Locked=hidden.</summary>
         public enum AvailabilityState { Available, Preview, Locked }
+
+        public bool IsViewVisible => _view.IsVisible;
 
         [Serializable]
         public struct ShopItemModel
@@ -62,12 +58,16 @@ namespace Blocks.Gameplay.UI.Laptop
         private void Start()
         {
             _repManager = EconomyManager.Instance?.ReputationManager;
+
+            _view.OnBuyRequested += HandleBuyClicked;
+            _view.OnFilterRequested += OnFilterChipped;
+            _view.OnCloseClicked += HandleCloseClicked;
+
+            _view.SetVisible(false);
         }
 
         private void OnEnable()
         {
-            if (_uiDocument != null && _uiDocument.rootVisualElement != null) SetupView();  // Grab UI elements once per panel open
-
             if (_repManager != null)
                 _repManager.OnLevelUp += OnRepLevelChanged;  // Subscribe for live availability updates on level-up
 
@@ -80,69 +80,24 @@ namespace Blocks.Gameplay.UI.Laptop
                 _repManager.OnLevelUp -= OnRepLevelChanged;  // Prevent memory leak / stale subscriptions
         }
 
-        private void OnDestroy()
+
+        /// <summary>Handle close button click — hide shop view.</summary>
+        private void HandleCloseClicked()
         {
-            if (_repManager != null)
-                _repManager.OnLevelUp -= OnRepLevelChanged;  // Safety net — OnDestroy always fires even if disabled
-        }
-
-        // === View Setup ===
-
-        /// <summary>Caches shop + filter containers from root UXML. Called once per panel open.</summary>
-        private void SetupView()
-        {
-            _shopContainer = _uiDocument.rootVisualElement.Q<VisualElement>("ShopItemsContainer");  // Query the known parent element from UI Builder hierarchy for item cards
-            if (_shopContainer != null) _shopContainer.Clear();  // Clear stale cards before first render — prevents duplicate entries on re-open
-
-            _filterScrollView = _uiDocument.rootVisualElement.Q<ScrollView>("filterScrollView");  // Query filter chip container defined in ShopUXML.uxml
+            HideShop();
         }
 
         /// <summary>Render full shop view from current model state. Replaces filter chips + cards — called on every OnItemsChanged event.</summary>
         private void RenderShop()
         {
-            if (_shopContainer == null || _itemCardUxml == null) return;  // Guard against missing UI reference or template (both set in Inspector)
-
-            _shopContainer.Clear();  // Remove old cards before re-rendering — simple O(n) replacement instead of expensive diffing
             RenderFilterChips();  // Build filter chips from catalog unlock types before rendering item cards
 
-            IEnumerable<ShopItemModel> itemsToRender = _activeFilter.HasValue
-                ? _items.Where(i => i.Category == _activeFilter.Value)  // Apply active category filter — LINQ where instead of manual loop for readability
+            List<ShopItemModel> itemsToRender = _activeFilter.HasValue
+                ? _items.Where(i => i.Category == _activeFilter.Value).ToList()  // Apply active category filter — LINQ where instead of manual loop for readability
                 : _items;                                                 // Null filter means show all unlocked + preview items
 
-            foreach (ShopItemModel item in itemsToRender)
-                CreateItemCard(item);  // Delegate all card rendering to ItemCardElement — controller only provides data + buy handler
-        }
-
-        /// <summary>Creates a single card from UXML and binds it to this shop instance.
-        /// ItemCardElement owns its own UI elements (icon, name, price, button). Controller only supplies data and the buy callback.</summary>
-        private void CreateItemCard(ShopItemModel item)
-        {
-            VisualElement cardWrapper = new VisualElement();  // Per-card container — keeps cloned DOM nodes scoped to this single item
-            _shopContainer.Add(cardWrapper);                    // Add to DOM tree — ItemCardElement.CloneTree writes into this element as parent
-            _itemCardUxml.CloneTree(cardWrapper);               // Instantiate card structure from UXML — UI Builder handles layout, styling
-
-            ItemCardElement card = new ItemCardElement();       // Create the controller for this card's sub-UI
-            card.BindTemplate(_itemCardUxml);                 // Wire internal references (icon, nameLabel, priceLabel, buyButton) after CloneTree
-
-            bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.BaseCost;  // Wallet check before rendering determines initial button state
-            card.SetData(item.DisplayName, (int)item.BaseCost, null, canAfford);  // Populate fields — ItemCardElement handles styling/animation internally
-
-            switch (item.State)
-            {
-                case AvailabilityState.Available:
-                    if (canAfford)
-                        card.OnBuyClicked += () => HandleBuyClicked(item);  // Bind click callback — captured item creates closure per card instance
-                    break;
-
-                case AvailabilityState.Preview:
-                    // ItemCardElement already greyed out the price via SetData(canAfford=false)
-                    card.SetUnlockInfo($"unlocks at rep {_repManager.CurrentLevel + 1}");  // Delegated to view — keeps element access encapsulated
-                    break;
-
-                case AvailabilityState.Locked:
-                    cardWrapper.style.display = DisplayStyle.None;  // Hide completely from DOM — more performant than opacity(0) and saves click processing
-                    return;  // Skip remaining setup — this card is invisible
-            }
+            int currentRep = _repManager != null ? _repManager.CurrentLevel : 0;
+            _view.RenderItems(itemsToRender, currentRep);
         }
 
         // === Filter Chips ===
@@ -150,10 +105,6 @@ namespace Blocks.Gameplay.UI.Laptop
         /// <summary>Extracts unique unlockable categories from catalog, creates filter chips for unlocked + preview ones.</summary>
         private void RenderFilterChips()
         {
-            if (_filterScrollView == null || _itemCatalog == null) return;  // No filter container or catalog — skip chip rendering
-
-            _filterScrollView.Clear();  // Remove stale chips on every render — prevents duplicates from repeated evaluations
-
             HashSet<UnlockType> visibleUnlocks = GetVisibleUnlocks();  // Precompute which unlocks to show (unlocked + preview only)
             if (visibleUnlocks.Count == 0) return;  // Nothing unlockable yet — no chips needed
 
@@ -165,12 +116,7 @@ namespace Blocks.Gameplay.UI.Laptop
                 .Where(u => visibleUnlocks.Contains(u))  // Only show unlocks that are either unlocked or previewable
                 .ToHashSet();
 
-            foreach (UnlockType unlock in uniqueUnlocks)
-            {
-                string label = CategoryToChipLabel(unlock);  // Human-readable name from category mapping
-                bool isUnlocked = _repManager.IsUnlocked(unlock);  // Check reputation manager directly — cleaner than tracking state locally
-                _filterScrollView.Add(CreateFilterChip(label, unlock, isUnlocked));
-            }
+            _view.RenderFilters(uniqueUnlocks, _itemCatalog, _repManager, _activeFilter);
         }
 
         /// <summary>Return unlocks visible as chips: already unlocked (clickable) + preview at next rep level (greyed).</summary>
@@ -193,33 +139,6 @@ namespace Blocks.Gameplay.UI.Laptop
                 visible.Add(unlock);
 
             return visible;
-        }
-
-        /// <summary>Create a single FilterChipElement with label, category mapping, and click handler.</summary>
-        private FilterChipElement CreateFilterChip(string label, UnlockType unlockType, bool isUnlocked)
-        {
-            ItemCategory sampleCat = _itemCatalog.items.First(i => i.requiredUnlock == unlockType).category;  // Pick first matching item as filter key — guaranteed to exist (validated by uniqueUnlocks filter above)
-
-            FilterChipElement chip = new FilterChipElement();  // New chip instance per iteration
-            chip.BindTemplate(_itemCardUxml, label, sampleCat);  // Bind chip with enum — no ToString/Parse needed
-
-            chip.SetActive(isUnlocked);  // Active/unlocked chips get primary styling, preview chips stay greyed out
-
-            chip.OnFilterClicked += (catId) => OnFilterChipped(catId);  // Bind click handler — triggers re-render with new active filter
-            return chip;
-        }
-
-        /// <summary>Map UnlockType to human-readable chip label using predefined category names.</summary>
-        private string CategoryToChipLabel(UnlockType unlock)
-        {
-            switch (unlock)
-            {
-                case UnlockType.MetalFrames: return "Metal Frames";
-                case UnlockType.PremiumAcetate: return "Premium Acetate";
-                case UnlockType.BlueCutLenses: return "Blue Cut Lenses";
-                case UnlockType.PhotochromicLenses: return "Photochromic";
-                default: return unlock.ToString();  // Fallback for any new unlock types — prevents null crashes
-            }
         }
 
         /// <summary>Handle filter chip click — set active category and re-render shop items.</summary>
@@ -294,7 +213,7 @@ namespace Blocks.Gameplay.UI.Laptop
             if (changed)
             {
                 _items = newItems;
-                OnItemsChanged?.Invoke(_items);  // Push model to view — view re-renders from full list each time
+                RenderShop();
             }
         }
 
@@ -316,6 +235,18 @@ namespace Blocks.Gameplay.UI.Laptop
         }
 
         // === Ordering ===
+
+        public void ShowShop()
+        {
+            _view.SetVisible(true);
+            onSwitchToUIInputMap.Raise();
+        }
+
+        public void HideShop()
+        {
+            _view.SetVisible(false);
+            onSwitchToPlayerInputMap.Raise();
+        }
 
         /// <summary>Atomic purchase flow: deduct money → add to inventory. Rejects if either step fails — no partial mutation.</summary>
         public bool TryOrderItem(ShopItemModel item)
@@ -340,7 +271,8 @@ namespace Blocks.Gameplay.UI.Laptop
                 copy.OwnedQuantity = inv.GetBoxedQuantity(item.ItemId);
                 _items[idx] = copy;       // Reassign to persist the update
             }
-            OnItemsChanged?.Invoke(_items);  // Push updated quantity to UI
+
+            RenderShop();  // Push updated quantity to UI
             return true;
         }
     }

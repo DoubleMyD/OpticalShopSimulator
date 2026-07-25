@@ -20,8 +20,7 @@ namespace Blocks.Gameplay.Stations
 
         private void Awake()
         {
-            if (view == null)
-                view = GetComponent<EyeTestView>();
+            view = GetComponent<EyeTestView>();
 
             if (view == null)
                 Debug.LogError("[EyeTestPresenter] No EyeTestView found on this GameObject.", gameObject);
@@ -29,6 +28,8 @@ namespace Blocks.Gameplay.Stations
 
         private void Start()
         {
+            view.SetVisible(false);
+
             if (debugForceShowUI && view != null)
             {
                 view.SetVisible(true);

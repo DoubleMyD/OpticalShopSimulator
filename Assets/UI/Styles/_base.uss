@@ -10,7 +10,3 @@ VisualElement {
 .is-hidden {
     visibility: hidden;
 }
-
-.is-not-displayed{
-    display: none;
-}
