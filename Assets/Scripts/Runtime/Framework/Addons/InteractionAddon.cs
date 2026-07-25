@@ -25,6 +25,9 @@ namespace Blocks.Gameplay.Core
         [Tooltip("A global cooldown in seconds between interactions to prevent spamming.")]
         [SerializeField] private float interactionCooldown = 0.2f;
 
+        [Tooltip("Normalized screen coordinates. (0.5, 0.5) is dead center; (0.5, 0.4) is slightly lower.")]
+        [SerializeField] private Vector2 viewportCrosshairPosition = new Vector2(0.5f, 0.4f);
+
         [Header("Listening To")]
         [Tooltip("GameEvent raised when the player presses the interaction button.")]
         [SerializeField] private GameEvent onInteractPressed;
@@ -123,14 +126,15 @@ namespace Blocks.Gameplay.Core
 
             var interactables = new List<IInteractable>();
 
-            bool IsPhysicsBased(InteractionTriggerMode mode)
+            static bool IsPhysicsBased(InteractionTriggerMode mode)
             {
                 return mode == InteractionTriggerMode.OnCharacterControllerHit ||
                        mode == InteractionTriggerMode.OnTriggerEnter ||
                        mode == InteractionTriggerMode.OnRigidbodyCollision;
             }
 
-            if (Physics.Raycast(m_MainCamera.transform.position, m_MainCamera.transform.forward, out var hit, raycastDistance, interactionLayer))
+            Ray ray = m_MainCamera.ViewportPointToRay(new Vector3(viewportCrosshairPosition.x, viewportCrosshairPosition.y, 0f));
+            if (Physics.Raycast(ray, out var hit, raycastDistance, interactionLayer))
             {
                 if (hit.collider.TryGetComponent<IInteractable>(out var raycastTarget) && !IsPhysicsBased(raycastTarget.TriggerMode))
                 {

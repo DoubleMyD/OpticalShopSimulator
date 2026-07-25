@@ -2,7 +2,8 @@ using Blocks.Gameplay.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class CInputHandler : MonoBehaviour
+public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerActions,
+    GameplayInputSystem_Actions.IMinigameActions, GameplayInputSystem_Actions.IUIActions
 {
     #region Fields
 
@@ -42,8 +43,9 @@ public class CInputHandler : MonoBehaviour
     [Tooltip("Raised when the menu button is pressed.")]
     [SerializeField] private GameEvent onMenuPressed;
 
-
-
+    [Header("UI Events")]
+    [Tooltip("Raised when the player wants to switch to the UI input map.")]
+    [SerializeField] private GameEvent onSwitchToUIInputMap;
 
 
     private GameplayInputSystem_Actions m_InputActions;
@@ -54,168 +56,166 @@ public class CInputHandler : MonoBehaviour
     public bool cursorLocked = true;
     public bool cursorInputForLook = true;
 
+    public enum InputState { Player, UI, Minigame }
+    private InputState _currentState = InputState.Player;
+
     #region Unity Lifecycle
 
     private void Awake()
     {
         // Initialize the auto-generated Input Action class
         m_InputActions = new GameplayInputSystem_Actions();
+
+        // Register all maps using the interfaces
+        m_InputActions.Player.SetCallbacks(this);
+        m_InputActions.Minigame.SetCallbacks(this);
+        m_InputActions.UI.SetCallbacks(this);
     }
 
     private void OnEnable()
     {
-        // Enable the action maps and register callbacks
-        m_InputActions.Player.Enable();
-        RegisterPlayerMapInputActions();
-        RegisterMinigameMapInputActions();
+        SwitchInputState(InputState.Player);
 
-        onSwitchToMinigameInputMap.RegisterListener(SwitchToMinigameMode);
-        onSwitchToPlayerInputMap.RegisterListener(SwitchToPlayerMode);
+        onSwitchToMinigameInputMap.RegisterListener(SwitchToMinigameInputMap);
+        onSwitchToPlayerInputMap.RegisterListener(SwitchToPlayerInputMap);
+        onSwitchToUIInputMap.RegisterListener(SwitchToUIInputMap);
     }
 
     private void OnDisable()
     {
-        // Unregister callbacks and disable the action maps to avoid memory leaks
-        UnregisterPlayerMapInputActions();
-        UnregisterMinigameMapInputActions();
+        m_InputActions.Disable();
 
-        onSwitchToMinigameInputMap.UnregisterListener(SwitchToMinigameMode);
-        onSwitchToPlayerInputMap.UnregisterListener(SwitchToPlayerMode);
-
-        m_InputActions.Player.Disable();
-        m_InputActions.Minigame.Disable();
+        onSwitchToMinigameInputMap.UnregisterListener(SwitchToMinigameInputMap);
+        onSwitchToPlayerInputMap.UnregisterListener(SwitchToPlayerInputMap);
+        onSwitchToUIInputMap.UnregisterListener(SwitchToUIInputMap);
     }
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        SetCursorState(cursorLocked);
+        SetCursorLocked(cursorLocked);
     }
 
     #endregion
 
-    private void SetCursorState(bool newState)
+    private void SetCursorLocked(bool newState)
     {
         Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
+        cursorLocked = newState;
     }
 
-    #region Input Registration
+    #region Input switching
 
-    private void RegisterPlayerMapInputActions()
+    public void SwitchToMinigameInputMap() => SwitchInputState(InputState.Minigame);
+    public void SwitchToPlayerInputMap() => SwitchInputState(InputState.Player);
+    public void SwitchToUIInputMap() => SwitchInputState(InputState.UI);
+
+    private void SwitchInputState(InputState newState)
     {
-        m_InputActions.Player.Move.performed += HandleMove;
-        m_InputActions.Player.Move.canceled += HandleMove;
+        _currentState = newState;
+        m_InputActions.Disable();
 
-        m_InputActions.Player.Look.performed += HandleLook;
-        m_InputActions.Player.Look.canceled += HandleLook;
-
-        m_InputActions.Player.Jump.performed += HandleJumpPressed;
-        m_InputActions.Player.Jump.canceled += HandleJumpReleased;
-
-        m_InputActions.Player.Sprint.started += HandleSprintState;
-        m_InputActions.Player.Sprint.canceled += HandleSprintState;
-
-        m_InputActions.Player.PrimaryAction.started += HandlePrimaryActionPressed;
-        m_InputActions.Player.PrimaryAction.canceled += HandlePrimaryActionReleased;
-
-        m_InputActions.Player.SecondaryAction.started += HandleSecondaryActionPressed;
-        m_InputActions.Player.SecondaryAction.canceled += HandleSecondaryActionReleased;
-
-        m_InputActions.Player.Menu.performed += HandleMenuPressed;
-
-    }
-
-    private void UnregisterPlayerMapInputActions()
-    {
-        m_InputActions.Player.Move.performed -= HandleMove;
-        m_InputActions.Player.Move.canceled -= HandleMove;
-
-        m_InputActions.Player.Look.performed -= HandleLook;
-        m_InputActions.Player.Look.canceled -= HandleLook;
-
-        m_InputActions.Player.Jump.performed -= HandleJumpPressed;
-        m_InputActions.Player.Jump.canceled -= HandleJumpReleased;
-
-        m_InputActions.Player.Sprint.started -= HandleSprintState;
-        m_InputActions.Player.Sprint.canceled -= HandleSprintState;
-
-        m_InputActions.Player.PrimaryAction.started -= HandlePrimaryActionPressed;
-        m_InputActions.Player.PrimaryAction.canceled -= HandlePrimaryActionReleased;
-
-        m_InputActions.Player.SecondaryAction.started -= HandleSecondaryActionPressed;
-        m_InputActions.Player.SecondaryAction.canceled -= HandleSecondaryActionReleased;
-
-        m_InputActions.Player.Menu.performed -= HandleMenuPressed;
-    }
-
-    private void RegisterMinigameMapInputActions()
-    {
-        m_InputActions.Minigame.PrimaryAction.performed += HandleMinigamePrimaryActionPressed;
-        m_InputActions.Minigame.PrimaryAction.canceled += HandleMinigamePrimaryActionReleased;
-        m_InputActions.Minigame.Point.performed += HandleMinigamePointerMove;
-    }
-
-    private void UnregisterMinigameMapInputActions()
-    {
-        m_InputActions.Minigame.PrimaryAction.performed -= HandleMinigamePrimaryActionPressed;
-        m_InputActions.Minigame.PrimaryAction.canceled -= HandleMinigamePrimaryActionReleased;
-        m_InputActions.Minigame.Point.performed -= HandleMinigamePointerMove;
+        switch (newState)
+        {
+            case InputState.Player:
+                m_InputActions.Player.Enable();
+                SetCursorLocked(true);
+                break;
+            case InputState.UI:
+                m_InputActions.UI.Enable();
+                SetCursorLocked(false);
+                break;
+            case InputState.Minigame:
+                m_InputActions.Minigame.Enable();
+                SetCursorLocked(false);
+                break;
+        }
     }
 
     #endregion
 
-    #region Input Handlers
+    #region IPlayerActions Implementation
 
-    private void HandleMove(InputAction.CallbackContext context)
+    public void OnMove(InputAction.CallbackContext context)
     {
         onMoveInput?.Raise(context.ReadValue<Vector2>());
     }
 
-    private void HandleLook(InputAction.CallbackContext context)
+    public void OnLook(InputAction.CallbackContext context)
     {
         if (cursorInputForLook)
-        {
             onLookInput?.Raise(context.ReadValue<Vector2>());
-        }
     }
 
-    //player map events
-    private void HandleJumpPressed(InputAction.CallbackContext context) => onJumpPressed?.Raise();
-    private void HandleJumpReleased(InputAction.CallbackContext context) => onJumpReleased?.Raise();
-    private void HandleSprintState(InputAction.CallbackContext context) => onSprintStateChanged?.Raise(context.ReadValueAsButton());
-    private void HandlePrimaryActionPressed(InputAction.CallbackContext context) => onPrimaryActionPressed?.Raise();
-    private void HandlePrimaryActionReleased(InputAction.CallbackContext context) => onPrimaryActionReleased?.Raise();
-    private void HandleSecondaryActionPressed(InputAction.CallbackContext context) => onSecondaryActionPressed?.Raise();
-    private void HandleSecondaryActionReleased(InputAction.CallbackContext context) => onSecondaryActionReleased?.Raise();
-    private void HandleMenuPressed(InputAction.CallbackContext context) => onMenuPressed?.Raise();
-
-    //Minigame map events
-    private void HandleMinigamePrimaryActionPressed(InputAction.CallbackContext context) => onDragStart?.Raise(_currentPointerPosition);
-
-    private void HandleMinigamePointerMove(InputAction.CallbackContext context)
+    public void OnJump(InputAction.CallbackContext context)
     {
-        _currentPointerPosition = context.ReadValue<Vector2>();
-        onDragPerformed?.Raise(_currentPointerPosition);
-
+        if (context.started) onJumpPressed?.Raise();
+        else if (context.canceled) onJumpReleased?.Raise();
     }
-    private void HandleMinigamePrimaryActionReleased(InputAction.CallbackContext context) => onDragEnd?.Raise();
+
+    public void OnSprint(InputAction.CallbackContext context)
+    {
+        if (context.started || context.canceled)
+            onSprintStateChanged?.Raise(context.ReadValueAsButton());
+    }
+
+    public void OnPrimaryAction(InputAction.CallbackContext context)
+    {
+        if (context.started) onPrimaryActionPressed?.Raise();
+        else if (context.canceled) onPrimaryActionReleased?.Raise();
+    }
+
+    public void OnSecondaryAction(InputAction.CallbackContext context)
+    {
+        if (context.started) onSecondaryActionPressed?.Raise();
+        else if (context.canceled) onSecondaryActionReleased?.Raise();
+    }
+
+    public void OnMenu(InputAction.CallbackContext context)
+    {
+        if (context.performed) onMenuPressed?.Raise();
+    }
+
+    // --- Unused IPlayerActions Methods (Required by Interface) ---
+    public void OnPrevious(InputAction.CallbackContext context) { }
+    public void OnNext(InputAction.CallbackContext context) { }
+    public void OnReload(InputAction.CallbackContext context) { }
+    public void OnTransform1(InputAction.CallbackContext context) { }
 
     #endregion
 
-    #region Input switching
+    #region IMinigameActions Implementation
 
-    public void SwitchToMinigameMode()
+    // Explicitly implementing IMinigameActions.OnPrimaryAction 
+    // to avoid collision with IPlayerActions.OnPrimaryAction
+    void GameplayInputSystem_Actions.IMinigameActions.OnPrimaryAction(InputAction.CallbackContext context)
     {
-        m_InputActions.Player.Disable();
-        m_InputActions.Minigame.Enable();
-        SetCursorState(false); // Unlock cursor
+        if (context.started) onDragStart?.Raise(_currentPointerPosition);
+        else if (context.canceled) onDragEnd?.Raise();
     }
 
-    public void SwitchToPlayerMode()
+    // Explicitly implementing IMinigameActions.OnPoint
+    // to avoid collision with IUIActions.OnPoint
+    void GameplayInputSystem_Actions.IMinigameActions.OnPoint(InputAction.CallbackContext context)
     {
-        m_InputActions.Minigame.Disable();
-        m_InputActions.Player.Enable();
-        SetCursorState(true); // Lock cursor
+        _currentPointerPosition = context.ReadValue<Vector2>();
+        onDragPerformed?.Raise(_currentPointerPosition);
     }
+
+    #endregion
+
+    #region IUIActions Implementation
+
+    // --- Unused IUIActions Methods (Required by Interface) ---
+    public void OnNavigate(InputAction.CallbackContext context) { }
+    public void OnSubmit(InputAction.CallbackContext context) { }
+    public void OnCancel(InputAction.CallbackContext context) { }
+    public void OnPoint(InputAction.CallbackContext context) { }
+    public void OnClick(InputAction.CallbackContext context) { }
+    public void OnRightClick(InputAction.CallbackContext context) { }
+    public void OnMiddleClick(InputAction.CallbackContext context) { }
+    public void OnScrollWheel(InputAction.CallbackContext context) { }
+    public void OnTrackedDevicePosition(InputAction.CallbackContext context) { }
+    public void OnTrackedDeviceOrientation(InputAction.CallbackContext context) { }
 
     #endregion
 }
