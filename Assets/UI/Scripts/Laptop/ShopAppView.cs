@@ -14,7 +14,7 @@ namespace Blocks.Gameplay.UI.Laptop
 
         private VisualElement _rootContainer;
         private VisualElement _shopContainer;
-        private ScrollView _filterScrollView;
+        private VisualElement _filterScrollView; // UXML defines as plain VisualElement, not ScrollView
         private Button _closeButton;
 
         // Events exposed to the Presenter/Controller
@@ -30,8 +30,8 @@ namespace Blocks.Gameplay.UI.Laptop
         {
             var root = _uiDocument.rootVisualElement;
             _rootContainer = root.Q<VisualElement>("rootContainer");
-            _shopContainer = root.Q<VisualElement>("ShopItemsContainer");
-            _filterScrollView = root.Q<ScrollView>("filterScrollView");
+            _shopContainer = root.Q<VisualElement>("itemScrollView");
+            _filterScrollView = root.Q<VisualElement>("filterScrollView"); // UXML defines plain VisualElement, not ScrollView
             _closeButton = root.Q<Button>("closeButton");
 
             _closeButton.clicked += CloseApp;
@@ -77,7 +77,7 @@ namespace Blocks.Gameplay.UI.Laptop
 
         public void RenderFilters(HashSet<UnlockType> uniqueUnlocks, SItemCatalog catalog, ReputationManager repManager, ItemCategory? activeFilter)
         {
-            if (_filterScrollView == null || catalog == null) return;
+            if (_filterScrollView == null || catalog == null || _filterChipUxml == null) return;
             _filterScrollView.Clear();
 
             foreach (UnlockType unlock in uniqueUnlocks)
@@ -87,7 +87,7 @@ namespace Blocks.Gameplay.UI.Laptop
                 ItemCategory sampleCat = catalog.items.First(i => i.requiredUnlock == unlock).category;
 
                 FilterChipElement chip = new FilterChipElement();  // New chip instance per iteration
-                chip.BindTemplate(_itemCardUxml, label, sampleCat);  // Bind chip with enum — no ToString/Parse needed
+                chip.BindTemplate(_filterChipUxml, label, sampleCat);  // Bind chip with correct template — not item card UXML
                 chip.SetActive(isUnlocked);  // Active/unlocked chips get primary styling, preview chips stay greyed out
 
                 chip.OnFilterClicked += (catId) => OnFilterRequested?.Invoke(catId);  // Bind click handler — triggers re-render with new active filter
@@ -99,31 +99,26 @@ namespace Blocks.Gameplay.UI.Laptop
         /// ItemCardElement owns its own UI elements (icon, name, price, button). Controller only supplies data and the buy callback.</summary>
         private void CreateItemCard(ShopAppController.ShopItemModel item, int currentRepLevel)
         {
-            VisualElement cardWrapper = new VisualElement();  // Per-card container — keeps cloned DOM nodes scoped to this single item
-            _shopContainer.Add(cardWrapper);                    // Add to DOM tree — ItemCardElement.CloneTree writes into this element as parent
-            _itemCardUxml.CloneTree(cardWrapper);               // Instantiate card structure from UXML — UI Builder handles layout, styling
+            ItemCardElement card = new ItemCardElement();
+            card.BindTemplate(_itemCardUxml);                 // CloneTree creates UI sub-tree within this element
+            _shopContainer.Add(card);                          // Add to DOM — BindTemplate's clone is now visible
 
-            ItemCardElement card = new ItemCardElement();       // Create the controller for this card's sub-UI
-            card.BindTemplate(_itemCardUxml);                 // Wire internal references (icon, nameLabel, priceLabel, buyButton) after CloneTree
-
-            bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.BaseCost;  // Wallet check before rendering determines initial button state
-            card.SetData(item.DisplayName, (int)item.BaseCost, null, canAfford);  // Populate fields — ItemCardElement handles styling/animation internally
+            bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.BaseCost;
+            card.SetData(item.DisplayName, (int)item.BaseCost, null, canAfford);
 
             switch (item.State)
             {
                 case ShopAppController.AvailabilityState.Available:
-                    if (canAfford)
-                        card.OnBuyClicked += () => OnBuyRequested?.Invoke(item);  // Bind click callback — captured item creates closure per card instance
+                    if (canAfford) card.OnBuyClicked += () => OnBuyRequested?.Invoke(item);
                     break;
 
                 case ShopAppController.AvailabilityState.Preview:
-                    // ItemCardElement already greyed out the price via SetData(canAfford=false)
-                    card.SetUnlockInfo($"unlocks at rep {currentRepLevel + 1}");  // Delegated to view — keeps element access encapsulated
+                    card.SetUnlockInfo($"unlocks at rep {currentRepLevel + 1}");
                     break;
 
                 case ShopAppController.AvailabilityState.Locked:
-                    cardWrapper.style.display = DisplayStyle.None;  // Hide completely from DOM — more performant than opacity(0) and saves click processing
-                    return;  // Skip remaining setup — this card is invisible
+                    card.style.display = DisplayStyle.None;
+                    return;
             }
         }
 

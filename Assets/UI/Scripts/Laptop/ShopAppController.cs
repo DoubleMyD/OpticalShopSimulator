@@ -238,6 +238,7 @@ namespace Blocks.Gameplay.UI.Laptop
 
         public void ShowShop()
         {
+            EvaluateAndNotify();  // Repopulate items — OnEnable fired at scene load when _repManager was null
             _view.SetVisible(true);
             onSwitchToUIInputMap.Raise();
         }

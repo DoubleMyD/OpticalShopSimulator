@@ -31,10 +31,7 @@ public class EconomyManager : MonoBehaviour
             return;
         }
         Instance = this;
-    }
 
-    private void Start()
-    {
         Initialize();
     }
 
