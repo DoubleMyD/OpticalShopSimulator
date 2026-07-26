@@ -69,9 +69,9 @@
     width: 30%;
     height: 100%;
     background-color: var(--color-bg-surface);
-    flex-direction: column; /* Ensure it's a vertical column */
-    justify-content: space-between; /* Pushes top content up and bottom content down */
-    padding: var(--spacing-md); /* Add padding inside the sidebar instead */
+    flex-direction: column;
+    justify-content: flex-start; /* economyContainer fills top, button stays at bottom via its own margin */
+    padding: var(--spacing-md);
     align-items: center;
 }
  
@@ -81,6 +81,79 @@
     bottom: auto;
     width: 100%;
     height: var(--size-btn-height);
+    margin-top: var(--spacing-sm);
+    flex-shrink: 0;
 }
 
+/* ---- Money Display Component ---- */
+.money-display {
+    align-items: center;
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    background-color: rgba(0, 0, 0, 0.15);
+    border-radius: var(--radius-md);
+    width: 100%;
+}
+
+.money-display__caption {
+    -unity-text-align: middle-center;
+    margin-bottom: var(--spacing-xs);
+}
+
+.money-display__amount {
+    -unity-text-align: middle-center;
+}
+
+/* ---- Sidebar Inventory Section ---- */
+.inv-section-header {
+    -unity-text-align: middle-center;
+    width: 100%;
+    margin-top: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
+}
+
+.inv-scroll {
+    flex-grow: 1;
+    width: 100%;
+}
+
+.inv-empty {
+    -unity-text-align: middle-center;
+    padding: var(--spacing-md);
+    color: var(--color-text-secondary);
+}
+
+.inv-row {
+    width: 100%;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
+    background-color: rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-sm);
+    flex-direction: column;
+}
+
+.inv-row__name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    -unity-font-style: bold;
+    margin-bottom: var(--spacing-xs);
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.inv-row__counts {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.inv-badge {
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    margin-right: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+}
+
+.inv-badge--transit { color: var(--color-warning); }
+.inv-badge--boxed   { color: var(--color-text-secondary); }
+.inv-badge--shelf   { color: var(--color-success); }
 

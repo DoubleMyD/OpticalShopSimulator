@@ -65,10 +65,6 @@ public class EconomyManager : MonoBehaviour
     public bool Spend(float amount, ItemCategory type = ItemCategory.Other, string itemName = "")
     {
         if (!_wallet.Spend(amount)) return false;
-
-        if (!string.IsNullOrEmpty(itemName))
-            _wallet.Add(-amount, type, itemName);
-
         return true;
     }
 

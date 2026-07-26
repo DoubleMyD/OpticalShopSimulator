@@ -1,29 +1,37 @@
 .item-card {
-    width: 210px;
+    width: 250px;
     height: auto;
     padding: var(--spacing-md);
-    margin: var(--spacing-sm);
+    margin: var(--spacing-md);
     background-color: var(--color-bg-overlay);
     border-radius: var(--radius-md);
     align-items: center;
 }
 
 .item-card__icon {
-    width: 64px;
-    height: 64px;
+    width: 128px;
+    height: 128px;
     margin-bottom: 8px;
 }
 
 .item-card__title {
+    height: 64px;
+    width: 100%;
     font-size: var(--font-size-md);
     color: var(--color-text-primary);
     -unity-font-style: var(--font-style-bold);
+    -unity-text-align: middle-center;
+    white-space: normal;
+
 }
 
 .item-card__price {
+    height: 32px;
     font-size: var(--font-size-sm);
     color: #ffd700;
     margin-bottom: 8px;
+    -unity-text-align: middle-center;
+    white-space: normal;
 }
 
 .item-card__button.btn.unity-button {

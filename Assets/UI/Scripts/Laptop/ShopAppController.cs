@@ -53,6 +53,16 @@ namespace Blocks.Gameplay.UI.Laptop
             public AvailabilityState State;      // Drives card appearance and button interactivity
         }
 
+        /// <summary>Flat view-model row for the sidebar inventory list.
+        /// Pre-merged across all 3 pools so the view has no dependency on InventoryManager.</summary>
+        public struct InventoryDisplayRow
+        {
+            public string DisplayName;
+            public int InTransit;
+            public int Boxed;
+            public int OnShelf;
+        }
+
         // === Unity Lifecycle ===
 
         private void Start()
@@ -98,6 +108,44 @@ namespace Blocks.Gameplay.UI.Laptop
 
             int currentRep = _repManager != null ? _repManager.CurrentLevel : 0;
             _view.RenderItems(itemsToRender, currentRep);
+
+            float balance = EconomyManager.Instance?.WalletBalance ?? 0f;
+            _view.RenderSidebar(balance, BuildInventoryRows());  // Keep sidebar in sync with every shop refresh
+        }
+
+        /// <summary>Merge all 3 inventory pools into flat display rows keyed by item ID.
+        /// Resolves display names from the catalog — falls back to raw ID if item not found.</summary>
+        private List<InventoryDisplayRow> BuildInventoryRows()
+        {
+            var rows = new List<InventoryDisplayRow>();
+            InventoryManager inv = InventoryManager.Instance;
+            if (inv == null) return rows;
+
+            var inTransit = inv.GetInTransitItems();
+            var boxed     = inv.GetBoxedItems();
+            var onShelf   = inv.GetOnShelfItems();
+
+            // Union of all IDs that appear in any pool
+            var allIds = new HashSet<string>();
+            foreach (var s in inTransit) allIds.Add(s.ItemId);
+            foreach (var s in boxed)     allIds.Add(s.ItemId);
+            foreach (var s in onShelf)   allIds.Add(s.ItemId);
+
+            foreach (string id in allIds)
+            {
+                string name = _itemCatalog?.items
+                    .FirstOrDefault(i => i.itemId == id)?.displayName ?? id;
+
+                rows.Add(new InventoryDisplayRow
+                {
+                    DisplayName = name,
+                    InTransit   = inTransit.FirstOrDefault(s => s.ItemId == id).Quantity,
+                    Boxed       = boxed.FirstOrDefault(s => s.ItemId == id).Quantity,
+                    OnShelf     = onShelf.FirstOrDefault(s => s.ItemId == id).Quantity,
+                });
+            }
+
+            return rows;
         }
 
         // === Filter Chips ===

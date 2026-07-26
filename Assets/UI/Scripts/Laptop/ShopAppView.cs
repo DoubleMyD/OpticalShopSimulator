@@ -11,10 +11,12 @@ namespace Blocks.Gameplay.UI.Laptop
         [SerializeField] private UIDocument _uiDocument;
         [SerializeField] private VisualTreeAsset _itemCardUxml;
         [SerializeField] private VisualTreeAsset _filterChipUxml; // Optional if chips use a separate template
+        [SerializeField] private VisualTreeAsset _moneyDisplayUxml;
 
         private VisualElement _rootContainer;
         private VisualElement _shopContainer;
         private VisualElement _filterScrollView; // UXML defines as plain VisualElement, not ScrollView
+        private VisualElement _economyContainer;
         private Button _closeButton;
 
         // Events exposed to the Presenter/Controller
@@ -32,6 +34,7 @@ namespace Blocks.Gameplay.UI.Laptop
             _rootContainer = root.Q<VisualElement>("rootContainer");
             _shopContainer = root.Q<VisualElement>("itemScrollView");
             _filterScrollView = root.Q<VisualElement>("filterScrollView"); // UXML defines plain VisualElement, not ScrollView
+            _economyContainer = root.Q<VisualElement>("economyContainer");
             _closeButton = root.Q<Button>("closeButton");
 
             _closeButton.clicked += CloseApp;
@@ -134,6 +137,84 @@ namespace Blocks.Gameplay.UI.Laptop
                 _ => unlock.ToString(),
             };
 
+        }
+
+        /// <summary>Renders the sidebar with current wallet balance and scrollable list of inventory items.</summary>
+        public void RenderSidebar(float balance, List<ShopAppController.InventoryDisplayRow> inventory)
+        {
+            if (_economyContainer == null) return;
+            _economyContainer.Clear();
+
+            // 1. Render Money Display Component
+            if (_moneyDisplayUxml != null)
+            {
+                MoneyDisplayElement moneyDisp = new MoneyDisplayElement();
+                moneyDisp.BindTemplate(_moneyDisplayUxml);
+                moneyDisp.SetAmount(balance);
+                _economyContainer.Add(moneyDisp);
+            }
+
+            // 2. Render Inventory Section Title
+            Label titleLabel = new Label("INVENTORY");
+            titleLabel.AddToClassList("label-heading");
+            titleLabel.AddToClassList("inv-section-header");
+            _economyContainer.Add(titleLabel);
+
+            // 3. Render Scrollable Inventory List
+            ScrollView scrollView = new ScrollView(ScrollViewMode.Vertical);
+            scrollView.AddToClassList("inv-scroll");
+            scrollView.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            scrollView.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+
+            if (inventory == null || inventory.Count == 0)
+            {
+                Label emptyLabel = new Label("No items in inventory.");
+                emptyLabel.AddToClassList("label-caption");
+                emptyLabel.AddToClassList("inv-empty");
+                scrollView.Add(emptyLabel);
+            }
+            else
+            {
+                foreach (var row in inventory)
+                {
+                    VisualElement rowEl = new VisualElement();
+                    rowEl.AddToClassList("inv-row");
+
+                    Label nameLabel = new Label(row.DisplayName);
+                    nameLabel.AddToClassList("inv-row__name");
+                    rowEl.Add(nameLabel);
+
+                    VisualElement badgesContainer = new VisualElement();
+                    badgesContainer.AddToClassList("inv-row__counts");
+
+                    if (row.InTransit > 0)
+                    {
+                        Label badge = new Label($"Transit: {row.InTransit}");
+                        badge.AddToClassList("inv-badge");
+                        badge.AddToClassList("inv-badge--transit");
+                        badgesContainer.Add(badge);
+                    }
+                    if (row.Boxed > 0)
+                    {
+                        Label badge = new Label($"Boxed: {row.Boxed}");
+                        badge.AddToClassList("inv-badge");
+                        badge.AddToClassList("inv-badge--boxed");
+                        badgesContainer.Add(badge);
+                    }
+                    if (row.OnShelf > 0)
+                    {
+                        Label badge = new Label($"Shelf: {row.OnShelf}");
+                        badge.AddToClassList("inv-badge");
+                        badge.AddToClassList("inv-badge--shelf");
+                        badgesContainer.Add(badge);
+                    }
+
+                    rowEl.Add(badgesContainer);
+                    scrollView.Add(rowEl);
+                }
+            }
+
+            _economyContainer.Add(scrollView);
         }
     }
 }

@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&amp;guid=b947df03e500d614ab038380925135ed&amp;type=3#_variables"/>
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
+    <ui:VisualElement class="money-display">
+        <ui:Label name="money-caption" text="WALLET" class="label-caption money-display__caption"/>
+        <ui:Label name="money-amount" text="$0.00" class="label--success label--large money-display__amount"/>
+    </ui:VisualElement>
+</ui:UXML>

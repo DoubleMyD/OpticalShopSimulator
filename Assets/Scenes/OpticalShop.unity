@@ -686,6 +686,7 @@ MonoBehaviour:
   _uiDocument: {fileID: 117443224}
   _itemCardUxml: {fileID: 9197481963319205126, guid: 39e4057f3acc9a84b82cfddd8ad43253, type: 3}
   _filterChipUxml: {fileID: 9197481963319205126, guid: d81e481cfc83fcd469e917cb8053c483, type: 3}
+  _moneyDisplayUxml: {fileID: 9197481963319205126, guid: d47c4aedb844c374ea0e481a9107c912, type: 3}
 --- !u!4 &128031452 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8648633669659566933, guid: cd87cb73bef3f03439a9449bd63718e5, type: 3}

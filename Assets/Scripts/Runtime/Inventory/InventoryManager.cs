@@ -63,6 +63,16 @@ namespace Blocks.Gameplay.Inventory
             return _boxed.Select(kvp => new InventoryStack(kvp.Key, kvp.Value)).ToList();
         }
 
+        public List<InventoryStack> GetInTransitItems()
+        {
+            return _inTransit.Select(kvp => new InventoryStack(kvp.Key, kvp.Value)).ToList();
+        }
+
+        public List<InventoryStack> GetOnShelfItems()
+        {
+            return _onShelf.Select(kvp => new InventoryStack(kvp.Key, kvp.Value)).ToList();
+        }
+
         public int GetBoxedQuantity(string itemId)
         {
             return _boxed.TryGetValue(itemId, out int qty) ? qty : 0;
