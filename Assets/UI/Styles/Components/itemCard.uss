@@ -1,5 +1,6 @@
 .item-card {
-    width: 160px;
+    width: 210px;
+    height: auto;
     padding: var(--spacing-md);
     margin: var(--spacing-sm);
     background-color: var(--color-bg-overlay);
@@ -16,7 +17,7 @@
 .item-card__title {
     font-size: var(--font-size-md);
     color: var(--color-text-primary);
-    /*-unity-font-style: var(--font-style-bold);*/
+    -unity-font-style: var(--font-style-bold);
 }
 
 .item-card__price {

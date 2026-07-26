@@ -31,4 +31,12 @@
     background-color: var(--color-danger);
 }
 
+/* Filter chip modifier — overrides .btn's fixed width so chips size to their label */
+.filter-chip {
+    width: auto;
+    min-width: 80px;
+    flex-shrink: 0;
+    padding-left: var(--spacing-md);
+    padding-right: var(--spacing-md);
+}
 

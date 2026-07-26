@@ -9,8 +9,8 @@
         </ui:VisualElement>
         <ui:VisualElement name="contentBody" class="content-body">
             <ui:VisualElement name="catalogContainer" class="catalog-area">
-                <ui:VisualElement name="filterScrollView" horizontal-scrolling-enabled="true" class="filter-zone"/>
-                <ui:VisualElement name="itemScrollView" class="item-zone"/>
+                <ui:ScrollView name="filterScrollView" mode="Horizontal" class="filter-zone" />
+                <ui:ScrollView name="itemScrollView" mode="Vertical" class="item-zone" />
             </ui:VisualElement>
             <ui:VisualElement name="sideBar" class="sidebar-zone">
                 <ui:VisualElement name="economyContainer" style="flex-grow: 1;"/>

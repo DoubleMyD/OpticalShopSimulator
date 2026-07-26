@@ -34,15 +34,35 @@
     padding: var(--spacing-sm);
 }
 
+
 .filter-zone {
-    height: auto;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
     padding-bottom: var(--spacing-sm);
+}
+
+/* Target the ScrollView's inner content container for horizontal row of chips */
+.filter-zone > #unity-content-and-vertical-scroll-container > #unity-content-viewport > #unity-content-container {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: var(--spacing-xs) var(--spacing-sm);
 }
 
 .item-zone {
     flex-grow: 1;
+    padding: var(--spacing-sm);
+}
+
+/* Target the ScrollView's inner content container for the wrapping card grid */
+.item-zone > #unity-content-and-vertical-scroll-container > #unity-content-viewport > #unity-content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
     padding: var(--size-panel-padding);
 }
+
 
 .sidebar-zone {
     position: relative;
