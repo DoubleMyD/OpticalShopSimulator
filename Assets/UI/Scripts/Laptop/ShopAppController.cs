@@ -73,22 +73,32 @@ namespace Blocks.Gameplay.UI.Laptop
             _view.OnFilterRequested += OnFilterChipped;
             _view.OnCloseClicked += HandleCloseClicked;
 
-            _view.SetVisible(false);
-        }
-
-        private void OnEnable()
-        {
             if (_repManager != null)
                 _repManager.OnLevelUp += OnRepLevelChanged;  // Subscribe for live availability updates on level-up
 
-            EvaluateAndNotify();  // Populate shop immediately when panel opens
+            if (InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.OnMorningDeliveriesProcessed += OnInventoryChanged;
+                InventoryManager.Instance.OnShelfStockChanged += OnShelfStockChanged;
+            }
+
+            _view.SetVisible(false);
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
             if (_repManager != null)
                 _repManager.OnLevelUp -= OnRepLevelChanged;  // Prevent memory leak / stale subscriptions
+                
+            if (InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.OnMorningDeliveriesProcessed -= OnInventoryChanged;
+                InventoryManager.Instance.OnShelfStockChanged -= OnShelfStockChanged;
+            }
         }
+
+        private void OnInventoryChanged() => EvaluateAndNotify();
+        private void OnShelfStockChanged(string itemId, int qty) => EvaluateAndNotify();
 
 
         /// <summary>Handle close button click — hide shop view.</summary>
@@ -122,14 +132,14 @@ namespace Blocks.Gameplay.UI.Laptop
             if (inv == null) return rows;
 
             var inTransit = inv.GetInTransitItems();
-            var boxed     = inv.GetBoxedItems();
-            var onShelf   = inv.GetOnShelfItems();
+            var boxed = inv.GetBoxedItems();
+            var onShelf = inv.GetOnShelfItems();
 
             // Union of all IDs that appear in any pool
             var allIds = new HashSet<string>();
             foreach (var s in inTransit) allIds.Add(s.ItemId);
-            foreach (var s in boxed)     allIds.Add(s.ItemId);
-            foreach (var s in onShelf)   allIds.Add(s.ItemId);
+            foreach (var s in boxed) allIds.Add(s.ItemId);
+            foreach (var s in onShelf) allIds.Add(s.ItemId);
 
             foreach (string id in allIds)
             {
@@ -139,9 +149,9 @@ namespace Blocks.Gameplay.UI.Laptop
                 rows.Add(new InventoryDisplayRow
                 {
                     DisplayName = name,
-                    InTransit   = inTransit.FirstOrDefault(s => s.ItemId == id).Quantity,
-                    Boxed       = boxed.FirstOrDefault(s => s.ItemId == id).Quantity,
-                    OnShelf     = onShelf.FirstOrDefault(s => s.ItemId == id).Quantity,
+                    InTransit = inTransit.FirstOrDefault(s => s.ItemId == id).Quantity,
+                    Boxed = boxed.FirstOrDefault(s => s.ItemId == id).Quantity,
+                    OnShelf = onShelf.FirstOrDefault(s => s.ItemId == id).Quantity,
                 });
             }
 
@@ -252,17 +262,10 @@ namespace Blocks.Gameplay.UI.Laptop
                 // Locked items silently excluded — not worth showing until reachable
             }
 
-            bool changed = newItems.Count != _items.Count;
-            if (!changed)
-                for (int i = 0; i < _items.Count; i++)
-                    if (newItems[i].State != _items[i].State) { changed = true; break; }
-            // Guard against redundant UI updates — comparing count + State only is sufficient
-            // because ItemId/DisplayName/BaseCost don't change at runtime
-            if (changed)
-            {
-                _items = newItems;
-                RenderShop();
-            }
+            // Always update items and re-render. Inventory changes (like in-transit or shelf stock)
+            // require the sidebar to update, even if the item catalog availability states haven't changed.
+            _items = newItems;
+            RenderShop();
         }
 
         /// <summary>Short-circuit: skip reputation table scan when already at max level.</summary>

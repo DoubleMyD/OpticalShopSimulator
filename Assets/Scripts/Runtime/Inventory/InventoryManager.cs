@@ -38,6 +38,13 @@ namespace Blocks.Gameplay.Inventory
             return true;
         }
 
+        /// <summary>Immediately promote all in-transit items to boxed and trigger delivery spawn.</summary>
+        public void ProcessDeliveriesImmediate()
+        {
+            if (_inTransit.Count == 0) return;
+            ProcessMorningDeliveries();
+        }
+
         // === Morning Phase Delivery ===
 
         public void ProcessMorningDeliveries()

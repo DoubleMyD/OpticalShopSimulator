@@ -151,9 +151,11 @@
     padding: var(--spacing-xs) var(--spacing-sm);
     margin-right: var(--spacing-xs);
     border-radius: var(--radius-sm);
+    color: rgb(30, 30, 30);
+    -unity-font-style: bold;
 }
 
-.inv-badge--transit { color: var(--color-warning); }
-.inv-badge--boxed   { color: var(--color-text-secondary); }
-.inv-badge--shelf   { color: var(--color-success); }
+.inv-badge--transit { background-color: var(--color-warning); }
+.inv-badge--boxed   { background-color: var(--color-text-secondary); }
+.inv-badge--shelf   { background-color: var(--color-success); }
 
