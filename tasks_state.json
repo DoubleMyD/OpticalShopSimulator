@@ -18,15 +18,23 @@
                 {
                     "name": "Refactor IInteractable interface and decouple focusedBy logic",
                     "status": "todo"
+                },
+                {
+                    "name": "Implemented configurable hold position and rotation offsets for pickable objects",
+                    "status": "completed"
                 }
             ]
         },
         "Inventory & Stock System": {
-            "status": "in_progress",
-            "last_commit": null,
+            "status": "in_review",
+            "last_commit": "caab479",
             "subtasks": [
                 {
                     "name": "Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented shelf slot preview material and assigned preview assets to catalog items",
                     "status": "completed"
                 }
             ]

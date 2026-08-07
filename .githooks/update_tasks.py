@@ -4,6 +4,7 @@ import os
 import urllib.request
 import re
 import argparse
+import difflib
 
 OLLAMA_MODEL = "qwen3.6:35b-a3b"
 OLLAMA_URL = "http://localhost:11434/api/generate"
@@ -170,6 +171,17 @@ def extract_keyword_status(commit_message):
     return None
 
 
+def fuzzy_match_subtask(new_name, existing_subtasks, threshold=0.6):
+    """Returns the existing subtask dictionary if the new name is a fuzzy match, else None."""
+    new_lower = new_name.lower()
+    for sub in existing_subtasks:
+        existing_lower = sub.get("name", "").lower()
+        similarity = difflib.SequenceMatcher(None, new_lower, existing_lower).ratio()
+        if similarity >= threshold:
+            return sub
+    return None
+
+
 def is_valid_transition(current_status, new_status, keyword_status):
     """
     Enforces forward-only state transitions.
@@ -226,15 +238,67 @@ Schema:
 
 
 # ------------------------------------------------------------------
-# PASS 2 — State Determination
+# PASS 2 — Subtask Generation
 # ------------------------------------------------------------------
-def pass2_determine_states(commit_message, commit_patch, matched_tasks, task_index, current_state):
+def pass2_generate_subtasks(commit_message, commit_patch, matched_tasks, task_index):
     """
-    Asks the LLM to determine the new status for each matched task,
-    using both the commit message and semantic code analysis.
-    Returns a list of {phase, task, new_status, subtasks, reason} dicts.
+    Asks the LLM to generate specific past-tense subtasks for the touched tasks based on the commit.
+    Returns a list of {phase, task, subtask_name, subtask_status} dicts.
     """
-    # Build a compact view of only the matched tasks' current state and definitions
+    matched_context = []
+    for m in matched_tasks:
+        phase = m["phase"]
+        task = m["task"]
+        definition = task_index.get(phase, {}).get(task, {})
+        matched_context.append({
+            "phase": phase,
+            "task": task,
+            "description": definition.get("description", ""),
+        })
+
+    prompt = f"""You are an automated Git Secretary. Your job is to determine WHAT WAS SPECIFICALLY BUILT in this commit.
+
+Commit Message: "{commit_message}"
+
+Matched Tasks (with definition):
+{json.dumps(matched_context, indent=2)}
+
+Commit Patch (semantic code changes):
+{commit_patch}
+
+INSTRUCTIONS:
+1. For each matched task, look at the code changes and determine what specific sub-feature or work was done.
+2. Write ONE brief, action-oriented, past-tense subtask name (e.g. "Implemented shelf slot preview with highlight feedback").
+3. Determine if the subtask itself is "in_progress" (started but incomplete in this commit) or "completed" (this commit finishes this specific sub-feature). Do NOT use other statuses.
+4. Output ONLY a valid JSON array. No markdown, no explanation.
+
+Schema:
+[
+  {{
+    "phase": "Exact Phase Name",
+    "task": "Exact Task Name",
+    "subtask_name": "Implemented ...",
+    "subtask_status": "in_progress"
+  }}
+]
+"""
+    print("  [P2] Generating subtasks...")
+    raw = call_ollama(prompt)
+    result = parse_json_response(raw)
+    if isinstance(result, list):
+        return result
+    return []
+
+
+# ------------------------------------------------------------------
+# PASS 3 — Main Status Determination
+# ------------------------------------------------------------------
+def pass3_determine_status(commit_message, matched_tasks, task_index, current_state):
+    """
+    Asks the LLM to determine the holistic new status for each matched task,
+    based on the full list of subtasks it now has.
+    Returns a list of {phase, task, new_status, reason} dicts.
+    """
     matched_context = []
     for m in matched_tasks:
         phase = m["phase"]
@@ -245,11 +309,11 @@ def pass2_determine_states(commit_message, commit_patch, matched_tasks, task_ind
             "phase": phase,
             "task": task,
             "current_status": current.get("status", "todo"),
+            "subtasks": current.get("subtasks", []),
             "description": definition.get("description", ""),
-            "keywords": definition.get("keywords", []),
         })
 
-    prompt = f"""You are an automated Git Secretary. Your job is to determine the NEW STATUS of each matched task.
+    prompt = f"""You are an automated Git Secretary. Your job is to holistically determine the overall NEW STATUS of each matched task based on its subtasks.
 
 Commit Message: "{commit_message}"
 
@@ -265,18 +329,14 @@ Commit Message Keyword Hints (override semantics if present):
 - DONE         → completed
 - REVERT       → todo
 
-Matched Tasks (with current status and definition):
+Matched Tasks (with current status, full subtask history, and definition):
 {json.dumps(matched_context, indent=2)}
 
-Commit Patch (semantic code changes):
-{commit_patch}
-
 INSTRUCTIONS:
-1. For each task, analyze the code changes semantically against the task description.
+1. For each task, compare its full subtask list against its description to judge overall progress.
 2. Respect the keyword hints from the commit message if present.
 3. Determine the single most appropriate new_status.
-4. Optionally suggest up to 3 subtask updates (name + new_status) if the diff clearly shows subtask-level granularity.
-5. Output ONLY a valid JSON array. No markdown, no explanation.
+4. Output ONLY a valid JSON array. No markdown, no explanation.
 
 Schema:
 [
@@ -284,14 +344,11 @@ Schema:
     "phase": "Exact Phase Name",
     "task": "Exact Task Name",
     "new_status": "in_progress",
-    "reason": "Brief reason for this status",
-    "subtask_updates": [
-      {{"name": "Subtask description", "new_status": "completed"}}
-    ]
+    "reason": "Brief reason for this status"
   }}
 ]
 """
-    print("  [P2] Determining task states...")
+    print("  [P3] Determining holistic task states...")
     raw = call_ollama(prompt)
     result = parse_json_response(raw)
     if isinstance(result, list):
@@ -332,27 +389,58 @@ def process_commit(commit_hash, task_index, state_path):
 
     print(f"  [OK] Pass 1 matched {len(matched_tasks)} task(s): {[m['task'] for m in matched_tasks]}")
 
-    # PASS 2: Determine states
+    updated = False
+    
+    # PASS 2: Generate subtasks
     try:
-        state_updates = pass2_determine_states(
-            commit_message, commit_patch, matched_tasks, task_index, task_state
-        )
+        subtask_updates = pass2_generate_subtasks(commit_message, commit_patch, matched_tasks, task_index)
+        for update in subtask_updates:
+            phase = update.get("phase", "")
+            task_name = update.get("task", "")
+            sub_name = update.get("subtask_name", "")
+            sub_status = update.get("subtask_status", "in_progress")
+            
+            if phase in task_state and task_name in task_state[phase] and sub_name:
+                task_ref = task_state[phase][task_name]
+                existing_sub = fuzzy_match_subtask(sub_name, task_ref["subtasks"])
+                if existing_sub:
+                    if existing_sub.get("status") != sub_status:
+                        existing_sub["status"] = sub_status
+                        updated = True
+                        print(f"    |- Updated subtask '{existing_sub['name'][:60]}': -> {sub_status}")
+                else:
+                    task_ref["subtasks"].append({"name": sub_name, "status": sub_status})
+                    updated = True
+                    print(f"    |- New subtask '{sub_name[:60]}': {sub_status}")
+                
+                # Auto-promote main task to in_progress if currently todo
+                if task_ref.get("status", "todo") == "todo":
+                    task_ref["status"] = "in_progress"
+                    updated = True
+                    print(f"  [CHANGE] '{task_name}' auto-promoted to in_progress (subtasks exist)")
     except Exception as e:
         print(f"  [WARN] Pass 2 failed: {e}")
+        return
+
+    # PASS 3: Determine holistic status
+    try:
+        state_updates = pass3_determine_status(
+            commit_message, matched_tasks, task_index, task_state
+        )
+    except Exception as e:
+        print(f"  [WARN] Pass 3 failed: {e}")
         return
 
     # Extract any keyword-forced status from the commit message
     keyword_status = extract_keyword_status(commit_message)
 
     # Apply updates with safety guards
-    updated = False
     for update in state_updates:
         phase = update.get("phase", "")
         task_name = update.get("task", "")
         new_status = update.get("new_status", "")
         reason = update.get("reason", "")
-        subtask_updates = update.get("subtask_updates", [])
-
+        
         # If commit message has a keyword, it overrides LLM state suggestion
         effective_status = keyword_status if keyword_status else new_status
 
@@ -375,30 +463,6 @@ def process_commit(commit_hash, task_index, state_path):
             print(f"  [CHANGE] '{task_name}' {current_status} -> {effective_status}  ({reason})")
         else:
             print(f"  [SAME]   '{task_name}' unchanged at '{current_status}'  ({reason})")
-
-        # Apply subtask updates
-        for sub_update in subtask_updates:
-            sub_name = sub_update.get("name", "")
-            sub_new_status = sub_update.get("new_status", "todo")
-            if not sub_name or sub_new_status not in STATUSES:
-                continue
-
-            # Find or create the subtask
-            found = False
-            for sub in task_ref["subtasks"]:
-                if sub["name"].lower() == sub_name.lower():
-                    old_sub_status = sub.get("status", "todo")
-                    if is_valid_transition(old_sub_status, sub_new_status, keyword_status):
-                        sub["status"] = sub_new_status
-                        updated = True
-                        print(f"    |- Subtask '{sub_name[:60]}': {old_sub_status} -> {sub_new_status}")
-                    found = True
-                    break
-
-            if not found:
-                task_ref["subtasks"].append({"name": sub_name, "status": sub_new_status})
-                updated = True
-                print(f"    |- New subtask '{sub_name[:60]}': {sub_new_status}")
 
     if updated:
         save_json(state_path, task_state)

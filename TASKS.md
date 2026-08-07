@@ -7,8 +7,10 @@
 - [-] **FPS Controller & Interaction System**
   - [ ] Decouple CPlayerController from addon framework and implement standalone PlayerAddonHost lifecycle management
   - [ ] Refactor IInteractable interface and decouple focusedBy logic
-- [-] **Inventory & Stock System**
+  - [x] Implemented configurable hold position and rotation offsets for pickable objects
+- [?] **Inventory & Stock System** *(last: caab479)*
   - [x] Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics
+  - [x] Implemented shelf slot preview material and assigned preview assets to catalog items
 
 ## Phase 3 — Shop Flow & Management
 - [-] **Shop Phase Manager** *(last: 6a4c04e)*
