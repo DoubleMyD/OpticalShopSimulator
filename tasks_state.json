@@ -89,6 +89,10 @@
                 {
                     "name": "Fixed inventory item state label rendering in shop sidebar",
                     "status": "completed"
+                },
+                {
+                    "name": "Added debug button to force immediate delivery box spawning in editor window",
+                    "status": "completed"
                 }
             ]
         }

@@ -37,6 +37,10 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public static event System.Action<Phase> OnPhaseChanged;
 
+        public float MorningDuration => morningDuration;
+        public float OpenDuration => openDuration;
+        public float NightDuration => nightDuration;
+
         private readonly Dictionary<Phase, float> durationMap = new()
         {
             { Phase.Morning, 0f }, // set dynamically at start
