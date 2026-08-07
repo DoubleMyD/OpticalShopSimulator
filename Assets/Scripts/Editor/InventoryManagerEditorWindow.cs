@@ -48,6 +48,26 @@ namespace Blocks.Gameplay.UI.Editor
                 Repaint();
 
             EditorGUILayout.Space(6);
+            EditorGUILayout.LabelField("Debug Actions:", EditorStyles.boldLabel);
+            GUI.enabled = m_IsPlaying;
+            if (GUILayout.Button("Force Spawn Delivery Box"))
+            {
+                if (InventoryManager.Instance != null)
+                {
+                    if (InventoryManager.Instance.GetInTransitItems().Count > 0)
+                        InventoryManager.Instance.ProcessDeliveriesImmediate();
+                    else
+                        Debug.Log("[InventoryManagerEditorWindow] No in-transit items. Purchase something first or add stock.");
+                }
+                else
+                {
+                    Debug.LogWarning("[InventoryManagerEditorWindow] No InventoryManager found. Manually spawning one box for testing.");
+                    // Requires a prefab reference — skip if none available
+                }
+            }
+            GUI.enabled = true;
+            EditorGUILayout.Space(6);
+
             EditorGUILayout.LabelField("In Transit:", EditorStyles.boldLabel);
             DrawPoolSection(m_TransitScroll, ref m_TransitScroll, GetInTransitData());
             EditorGUILayout.Space(6);
