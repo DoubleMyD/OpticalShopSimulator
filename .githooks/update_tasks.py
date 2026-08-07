@@ -25,8 +25,10 @@ COMMIT_KEYWORDS = {
     "WIP":    "in_progress",
     "REVIEW": "in_review",
     "DONE":   "completed",
-    "FIX":    "in_progress",
     "REVERT": "todo",
+    # NOTE: FIX is intentionally NOT here. (    "FIX":    "in_progress")
+    # Fix commits are maintenance — let the LLM decide status semantically.
+    # REVERT is the ONLY keyword that allows backward transitions.
 }
 
 
@@ -171,7 +173,9 @@ def extract_keyword_status(commit_message):
 def is_valid_transition(current_status, new_status, keyword_status):
     """
     Enforces forward-only state transitions.
-    A backward transition is only allowed if the commit message keyword explicitly demands it (e.g., REVERT).
+    A backward transition is ONLY allowed when keyword_status == 'todo'
+    (i.e., the commit message explicitly contained 'REVERT').
+    No other keyword can cause a regression.
     """
     if new_status not in STATUSES:
         return False
@@ -180,8 +184,8 @@ def is_valid_transition(current_status, new_status, keyword_status):
 
     if new_idx >= current_idx:
         return True  # Forward or same — always allowed
-    # Backward transition: only allowed if commit explicitly signalled a keyword revert
-    return keyword_status == new_status
+    # Backward transition: only allowed via explicit REVERT keyword
+    return keyword_status == "todo"
 
 
 # ------------------------------------------------------------------
@@ -408,6 +412,8 @@ def run():
     parser = argparse.ArgumentParser(description="Two-Pass Git Secretary Task Tracker")
     parser.add_argument("-n", "--commits", type=int, default=1,
                         help="Number of recent commits to process (default: 1)")
+    parser.add_argument("--render-only", action="store_true",
+                        help="Regenerate TASKS.md from current tasks_state.json without any LLM calls")
     args = parser.parse_args()
 
     task_index_path = get_path("tasks_index.json")
@@ -417,6 +423,16 @@ def run():
         return
 
     state_path = get_path("tasks_state.json")
+
+    if args.render_only:
+        task_state = load_json(state_path, default={})
+        if not task_state:
+            task_state = initialize_state(task_index)
+        else:
+            task_state = migrate_state(task_state)
+        render_markdown(task_state, get_path("TASKS.md"))
+        print("[OK] Secretary: TASKS.md regenerated from current state.")
+        return
 
     commits = get_last_n_commits(args.commits)
     if not commits:

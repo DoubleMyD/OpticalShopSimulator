@@ -1,0 +1,90 @@
+{
+    "Phase 1 — Foundation": {
+        "Core Framework & Infrastructure": {
+            "status": "completed",
+            "last_commit": null,
+            "subtasks": []
+        }
+    },
+    "Phase 2 — Player Foundation": {
+        "FPS Controller & Interaction System": {
+            "status": "in_progress",
+            "last_commit": null,
+            "subtasks": [
+                {
+                    "name": "Decouple CPlayerController from addon framework and implement standalone PlayerAddonHost lifecycle management",
+                    "status": "todo"
+                },
+                {
+                    "name": "Refactor IInteractable interface and decouple focusedBy logic",
+                    "status": "todo"
+                }
+            ]
+        },
+        "Inventory & Stock System": {
+            "status": "in_progress",
+            "last_commit": null,
+            "subtasks": [
+                {
+                    "name": "Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics",
+                    "status": "completed"
+                }
+            ]
+        }
+    },
+    "Phase 3 — Shop Flow & Management": {
+        "Shop Phase Manager": {
+            "status": "in_progress",
+            "last_commit": "6a4c04e",
+            "subtasks": []
+        },
+        "Furniture Placement System": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        }
+    },
+    "Phase 4 — Customer & AI Engine": {
+        "Customer AI & Patience Engine": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        }
+    },
+    "Phase 5 — Minigame Architecture": {
+        "Snellen Eye Test": {
+            "status": "in_progress",
+            "last_commit": "2dba8b0",
+            "subtasks": []
+        },
+        "Lens Cutter Machine": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        },
+        "Repair Bench": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        }
+    },
+    "Phase 6 — Management & UI Hub": {
+        "Laptop Hub & Pricing Tab": {
+            "status": "in_progress",
+            "last_commit": "3b9490e",
+            "subtasks": []
+        }
+    },
+    "Phase 7 — Meta-Game & Expansion": {
+        "Sabotage & Rival Systems": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        },
+        "Exterior Zone & Bomb System": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        }
+    }
+}

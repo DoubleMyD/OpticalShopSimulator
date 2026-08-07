@@ -1,0 +1,152 @@
+{
+    "Phase 1 — Foundation": {
+        "Core Framework & Infrastructure": {
+            "description": "Core economy wallet, reputation/XP tracking system, unlock matrix gates, and JSON save/load architecture at night phase end[cite: 1].",
+            "keywords": [
+                "wallet",
+                "reputation",
+                "xp",
+                "unlock matrix",
+                "save",
+                "load",
+                "json",
+                "framework"
+            ]
+        }
+    },
+    "Phase 2 — Player Foundation": {
+        "FPS Controller & Interaction System": {
+            "description": "First-person controller, raycast selector, IInteractable interface, context-sensitive [E] prompts, and station triggers[cite: 1].",
+            "keywords": [
+                "fps",
+                "raycast",
+                "interactable",
+                "cursor",
+                "ui",
+                "station",
+                "input"
+            ]
+        },
+        "Inventory & Stock System": {
+            "description": "Item categories (plastic, metal, acetate frames, clear/blue-cut/photochromic lenses, accessories), boxed delivery spawn, and physical shelf placement[cite: 1].",
+            "keywords": [
+                "inventory",
+                "stock",
+                "frames",
+                "lenses",
+                "accessories",
+                "delivery",
+                "box",
+                "shelf"
+            ]
+        }
+    },
+    "Phase 3 — Shop Flow & Management": {
+        "Shop Phase Manager": {
+            "description": "Timed Morning Phase (auto-ending, graffiti persistence), Open Shop Phase (timed customer hours), and untimed Night Phase cycle logic[cite: 1].",
+            "keywords": [
+                "morning phase",
+                "open shop",
+                "night phase",
+                "timer",
+                "cycle",
+                "graffiti"
+            ]
+        },
+        "Furniture Placement System": {
+            "description": "Night-phase free-form furniture catalog, holographic ghost preview, collision validation, and transform persistence[cite: 1].",
+            "keywords": [
+                "furniture",
+                "placement",
+                "hologram",
+                "ghost",
+                "collision",
+                "decor"
+            ]
+        }
+    },
+    "Phase 4 — Customer & AI Engine": {
+        "Customer AI & Patience Engine": {
+            "description": "Reputation-driven customer spawner, NavMesh pathing, seating evaluation, real-time patience decay meters, and decay modifiers[cite: 1].",
+            "keywords": [
+                "customer",
+                "ai",
+                "patience",
+                "spawn",
+                "navmesh",
+                "queue",
+                "decay"
+            ]
+        }
+    },
+    "Phase 5 — Minigame Architecture": {
+        "Snellen Eye Test": {
+            "description": "Exam chair station, 3D phoropter continuous lens dial, shader-driven blur/sharpness chart, audio feedback, and prescription ticket generation[cite: 1].",
+            "keywords": [
+                "snellen",
+                "eye test",
+                "phoropter",
+                "lens dial",
+                "shader",
+                "prescription"
+            ]
+        },
+        "Lens Cutter Machine": {
+            "description": "Raw material loading, digital shape selection screen, grinding progress bar, and stress meter risk-management shatter system[cite: 1].",
+            "keywords": [
+                "lens cutter",
+                "grinding",
+                "stress meter",
+                "shatter",
+                "machine"
+            ]
+        },
+        "Repair Bench": {
+            "description": "Walk-in customer repair requests, randomized micro-tasks (loose screw progress, bent frame needle timing, broken arm drag-and-drop), and non-destructive failure states[cite: 1].",
+            "keywords": [
+                "repair bench",
+                "screw",
+                "frame",
+                "micro-task",
+                "failure"
+            ]
+        }
+    },
+    "Phase 6 — Management & UI Hub": {
+        "Laptop Hub & Pricing Tab": {
+            "description": "Night-phase and mid-phase Laptop UI, stock ordering catalog, end-of-day reports, rival intel viewer, and persistent item pricing control sliders[cite: 1].",
+            "keywords": [
+                "laptop",
+                "hub",
+                "stock order",
+                "report",
+                "pricing",
+                "slider"
+            ]
+        }
+    },
+    "Phase 7 — Meta-Game & Expansion": {
+        "Sabotage & Rival Systems": {
+            "description": "Rival shop appearance milestones, hidden Vitality score tracker, incoming threats (graffiti, bouncer), outgoing player sabotage tiers, and trespass bribe/wallet-drain consequences[cite: 1].",
+            "keywords": [
+                "sabotage",
+                "rival",
+                "vitality",
+                "graffiti",
+                "bouncer",
+                "trespass",
+                "bribe"
+            ]
+        },
+        "Exterior Zone & Bomb System": {
+            "description": "Night-phase exterior 3D walkable map zone, rival shop facades, interactive sabotage actions, and max-tier bomb purchase win condition[cite: 1].",
+            "keywords": [
+                "exterior zone",
+                "map",
+                "facade",
+                "bomb",
+                "win condition"
+            ]
+        }
+    }
+}
