@@ -119,11 +119,18 @@ namespace Blocks.Gameplay.UI.BoxInterface
             if (InventoryManager.Instance == null) return;
 
             _currentBoxedItems = InventoryManager.Instance.GetBoxedItems();
-
+            Debug.Log($"[BoxInterfaceController.RefreshUI] items={_currentBoxedItems.Count}, currentIndex={_currentIndex}, previousSelectedId='{SelectedItemId}'");
 
             if (_currentBoxedItems.Count > 0)
             {
-                // Ensure index is valid
+                // Auto-select first item if nothing is selected yet
+                if (string.IsNullOrEmpty(SelectedItemId))
+                {
+                    _currentIndex = 0;
+                    Debug.Log("[BoxInterfaceController] Auto-selecting first item: " + _currentBoxedItems[0].ItemId);
+                }
+
+                // Ensure index is valid after potential reset
                 if (_currentIndex >= _currentBoxedItems.Count)
                     _currentIndex = 0;
 
@@ -166,7 +173,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 if (_currentBoxedItems == null || _currentBoxedItems.Count == 0)
                 {
                     // Find the player PickupAddon and force drop (or just destroy the box)
-                    var pickupAddon = FindObjectOfType<Blocks.Gameplay.Pickup.PickupAddon>();
+                    var pickupAddon = FindAnyObjectByType<Blocks.Gameplay.Pickup.PickupAddon>();
                     if (pickupAddon != null && pickupAddon.HeldItem == _activeBox as Blocks.Gameplay.Pickup.IPickableItem)
                     {
                         pickupAddon.OnItemUsedSuccessfully(); // This drops and hides it

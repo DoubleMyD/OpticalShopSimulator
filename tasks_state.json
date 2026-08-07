@@ -3,7 +3,16 @@
         "Core Framework & Infrastructure": {
             "status": "completed",
             "last_commit": null,
-            "subtasks": []
+            "subtasks": [
+                {
+                    "name": "Restored Kenney Future SDF font asset data to fix gameHudView binding",
+                    "status": "completed"
+                },
+                {
+                    "name": "Resolved double spending bug in economy manager",
+                    "status": "completed"
+                }
+            ]
         }
     },
     "Phase 2 — Player Foundation": {
@@ -22,12 +31,36 @@
                 {
                     "name": "Implemented configurable hold position and rotation offsets for pickable objects",
                     "status": "completed"
+                },
+                {
+                    "name": "Updated SDF font asset to fix HUD and prompt text rendering",
+                    "status": "completed"
+                },
+                {
+                    "name": "Replaced Image with Label for cursor pointer in gameHUDView",
+                    "status": "completed"
+                },
+                {
+                    "name": "Refactored inline styles to USS classes and created UIConstants",
+                    "status": "completed"
+                },
+                {
+                    "name": "Extracted addon lifecycle management into a dedicated PlayerAddonHost component",
+                    "status": "completed"
+                },
+                {
+                    "name": "Decoupled focusedBy from canInteract in IInteractable interface",
+                    "status": "completed"
+                },
+                {
+                    "name": "Refactored CInputHandler to implement Unity Input System interfaces for action maps",
+                    "status": "completed"
                 }
             ]
         },
         "Inventory & Stock System": {
-            "status": "in_review",
-            "last_commit": "caab479",
+            "status": "completed",
+            "last_commit": "158a7f8",
             "subtasks": [
                 {
                     "name": "Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics",
@@ -35,6 +68,26 @@
                 },
                 {
                     "name": "Implemented shelf slot preview material and assigned preview assets to catalog items",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added prefabricated delivery box with pickup interaction and IK animation rig",
+                    "status": "completed"
+                },
+                {
+                    "name": "Configured required unlock thresholds for catalog items and updated reputation gates",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed missing itemCard and filterChip creation in shop UI",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated item card dimensions and shop UI layout styles",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed inventory item state label rendering in shop sidebar",
                     "status": "completed"
                 }
             ]
@@ -44,7 +97,12 @@
         "Shop Phase Manager": {
             "status": "in_progress",
             "last_commit": "6a4c04e",
-            "subtasks": []
+            "subtasks": [
+                {
+                    "name": "Created shop UI layout and integrated Kenney Future font",
+                    "status": "completed"
+                }
+            ]
         },
         "Furniture Placement System": {
             "status": "todo",
@@ -54,16 +112,46 @@
     },
     "Phase 4 — Customer & AI Engine": {
         "Customer AI & Patience Engine": {
-            "status": "todo",
-            "last_commit": null,
-            "subtasks": []
+            "status": "completed",
+            "last_commit": "a5a3d20",
+            "subtasks": [
+                {
+                    "name": "Fixed NPC customer UI billboard visibility and orientation",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed NPC customer state logic and associated UI elements",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed runtime application of NPC patience bar style and color",
+                    "status": "completed"
+                }
+            ]
         }
     },
     "Phase 5 — Minigame Architecture": {
         "Snellen Eye Test": {
             "status": "in_progress",
             "last_commit": "2dba8b0",
-            "subtasks": []
+            "subtasks": [
+                {
+                    "name": "Refactored inline styles to USS classes and created UIConstants",
+                    "status": "completed"
+                },
+                {
+                    "name": "Integrated patience bar visibility toggling and removed tolerance ring from the Snellen test UI",
+                    "status": "completed"
+                },
+                {
+                    "name": "Adjusted blur shader parameter for Snellen chart material",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Added customer seated validation to exam chair focus condition",
+                    "status": "completed"
+                }
+            ]
         },
         "Lens Cutter Machine": {
             "status": "todo",
@@ -80,7 +168,12 @@
         "Laptop Hub & Pricing Tab": {
             "status": "in_progress",
             "last_commit": "3b9490e",
-            "subtasks": []
+            "subtasks": [
+                {
+                    "name": "Implemented laptop shop UI with category filters and dynamic item cards",
+                    "status": "completed"
+                }
+            ]
         }
     },
     "Phase 7 — Meta-Game & Expansion": {

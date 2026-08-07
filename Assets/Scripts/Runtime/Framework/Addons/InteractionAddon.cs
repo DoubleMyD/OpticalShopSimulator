@@ -190,20 +190,32 @@ namespace Blocks.Gameplay.Core
 
         private void TryInteract()
         {
-            if (!IsEnabled || m_CooldownTimer > 0 || m_CurrentFocusedInteractable == null) return;
+            if (!IsEnabled || m_CooldownTimer > 0 || m_CurrentFocusedInteractable == null)
+            {
+                if (!IsEnabled) Debug.Log("[InteractionAddon.TryInteract] IsEnabled=false");
+                else if (m_CooldownTimer > 0) Debug.Log($"[InteractionAddon.TryInteract] cooldown={m_CooldownTimer:F2}s remaining");
+                else Debug.Log("[InteractionAddon.TryInteract] no focused target");
+                return;
+            }
 
             if (m_CurrentFocusedInteractable.TriggerMode != InteractionTriggerMode.OnButtonPress)
-                return;
-
-            if (!m_CurrentFocusedInteractable.CanInteract(gameObject))
             {
-                Debug.Log($"[InteractionAddon] TryInteract -> blocked: CanInteract=false on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
+                Debug.Log($"[InteractionAddon.TryInteract] TriggerMode={m_CurrentFocusedInteractable.TriggerMode} (need OnButtonPress) on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
+                return;
+            }
+
+            bool canInteract = m_CurrentFocusedInteractable.CanInteract(gameObject);
+            Debug.Log($"[InteractionAddon.TryInteract] target={(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}, CanInteract={canInteract}");
+
+            if (!canInteract)
+            {
                 m_CurrentFocusedInteractable.InteractionFailed(gameObject);
-                m_CooldownTimer = interactionCooldown; // Optional: Still apply cooldown on failure to prevent audio spam
+                m_CooldownTimer = interactionCooldown;
                 return;
             }
 
             m_CurrentFocusedInteractable.Interact(gameObject);
+            Debug.Log($"[InteractionAddon.TryInteract] -> Interact() called on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
             m_CooldownTimer = interactionCooldown;
         }
 

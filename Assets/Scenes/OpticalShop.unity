@@ -2174,11 +2174,6 @@ MonoBehaviour:
   preset: 6
   customColor: {r: 1, g: 1, b: 1, a: 0.35}
   label: UI
---- !u!1 &717149749 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5835211177665344659, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
-  m_PrefabInstance: {fileID: 1076042843}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &720559959
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3194,46 +3189,15 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1835754512}
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 5835211177665344659, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 5188988946759295529, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1076042845}
+      addedObject: {fileID: 2118172508}
   m_SourcePrefab: {fileID: 100100000, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
 --- !u!4 &1076042844 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6607067672067829289, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
   m_PrefabInstance: {fileID: 1076042843}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1076042845
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 717149749}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f4cdfa8c4316eb4680717cffa36049f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.Shelves.ShelfInteractable
-  _triggerMode: 0
-  _priority: 1
-  _interactionPromptText: Place Item
-  _useProximityDetection: 0
-  slots:
-  - {fileID: 1390769379850309229}
-  - {fileID: 1088014876}
-  - {fileID: 1914470849}
-  - {fileID: 1438196265}
-  - {fileID: 433490231}
-  - {fileID: 635630267}
-  - {fileID: 1868110693}
-  - {fileID: 1061053376}
-  - {fileID: 720559960}
-  - {fileID: 249070897}
-  - {fileID: 1945401445}
-  - {fileID: 1876902087}
-  previewPrefab: {fileID: 5613608009667230484, guid: 3eb955c57a2099641aaed9e155542fcc, type: 3}
-  shelfCollider: {fileID: 324884545}
 --- !u!1001 &1083859407
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7073,6 +7037,42 @@ Transform:
   - {fileID: 574289387}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2118172504 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5188988946759295529, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
+  m_PrefabInstance: {fileID: 1076042843}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2118172508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2118172504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4cdfa8c4316eb4680717cffa36049f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.Shelves.ShelfInteractable
+  _triggerMode: 0
+  _priority: 1
+  _interactionPromptText: Place Item
+  _useProximityDetection: 0
+  slots:
+  - {fileID: 1390769379850309229}
+  - {fileID: 1088014876}
+  - {fileID: 1914470849}
+  - {fileID: 1438196265}
+  - {fileID: 433490231}
+  - {fileID: 635630267}
+  - {fileID: 1868110693}
+  - {fileID: 1061053376}
+  - {fileID: 720559960}
+  - {fileID: 249070897}
+  - {fileID: 1945401445}
+  - {fileID: 1876902087}
+  previewPrefab: {fileID: 5613608009667230484, guid: 3eb955c57a2099641aaed9e155542fcc, type: 3}
+  shelfCollider: {fileID: 324884545}
 --- !u!1001 &2135254060
 PrefabInstance:
   m_ObjectHideFlags: 0

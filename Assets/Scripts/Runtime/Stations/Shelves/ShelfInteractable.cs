@@ -54,12 +54,28 @@ namespace Blocks.Gameplay.Stations.Shelves
 
         public bool CanInteract(GameObject interactor)
         {
-            return currentTargetSlotIndex != -1 && BoxInterfaceController.Instance != null && !string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId);
+            bool slotOk = currentTargetSlotIndex != -1;
+            bool uiOk = BoxInterfaceController.Instance != null;
+            string selectedId = BoxInterfaceController.Instance?.SelectedItemId ?? "(none)";
+            bool idOk = !string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId);
+
+            if (!slotOk || !uiOk || !idOk)
+            {
+                Debug.Log($"[ShelfInteractable.CanInteract] slotIndex={currentTargetSlotIndex}, uiExists={uiOk}, selectedId='{selectedId}'");
+            }
+
+            return slotOk && uiOk && idOk;
         }
 
         public void Interact(GameObject interactor)
         {
-            if (currentTargetSlotIndex == -1) return;
+            Debug.Log($"[ShelfInteractable.Interact] called, slotIndex={currentTargetSlotIndex}, selectedId='{BoxInterfaceController.Instance?.SelectedItemId ?? "(null)"}'");
+
+            if (currentTargetSlotIndex == -1)
+            {
+                Debug.Log("[ShelfInteractable.Interact] blocked: no valid slot");
+                return;
+            }
 
 
             if (BoxInterfaceController.Instance != null)
@@ -67,6 +83,7 @@ namespace Blocks.Gameplay.Stations.Shelves
                 string itemId = BoxInterfaceController.Instance.SelectedItemId;
 
                 var oldItemCount = InventoryManager.Instance.GetBoxedQuantity(itemId);
+                Debug.Log($"[ShelfInteractable.Interact] itemId={itemId}, oldCount={oldItemCount}");
 
 
                 BoxInterfaceController.Instance.ConsumeSelectedItem();
@@ -76,19 +93,32 @@ namespace Blocks.Gameplay.Stations.Shelves
                 // If stock was successfully consumed
                 if (newItemCount < oldItemCount)
                 {
-                    // Look up the prefab to instantiate
+                    Debug.Log($"[ShelfInteractable.Interact] stock consumed, instantiating prefab at slot {currentTargetSlotIndex}");
                     if (EconomyManager.Instance != null)
                     {
                         var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
                         if (entry != null && entry.previewPrefab != null)
                         {
                             placedItems[currentTargetSlotIndex] = Instantiate(entry.previewPrefab, slots[currentTargetSlotIndex].position, slots[currentTargetSlotIndex].rotation, transform);
+                            Debug.Log($"[ShelfInteractable.Interact] prefab instantiated: {entry.previewPrefab.name}");
                         }
+                        else
+                        {
+                            Debug.Log($"[ShelfInteractable.Interact] entry found but previewPrefab=null for itemId={itemId}");
+                        }
+                    }
+                    else
+                    {
+                        Debug.Log("[ShelfInteractable.Interact] EconomyManager.Instance is null!");
                     }
 
                     // Re-evaluate preview
                     currentTargetSlotIndex = -1;
                     if (currentPreview != null) currentPreview.SetActive(false);
+                }
+                else
+                {
+                    Debug.Log($"[ShelfInteractable.Interact] stock NOT consumed (oldCount={oldItemCount} == newCount={newItemCount})");
                 }
             }
         }
