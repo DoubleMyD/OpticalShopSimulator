@@ -269,6 +269,14 @@ namespace Blocks.Gameplay.Pickup
                 Mathf.Clamp01(holdViewportPosition.y));
             Vector3 idealTargetPos = cam.ViewportToWorldPoint(new Vector3(vp.x, vp.y, holdDistanceFromCamera));
 
+            // 2. APPLY OPTION 2 OFFSET: Transform the item's local offset into world space 
+            // based on the camera's rotation so large items shift left/back/down intentionally.
+            if (HeldItem != null)
+            {
+                Vector3 worldOffset = cam.transform.TransformDirection(HeldItem.HoldPositionOffset);
+                idealTargetPos += worldOffset;
+            }
+
             Vector3 rayOrigin = cam.transform.position;
             Vector3 rayDir = idealTargetPos - rayOrigin;
             float maxDist = rayDir.magnitude;
@@ -329,7 +337,16 @@ namespace Blocks.Gameplay.Pickup
             Vector3 targetLook = cam.transform.position - heldObj.transform.position;
             if (targetLook.sqrMagnitude > 0.001f)
                 smoothLookTarget = Vector3.Lerp(smoothLookTarget, targetLook, t);
-            heldObj.transform.LookAt(heldObj.transform.position + smoothLookTarget, cam.transform.up);
+            // Apply look rotation combined with the item's custom rotation offset
+            Quaternion baseRotation = Quaternion.LookRotation(smoothLookTarget, cam.transform.up);
+            if (HeldItem != null)
+            {
+                heldObj.transform.rotation = baseRotation * HeldItem.HoldRotationOffset;
+            }
+            else
+            {
+                heldObj.transform.rotation = baseRotation;
+            }
         }
 
         #endregion Core Pickup/Drop Logic

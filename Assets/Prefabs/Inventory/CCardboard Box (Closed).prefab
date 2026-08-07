@@ -164,6 +164,8 @@ MonoBehaviour:
   _canBePickedUp: 1
   _throwForceMultiplier: 3
   _useProximityDetection: 0
+  holdPositionOffset: {x: 0.2, y: -0.2, z: 0}
+  holdRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &3148972903636846296
 BoxCollider:
   m_ObjectHideFlags: 0

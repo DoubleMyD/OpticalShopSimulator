@@ -1,5 +1,5 @@
-using UnityEngine;
 using Blocks.Gameplay.Core;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Pickup
 {
@@ -18,6 +18,16 @@ namespace Blocks.Gameplay.Pickup
         /// The GameObject this pickable item is attached to.
         /// </summary>
         UnityEngine.GameObject gameObject { get; }
+
+        /// <summary>
+        /// Offset from hold position.
+        /// </summary>
+        Vector3 HoldPositionOffset { get; }
+
+        /// <summary>
+        /// Offset from hold rotation.
+        /// </summary>
+        Quaternion HoldRotationOffset { get; }
 
         /// <summary>
         /// Type of pickup behavior: standard carry or transformative (e.g., paper crumples).

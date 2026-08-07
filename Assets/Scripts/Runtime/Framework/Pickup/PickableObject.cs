@@ -18,6 +18,8 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     [SerializeField] private bool _canBePickedUp = true;
     [SerializeField] private float _throwForceMultiplier = 1f;
     [SerializeField] private bool _useProximityDetection = false;
+    [SerializeField] private Vector3 holdPositionOffset = Vector3.zero;
+    [SerializeField] private Vector3 holdRotationOffset = Vector3.zero;
 
     #endregion
 
@@ -30,6 +32,8 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     public bool CanBePickedUp => _canBePickedUp;
     public float ThrowForce => _throwForceMultiplier;
     public bool UseProximityDetection => _useProximityDetection;
+    public Vector3 HoldPositionOffset => holdPositionOffset;
+    public Quaternion HoldRotationOffset => Quaternion.Euler(holdRotationOffset);
 
     #endregion
 
