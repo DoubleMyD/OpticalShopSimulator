@@ -103,7 +103,11 @@ public class EconomyManager : MonoBehaviour
         float progress = xpToNext <= 0f ? 1f : Mathf.InverseLerp(0f, xpToNext, _reputation.CurrentXP);
         return new RepData(_reputation.CurrentLevel, _reputation.CurrentXP, xpToNext, progress);
     }
-
+    
+    public SItemDefinition GetCatalogEntry(string itemId)
+    {
+        return _pricing.GetCatalogEntry(itemId);
+    }
 
     // === Persistence ===
 

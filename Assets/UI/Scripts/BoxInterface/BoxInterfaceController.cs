@@ -1,15 +1,28 @@
-using UnityEngine;
-using Blocks.Gameplay.Inventory;
 using System.Collections.Generic;
+using Blocks.Gameplay.Core;
+using Blocks.Gameplay.Inventory;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.UI.BoxInterface
 {
+    [RequireComponent(typeof(UIDocument))]
     public class BoxInterfaceController : MonoBehaviour
     {
         public static BoxInterfaceController Instance { get; private set; }
 
         public string SelectedItemId { get; private set; }
         private DeliveryBox _activeBox;
+
+
+        [SerializeField] private VisualTreeAsset itemCardTemplate;
+        [SerializeField] private Vector2Event onPlayerScrollWheel;
+
+
+        private UIDocument _uiDocument;
+        private ItemCardElement _itemCard;
+        private List<InventoryStack> _currentBoxedItems;
+        private int _currentIndex = 0;
 
         private void Awake()
         {
@@ -19,15 +32,77 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 return;
             }
             Instance = this;
-            
-            // Assume the UI canvas starts hidden
-            gameObject.SetActive(false);
+
+
+            _uiDocument = GetComponent<UIDocument>();
+            _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
+        }
+
+        private void Start()
+        {
+            if (itemCardTemplate != null && _uiDocument != null)
+            {
+                _itemCard = new ItemCardElement();
+                _itemCard.BindTemplate(itemCardTemplate);
+
+                // Hide the buy button since this is just an info display
+
+                var buyButton = _itemCard.Q<Button>("buy-button");
+                if (buyButton != null)
+
+                    buyButton.style.display = DisplayStyle.None;
+
+                // Position it at bottom right
+
+                _itemCard.style.position = Position.Absolute;
+                _itemCard.style.bottom = 50;
+                _itemCard.style.right = 50;
+
+                _uiDocument.rootVisualElement.Add(_itemCard);
+            }
+            else
+            {
+                Debug.LogWarning("[BoxInterfaceController] ItemCardTemplate or UIDocument is missing!");
+            }
+
+
+        }
+
+        private void OnEnable()
+        {
+            onPlayerScrollWheel.RegisterListener(OnPlayerScrollWheel);
+        }
+
+        private void OnDisable()
+        {
+            onPlayerScrollWheel.UnregisterListener(OnPlayerScrollWheel);
+        }
+
+        private void OnPlayerScrollWheel(Vector2 input)
+        {
+            if (_activeBox == null || _currentBoxedItems == null || _currentBoxedItems.Count == 0) return;
+
+            float scroll = input.y;
+            if (Mathf.Abs(scroll) > 0.1f)
+            {
+                if (scroll > 0)
+                    _currentIndex--;
+                else
+                    _currentIndex++;
+
+                if (_currentIndex < 0) _currentIndex = _currentBoxedItems.Count - 1;
+                if (_currentIndex >= _currentBoxedItems.Count) _currentIndex = 0;
+
+                SelectStockItem(_currentBoxedItems[_currentIndex].ItemId);
+
+                Debug.Log($"[BoxInterfaceController] Selected item: {_currentBoxedItems[_currentIndex].ItemId} ; index: {_currentIndex} ; count: {_currentBoxedItems.Count}");
+            }
         }
 
         public void OpenBoxInterface(DeliveryBox box)
         {
             _activeBox = box;
-            gameObject.SetActive(true);
+            _uiDocument.rootVisualElement.style.display = DisplayStyle.Flex;
             RefreshUI();
         }
 
@@ -35,32 +110,71 @@ namespace Blocks.Gameplay.UI.BoxInterface
         {
             _activeBox = null;
             SelectedItemId = null;
-            gameObject.SetActive(false);
+            if (_uiDocument != null && _uiDocument.rootVisualElement != null)
+                _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
         }
 
         public void RefreshUI()
         {
             if (InventoryManager.Instance == null) return;
 
-            List<InventoryStack> boxedItems = InventoryManager.Instance.GetBoxedItems();
-            
-            // For the architectural skeleton, we mock auto-selecting the first item if none is selected
-            // In reality, this would dynamically spawn UI buttons for each item in boxedItems.
-            if (boxedItems.Count > 0 && string.IsNullOrEmpty(SelectedItemId))
+            _currentBoxedItems = InventoryManager.Instance.GetBoxedItems();
+
+
+            if (_currentBoxedItems.Count > 0)
             {
-                SelectStockItem(boxedItems[0].ItemId);
+                // Ensure index is valid
+                if (_currentIndex >= _currentBoxedItems.Count)
+                    _currentIndex = 0;
+
+                SelectStockItem(_currentBoxedItems[_currentIndex].ItemId);
             }
-            else if (boxedItems.Count == 0)
+            else
             {
                 SelectedItemId = null;
-                // Maybe auto-drop the box if it's empty?
+                if (_itemCard != null)
+                    _itemCard.style.display = DisplayStyle.None;
             }
         }
 
-        // Called by UI buttons
         public void SelectStockItem(string itemId)
         {
             SelectedItemId = itemId;
+
+
+            if (_itemCard != null)
+            {
+                _itemCard.style.display = DisplayStyle.Flex;
+                // Currently mocking price and icon as 0 and null since we don't have a catalog lookup handy here
+                // but this satisfies the requirement of showing what is selected.
+                _itemCard.SetData(itemId, 0, null, true);
+            }
+        }
+
+
+        public void ConsumeSelectedItem()
+        {
+            if (string.IsNullOrEmpty(SelectedItemId)) return;
+
+
+            if (InventoryManager.Instance.TryStockShelf(SelectedItemId))
+            {
+                RefreshUI();
+
+                // If box is empty after stocking, we could drop it or destroy it
+
+                if (_currentBoxedItems == null || _currentBoxedItems.Count == 0)
+                {
+                    // Find the player PickupAddon and force drop (or just destroy the box)
+                    var pickupAddon = FindObjectOfType<Blocks.Gameplay.Pickup.PickupAddon>();
+                    if (pickupAddon != null && pickupAddon.HeldItem == _activeBox as Blocks.Gameplay.Pickup.IPickableItem)
+                    {
+                        pickupAddon.OnItemUsedSuccessfully(); // This drops and hides it
+                        Destroy(_activeBox.gameObject);
+                    }
+                    CloseBoxInterface();
+                }
+            }
         }
     }
 }

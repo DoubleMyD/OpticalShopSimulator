@@ -26,6 +26,8 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     [SerializeField] private Vector2Event onMoveInput;
     [Tooltip("Raised when the player provides look/camera input.")]
     [SerializeField] private Vector2Event onLookInput;
+    [Tooltip("Raised when the scroll wheel input is performed.")]
+    [SerializeField] private Vector2Event onPlayerScrollWheelInput;
     [Tooltip("Raised when the jump button is pressed.")]
     [SerializeField] private GameEvent onJumpPressed;
     [Tooltip("Raised when the jump button is released.")]
@@ -144,6 +146,11 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     {
         if (cursorInputForLook)
             onLookInput?.Raise(context.ReadValue<Vector2>());
+    }
+
+    public void OnPlayerScrollWheel(InputAction.CallbackContext context)
+    {
+        onPlayerScrollWheelInput?.Raise(context.ReadValue<Vector2>());
     }
 
     public void OnJump(InputAction.CallbackContext context)

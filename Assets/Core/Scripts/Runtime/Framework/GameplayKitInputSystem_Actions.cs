@@ -95,6 +95,15 @@ namespace Blocks.Gameplay.Core
             ""id"": ""df70fa95-8a34-4494-b137-73ab6b9c7d37"",
             ""actions"": [
                 {
+                    ""name"": ""PlayerScrollWheel"",
+                    ""type"": ""PassThrough"",
+                    ""id"": ""44a8ec4e-e48e-4f72-b86e-1456b146de6d"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Move"",
                     ""type"": ""Value"",
                     ""id"": ""351f2ccd-1f9f-44bf-9bec-d62ac5c5f408"",
@@ -195,6 +204,17 @@ namespace Blocks.Gameplay.Core
                 }
             ],
             ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""699bbebb-8412-4814-bf2a-315e4f35ae60"",
+                    ""path"": ""<Mouse>/scroll"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""PlayerScrollWheel"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
                 {
                     ""name"": """",
                     ""id"": ""978bfe49-cc26-4a3d-ab7b-7d7a29327403"",
@@ -1179,6 +1199,7 @@ namespace Blocks.Gameplay.Core
 }");
             // Player
             m_Player = asset.FindActionMap("Player", throwIfNotFound: true);
+            m_Player_PlayerScrollWheel = m_Player.FindAction("PlayerScrollWheel", throwIfNotFound: true);
             m_Player_Move = m_Player.FindAction("Move", throwIfNotFound: true);
             m_Player_Look = m_Player.FindAction("Look", throwIfNotFound: true);
             m_Player_Jump = m_Player.FindAction("Jump", throwIfNotFound: true);
@@ -1288,6 +1309,7 @@ namespace Blocks.Gameplay.Core
         // Player
         private readonly InputActionMap m_Player;
         private List<IPlayerActions> m_PlayerActionsCallbackInterfaces = new List<IPlayerActions>();
+        private readonly InputAction m_Player_PlayerScrollWheel;
         private readonly InputAction m_Player_Move;
         private readonly InputAction m_Player_Look;
         private readonly InputAction m_Player_Jump;
@@ -1310,6 +1332,10 @@ namespace Blocks.Gameplay.Core
             /// Construct a new instance of the input action map wrapper class.
             /// </summary>
             public PlayerActions(@GameplayInputSystem_Actions wrapper) { m_Wrapper = wrapper; }
+            /// <summary>
+            /// Provides access to the underlying input action "Player/PlayerScrollWheel".
+            /// </summary>
+            public InputAction @PlayerScrollWheel => m_Wrapper.m_Player_PlayerScrollWheel;
             /// <summary>
             /// Provides access to the underlying input action "Player/Move".
             /// </summary>
@@ -1380,6 +1406,9 @@ namespace Blocks.Gameplay.Core
             {
                 if (instance == null || m_Wrapper.m_PlayerActionsCallbackInterfaces.Contains(instance)) return;
                 m_Wrapper.m_PlayerActionsCallbackInterfaces.Add(instance);
+                @PlayerScrollWheel.started += instance.OnPlayerScrollWheel;
+                @PlayerScrollWheel.performed += instance.OnPlayerScrollWheel;
+                @PlayerScrollWheel.canceled += instance.OnPlayerScrollWheel;
                 @Move.started += instance.OnMove;
                 @Move.performed += instance.OnMove;
                 @Move.canceled += instance.OnMove;
@@ -1424,6 +1453,9 @@ namespace Blocks.Gameplay.Core
             /// <seealso cref="PlayerActions" />
             private void UnregisterCallbacks(IPlayerActions instance)
             {
+                @PlayerScrollWheel.started -= instance.OnPlayerScrollWheel;
+                @PlayerScrollWheel.performed -= instance.OnPlayerScrollWheel;
+                @PlayerScrollWheel.canceled -= instance.OnPlayerScrollWheel;
                 @Move.started -= instance.OnMove;
                 @Move.performed -= instance.OnMove;
                 @Move.canceled -= instance.OnMove;
@@ -1864,6 +1896,13 @@ namespace Blocks.Gameplay.Core
         /// <seealso cref="PlayerActions.RemoveCallbacks(IPlayerActions)" />
         public interface IPlayerActions
         {
+            /// <summary>
+            /// Method invoked when associated input action "PlayerScrollWheel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnPlayerScrollWheel(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Move" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
