@@ -1,4 +1,5 @@
 using Blocks.Gameplay.Core;
+using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using UnityEngine;
 
@@ -66,6 +67,8 @@ namespace Blocks.Gameplay.Stations
         public virtual Transform GetWaitMinigamePoint() => transform;
         public virtual StationPose WaitMinigamePose => StationPose.Sitting;
         public virtual void NotifyCustomerArrived(GameObject customer) { }
+
+        public virtual void HandleCustomerRequest(CustomerRequest request) { }
 
         public event System.Action<bool> OnInteractionFinished;
         /// <summary>Fired when a minigame/session begins (distinct from completion). Used to transition NPC FSM between states.</summary>

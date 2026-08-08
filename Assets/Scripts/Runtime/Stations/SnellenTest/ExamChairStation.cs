@@ -1,3 +1,4 @@
+using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Customers.UI;
 using UnityEngine;
@@ -184,6 +185,38 @@ namespace Blocks.Gameplay.Stations
         {
             m_currentCustomer = customer;
             SetCustomerSeated(true);
+        }
+
+        /// <summary>
+        /// Handles incoming customer requests. Accepts EyeExam requests and starts a Snellen session
+        /// using the requested target prescription. Other request types are ignored (pass-through).
+        /// </summary>
+        public override void HandleCustomerRequest(CustomerRequest request)
+        {
+            if (request.Type != RequestType.EyeExam) return;
+
+            if (EyeTestSession.Active != null)
+            {
+                Debug.LogWarning("[ExamChairStation] Eye test already in progress, ignoring request.");
+                return;
+            }
+
+            // Use the requested target prescription value from the customer request
+            currentExamData = new ExamChairData(phoropterTransform, chairTransform, request.TargetPrescriptionValue);
+
+            // Spawn session GameObject that triggers Start() in Awake
+            var go = new GameObject("EyeTestSession");
+            var session = go.AddComponent<EyeTestSession>();
+            session.Initialize(currentExamData, eyeTestConfig, playerMinigamePosition, phoropterTargetPosition);
+
+            EyeTestSession.OnTicketGenerated += HandleTicketGenerated;
+            EyeTestSession.OnSessionCancelled += HandleSessionCancelled;
+
+            session.StartMiniGame();
+
+            // Signal NPCs that the minigame has started — they transition to WaitMinigameEndState (patience paused)
+            FireMinigameStarted();
+            OnEyeTestStarted?.Invoke(currentExamData);
         }
 
         #endregion

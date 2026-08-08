@@ -27,8 +27,9 @@
   - [x] Added debug button to force immediate delivery box spawning in editor window
 
 ## Phase 3 — Shop Flow & Management
-- [-] **Shop Phase Manager** *(last: 6a4c04e)*
+- [x] **Shop Phase Manager** *(last: c0d8673)*
   - [x] Created shop UI layout and integrated Kenney Future font
+  - [x] Added clock prefab with dedicated hand pivots to signal phase duration
 - [ ] **Furniture Placement System**
 
 ## Phase 4 — Customer & AI Engine
@@ -36,6 +37,7 @@
   - [x] Fixed NPC customer UI billboard visibility and orientation
   - [x] Fixed NPC customer state logic and associated UI elements
   - [x] Fixed runtime application of NPC patience bar style and color
+  - [x] Implemented reputation-weighted customer request generation and station routing
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*
@@ -43,6 +45,7 @@
   - [x] Integrated patience bar visibility toggling and removed tolerance ring from the Snellen test UI
   - [-] Adjusted blur shader parameter for Snellen chart material
   - [x] Added customer seated validation to exam chair focus condition
+  - [x] Integrated target prescription data from requests into the exam chair station
 - [ ] **Lens Cutter Machine**
 - [ ] **Repair Bench**
 

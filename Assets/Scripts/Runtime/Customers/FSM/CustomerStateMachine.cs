@@ -15,6 +15,12 @@ namespace Blocks.Gameplay.Customers
 
         public StationComponent AssignedStation { get; private set; }
         public Transform QueuePoint { get; private set; }
+        public CustomerRequest Request { get; private set; }
+
+        public void SetRequest(CustomerRequest request)
+        {
+            Request = request;
+        }
 
         public CustomerState CurrentState => currentState;
 

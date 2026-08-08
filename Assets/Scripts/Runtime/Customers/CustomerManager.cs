@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.UI;
+using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -150,6 +152,36 @@ namespace Blocks.Gameplay.Customers
                 if (fsm != null && pool.Count == 0)
                 {
                     fsm.InitializeForStation(freeStation, queuePoint);
+
+                    // Generate customer request based on current reputation level
+                    int repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1;
+                    if (repLevel < 1) repLevel = 1;
+
+                    CustomerRequest request = CustomerRequestGenerator.Generate(repLevel);
+
+                    // Pre-check stock for requests that need inventory
+                    if (request.Type == RequestType.FrameSale)
+                    {
+                        bool hasFrameStock = InventoryManager.Instance != null && InventoryManager.Instance.HasStockOnShelf(request.FrameItemId);
+                        bool hasLensStock = InventoryManager.Instance != null && InventoryManager.Instance.HasStockOnShelf(request.LensItemId);
+                        request.HasAllStock = hasFrameStock && hasLensStock;
+
+                        float framePrice = EconomyManager.Instance?.GetSalePrice(request.FrameItemId) ?? 0f;
+                        float lensPrice = EconomyManager.Instance?.GetSalePrice(request.LensItemId) ?? 0f;
+                        request.ExpectedRevenue = framePrice + lensPrice;
+                    }
+                    else if (request.Type == RequestType.AccessoryPurchase)
+                    {
+                        request.HasAllStock = InventoryManager.Instance != null && InventoryManager.Instance.HasStockOnShelf(request.AccessoryItemId);
+                        request.ExpectedRevenue = EconomyManager.Instance?.GetSalePrice(request.AccessoryItemId) ?? 0f;
+                    }
+                    else if (request.Type == RequestType.RepairJob)
+                    {
+                        request.ExpectedRevenue = 25f;
+                    }
+
+                    fsm.SetRequest(request);
+
                     fsm.TransitionTo<SpawnState>();
                 }
 

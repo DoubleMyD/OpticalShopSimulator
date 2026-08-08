@@ -99,11 +99,15 @@
     },
     "Phase 3 — Shop Flow & Management": {
         "Shop Phase Manager": {
-            "status": "in_progress",
-            "last_commit": "6a4c04e",
+            "status": "completed",
+            "last_commit": "c0d8673",
             "subtasks": [
                 {
                     "name": "Created shop UI layout and integrated Kenney Future font",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added clock prefab with dedicated hand pivots to signal phase duration",
                     "status": "completed"
                 }
             ]
@@ -130,6 +134,10 @@
                 {
                     "name": "Fixed runtime application of NPC patience bar style and color",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented reputation-weighted customer request generation and station routing",
+                    "status": "completed"
                 }
             ]
         }
@@ -153,6 +161,10 @@
                 },
                 {
                     "name": "Added customer seated validation to exam chair focus condition",
+                    "status": "completed"
+                },
+                {
+                    "name": "Integrated target prescription data from requests into the exam chair station",
                     "status": "completed"
                 }
             ]

@@ -1,3 +1,5 @@
+using Blocks.Gameplay.Customers;
+using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.UI.Laptop;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -27,6 +29,83 @@ namespace Blocks.Gameplay.Stations.ShopApp
             }
 
             _shopAppController.ShowShop();
+        }
+
+        public override void HandleCustomerRequest(CustomerRequest request)
+        {
+            switch (request.Type)
+            {
+                case RequestType.FrameSale:
+                    ProcessFrameSale(request);
+                    break;
+                case RequestType.AccessoryPurchase:
+                    ProcessAccessoryPurchase(request);
+                    break;
+                default:
+                    // Other request types pass through — no action needed
+                    break;
+            }
+        }
+
+        private void ProcessFrameSale(CustomerRequest request)
+        {
+            if (InventoryManager.Instance == null || EconomyManager.Instance == null)
+            {
+                CompleteInteraction(false);
+                return;
+            }
+
+            bool hasFrameStock = InventoryManager.Instance.HasStockOnShelf(request.FrameItemId);
+            bool hasLensStock = InventoryManager.Instance.HasStockOnShelf(request.LensItemId);
+
+            if (!hasFrameStock || !hasLensStock)
+            {
+                CompleteInteraction(false);
+                return;
+            }
+
+            // Consume stock
+            InventoryManager.Instance.TryStockShelf(request.FrameItemId);
+            InventoryManager.Instance.TryStockShelf(request.LensItemId);
+
+            // Process payment via EconomyManager
+            float total = EconomyManager.Instance.GetSalePrice(request.FrameItemId) +
+                          EconomyManager.Instance.GetSalePrice(request.LensItemId);
+            ItemCategory frameCategory = GetCategoryForItem(request.FrameItemId);
+            EconomyManager.Instance.AddMoney(total, frameCategory, request.FrameItemId);
+
+            CompleteInteraction(true);
+        }
+
+        private void ProcessAccessoryPurchase(CustomerRequest request)
+        {
+            if (InventoryManager.Instance == null || EconomyManager.Instance == null)
+            {
+                CompleteInteraction(false);
+                return;
+            }
+
+            bool hasStock = InventoryManager.Instance.HasStockOnShelf(request.AccessoryItemId);
+
+            if (!hasStock)
+            {
+                CompleteInteraction(false);
+                return;
+            }
+
+            InventoryManager.Instance.TryStockShelf(request.AccessoryItemId);
+
+            float price = EconomyManager.Instance.GetSalePrice(request.AccessoryItemId);
+            ItemCategory category = GetCategoryForItem(request.AccessoryItemId);
+            EconomyManager.Instance.AddMoney(price, category, request.AccessoryItemId);
+
+            CompleteInteraction(true);
+        }
+
+        private ItemCategory GetCategoryForItem(string itemId)
+        {
+            var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
+            return entry?.category ?? ItemCategory.Other;
         }
 
     }

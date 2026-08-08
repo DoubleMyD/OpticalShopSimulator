@@ -84,9 +84,12 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-        /// <summary>Why: player triggered interaction — transition to the state that owns minigame-wait (patience paused).</summary>
+        /// <summary>Why: player triggered interaction — transition to the state that owns minigame-wait (patience paused). Hands off request data to the station.</summary>
         private void OnMinigameStarted()
         {
+            // Pass request data to the station so it can prepare its session
+            subscribedStation.HandleCustomerRequest(stateMachine.Request);
+
             patience.PauseDecay();
             stateMachine.TransitionTo<WaitMinigameEndState>();
         }
