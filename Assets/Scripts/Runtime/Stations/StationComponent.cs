@@ -60,6 +60,11 @@ namespace Blocks.Gameplay.Stations
         public virtual void ReleaseStation()
         {
             IsReserved = false;
+            // Clear any active customer request on bowl components
+            foreach (var bowl in GetComponentsInChildren<Blocks.Gameplay.Stations.CustomerDesk.BowlComponent>())
+            {
+                bowl.ClearRequest();
+            }
         }
 
         public virtual Transform GetApproachPoint() => transform;
@@ -76,7 +81,7 @@ namespace Blocks.Gameplay.Stations
         /// <summary>Subclasses invoke this to fire OnMinigameStarted (derived classes cannot directly invoke base events).</summary>
         protected void FireMinigameStarted() => OnMinigameStarted?.Invoke();
 
-        protected void CompleteInteraction(bool success)
+        public void CompleteInteraction(bool success)
         {
             OnInteractionFinished?.Invoke(success);
         }

@@ -4,6 +4,7 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.UI;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -22,6 +23,9 @@ namespace Blocks.Gameplay.Customers
         [Header("Routing Settings")]
         [SerializeField] private StationComponent[] availableStations;
         [SerializeField] private Transform queuePoint;
+
+        [Header("Desk Station Queue")]
+        [SerializeField] private Transform deskQueueMarker; // Fallback for CustomerDeskStation queue position
 
         [SerializeField] private int currentReputationLevel = 1; // Mocked until Economy integration
 
@@ -99,20 +103,32 @@ namespace Blocks.Gameplay.Customers
 
         private void SpawnCustomer()
         {
-            StationComponent freeStation = null;
+            StationComponent targetStation = null;
+            bool deskHasActiveRequest = false;
+
             if (availableStations != null)
             {
                 foreach (var station in availableStations)
                 {
-                    if (station != null && station.TryReserve())
+                    if (station == null) continue;
+
+                    // Check bowl busy status for CustomerDeskStation
+                    var bowl = station.GetComponent<BowlComponent>();
+                    if (bowl != null && bowl.IsBusy)
                     {
-                        freeStation = station;
+                        deskHasActiveRequest = true;
+                        continue; // Skip this desk, try next station
+                    }
+
+                    if (station.TryReserve())
+                    {
+                        targetStation = station;
                         break;
                     }
                 }
             }
 
-            if (freeStation == null)
+            if (targetStation == null)
             {
                 return;
             }
@@ -124,7 +140,7 @@ namespace Blocks.Gameplay.Customers
                 customerObj = pool.Dequeue();
                 customerObj.transform.position = spawnPoint.position;
                 customerObj.SetActive(true);
-                customerObj.GetComponent<CustomerStateMachine>()?.Restart(freeStation, queuePoint);
+                customerObj.GetComponent<CustomerStateMachine>()?.Restart(targetStation, queuePoint);
                 // Re-randomize palette on reuse so returning customers look different
                 customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
             }
@@ -151,7 +167,7 @@ namespace Blocks.Gameplay.Customers
                 var fsm = customerObj.GetComponent<CustomerStateMachine>();
                 if (fsm != null && pool.Count == 0)
                 {
-                    fsm.InitializeForStation(freeStation, queuePoint);
+                    fsm.InitializeForStation(targetStation, queuePoint);
 
                     // Generate customer request based on current reputation level
                     int repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1;
@@ -181,6 +197,14 @@ namespace Blocks.Gameplay.Customers
                     }
 
                     fsm.SetRequest(request);
+
+                    // Set active request on bowl if this desk has one
+                    var bowl = targetStation.GetComponent<BowlComponent>();
+                    if (bowl != null)
+                    {
+                        bowl.StationRef = targetStation;
+                        bowl.SetActiveRequest(request);
+                    }
 
                     fsm.TransitionTo<SpawnState>();
                 }
