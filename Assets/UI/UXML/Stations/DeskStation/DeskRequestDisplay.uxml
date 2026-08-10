@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd"
+>
+<ui:VisualElement name="desk_panel_root" style="background-color: rgba(15, 18, 22, 0.95); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; padding-left: 14px; padding-right: 14px; padding-top: 12px; padding-bottom: 12px; min-width: 240px; border-left-width: 1px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px; border-left-color: rgba(255, 255, 255, 0.15); border-right-color: rgba(255, 255, 255, 0.15); border-top-color: rgba(255, 255, 255, 0.15); border-bottom-color: rgba(255, 255, 255, 0.15);">
+        <!-- Header -->
+        <ui:VisualElement name="header_container" style="flex-direction: row; justify-content: space-between; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.1); padding-bottom: 6px; margin-bottom: 8px;">
+            <ui:Label name="request_type_label" text="Request Type" style="font-size: 14px; -unity-font-style: bold; color: rgb(255, 255, 255);" />
+            <ui:Label name="status_badge" text="0/0" style="font-size: 11px; background-color: rgba(255, 255, 255, 0.1); padding-left: 6px; padding-right: 6px; padding-top: 2px; padding-bottom: 2px; border-top-left-radius: 4px; border-top-right-radius: 4px; border-bottom-right-radius: 4px; border-bottom-left-radius: 4px; color: rgb(200, 200, 200);" />
+        </ui:VisualElement>
+
+        <!-- Main Items/Details Section -->
+        <ui:VisualElement name="details_container" style="margin-bottom: 10px;">
+            <ui:Label name="primary_detail_label" text="Detail Info" style="font-size: 12px; color: rgb(220, 220, 220); margin-bottom: 4px;" />
+            <ui:VisualElement name="item_list" style="flex-direction: column;" />
+        </ui:VisualElement>
+
+        <!-- Action / Navigation Button Container -->
+        <ui:VisualElement name="action_container" style="margin-top: 4px;">
+            <ui:Button name="action_button" text="Proceed" style="height: 28px; background-color: rgb(45, 120, 210); color: rgb(255, 255, 255); -unity-font-style: bold; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 0;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    
+</ui:UXML>

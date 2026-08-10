@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd"
+>
+    <ui:Template name="PatienceBar" src="Customer_patience_bar_billboard.uxml" />
+    <ui:Template name="RequestInfo" src="Customer_request_billboard.uxml" />
+
+    <!-- Root container layout -->
+    <ui:VisualElement name="billboard_main_container" style="align-items: center; justify-content: center; flex-direction: column;">
+        <!-- 1. Patience Bar on top -->
+        <ui:Instance template="PatienceBar" name="patience_bar_instance" />
+        
+        <!-- 2. Request Info below -->
+        <ui:Instance template="RequestInfo" name="request_info_instance" />
+    </ui:VisualElement>
+</ui:UXML>

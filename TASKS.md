@@ -4,6 +4,7 @@
 - [x] **Core Framework & Infrastructure**
   - [x] Restored Kenney Future SDF font asset data to fix gameHudView binding
   - [x] Resolved double spending bug in economy manager
+  - [x] Implemented custom inspector description attribute and drawer
 
 ## Phase 2 — Player Foundation
 - [-] **FPS Controller & Interaction System**
@@ -16,6 +17,7 @@
   - [x] Extracted addon lifecycle management into a dedicated PlayerAddonHost component
   - [x] Decoupled focusedBy from canInteract in IInteractable interface
   - [x] Refactored CInputHandler to implement Unity Input System interfaces for action maps
+  - [-] Specified hover-triggered UI panels and bowl drop-zone interaction logic
 - [x] **Inventory & Stock System** *(last: 158a7f8)*
   - [x] Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics
   - [x] Implemented shelf slot preview material and assigned preview assets to catalog items
@@ -38,6 +40,10 @@
   - [x] Fixed NPC customer state logic and associated UI elements
   - [x] Fixed runtime application of NPC patience bar style and color
   - [x] Implemented reputation-weighted customer request generation and station routing
+  - [x] Implemented CustomerRequest struct and weighted random generator
+  - [-] Documented NPC dispatch and request fulfillment architecture for the customer desk station
+  - [-] Documented customer desk station implementation plan with bowl component and NPC dispatch architecture
+  - [x] Implemented desk busy checks and bowl request wiring for customer spawning
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*
@@ -46,8 +52,10 @@
   - [-] Adjusted blur shader parameter for Snellen chart material
   - [x] Added customer seated validation to exam chair focus condition
   - [x] Integrated target prescription data from requests into the exam chair station
+  - [x] Updated ExamChairStation to use requested prescription
 - [ ] **Lens Cutter Machine**
-- [ ] **Repair Bench**
+- [-] **Repair Bench**
+  - [x] Added routing for RepairJob requests to StationComponent
 
 ## Phase 6 — Management & UI Hub
 - [-] **Laptop Hub & Pricing Tab** *(last: 3b9490e)*

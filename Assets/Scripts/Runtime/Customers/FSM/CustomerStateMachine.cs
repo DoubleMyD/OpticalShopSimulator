@@ -13,14 +13,21 @@ namespace Blocks.Gameplay.Customers
         public CustomerPatience Patience { get; private set; }
         public CustomerVisuals Visuals { get; private set; }
 
-        public StationComponent AssignedStation { get; private set; }
+        public StationComponent AssignedStation { get; internal set; }
         public Transform QueuePoint { get; private set; }
-        public CustomerRequest Request { get; private set; }
+        public bool HasRequest => m_requestHasValue;
+        private CustomerRequest m_requestData;
+        private bool m_requestHasValue;
+
+        public CustomerRequest Request => m_requestData;
 
         public void SetRequest(CustomerRequest request)
         {
-            Request = request;
+            m_requestData = request;
+            m_requestHasValue = true;
         }
+
+        public void SetAssignedStation(StationComponent station) => AssignedStation = station;
 
         public CustomerState CurrentState => currentState;
 
@@ -47,6 +54,7 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitAngryState());
             RegisterState(new WaitMinigameEndState());
+            RegisterState(new QueueAtDeskState());
 
             // Listen to patience depletion
 

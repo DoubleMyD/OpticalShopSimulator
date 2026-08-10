@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Stations;
-using Blocks.Gameplay.Stations.SnellenTest;
+using Blocks.Gameplay.Stations.RepairWorkbench;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -18,7 +18,6 @@ namespace Blocks.Gameplay.Customers
         public void DispatchToExamChair()
         {
             if (m_fsm == null) return;
-
             var examChair = FindExamChairStation();
             if (examChair == null)
             {
@@ -29,28 +28,59 @@ namespace Blocks.Gameplay.Customers
             DispatchTo(examChair);
         }
 
-        /// <summary>Called when player clicks "Go to Repair Bench" button. Stub — implemented when RepairBenchStation exists.</summary>
+        /// <summary>Called when player clicks "Go to Repair Bench" button.</summary>
         public void DispatchToRepairBench()
         {
-            Debug.LogWarning("[NPCDispatchHandler] DispatchToRepairBench not yet implemented.");
+            if (m_fsm == null) return;
+            var bench = FindRepairWorkbenchStation();
+            if (bench == null)
+            {
+                Debug.LogWarning("[NPCDispatchHandler] No RepairWorkbenchStation available.");
+                m_fsm.TransitionTo<ExitAngryState>();
+                return;
+            }
+
+            DispatchTo(bench);
+        }
+
+        /// <summary>Auto-dispatch NPC based on request type (called from BowlComponent ProcessCheckIn).</summary>
+        public void AutoDispatch()
+        {
+            if (m_fsm == null || !m_fsm.HasRequest) return;
+
+            var req = m_fsm.Request;
+            switch (req.Type)
+            {
+                case RequestType.RepairJob:
+                    DispatchToRepairBench();
+                    break;
+                case RequestType.EyeExam:
+                    DispatchToExamChair();
+                    break;
+                case RequestType.FrameSale:
+                case RequestType.AccessoryPurchase:
+                    // These are handled by bowl auto-purchase at desk — no dispatch needed
+                    m_fsm.TransitionTo<ExitSatisfiedState>();
+                    break;
+            }
         }
 
         private void DispatchTo(StationComponent station)
         {
-            m_fsm.AssignedStation = station;
-            if (station.TryReserve())
-            {
-                m_fsm.TransitionTo<NavigateToStationState>();
-            }
-            else
+            if (!station.TryReserve())
             {
                 Debug.LogWarning("[NPCDispatchHandler] Station reservation failed — already in use.");
+                m_fsm.TransitionTo<ExitAngryState>();
+                return;
             }
+
+            m_fsm.SetAssignedStation(station);
+            m_fsm.TransitionTo<NavigateToStationState>();
         }
 
         private ExamChairStation FindExamChairStation()
         {
-            IEnumerable<StationComponent> stations = StationRegistry.Instance != null
+            var stations = StationRegistry.Instance != null
                 ? StationRegistry.Instance.GetStationsOfType(typeof(ExamChairStation))
                 : Enumerable.Empty<StationComponent>();
 
@@ -60,12 +90,34 @@ namespace Blocks.Gameplay.Customers
             foreach (var s in stations)
             {
                 if (!s.enabled || !s.gameObject.activeInHierarchy) continue;
-
                 float dist = Vector3.Distance(transform.position, s.transform.position);
                 if (dist < closestDist && dist <= 50f)
                 {
                     closestDist = dist;
                     best = s as ExamChairStation;
+                }
+            }
+
+            return best;
+        }
+
+        private StationComponent FindRepairWorkbenchStation()
+        {
+            var stations = StationRegistry.Instance != null
+                ? StationRegistry.Instance.GetStationsOfType(typeof(RepairWorkbenchStation))
+                : Enumerable.Empty<StationComponent>();
+
+            float closestDist = Mathf.Infinity;
+            StationComponent best = null;
+
+            foreach (var s in stations)
+            {
+                if (!s.enabled || !s.gameObject.activeInHierarchy) continue;
+                float dist = Vector3.Distance(transform.position, s.transform.position);
+                if (dist < closestDist && dist <= 50f)
+                {
+                    closestDist = dist;
+                    best = s;
                 }
             }
 

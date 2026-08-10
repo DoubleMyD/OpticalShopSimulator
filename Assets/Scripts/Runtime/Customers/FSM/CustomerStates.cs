@@ -1,5 +1,6 @@
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -73,6 +74,8 @@ namespace Blocks.Gameplay.Customers
             stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
 
             subscribedStation.OnMinigameStarted += OnMinigameStarted;
+            // Listen for bowl auto-purchase completion (FrameSale/AccessoryPurchase with stock)
+            subscribedStation.OnInteractionFinished += OnBowlCompleted;
         }
 
         public override void Exit()
@@ -80,6 +83,7 @@ namespace Blocks.Gameplay.Customers
             if (subscribedStation != null)
             {
                 subscribedStation.OnMinigameStarted -= OnMinigameStarted;
+                subscribedStation.OnInteractionFinished -= OnBowlCompleted;
                 subscribedStation = null;
             }
         }
@@ -92,6 +96,21 @@ namespace Blocks.Gameplay.Customers
 
             patience.PauseDecay();
             stateMachine.TransitionTo<WaitMinigameEndState>();
+        }
+
+        /// <summary>Why: bowl auto-purchase succeeded — reset patience (reward), transition to post-interaction queue.</summary>
+        private void OnBowlCompleted(bool wasSuccessful)
+        {
+            if (wasSuccessful)
+            {
+                patience.PauseDecay();
+                patience.ResetPatience(); // Full patience reward for completed visit
+                stateMachine.TransitionTo<QueueState>();
+            }
+            else
+            {
+                stateMachine.TransitionTo<ExitAngryState>();
+            }
         }
     }
 
@@ -230,6 +249,76 @@ namespace Blocks.Gameplay.Customers
                     CustomerManager.Instance.ReturnToPool(customerObj);
                 else
                     GameObject.Destroy(customerObj);
+            }
+        }
+    }
+
+    /// <summary>Why: NPC is waiting at desk queue. Patience decays normally. Transitions to WaitAtStationState when desk opens.</summary>
+    public class QueueAtDeskState : CustomerState
+    {
+        private CustomerDeskStation m_deskStation;
+        private int m_myQueuePos = -1;
+
+        public override void Enter()
+        {
+            m_deskStation = stateMachine.AssignedStation as CustomerDeskStation;
+            if (m_deskStation == null)
+            {
+                stateMachine.TransitionTo<ExitAngryState>();
+                return;
+            }
+
+            patience?.ResumeDecay(); // Patience decays normally while queued
+
+            m_myQueuePos = m_deskStation.EnqueueNPC(customerObj);
+
+            // Walk to queue position (same marker used for all desks)
+            Transform queueMarker = stateMachine.AssignedStation.GetApproachPoint();
+            if (queueMarker != null)
+            {
+                visuals?.SetWalking(true);
+                navigator.MoveTo(queueMarker.position, queueMarker.rotation);
+            }
+
+            m_deskStation.OnDeskAvailableForQueuedNPC += OnDeskAvailable;
+        }
+
+        public override void Exit()
+        {
+            if (m_deskStation != null && m_myQueuePos > 0)
+                m_deskStation.RemoveFromQueue(customerObj);
+            if (m_deskStation != null)
+                m_deskStation.OnDeskAvailableForQueuedNPC -= OnDeskAvailable;
+        }
+
+        private void OnDeskAvailable(GameObject npc)
+        {
+            if (npc == customerObj)
+            {
+                patience?.ResetPatience(); // Fresh timer when desk opens
+                stateMachine.TransitionTo<WaitAtStationState>();
+            }
+        }
+
+        public override void Update()
+        {
+            // If we've been dequeued (desk gave us the bowl), Exit handled OnDeskAvailable transition
+            if (m_myQueuePos == -1) return;
+
+            if (m_deskStation != null)
+            {
+                int pos = m_deskStation.GetQueuePosition(customerObj);
+                if (pos == -1) // No longer in queue — desk taken by new customer before we could take it
+                {
+                    stateMachine.TransitionTo<ExitAngryState>();
+                }
+            }
+
+            // Once arrived, stop walking and stand still
+            if (navigator.HasReachedDestination())
+            {
+                visuals?.SetWalking(false);
+                visuals?.SetPose(StationPose.Standing);
             }
         }
     }

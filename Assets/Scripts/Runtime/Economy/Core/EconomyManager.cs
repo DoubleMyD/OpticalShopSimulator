@@ -23,6 +23,23 @@ public class EconomyManager : MonoBehaviour
     public ReputationManager ReputationManager => _reputation;
     public int ReputationLevel => _reputation?.CurrentLevel ?? 0;
 
+    /// <summary>Set reputation level directly. Useful for editor testing.</summary>
+    public void SetReputationLevel(int level)
+    {
+        if (_reputation == null) return;
+        // Find the XP needed to reach this level by iterating through table
+        float xpNeeded = 0f;
+        for (int i = 0; i < _reputation.Table.levels.Length; i++)
+        {
+            var l = _reputation.Table.levels[i];
+            if (l.level <= level)
+                xpNeeded = l.xpRequired;
+            else
+                break;
+        }
+        _reputation.LoadXP(xpNeeded);
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)

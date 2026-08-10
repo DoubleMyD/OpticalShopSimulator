@@ -25,23 +25,23 @@ namespace Blocks.Gameplay.Customers.UI
         /// <summary>Call every frame (or when request changes) to sync billboard data.</summary>
         public void UpdateDisplay()
         {
-            if (m_fsm == null || m_fsm.Request == null || m_requestContainer == null) return;
+            if (m_fsm == null || !m_fsm.HasRequest || m_requestContainer == null) return;
 
             var req = m_fsm.Request;
 
             string serviceText = req.Type switch
             {
-                RequestType.EyeExam => "\u{1F441} Eye Exam",
-                RequestType.FrameSale => "\u{1F576}\u{FE0F} Frame + Lenses",
-                RequestType.RepairJob => "\u{1F527} Repair Job",
-                RequestType.AccessoryPurchase => "\u{1F392}\u{FE0F} Accessory",
+                RequestType.EyeExam => "Eye Exam",
+                RequestType.FrameSale => "Frame + Lenses",
+                RequestType.RepairJob => "Repair Job",
+                RequestType.AccessoryPurchase => "Accessory",
                 _ => "Unknown"
             };
 
             string detailText = req.Type switch
             {
                 RequestType.EyeExam => $"Target: {-req.TargetPrescriptionValue:F1}D",
-                RequestType.FrameSale when req.HasAllStock => $"{request.ExpectedRevenue:C} — Stock OK",
+                RequestType.FrameSale when req.HasAllStock => $"{req.ExpectedRevenue:C} — Stock OK",
                 RequestType.FrameSale => "Check shelves",
                 RequestType.RepairJob => $"+{req.ExpectedRevenue:C}",
                 RequestType.AccessoryPurchase when req.HasAllStock => $"{req.ExpectedRevenue:C} — Stock OK",

@@ -16,21 +16,49 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("References")]
         [SerializeField] Collider triggerCollider;
 
-        // Reference to the parent station (set by CustomerManager or DeskRequestDisplay at init)
-        [HideInInspector] public Stations.StationComponent StationRef;
-
-        public CustomerRequest ActiveRequest { get; private set; }
+        private CustomerDeskStation m_deskStation;
+        private CustomerRequest m_activeRequestData;
+        private bool m_hasActiveRequest;
+        private GameObject m_activeNPC;
         private readonly Dictionary<string, int> m_collectedItems = new();
-        public bool IsBusy => ActiveRequest != null;
+
+        public CustomerRequest ActiveRequest => m_activeRequestData;
+        public bool IsBusy => m_activeNPC != null;
+        public GameObject GetActiveNPC() => m_activeNPC;
         public int CollectedCount => m_collectedItems.Count;
+
+        [Header("Interaction Settings")]
+        [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
+        [SerializeField] protected int priority = 0;
+        [SerializeField] protected string promptText = "Drop Item";
+        [SerializeField] protected bool useProximityDetection = false;
 
         public event System.Action<string> BowlItemAdded;
         public event System.Action CompletePurchase;
+        public event System.Action<CustomerStateMachine, CustomerRequest> OnCheckInRequested;
+
+        /// <summary>Sets the NPC currently interacting with this bowl. Must be called before items can be registered.</summary>
+        public void SetActiveNPC(GameObject npc) => m_activeNPC = npc;
+
+        #region IInteractable Implementation
+
+        public InteractionTriggerMode TriggerMode => triggerMode;
+        public int Priority => priority;
+        public string InteractionPromptText => promptText;
+        public bool UseProximityDetection => useProximityDetection;
+
+        public bool CanBeFocused(GameObject interactor) => IsBusy;
+        public bool CanInteract(GameObject interactor) => IsBusy;
+        public void Interact(GameObject interactor) { }
+        public void InteractionFailed(GameObject interactor) { }
+
+        #endregion
 
         private void Awake()
         {
             if (bowlCenter == null) bowlCenter = transform;
             if (triggerCollider != null) triggerCollider.isTrigger = true;
+            m_deskStation = GetComponentInParent<CustomerDeskStation>();
         }
 
         private void Update()
@@ -40,7 +68,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!other.isTrigger || !IsBusy || ActiveRequest == null) return;
+            if (!other.isTrigger || m_activeNPC == null) return;
             string itemId = GetItemIdFromCollider(other);
             if (itemId != null && TryRegisterItem(itemId)) BowlItemAdded?.Invoke(itemId);
         }
@@ -53,7 +81,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 if (hits[i].isTrigger) continue;
                 string itemId = GetItemIdFromCollider(hits[i]);
-                if (itemId != null && IsBusy && TryRegisterItem(itemId)) BowlItemAdded?.Invoke(itemId);
+                if (itemId != null && m_activeNPC != null && TryRegisterItem(itemId)) BowlItemAdded?.Invoke(itemId);
             }
         }
 
@@ -63,27 +91,25 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             Gizmos.DrawWireSphere(bowlCenter.position, bowlRadius);
         }
 
-        public bool CanBeFocused(GameObject interactor) => IsBusy;
-        public bool CanInteract(GameObject interactor) => IsBusy;
-        public void Interact(GameObject interactor) { }
-
         /// <summary>Try to register a dropped item against the active request. Returns true if accepted.</summary>
         public bool TryRegisterItem(string itemId)
         {
-            if (ActiveRequest == null) return false;
+            if (!m_hasActiveRequest) return false;
 
-            if (ActiveRequest.Type == RequestType.FrameSale)
+            var req = m_activeRequestData;
+
+            if (req.Type == RequestType.FrameSale)
             {
-                bool isFrame = itemId == ActiveRequest.FrameItemId && !m_collectedItems.ContainsKey(ActiveRequest.FrameItemId);
-                bool isLens = itemId == ActiveRequest.LensItemId && !m_collectedItems.ContainsKey(ActiveRequest.LensItemId);
+                bool isFrame = itemId == req.FrameItemId && !m_collectedItems.ContainsKey(req.FrameItemId);
+                bool isLens = itemId == req.LensItemId && !m_collectedItems.ContainsKey(req.LensItemId);
                 if (!isFrame && !isLens) return false;
-                string matchedId = isFrame ? ActiveRequest.FrameItemId : ActiveRequest.LensItemId;
+                string matchedId = isFrame ? req.FrameItemId : req.LensItemId;
                 m_collectedItems[matchedId] = 1;
                 BowlItemAdded?.Invoke(matchedId);
             }
-            else if (ActiveRequest.Type == RequestType.AccessoryPurchase)
+            else if (req.Type == RequestType.AccessoryPurchase)
             {
-                if (itemId != ActiveRequest.AccessoryItemId || m_collectedItems.ContainsKey(itemId)) return false;
+                if (itemId != req.AccessoryItemId || m_collectedItems.ContainsKey(itemId)) return false;
                 m_collectedItems[itemId] = 1;
                 BowlItemAdded?.Invoke(itemId);
             }
@@ -95,10 +121,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void CheckCompletion()
         {
             bool complete = false;
-            if (ActiveRequest.Type == RequestType.FrameSale)
-                complete = m_collectedItems.ContainsKey(ActiveRequest.FrameItemId) && m_collectedItems.ContainsKey(ActiveRequest.LensItemId);
-            else if (ActiveRequest.Type == RequestType.AccessoryPurchase)
-                complete = m_collectedItems.ContainsKey(ActiveRequest.AccessoryItemId);
+            if (m_activeRequestData.Type == RequestType.FrameSale)
+                complete = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) && m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
+            else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
+                complete = m_collectedItems.ContainsKey(m_activeRequestData.AccessoryItemId);
 
             if (complete) CompletePurchase?.Invoke();
         }
@@ -107,57 +133,63 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public bool TryRegisterObject(GameObject obj)
         {
             string itemId = GetItemIdFromObject(obj);
-            return !string.IsNullOrEmpty(itemId) && TryRegisterItem(itemId);
+            if (string.IsNullOrEmpty(itemId)) return false;
+            // Reject items if no active NPC is assigned to this bowl
+            if (m_activeNPC == null) return false;
+            return TryRegisterItem(itemId);
         }
 
         /// <summary>Clear active request and all collected items. Called when NPC leaves or new customer arrives.</summary>
         public void ClearRequest()
         {
-            ActiveRequest = null;
+            m_hasActiveRequest = false;
+            m_activeRequestData = default;
             m_collectedItems.Clear();
         }
 
         /// <summary>Set the active request without clearing collected items.</summary>
         public void SetActiveRequest(CustomerRequest request)
         {
-            ActiveRequest = request;
+            m_activeRequestData = request;
+            m_hasActiveRequest = true;
             m_collectedItems.Clear();
         }
 
         /// <summary>Process auto-purchase when all items are collected. Call from CompletePurchase event subscriber.</summary>
         public bool ProcessAutoComplete()
         {
-            if (ActiveRequest == null || StationRef == null) return false;
+            if (!m_hasActiveRequest || m_deskStation == null) return false;
 
+            var req = m_activeRequestData;
             bool handled = false;
 
-            switch (ActiveRequest.Type)
+            switch (req.Type)
             {
                 case RequestType.FrameSale:
                     if (InventoryManager.Instance != null)
                     {
-                        InventoryManager.Instance.TryStockShelf(ActiveRequest.FrameItemId);
-                        InventoryManager.Instance.TryStockShelf(ActiveRequest.LensItemId);
+                        InventoryManager.Instance.TryStockShelf(req.FrameItemId);
+                        InventoryManager.Instance.TryStockShelf(req.LensItemId);
                     }
                     if (EconomyManager.Instance != null)
                     {
-                        float total = EconomyManager.Instance.GetSalePrice(ActiveRequest.FrameItemId)
-                                    + EconomyManager.Instance.GetSalePrice(ActiveRequest.LensItemId);
-                        ItemCategory cat = GetCategory(ActiveRequest.FrameItemId);
-                        EconomyManager.Instance.AddMoney(total, cat, ActiveRequest.FrameItemId);
+                        float total = EconomyManager.Instance.GetSalePrice(req.FrameItemId)
+                                    + EconomyManager.Instance.GetSalePrice(req.LensItemId);
+                        ItemCategory cat = GetCategory(req.FrameItemId);
+                        EconomyManager.Instance.AddMoney(total, cat, req.FrameItemId);
                     }
                     handled = true;
                     break;
 
                 case RequestType.AccessoryPurchase:
                     if (InventoryManager.Instance != null)
-                        InventoryManager.Instance.TryStockShelf(ActiveRequest.AccessoryItemId);
+                        InventoryManager.Instance.TryStockShelf(req.AccessoryItemId);
 
                     if (EconomyManager.Instance != null)
                     {
-                        float price = EconomyManager.Instance.GetSalePrice(ActiveRequest.AccessoryItemId);
-                        ItemCategory cat = GetCategory(ActiveRequest.AccessoryItemId);
-                        EconomyManager.Instance.AddMoney(price, cat, ActiveRequest.AccessoryItemId);
+                        float price = EconomyManager.Instance.GetSalePrice(req.AccessoryItemId);
+                        ItemCategory cat = GetCategory(req.AccessoryItemId);
+                        EconomyManager.Instance.AddMoney(price, cat, req.AccessoryItemId);
                     }
                     handled = true;
                     break;
@@ -165,11 +197,32 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             if (handled)
             {
-                StationRef.CompleteInteraction(true);
-                ClearRequest();
+                m_deskStation.CompleteInteraction(true);
             }
 
             return handled;
+        }
+
+        /// <summary>Called when player clicks "Check Items" on the desk. Routes NPC based on request type.</summary>
+        public bool ProcessCheckIn(GameObject npcObj)
+        {
+            if (!m_hasActiveRequest || m_activeNPC != null && m_activeNPC != npcObj) return false;
+
+            // Claim this NPC as active if not already claimed (queued NPC now at desk)
+            if (m_activeNPC == null)
+            {
+                m_activeNPC = npcObj;
+            }
+
+            var req = m_activeRequestData;
+            if (req.Type == RequestType.RepairJob || req.Type == RequestType.EyeExam)
+            {
+                var fsm = npcObj.GetComponent<CustomerStateMachine>();
+                OnCheckInRequested?.Invoke(fsm, req);
+                return true;
+            }
+
+            return false;
         }
 
         private ItemCategory GetCategory(string itemId)

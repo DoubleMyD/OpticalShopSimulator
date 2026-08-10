@@ -11,6 +11,10 @@
                 {
                     "name": "Resolved double spending bug in economy manager",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented custom inspector description attribute and drawer",
+                    "status": "completed"
                 }
             ]
         }
@@ -55,6 +59,10 @@
                 {
                     "name": "Refactored CInputHandler to implement Unity Input System interfaces for action maps",
                     "status": "completed"
+                },
+                {
+                    "name": "Specified hover-triggered UI panels and bowl drop-zone interaction logic",
+                    "status": "in_progress"
                 }
             ]
         },
@@ -138,6 +146,22 @@
                 {
                     "name": "Implemented reputation-weighted customer request generation and station routing",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented CustomerRequest struct and weighted random generator",
+                    "status": "completed"
+                },
+                {
+                    "name": "Documented NPC dispatch and request fulfillment architecture for the customer desk station",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Documented customer desk station implementation plan with bowl component and NPC dispatch architecture",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Implemented desk busy checks and bowl request wiring for customer spawning",
+                    "status": "completed"
                 }
             ]
         }
@@ -166,6 +190,10 @@
                 {
                     "name": "Integrated target prescription data from requests into the exam chair station",
                     "status": "completed"
+                },
+                {
+                    "name": "Updated ExamChairStation to use requested prescription",
+                    "status": "completed"
                 }
             ]
         },
@@ -175,9 +203,14 @@
             "subtasks": []
         },
         "Repair Bench": {
-            "status": "todo",
+            "status": "in_progress",
             "last_commit": null,
-            "subtasks": []
+            "subtasks": [
+                {
+                    "name": "Added routing for RepairJob requests to StationComponent",
+                    "status": "completed"
+                }
+            ]
         }
     },
     "Phase 6 — Management & UI Hub": {

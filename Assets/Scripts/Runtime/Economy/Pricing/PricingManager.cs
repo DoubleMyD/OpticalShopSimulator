@@ -22,6 +22,7 @@ public class PricingManager
         _catalogLookup = new Dictionary<string, SItemDefinition>();
         for (int i = 0; i < catalog.items.Length; i++)
             _catalogLookup[catalog.items[i].itemId] = catalog.items[i];
+        _playerPrices = new Dictionary<string, float>();
     }
 
     public void LoadPlayerPrices(Dictionary<string, float> prices)

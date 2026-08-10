@@ -43,6 +43,7 @@ GameObject:
   - component: {fileID: 8721507726833511499}
   - component: {fileID: 8447934573880107153}
   - component: {fileID: 1571059003234416957}
+  - component: {fileID: 3306776329877373783}
   m_Layer: 0
   m_Name: BillboardUIDocument
   m_TagString: Untagged
@@ -79,7 +80,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: b34f10dff104abd45940cc921aedf98f, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 3e6f8d9b86806eb4790a902a48aaa1fc, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 15774850f690b7145a236db86361a148, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 0
@@ -115,6 +116,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.UI.PatienceBarUI
   m_patienceSource: {fileID: 7994415996855812837}
   m_billboardRoot: {fileID: 8447934573880107153}
+--- !u!114 &3306776329877373783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420580511075052103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42563576a70ce6144b71cfd88a02162b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.UI.RequestInfoPanel
 --- !u!1 &644181745289551176
 GameObject:
   m_ObjectHideFlags: 0
