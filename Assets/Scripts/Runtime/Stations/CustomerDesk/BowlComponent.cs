@@ -31,14 +31,21 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
         [SerializeField] protected int priority = 0;
         [SerializeField] protected string promptText = "Drop Item";
-        [SerializeField] protected bool useProximityDetection = false;
+        [SerializeField] protected bool useProximityDetection = true;
 
         public event System.Action<string> BowlItemAdded;
         public event System.Action CompletePurchase;
         public event System.Action<CustomerStateMachine, CustomerRequest> OnCheckInRequested;
-
+        public event System.Action<GameObject> OnNPCActiveChanged; // fires when active NPC is set or cleared
         /// <summary>Sets the NPC currently interacting with this bowl. Must be called before items can be registered.</summary>
-        public void SetActiveNPC(GameObject npc) => m_activeNPC = npc;
+        public void SetActiveNPC(GameObject npc)
+        {
+            if (m_activeNPC != npc)
+            {
+                m_activeNPC = npc;
+                OnNPCActiveChanged?.Invoke(npc);
+            }
+        }
 
         #region IInteractable Implementation
 
@@ -49,7 +56,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public bool CanBeFocused(GameObject interactor) => IsBusy;
         public bool CanInteract(GameObject interactor) => IsBusy;
-        public void Interact(GameObject interactor) { }
+        public void Interact(GameObject interactor)
+        {
+            ProcessCheckIn(interactor);
+        }
         public void InteractionFailed(GameObject interactor) { }
 
         #endregion
@@ -145,6 +155,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_hasActiveRequest = false;
             m_activeRequestData = default;
             m_collectedItems.Clear();
+            GameObject previousNPC = m_activeNPC;
+            m_activeNPC = null;
+            if (previousNPC != null)
+                OnNPCActiveChanged?.Invoke(null);
         }
 
         /// <summary>Set the active request without clearing collected items.</summary>
@@ -212,6 +226,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (m_activeNPC == null)
             {
                 m_activeNPC = npcObj;
+                OnNPCActiveChanged?.Invoke(npcObj);
             }
 
             var req = m_activeRequestData;

@@ -11,6 +11,7 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             if (visuals != null) visuals.SetWalking(false);
+            patience?.PauseDecay(); // Freeze patience — don't drain until reaching station or entering queue
 
             if (stateMachine.AssignedStation != null)
             {
@@ -59,6 +60,8 @@ namespace Blocks.Gameplay.Customers
 
         public override void Enter()
         {
+            patience?.StartDecay(); // Start draining when customer reaches station (direct-desk path)
+
             subscribedStation = stateMachine.AssignedStation;
             if (subscribedStation == null)
             {
@@ -258,6 +261,8 @@ namespace Blocks.Gameplay.Customers
     {
         private CustomerDeskStation m_deskStation;
         private int m_myQueuePos = -1;
+        private float m_navStartTime;
+        private const float NAV_TIMEOUT = 2.5f;
 
         public override void Enter()
         {
@@ -269,23 +274,28 @@ namespace Blocks.Gameplay.Customers
             }
 
             patience?.ResumeDecay(); // Patience decays normally while queued
+            m_navStartTime = Time.time;
 
             m_myQueuePos = m_deskStation.EnqueueNPC(customerObj);
 
-            // Walk to queue position (same marker used for all desks)
-            Transform queueMarker = stateMachine.AssignedStation.GetApproachPoint();
-            if (queueMarker != null)
-            {
-                visuals?.SetWalking(true);
-                navigator.MoveTo(queueMarker.position, queueMarker.rotation);
-            }
+            WalkToQueuePosition();
 
             m_deskStation.OnDeskAvailableForQueuedNPC += OnDeskAvailable;
         }
 
+        private void WalkToQueuePosition()
+        {
+            Vector3 queuePos = m_deskStation.ComputeNextQueuePosition();
+            if (queuePos != Vector3.zero)
+            {
+                visuals?.SetWalking(true);
+                navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
+            }
+        }
+
         public override void Exit()
         {
-            if (m_deskStation != null && m_myQueuePos > 0)
+            if (m_deskStation != null && m_myQueuePos > 0 && !stateMachine.IsDispatchedFromQueue)
                 m_deskStation.RemoveFromQueue(customerObj);
             if (m_deskStation != null)
                 m_deskStation.OnDeskAvailableForQueuedNPC -= OnDeskAvailable;
@@ -295,14 +305,26 @@ namespace Blocks.Gameplay.Customers
         {
             if (npc == customerObj)
             {
-                patience?.ResetPatience(); // Fresh timer when desk opens
+                // Desk is now mine — transition to waiting at the bowl
+                patience?.ResetPatience();
                 stateMachine.TransitionTo<WaitAtStationState>();
+            }
+            else if (npc == null && m_myQueuePos > 0)
+            {
+                // Queue shifted — reposition ourselves based on new index
+                m_navStartTime = Time.time;
+                int newPos = m_deskStation.GetQueuePosition(customerObj);
+                if (newPos > 0)
+                {
+                    Vector3 queuePos = m_deskStation.ComputeQueuePositionForIndex(newPos - 1);
+                    visuals?.SetWalking(true);
+                    navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
+                }
             }
         }
 
         public override void Update()
         {
-            // If we've been dequeued (desk gave us the bowl), Exit handled OnDeskAvailable transition
             if (m_myQueuePos == -1) return;
 
             if (m_deskStation != null)
@@ -314,9 +336,15 @@ namespace Blocks.Gameplay.Customers
                 }
             }
 
-            // Once arrived, stop walking and stand still
+            // Nav timeout: if stuck walking for too long, fallback to standing near current position
             if (navigator.HasReachedDestination())
             {
+                visuals?.SetWalking(false);
+                visuals?.SetPose(StationPose.Standing);
+            }
+            else if (Time.time - m_navStartTime > NAV_TIMEOUT)
+            {
+                // Give up on target, just stand here — someone else is blocking the way
                 visuals?.SetWalking(false);
                 visuals?.SetPose(StationPose.Standing);
             }

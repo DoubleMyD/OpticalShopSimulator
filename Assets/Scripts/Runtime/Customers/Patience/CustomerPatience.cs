@@ -76,6 +76,11 @@ namespace Blocks.Gameplay.Customers
             isPaused = true;
         }
 
+        public void StartDecay()
+        {
+            isPaused = false;
+        }
+
         public void ResumeDecay()
         {
             isPaused = false;

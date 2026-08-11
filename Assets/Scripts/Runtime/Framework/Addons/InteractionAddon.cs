@@ -49,6 +49,10 @@ namespace Blocks.Gameplay.Core
 
         public StringEvent OnFocusEnter => onFocusEnter;
         public GameEvent OnFocusExit => onFocusExit;
+        public GameEvent OnInteractPressed => onInteractPressed;
+
+        /// <summary>Returns the current viewport crosshair position for external coordinate conversion.</summary>
+        public Vector2 ViewportCrosshairPosition => viewportCrosshairPosition;
 
         private string m_LastEvaluatedPrompt = string.Empty;
 
@@ -194,7 +198,7 @@ namespace Blocks.Gameplay.Core
             {
                 if (!IsEnabled) Debug.Log("[InteractionAddon.TryInteract] IsEnabled=false");
                 else if (m_CooldownTimer > 0) Debug.Log($"[InteractionAddon.TryInteract] cooldown={m_CooldownTimer:F2}s remaining");
-                else Debug.Log("[InteractionAddon.TryInteract] no focused target");
+                //else Debug.Log("[InteractionAddon.TryInteract] no focused target");
                 return;
             }
 

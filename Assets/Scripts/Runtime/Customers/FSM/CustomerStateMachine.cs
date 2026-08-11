@@ -18,6 +18,9 @@ namespace Blocks.Gameplay.Customers
         public bool HasRequest => m_requestHasValue;
         private CustomerRequest m_requestData;
         private bool m_requestHasValue;
+        internal bool IsDispatchedFromQueue { get; private set; }
+
+        internal void SetDispatchedFromQueue() => IsDispatchedFromQueue = true;
 
         public CustomerRequest Request => m_requestData;
 
@@ -33,6 +36,7 @@ namespace Blocks.Gameplay.Customers
 
         public void InitializeForStation(StationComponent station, Transform queuePoint)
         {
+            IsDispatchedFromQueue = false;
             AssignedStation = station;
             QueuePoint = queuePoint;
         }
@@ -63,10 +67,11 @@ namespace Blocks.Gameplay.Customers
 
         public void Restart(StationComponent station, Transform queuePoint)
         {
-            AssignedStation = station; //
-            QueuePoint = queuePoint;   //
+            IsDispatchedFromQueue = false;
+            AssignedStation = station;
+            QueuePoint = queuePoint;
 
-            TransitionTo<SpawnState>(); //[cite: 4]
+            TransitionTo<SpawnState>();
         }
 
         private void RegisterState(CustomerState state)

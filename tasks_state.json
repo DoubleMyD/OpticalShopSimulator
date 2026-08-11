@@ -162,6 +162,10 @@
                 {
                     "name": "Implemented desk busy checks and bowl request wiring for customer spawning",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented DeskStation prefab with NPC dispatch handler and customer request UI",
+                    "status": "completed"
                 }
             ]
         }

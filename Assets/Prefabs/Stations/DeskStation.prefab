@@ -24,13 +24,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1939110329970633986}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.565, y: 1.034, z: -0.904}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -0.565, y: 1.79, z: -0.904}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8760866710047069222}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!1 &7963399455227528691
 GameObject:
   m_ObjectHideFlags: 0
@@ -71,9 +71,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3402600363609354333}
+  - component: {fileID: 4046248426728059735}
   - component: {fileID: 3221409797173501192}
-  - component: {fileID: 6958549539908858279}
   - component: {fileID: 5763881689282443825}
+  - component: {fileID: 482338699828709148}
+  - component: {fileID: 8168566183479891869}
   m_Layer: 0
   m_Name: DeskStation
   m_TagString: Untagged
@@ -89,7 +91,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8305713904455527988}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.04267, y: 0.11329, z: -11.65342}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -97,6 +99,25 @@ Transform:
   - {fileID: 8760866710047069222}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4046248426728059735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8305713904455527988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e79eff3c9d536e349b4c97154e6149de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation
+  triggerMode: 0
+  priority: 0
+  promptText: Interact
+  useProximityDetection: 0
+  bowlField: {fileID: 3221409797173501192}
+  queueMarker: {fileID: 7232668238139081910}
+  queueSpacing: 1.5
 --- !u!114 &3221409797173501192
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112,24 +133,10 @@ MonoBehaviour:
   bowlRadius: 0.5
   bowlCenter: {fileID: 1001244844715790787}
   triggerCollider: {fileID: 8472093885958001281}
-  StationRef: {fileID: 0}
   triggerMode: 0
   priority: 0
   promptText: Drop Item
   useProximityDetection: 0
---- !u!114 &6958549539908858279
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8305713904455527988}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9cf8351887b8b648bedbb8e730f46f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskRequestDisplay
-  displayAnchor: {fileID: 9136106988985126153}
 --- !u!114 &5763881689282443825
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142,6 +149,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4e085ce0b8183141ac112225bfa86cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.NPCDispatchHandler
+--- !u!114 &482338699828709148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8305713904455527988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72b7e3d831d7fc74b92a34d9a441df69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskRequestDisplayView
+  displayAnchor: {fileID: 9136106988985126153}
+  deskPanelPrefab: {fileID: 8269501234805817633, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+--- !u!114 &8168566183479891869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8305713904455527988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1439002e8af43044e98c30b05f35f3af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskRequestDisplayPresenter
 --- !u!1001 &292572117833853577
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -156,11 +189,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 714469438099979082, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
       propertyPath: m_LocalScale.x
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 714469438099979082, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
       propertyPath: m_LocalScale.z
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 714469438099979082, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
       propertyPath: m_LocalPosition.x
@@ -201,6 +234,18 @@ PrefabInstance:
     - target: {fileID: 714469438099979082, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1351629950833930763, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1351629950833930763, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8186840753262213128, guid: dffdf6411c04f9146a126f1cd6000fda, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

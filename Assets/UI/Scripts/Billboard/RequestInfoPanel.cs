@@ -22,6 +22,11 @@ namespace Blocks.Gameplay.Customers.UI
             m_fsm = GetComponentInParent<CustomerStateMachine>();
         }
 
+        void LateUpdate()
+        {
+            UpdateDisplay();
+        }
+
         /// <summary>Call every frame (or when request changes) to sync billboard data.</summary>
         public void UpdateDisplay()
         {
@@ -61,18 +66,32 @@ namespace Blocks.Gameplay.Customers.UI
 
         private void CreateLabelElements()
         {
-            m_requestContainer?.Clear();
+            if (m_requestContainer == null) return;
 
-            m_serviceLabel = new Label();
-            m_serviceLabel.name = "service_label";
-            m_serviceLabel.style.fontSize = 14;
-            m_serviceLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            m_requestContainer.Add(m_serviceLabel);
+            if (m_serviceLabel == null)
+            {
+                m_serviceLabel = m_requestContainer.Q<Label>("service_label");
+                if (m_serviceLabel == null)
+                {
+                    m_serviceLabel = new Label();
+                    m_serviceLabel.name = "service_label";
+                    m_serviceLabel.style.fontSize = 14;
+                    m_serviceLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+                    m_requestContainer.Add(m_serviceLabel);
+                }
+            }
 
-            m_detailLabel = new Label();
-            m_detailLabel.name = "detail_label";
-            m_detailLabel.style.fontSize = 12;
-            m_requestContainer.Add(m_detailLabel);
+            if (m_detailLabel == null)
+            {
+                m_detailLabel = m_requestContainer.Q<Label>("detail_label");
+                if (m_detailLabel == null)
+                {
+                    m_detailLabel = new Label();
+                    m_detailLabel.name = "detail_label";
+                    m_detailLabel.style.fontSize = 12;
+                    m_requestContainer.Add(m_detailLabel);
+                }
+            }
         }
     }
 }

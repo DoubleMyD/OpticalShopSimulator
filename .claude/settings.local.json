@@ -34,7 +34,9 @@
       "Bash(Get-ChildItem -Recurse \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\Scripts_Runtime\\\\Economy\")",
       "Bash(Select-Object FullName, Length)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(findstr /m \"9238c6683a23b6441ac35f1185a8f1b9\" D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\**\\\\*.asset)",
+      "Bash(findstr /s /i /c:\"9238c6683a23b6441ac35f1185a8f1b9\" \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\\" 2>nul | head -20)"
     ]
   },
   "enableAllProjectMcpServers": true,

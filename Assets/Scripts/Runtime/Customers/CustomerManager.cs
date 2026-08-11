@@ -19,6 +19,7 @@ namespace Blocks.Gameplay.Customers
         [SerializeField] private GameObject customerPrefab;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private float baseSpawnInterval = 10f;
+        [SerializeField] private int maxConcurrentCustomers = 5;
 
 
         [Header("Routing Settings")]
@@ -28,6 +29,7 @@ namespace Blocks.Gameplay.Customers
         [SerializeField] private Transform departurePoint;
 
         private Coroutine spawnCoroutine;
+        private int m_activeCount;
         private Queue<GameObject> pool = new Queue<GameObject>();
 
         private void Awake()
@@ -96,6 +98,10 @@ namespace Blocks.Gameplay.Customers
                 // Bouncer sabotage logic can multiply interval here
                 yield return new WaitForSeconds(interval);
 
+                // Enforce max concurrent customers cap
+                if (m_activeCount >= maxConcurrentCustomers)
+                    continue;
+
                 SpawnCustomer();
             }
         }
@@ -139,6 +145,7 @@ namespace Blocks.Gameplay.Customers
             }
 
             if (customerObj == null) return;
+            m_activeCount++;
 
             // Initialize visuals before FSM Start() triggers first state
             var visuals = customerObj.GetComponent<CustomerVisuals>();
@@ -211,6 +218,7 @@ namespace Blocks.Gameplay.Customers
         /// </summary>
         public void ReturnToPool(GameObject customerObj)
         {
+            m_activeCount--;
             customerObj.SetActive(false);
             pool.Enqueue(customerObj);
         }
