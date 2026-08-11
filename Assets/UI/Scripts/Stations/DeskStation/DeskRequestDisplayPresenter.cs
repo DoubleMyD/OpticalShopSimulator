@@ -42,7 +42,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnBowlNPCChanged(GameObject npc)
         {
-            if (npc != null && m_bowl.IsBusy)
+            if (m_bowl == null || m_bowl.IsBusy)
             {
                 RenderRequest(m_bowl.ActiveRequest);
             }
