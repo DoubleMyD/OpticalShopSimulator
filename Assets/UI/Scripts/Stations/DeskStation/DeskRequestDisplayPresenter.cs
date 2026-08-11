@@ -9,16 +9,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
     {
         private DeskRequestDisplayView m_view;
         private BowlComponent m_bowl;
-        private InteractionAddon m_interactionAddon;
-        private Camera m_mainCamera;
-        private bool m_lastGazeState;
 
         private void Awake()
         {
-            m_mainCamera = Camera.main;
             m_view = GetComponent<DeskRequestDisplayView>();
             m_bowl = GetComponent<BowlComponent>();
-            m_interactionAddon = FindAnyObjectByType<InteractionAddon>();
         }
 
         private void OnEnable()

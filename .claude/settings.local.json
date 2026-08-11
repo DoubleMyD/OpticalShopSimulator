@@ -36,7 +36,9 @@
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
       "Bash(findstr /m \"9238c6683a23b6441ac35f1185a8f1b9\" D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\**\\\\*.asset)",
-      "Bash(findstr /s /i /c:\"9238c6683a23b6441ac35f1185a8f1b9\" \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\\" 2>nul | head -20)"
+      "Bash(findstr /s /i /c:\"9238c6683a23b6441ac35f1185a8f1b9\" \"D:\\\\OpticalShop_Simulator\\\\OpticalShopSimulator\\\\Assets\\\\\" 2>nul | head -20)",
+      "Bash(New-Item *)",
+      "Bash(Select-Object -Last 3)"
     ]
   },
   "enableAllProjectMcpServers": true,

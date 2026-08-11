@@ -166,6 +166,10 @@
                 {
                     "name": "Implemented DeskStation prefab with NPC dispatch handler and customer request UI",
                     "status": "completed"
+                },
+                {
+                    "name": "Documented inspector-driven request type filtering design",
+                    "status": "in_progress"
                 }
             ]
         }

@@ -21,8 +21,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private Label m_primaryDetailLabel;
         private Button m_actionButton;
 
-        public GameObject PanelObject => m_panelObject;
-
         private void Awake()
         {
             if (displayAnchor == null) displayAnchor = transform;

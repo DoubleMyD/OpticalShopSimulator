@@ -28,6 +28,9 @@ namespace Blocks.Gameplay.Customers
         [Tooltip("After a customer completes an interaction, the NPC walks to this position before exiting. Set to empty if no queue is needed.")]
         [SerializeField] private Transform departurePoint;
 
+        [Header("Debug Settings")]
+        [SerializeField] private List<RequestType> allowedTypes = new List<RequestType>();
+
         private Coroutine spawnCoroutine;
         private int m_activeCount;
         private Queue<GameObject> pool = new Queue<GameObject>();
@@ -166,7 +169,9 @@ namespace Blocks.Gameplay.Customers
 
             // Generate customer request based on current reputation level
             int repLevel = EconomyManager.Instance != null ? Mathf.Max(1, EconomyManager.Instance.ReputationLevel) : 1;
-            CustomerRequest request = CustomerRequestGenerator.Generate(repLevel);
+            CustomerRequest request = allowedTypes.Count > 0
+                ? CustomerRequestGenerator.Generate(repLevel, allowedTypes)
+                : CustomerRequestGenerator.Generate(repLevel);
 
             // Pre-check stock for requests that need inventory
             if (request.Type == RequestType.FrameSale)

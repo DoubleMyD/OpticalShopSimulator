@@ -45,6 +45,7 @@
   - [-] Documented customer desk station implementation plan with bowl component and NPC dispatch architecture
   - [x] Implemented desk busy checks and bowl request wiring for customer spawning
   - [x] Implemented DeskStation prefab with NPC dispatch handler and customer request UI
+  - [-] Documented inspector-driven request type filtering design
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*

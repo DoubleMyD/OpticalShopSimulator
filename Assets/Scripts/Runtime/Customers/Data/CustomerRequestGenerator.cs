@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -58,6 +60,62 @@ namespace Blocks.Gameplay.Customers
 
             // Fallback
             return GenerateEyeExam();
+        }
+
+        public static CustomerRequest Generate(int reputationLevel, IEnumerable<RequestType> allowList)
+        {
+            if (allowList == null || !allowList.Any())
+                return Generate(reputationLevel);
+
+            HashSet<RequestType> allowed = new HashSet<RequestType>(allowList);
+            int weightRow = (reputationLevel >= 2) ? 1 : 0;
+
+            // Collect allowed weights and renormalize
+            float sum = 0f;
+            for (int i = 0; i < weights.GetLength(1); i++)
+            {
+                if (allowed.Contains((RequestType)i))
+                    sum += weights[weightRow, i];
+            }
+
+            // All allowed types have zero weight — fall back to random
+            if (sum <= 0f)
+                return Generate(reputationLevel);
+
+            float roll = UnityEngine.Random.value * sum;
+
+            for (int i = 0; i < weights.GetLength(1); i++)
+            {
+                if (!allowed.Contains((RequestType)i))
+                    continue;
+
+                roll -= weights[weightRow, i];
+                if (roll <= 0f)
+                {
+                    switch ((RequestType)i)
+                    {
+                        case RequestType.EyeExam:
+                            return GenerateEyeExam();
+                        case RequestType.FrameSale:
+                            return GenerateFrameSale(reputationLevel);
+                        case RequestType.RepairJob:
+                            return CustomerRequest.CreateRepairJob();
+                        case RequestType.AccessoryPurchase:
+                            return GenerateAccessoryPurchase();
+                    }
+                }
+            }
+
+            // Fallback (shouldn't reach here due to renormalization)
+            var fallback = allowed.First();
+            return fallback switch
+            {
+                RequestType.EyeExam => GenerateEyeExam(),
+                RequestType.FrameSale => GenerateFrameSale(reputationLevel),
+                RequestType.RepairJob => CustomerRequest.CreateRepairJob(),
+                RequestType.AccessoryPurchase => GenerateAccessoryPurchase(),
+                _ => GenerateEyeExam()
+            };
         }
 
         private static CustomerRequest GenerateEyeExam()
