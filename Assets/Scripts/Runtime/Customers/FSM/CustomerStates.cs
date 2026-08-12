@@ -263,6 +263,7 @@ namespace Blocks.Gameplay.Customers
         private int m_myQueuePos = -1;
         private float m_navStartTime;
         private const float NAV_TIMEOUT = 2.5f;
+        private bool m_hasReachedQueueSlot;
 
         public override void Enter()
         {
@@ -273,7 +274,8 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            patience?.ResumeDecay(); // Patience decays normally while queued
+            patience?.PauseDecay(); // Freeze patience while walking to the queue slot
+            m_hasReachedQueueSlot = false;
             m_navStartTime = Time.time;
 
             m_myQueuePos = m_deskStation.EnqueueNPC(customerObj);
@@ -307,12 +309,15 @@ namespace Blocks.Gameplay.Customers
             {
                 // Desk is now mine — transition to waiting at the bowl
                 patience?.ResetPatience();
-                stateMachine.TransitionTo<WaitAtStationState>();
+                patience?.PauseDecay();
             }
             else if (npc == null && m_myQueuePos > 0)
             {
-                // Queue shifted — reposition ourselves based on new index
+                // Queue shifted — pause decay while stepping forward
+                patience?.PauseDecay();
+                m_hasReachedQueueSlot = false;
                 m_navStartTime = Time.time;
+
                 int newPos = m_deskStation.GetQueuePosition(customerObj);
                 if (newPos > 0)
                 {
@@ -333,20 +338,21 @@ namespace Blocks.Gameplay.Customers
                 if (pos == -1) // No longer in queue — desk taken by new customer before we could take it
                 {
                     stateMachine.TransitionTo<ExitAngryState>();
+                    return;
                 }
             }
 
-            // Nav timeout: if stuck walking for too long, fallback to standing near current position
-            if (navigator.HasReachedDestination())
+            // Start patience decay ONLY when the NPC physically arrives at its queue slot
+            if (!m_hasReachedQueueSlot)
             {
-                visuals?.SetWalking(false);
-                visuals?.SetPose(StationPose.Standing);
-            }
-            else if (Time.time - m_navStartTime > NAV_TIMEOUT)
-            {
-                // Give up on target, just stand here — someone else is blocking the way
-                visuals?.SetWalking(false);
-                visuals?.SetPose(StationPose.Standing);
+                if (navigator.HasReachedDestination() || Time.time - m_navStartTime > NAV_TIMEOUT)
+                {
+                    m_hasReachedQueueSlot = true;
+                    visuals?.SetWalking(false);
+                    visuals?.SetPose(StationPose.Standing);
+                    patience?.StartDecay();
+                }
+
             }
         }
     }

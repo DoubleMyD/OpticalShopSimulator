@@ -182,6 +182,10 @@
                 {
                     "name": "Fixed request data visibility for queued NPCs by binding UI to bowl state",
                     "status": "completed"
+                },
+                {
+                    "name": "Refactored desk station queue positioning algorithm and implemented dynamic NPC line alignment",
+                    "status": "completed"
                 }
             ]
         }

@@ -139,8 +139,15 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     // Mark as dispatched so Exit handler doesn't try to remove from already-cleared queue
                     fsm.SetDispatchedFromQueue();
                     fsm.TransitionTo<WaitAtStationState>();
-                    // Explicitly navigate dispatched NPC from their queue slot to the desk wait point
-                    fsm.Navigator.MoveTo(GetDeskWaitPoint().position, transform.rotation);
+
+                    // Refresh patience and freeze decay while walking to the desk
+                    if (fsm.Patience != null)
+                    {
+                        fsm.Patience.ResetPatience();
+                        fsm.Patience.PauseDecay();
+                    }
+                    // Route through NavigateToStationState so decay triggers only upon reaching the desk counter
+                    fsm.TransitionTo<NavigateToStationState>();
                 }
             }
             else

@@ -49,6 +49,7 @@
   - [x] Implemented DeskStation prefab with NPC dispatch handler and customer request UI
   - [-] Documented inspector-driven request type filtering design
   - [x] Fixed request data visibility for queued NPCs by binding UI to bowl state
+  - [x] Refactored desk station queue positioning algorithm and implemented dynamic NPC line alignment
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*
