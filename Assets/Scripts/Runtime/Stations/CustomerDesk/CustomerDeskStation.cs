@@ -4,6 +4,7 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
 {
@@ -138,6 +139,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     // Mark as dispatched so Exit handler doesn't try to remove from already-cleared queue
                     fsm.SetDispatchedFromQueue();
                     fsm.TransitionTo<WaitAtStationState>();
+                    // Explicitly navigate dispatched NPC from their queue slot to the desk wait point
+                    fsm.Navigator.MoveTo(GetDeskWaitPoint().position, transform.rotation);
                 }
             }
             else
@@ -156,72 +159,74 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         /// <summary>Get the queue marker position for waiting customers. Falls back to transform.position + offset.</summary>
         public Transform GetQueueMarker()
         {
-            return queueMarker ?? (queueMarker = new GameObject("DeskQueueMarker").transform);
-        }
-
-        /// <summary>Returns world position for a queue slot at 1-based index. Spaces backward along desk's forward vector.</summary>
-        public Vector3 GetQueueSlotPosition(int slotIndex)
-        {
-            Vector3 direction = -transform.forward;
-            return transform.position + direction * (slotIndex * queueSpacing);
-        }
-
-        /// <summary>Returns world position of the first customer in queue (position 0). Returns desk position if no queue.</summary>
-        public Vector3 GetQueueHeadPosition()
-        {
-            if (m_npcQueue.Count == 0) return transform.position;
-            // Find the NPC that's at the bowl (active one), then compute queue head behind it
-            foreach (var npc in m_npcQueue)
+            if (queueMarker == null)
             {
-                if (npc != null && npc.activeSelf && Bowl?.GetActiveNPC() == npc)
-                    return npc.transform.position;
+                var go = new GameObject("DeskQueueMarker");
+                go.transform.SetParent(transform);
+                go.transform.localPosition = -Vector3.forward * queueSpacing;
+                queueMarker = go.transform;
             }
-            return transform.position;
+            return queueMarker;
         }
 
-        /// <summary>Computes the queue position for an NPC at a given queue index. Anchors behind first queued member or desk, falls back left/right if blocked.</summary>
-        public Vector3 ComputeQueuePositionForIndex(int queueIndex)
+        /// <summary>Computes the queue position for an NPC at a given 0-based queue index by stepping down the line.</summary>
+        public Vector3 ComputeQueuePositionForIndex(int targetIndex)
         {
-            // Anchor: always use last departed NPC transform as primary anchor (most reliable reference point).
-            // Falls back to active NPC at bowl, then to desk position. This ensures consistent queue formation
-            // regardless of who's currently active at the bowl or whether Bowl state is unreliable.
-            Vector3 anchor;
+            Vector3 startPos = GetQueueMarker().position;
+            if (targetIndex <= 0) return startPos;
 
-            if (m_lastDepartedNPCTransform != null)
-                anchor = m_lastDepartedNPCTransform.position;
+            // Dynamically calculate queue line direction from DeskWaitPoint to QueueMarker
+            Vector3 deskPos = GetDeskWaitPoint().position;
+            Vector3 queueDir = startPos - deskPos;
+            queueDir.y = 0f;
+
+            if (queueDir.sqrMagnitude < 0.001f)
+                queueDir = -transform.forward;
             else
-                anchor = transform.position; // Desk position as last resort
+                queueDir.Normalize();
 
-            float stepDistance = queueSpacing;
+            Vector3 currentPos = startPos;
 
-            // Try behind anchor first
-            Vector3 behind = anchor - transform.forward * stepDistance;
-            if (IsPositionWalkable(behind)) return behind;
+            for (int i = 1; i <= targetIndex; i++)
+            {
+                // 1. Try straight behind along the line direction
+                Vector3 straightBehind = currentPos + queueDir * queueSpacing;
 
-            // Try left
-            Vector3 left = anchor - transform.right * stepDistance;
-            if (IsPositionWalkable(left)) return left;
+                if (IsPositionWalkable(straightBehind))
+                {
+                    currentPos = straightBehind;
+                }
+                else
+                {
+                    // 2. Check right/left relative to the queue direction if straight path is blocked
+                    Vector3 rightDir = Quaternion.Euler(0, 90, 0) * queueDir;
+                    Vector3 toRight = currentPos + rightDir * queueSpacing;
+                    Vector3 toLeft = currentPos - rightDir * queueSpacing;
 
-            // Try right
-            Vector3 right = anchor + transform.right * stepDistance;
-            if (IsPositionWalkable(right)) return right;
+                    if (IsPositionWalkable(toRight))
+                        currentPos = toRight;
+                    else if (IsPositionWalkable(toLeft))
+                        currentPos = toLeft;
+                    else
+                        currentPos = straightBehind;
+                }
+            }
 
-            // Fallback: scale position behind desk directly by index offset
-            return transform.position - transform.forward * ((queueIndex + 1) * queueSpacing);
+            return currentPos;
         }
 
-        /// <summary>Compute position for a newly arriving NPC (same as ComputeQueuePositionForIndex with current count).</summary>
+        /// <summary>Computes position for the last enqueued NPC (0-based index).</summary>
         public Vector3 ComputeNextQueuePosition()
         {
-            return ComputeQueuePositionForIndex(m_npcQueue.Count);
+            int queueIndex = Mathf.Max(0, m_npcQueue.Count - 1);
+            return ComputeQueuePositionForIndex(queueIndex);
         }
 
         private bool IsPositionWalkable(Vector3 position)
         {
-            return Physics.CheckSphere(position, 0.3f, ~0, QueryTriggerInteraction.Ignore) == false;
+            // Validates point on NavMesh without false-positive collisions from floor geometry
+            return NavMesh.SamplePosition(position, out _, 0.5f, NavMesh.AllAreas);
         }
-
-        /// <summary>Recalculate positions for all remaining queued NPCs and notify them to move up.</summary>
         public void ShiftQueue()
         {
             OnDeskAvailableForQueuedNPC?.Invoke(null);
@@ -232,19 +237,16 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_npcQueue.Clear();
         }
 
-        /// <summary>When a dispatched NPC arrives at this station, walk them to the bowl.</summary>
         public override void NotifyCustomerArrived(GameObject customer)
         {
-            if (Bowl != null && Bowl.GetActiveNPC() == customer)
-            {
-                var fsm = customer.GetComponent<CustomerStateMachine>();
-                fsm?.Navigator.MoveTo(Bowl.transform.position, transform.rotation);
-            }
+            m_currentCustomer = customer;
         }
+
+        public Transform GetDeskWaitPoint() => deskWaitPoint ?? (deskWaitPoint = Bowl != null ? Bowl.transform : transform);
 
         #region StationCustomer API Overrides
 
-        public override Transform GetApproachPoint() => GetQueueMarker();
+        public override Transform GetApproachPoint() => GetDeskWaitPoint();
         public override StationPose WaitPose => StationPose.Standing;
         public override Transform GetWaitMinigamePoint() => Bowl != null ? Bowl.transform : transform;
         public override StationPose WaitMinigamePose => StationPose.Standing;
