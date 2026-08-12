@@ -16,6 +16,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("Queue Marker")]
         [SerializeField] Transform queueMarker; // Where waiting customers stand when desk is busy
 
+        [Header("Desk Wait Point")]
+        [SerializeField] Transform deskWaitPoint; // Standing position for NPC at the desk (dispatched from queue)
+
         [Header("Queue")]
         [SerializeField] float queueSpacing = 1.5f;
 
