@@ -1,14 +1,16 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
+using UnityEngine.UIElements;
 
 public class UIWorldSpaceDebugger : MonoBehaviour
 {
-    [Header("Crosshair Viewport Position")]
-    [Tooltip("Set your custom coordinates (e.g., X=0.5, Y=0.315)")]
-    public Vector2 crosshairViewport = new Vector2(0.5f, 0.315f);
+    [Header("Raycast Settings")]
+    [Tooltip("How far the player can interact with the world UI")]
+    public float interactionDistance = 10f;
+    [Tooltip("Make sure this includes the layer your UI object is on!")]
+    public LayerMask uiLayerMask = ~0;
 
     private Camera mainCam;
+    private VisualElement lastPickedElement = null;
 
     void Start()
     {
@@ -17,47 +19,43 @@ public class UIWorldSpaceDebugger : MonoBehaviour
 
     void Update()
     {
-        if (mainCam == null || EventSystem.current == null) return;
+        if (mainCam == null) return;
 
-        // 1. Convert viewport coordinates to screen pixel coordinates
-        Vector2 screenPosition = new Vector2(
-            crosshairViewport.x * Screen.width,
-            crosshairViewport.y * Screen.height
-        );
+        // Shoot a ray directly from the exact center of the screen (0.5, 0.5)
+        Ray ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
-        // 2. Create mock pointer data for the Event System
-        PointerEventData pointerData = new PointerEventData(EventSystem.current)
+        VisualElement currentPickedElement = null;
+        string documentName = "";
+
+        // The critical QueryTriggerInteraction.Collide allows us to hit the UI Toolkit's Trigger colliders
+        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance, uiLayerMask, QueryTriggerInteraction.Collide))
         {
-            position = screenPosition
-        };
+            UIDocument uiDoc = hit.collider.GetComponentInParent<UIDocument>();
 
-        // 3. Raycast against everything the Event System interacts with
-        List<RaycastResult> results = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(pointerData, results);
-
-        // 4. Generate the visual ray starting from the camera
-        Ray cameraRay = mainCam.ScreenPointToRay(screenPosition);
-
-        if (results.Count > 0)
-        {
-            RaycastResult hit = results[0];
-            Vector3 hitPoint = hit.worldPosition;
-
-            // UI Toolkit PanelRaycaster sometimes leaves worldPosition at Vector3.zero. 
-            // If so, we calculate it using the hit distance along the ray.
-            if (hitPoint == Vector3.zero && hit.distance > 0)
+            if (uiDoc != null && uiDoc.rootVisualElement != null && uiDoc.gameObject.activeInHierarchy)
             {
-                hitPoint = cameraRay.GetPoint(hit.distance);
+                IPanel panel = uiDoc.rootVisualElement.panel;
+                documentName = uiDoc.gameObject.name;
+
+                // Convert 3D world hit point into 2D Panel Space
+                Vector2 panelPosition = RuntimePanelUtils.CameraTransformWorldToPanel(panel, hit.point, mainCam);
+                currentPickedElement = panel.Pick(panelPosition);
+            }
+        }
+
+        // --- Log State Changes ---
+        if (currentPickedElement != lastPickedElement)
+        {
+            if (currentPickedElement != null)
+            {
+                Debug.Log($"<color=#55FF55>[UI Hover Start]</color> Doc: '{documentName}' | Element: '{currentPickedElement.name}' | Type: {currentPickedElement.GetType().Name}");
+            }
+            else if (lastPickedElement != null)
+            {
+                Debug.Log("<color=#FF5555>[UI Hover Exit]</color> Crosshair moved off UI element.");
             }
 
-            // Draw a green line to the UI element we hit
-            Debug.DrawLine(cameraRay.origin, hitPoint, Color.green);
-            Debug.Log($"[UI Debug] Hit: {hit.gameObject?.name} at depth {hit.distance}");
-        }
-        else
-        {
-            // Draw a red line indicating a miss
-            Debug.DrawRay(cameraRay.origin, cameraRay.direction * 50f, Color.red);
+            lastPickedElement = currentPickedElement;
         }
     }
 }

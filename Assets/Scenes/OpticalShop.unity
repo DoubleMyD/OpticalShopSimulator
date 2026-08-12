@@ -616,7 +616,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &117443224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1975,7 +1975,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53b845c663d7eda46988b70b927bf5b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIWorldSpaceDebugger
-  crosshairViewport: {x: 0.5, y: 0.315}
+  interactionDistance: 10
+  uiLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &574289386
 GameObject:
   m_ObjectHideFlags: 0
@@ -5904,6 +5907,67 @@ MonoBehaviour:
   nightDuration: Infinity
   onPhaseStart: {fileID: 11400000, guid: aa71ec555d354e54192747d11dc35ee6, type: 2}
   onTimerUpdated: {fileID: 0}
+--- !u!1001 &1810433780
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 227087737574053054, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8269501234805817633, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_Name
+      value: DeskPanelUIDocument
+      objectReference: {fileID: 0}
+    - target: {fileID: 8269501234805817633, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 086322aae45f45d4db86b2f86309f618, type: 3}
 --- !u!1 &1812482631
 GameObject:
   m_ObjectHideFlags: 0
@@ -5921,7 +5985,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1812482632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6096,7 +6160,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1851327857
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7660,7 +7724,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9136106988985126153, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.02
+      value: -3.41
       objectReference: {fileID: 0}
     - target: {fileID: 9136106988985126153, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_LocalPosition.z
@@ -7836,7 +7900,7 @@ MonoBehaviour:
   raycastDistance: 3.5
   proximityRadius: 2
   interactionCooldown: 0.2
-  viewportCrosshairPosition: {x: 0.5, y: 0.315}
+  viewportCrosshairPosition: {x: 0.5, y: 0.5}
   onInteractPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
   onFocusEnter: {fileID: 11400000, guid: 9238c6683a23b6441ac35f1185a8f1b9, type: 2}
   onFocusExit: {fileID: 11400000, guid: 1db86db376ba9c045ba74e0732d07883, type: 2}
@@ -7925,13 +7989,53 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_MoveAction
+      value: 
+      objectReference: {fileID: -8784545083839296357, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_PointAction
+      value: 
+      objectReference: {fileID: -1654692200621890270, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_ActionsAsset
+      value: 
+      objectReference: {fileID: -944628639613478452, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_CancelAction
+      value: 
+      objectReference: {fileID: 7727032971491509709, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_SubmitAction
+      value: 
+      objectReference: {fileID: 392368643174621059, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_LeftClickAction
+      value: 
+      objectReference: {fileID: 3001919216989983466, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_RightClickAction
+      value: 
+      objectReference: {fileID: -4090225696740746782, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_MiddleClickAction
+      value: 
+      objectReference: {fileID: -2185481485913320682, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_ScrollWheelAction
+      value: 
+      objectReference: {fileID: 6240969308177333660, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
+      propertyPath: m_CursorLockBehavior
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
       propertyPath: m_TrackedDevicePositionAction
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 6564999863303420839, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
     - target: {fileID: 8279798545678494202, guid: f0271df749728104eac22c3d897fd8ce, type: 3}
       propertyPath: m_TrackedDeviceOrientationAction
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 7970375526676320489, guid: 533f12ccdd96d4b4e9f9a7247a90dcce, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8025,6 +8129,7 @@ SceneRoots:
   - {fileID: 642253808}
   - {fileID: 1851327859}
   - {fileID: 1296230215}
+  - {fileID: 1810433780}
   - {fileID: 117443225}
   - {fileID: 1812482634}
   - {fileID: 378644511}

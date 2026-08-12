@@ -18,6 +18,7 @@
   - [x] Decoupled focusedBy from canInteract in IInteractable interface
   - [x] Refactored CInputHandler to implement Unity Input System interfaces for action maps
   - [-] Specified hover-triggered UI panels and bowl drop-zone interaction logic
+  - [x] Implemented desk station UI request display system with data generation logic and debugging tools
 - [x] **Inventory & Stock System** *(last: 158a7f8)*
   - [x] Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics
   - [x] Implemented shelf slot preview material and assigned preview assets to catalog items
@@ -46,6 +47,7 @@
   - [x] Implemented desk busy checks and bowl request wiring for customer spawning
   - [x] Implemented DeskStation prefab with NPC dispatch handler and customer request UI
   - [-] Documented inspector-driven request type filtering design
+  - [x] Fixed request data visibility for queued NPCs by binding UI to bowl state
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*

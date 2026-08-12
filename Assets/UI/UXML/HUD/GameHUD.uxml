@@ -6,17 +6,17 @@
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
     <Style src="project://database/Assets/UI/Styles/Components/tooltip.uss?fileID=7433441132597879392&amp;guid=e89dc86958bd61d4e8cb560a543e1748&amp;type=3#tooltip"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
-    <ui:VisualElement class="hud-root">
-        <ui:VisualElement name="repZone" class="zone-left">
-            <ui:Label name="repLevelLabel" text="Rep Level 1" class="label-heading label--large"/>
-            <ui:ProgressBar name="repProgressBar" value="31.5"/>
+    <ui:VisualElement picking-mode="Ignore" class="hud-root">
+        <ui:VisualElement name="repZone" picking-mode="Ignore" class="zone-left">
+            <ui:Label name="repLevelLabel" text="Rep Level 1" picking-mode="Ignore" class="label-heading label--large"/>
+            <ui:ProgressBar name="repProgressBar" value="31.5" picking-mode="Ignore"/>
         </ui:VisualElement>
-        <ui:VisualElement name="moneyZone" class="zone-right">
-            <ui:Label name="moneyLabel" text="$0.00" class="label-label label--success label--large"/>
+        <ui:VisualElement name="moneyZone" picking-mode="Ignore" class="zone-right">
+            <ui:Label name="moneyLabel" text="$0.00" picking-mode="Ignore" class="label-label label--success label--large"/>
         </ui:VisualElement>
-        <ui:VisualElement name="cursorZone" class="zone-center">
-            <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(0, 0, 0)" class="cursor-pointer"/>
-            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" class="label-caption cursor-prompt-box"/>
+        <ui:VisualElement name="cursorZone" picking-mode="Ignore" class="zone-center">
+            <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(0, 0, 0)" picking-mode="Ignore" class="cursor-pointer"/>
+            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" picking-mode="Ignore" class="label-caption cursor-prompt-box"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

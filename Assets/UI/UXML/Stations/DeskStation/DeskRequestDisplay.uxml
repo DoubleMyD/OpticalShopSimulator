@@ -1,15 +1,16 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="desk_panel_root" picking-mode="Position" style="background-color: rgba(15, 18, 22, 0.95); border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px; padding-left: 14px; padding-right: 14px; padding-top: 12px; padding-bottom: 12px; min-width: 240px; border-left-width: 1px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px; border-left-color: rgba(255, 255, 255, 0.15); border-right-color: rgba(255, 255, 255, 0.15); border-top-color: rgba(255, 255, 255, 0.15); border-bottom-color: rgba(255, 255, 255, 0.15);">
-        <ui:VisualElement name="header_container" style="flex-direction: row; justify-content: space-between; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.1); padding-bottom: 6px; margin-bottom: 8px;">
-            <ui:Label name="request_type_label" text="Request Type" style="font-size: 14px; -unity-font-style: bold; color: rgb(255, 255, 255);"/>
-            <ui:Label name="status_badge" text="0/0" style="font-size: 11px; background-color: rgba(255, 255, 255, 0.1); padding-left: 6px; padding-right: 6px; padding-top: 2px; padding-bottom: 2px; border-top-left-radius: 4px; border-top-right-radius: 4px; border-bottom-right-radius: 4px; border-bottom-left-radius: 4px; color: rgb(200, 200, 200);"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/desk_panel.uss?fileID=7433441132597879392&amp;guid=58e94f4697edd91499e5f07eb1c0a7b0&amp;type=3#desk_panel"/>
+    <ui:VisualElement name="desk_panel_root" class="debug-panel-root" picking-mode="Position">
+        <ui:VisualElement name="header_container" class="debug-header-container" picking-mode="Position">
+            <ui:Label name="request_type_label" text="Request Type" class="debug-request-label" picking-mode="Position"/>
+            <ui:Label name="status_badge" text="0/0" class="debug-status-badge" picking-mode="Position"/>
         </ui:VisualElement>
-        <ui:VisualElement name="details_container" style="margin-bottom: 10px;">
-            <ui:Label name="primary_detail_label" text="Detail Info" style="font-size: 12px; color: rgb(220, 220, 220); margin-bottom: 4px;"/>
-            <ui:VisualElement name="item_list" style="flex-direction: column;"/>
+        <ui:VisualElement name="details_container" class="debug-details-container" picking-mode="Position">
+            <ui:Label name="primary_detail_label" text="Detail Info" class="debug-detail-info-label" picking-mode="Position"/>
+            <ui:VisualElement name="item_list" class="debug-item-list" picking-mode="Position"/>
         </ui:VisualElement>
-        <ui:VisualElement name="action_container" picking-mode="Position" style="margin-top: 4px;">
-            <ui:Button name="action_button" text="Proceed" style="height: 28px; background-color: rgb(45, 120, 210); color: rgb(255, 255, 255); -unity-font-style: bold; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; border-bottom-left-radius: 5px; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 0;"/>
+        <ui:VisualElement name="action_container" class="debug-action-container" picking-mode="Position">
+            <ui:Button name="action_button" text="Proceed" class="debug-action-button"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

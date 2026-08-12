@@ -63,6 +63,10 @@
                 {
                     "name": "Specified hover-triggered UI panels and bowl drop-zone interaction logic",
                     "status": "in_progress"
+                },
+                {
+                    "name": "Implemented desk station UI request display system with data generation logic and debugging tools",
+                    "status": "completed"
                 }
             ]
         },
@@ -170,6 +174,10 @@
                 {
                     "name": "Documented inspector-driven request type filtering design",
                     "status": "in_progress"
+                },
+                {
+                    "name": "Fixed request data visibility for queued NPCs by binding UI to bowl state",
+                    "status": "completed"
                 }
             ]
         }

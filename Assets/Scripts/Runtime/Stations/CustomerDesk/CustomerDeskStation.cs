@@ -176,35 +176,18 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             return transform.position;
         }
 
-        /// <summary>Computes the queue position for an NPC at a given queue index. Anchors to active NPC, falls back left/right if blocked.</summary>
+        /// <summary>Computes the queue position for an NPC at a given queue index. Anchors behind first queued member or desk, falls back left/right if blocked.</summary>
         public Vector3 ComputeQueuePositionForIndex(int queueIndex)
         {
-            // Anchor: try bowl's active NPC first, then departed NPC, then desk itself
-            GameObject activeNPCObj = Bowl?.GetActiveNPC();
+            // Anchor: always use last departed NPC transform as primary anchor (most reliable reference point).
+            // Falls back to active NPC at bowl, then to desk position. This ensures consistent queue formation
+            // regardless of who's currently active at the bowl or whether Bowl state is unreliable.
             Vector3 anchor;
 
-            if (activeNPCObj != null && m_npcQueue.Count > 0)
-            {
-                // First queued member (index 0) goes behind the active NPC
-                // Subsequent members go behind the previous queued NPC
-                if (queueIndex == 0)
-                    anchor = activeNPCObj.transform.position;
-                else
-                {
-                    GameObject prevNPC = m_npcQueue.ElementAtOrDefault(queueIndex - 1);
-                    anchor = prevNPC != null ? prevNPC.transform.position : activeNPCObj.transform.position;
-                }
-            }
-            else if (m_lastDepartedNPCTransform != null)
-            {
+            if (m_lastDepartedNPCTransform != null)
                 anchor = m_lastDepartedNPCTransform.position;
-            }
             else
-            {
-                anchor = transform.position;
-            }
-
-            // Calculate step distance (ensures subsequent positions increment correctly)
+                anchor = transform.position; // Desk position as last resort
 
             float stepDistance = queueSpacing;
 

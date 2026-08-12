@@ -222,7 +222,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (!m_hasActiveRequest || m_activeNPC != null && m_activeNPC != npcObj) return false;
 
-            // Claim this NPC as active if not already claimed (queued NPC now at desk)
+            // Claim this NPC as active (always needed for Bowl state consistency).
+            // For RepairJob/EyeExam, also fires AutoDispatch to route NPC to exam chair / repair bench.
             if (m_activeNPC == null)
             {
                 m_activeNPC = npcObj;

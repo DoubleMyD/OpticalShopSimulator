@@ -120,6 +120,7 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
         {
             case InputState.Player:
                 m_InputActions.Player.Enable();
+                m_InputActions.UI.Enable();
                 SetCursorLocked(true);
                 break;
             case InputState.UI:
@@ -223,6 +224,16 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     public void OnScrollWheel(InputAction.CallbackContext context) { }
     public void OnTrackedDevicePosition(InputAction.CallbackContext context) { }
     public void OnTrackedDeviceOrientation(InputAction.CallbackContext context) { }
+
+    #endregion
+
+    #region Editor Methods
+
+    [ContextMenu("Set Cursor Locked")]
+    void SetCursorLockedEditor()
+    {
+        SetCursorLocked(cursorLocked);
+    }
 
     #endregion
 }

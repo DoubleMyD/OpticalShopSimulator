@@ -24,7 +24,7 @@
     position: absolute;
     width: 20%;
     height: 15%;
-    top: 65%;
+    top: 50%;
     left: 50%;
     translate: -50% 0;
     display: flex;
