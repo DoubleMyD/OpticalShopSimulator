@@ -13,7 +13,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void Awake()
         {
             m_view = GetComponent<DeskRequestDisplayView>();
-            m_bowl = GetComponent<BowlComponent>();
+            // BowlComponent lives on the desk station hierarchy (parent or sibling),
+            // not necessarily on this exact GameObject — search parent chain.
+            m_bowl = GetComponentInParent<BowlComponent>(includeInactive: true);
+            if (m_bowl == null)
+                m_bowl = GetComponentInChildren<BowlComponent>(includeInactive: true);
         }
 
         private void OnEnable()
@@ -60,10 +64,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void OnActionButtonClicked()
         {
             var npc = m_bowl?.GetActiveNPC();
-            if (npc == null) return;
 
             var handler = npc.GetComponent<NPCDispatchHandler>();
-            if (handler == null) return;
 
             var req = m_bowl.ActiveRequest;
             switch (req.Type)

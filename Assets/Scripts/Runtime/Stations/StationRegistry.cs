@@ -26,16 +26,22 @@ namespace Blocks.Gameplay.Stations
         }
 
         /// <summary>
-        /// Called by StationComponent.Awake() to self-register.
+        /// Called by StationComponent to self-register.
         /// </summary>
         public void Register(StationComponent station)
         {
+            if (station == null) return;
+
+            // Prevent duplicate entries
+            if (allStations.Contains(station)) return;
+
             var type = station.GetType();
             if (!stationsByType.TryGetValue(type, out var list))
             {
                 list = new List<StationComponent>();
                 stationsByType[type] = list;
             }
+
             list.Add(station);
             allStations.Add(station);
         }
@@ -45,6 +51,8 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void Unregister(StationComponent station)
         {
+            if (station == null) return;
+
             var type = station.GetType();
             if (stationsByType.TryGetValue(type, out var list))
             {
@@ -56,11 +64,18 @@ namespace Blocks.Gameplay.Stations
 
         /// <summary>
         /// Gets all registered instances of a given station type.
+        /// Safe against unregistered types.
         /// </summary>
         public IEnumerable<StationComponent> GetStationsOfType(System.Type type)
         {
-            stationsByType.TryGetValue(type, out var list);
-            return list ?? Enumerable.Empty<StationComponent>();
+            if (type == null) return Enumerable.Empty<StationComponent>();
+
+            if (stationsByType.TryGetValue(type, out var list) && list != null)
+            {
+                return list;
+            }
+
+            return Enumerable.Empty<StationComponent>();
         }
 
         /// <summary>
@@ -73,15 +88,14 @@ namespace Blocks.Gameplay.Stations
 
         /// <summary>
         /// Gets all stations that are valid in the current phase.
-        /// Filters by each station's IsActive property and CurrentPhase constraint.
         /// </summary>
         public IEnumerable<StationComponent> GetActiveStationsInCurrentPhase()
         {
-            return allStations.FindAll(s => s.enabled && s.gameObject.activeInHierarchy);
+            return allStations.FindAll(s => s != null && s.enabled && s.gameObject.activeInHierarchy);
         }
 
         /// <summary>
-        /// Convenience: find the closest valid station to the player's camera position.
+        /// Convenience: find the closest valid station to a target position.
         /// </summary>
         public StationComponent FindClosestValidStation(Vector3 worldPosition, float maxDistance = 10f)
         {
@@ -90,9 +104,40 @@ namespace Blocks.Gameplay.Stations
 
             foreach (var station in allStations)
             {
-                if (!station.enabled || !station.gameObject.activeInHierarchy) continue;
+                if (station == null || !station.enabled || !station.gameObject.activeInHierarchy) continue;
 
                 float dist = Vector3.Distance(worldPosition, station.transform.position);
+                if (dist < closestDist)
+                {
+                    closestDist = dist;
+                    closest = station;
+                }
+            }
+
+            return closest;
+        }
+
+        /// <summary>
+        /// Gets all active, enabled, and unreserved stations of type T.
+        /// </summary>
+        public IEnumerable<T> GetAvailableStationsOfType<T>() where T : StationComponent
+        {
+            return GetStationsOfType<T>()
+                .OfType<T>()
+                .Where(s => s != null && s.enabled && s.gameObject.activeInHierarchy && !s.IsReserved);
+        }
+
+        /// <summary>
+        /// Finds the closest active and unreserved station of type T to a target position.
+        /// </summary>
+        public T FindClosestAvailableStation<T>(Vector3 position, float maxDistance = 50f) where T : StationComponent
+        {
+            T closest = null;
+            float closestDist = maxDistance;
+
+            foreach (var station in GetAvailableStationsOfType<T>())
+            {
+                float dist = Vector3.Distance(position, station.transform.position);
                 if (dist < closestDist)
                 {
                     closestDist = dist;

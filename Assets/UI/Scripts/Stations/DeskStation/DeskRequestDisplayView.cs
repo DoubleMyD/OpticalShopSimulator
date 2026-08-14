@@ -110,7 +110,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (m_actionButton != null)
             {
                 m_actionButton.clicked += OnActionButtonClicked;
-                Debug.Log("<color=green>[UI View]</color> Action button bound successfully. Unity EventSystem is now listening.");
             }
             else
             {
@@ -120,7 +119,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnActionButtonClicked()
         {
-            Debug.Log("<color=lime>[UI View]</color> ActionButtonClicked natively triggered by EventSystem!");
             ActionButtonClicked?.Invoke();
         }
 

@@ -9,6 +9,7 @@ namespace Blocks.Gameplay.Stations
     /// On focus enter: enables outline with white color, 0.1 width.
     /// On focus exit: disables outline.
     /// </summary>
+    [RequireComponent(typeof(Outline))]
     public class StationHighlight : MonoBehaviour
     {
         private Outline outline;

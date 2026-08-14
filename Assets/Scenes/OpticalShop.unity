@@ -867,6 +867,7 @@ GameObject:
   - component: {fileID: 292853438}
   - component: {fileID: 292853437}
   - component: {fileID: 292853441}
+  - component: {fileID: 292853442}
   m_Layer: 0
   m_Name: SnellenWallChart
   m_TagString: Untagged
@@ -1007,6 +1008,20 @@ MonoBehaviour:
   sitPoint: {fileID: 1399793496}
   morningOnly: 0
   testSeatCustomer: 0
+--- !u!114 &292853442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292853435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 586ee958a29c0ab43b814ef73aacb5db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.StationHighlight
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 1
 --- !u!65 &324884545 stripped
 BoxCollider:
   m_CorrespondingSourceObject: {fileID: 7595149684437261615, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
@@ -2751,6 +2766,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3397794668357964319, guid: a5ac041b79f79364ca8481b503332787, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1617056186}
+    - targetCorrespondingSourceObject: {fileID: 3397794668357964319, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1617056188}
+    - targetCorrespondingSourceObject: {fileID: 3397794668357964319, guid: a5ac041b79f79364ca8481b503332787, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1617056187}
     - targetCorrespondingSourceObject: {fileID: 5239277993684838431, guid: a5ac041b79f79364ca8481b503332787, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1894982446}
@@ -2972,7 +2993,7 @@ MonoBehaviour:
   - {fileID: 5779204280776775926}
   - {fileID: 292853441}
   departurePoint: {fileID: 1976220501}
-  allowedTypes: 0000000002000000
+  allowedTypes: 00000000
 --- !u!1 &1027586973
 GameObject:
   m_ObjectHideFlags: 0
@@ -3593,7 +3614,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1092994682}
   m_Layer: 0
-  m_Name: SnellenTestStation
+  m_Name: ExamChairStation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5491,6 +5512,38 @@ MonoBehaviour:
   promptText: Open Shop
   useProximityDetection: 0
   _shopAppController: {fileID: 117443226}
+--- !u!114 &1617056187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617056185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Outline
+  outlineMode: 0
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineWidth: 2
+  precomputeOutline: 0
+  bakeKeys: []
+  bakeValues: []
+--- !u!114 &1617056188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617056185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 586ee958a29c0ab43b814ef73aacb5db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.StationHighlight
+  highlightColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightWidth: 0.1
 --- !u!1001 &1636908047
 PrefabInstance:
   m_ObjectHideFlags: 0

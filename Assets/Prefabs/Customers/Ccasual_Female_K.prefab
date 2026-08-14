@@ -592,6 +592,7 @@ GameObject:
   - component: {fileID: 7994415996855812837}
   - component: {fileID: 1971573744261727003}
   - component: {fileID: 239596425518108808}
+  - component: {fileID: 6384774193751851896}
   m_Layer: 0
   m_Name: Ccasual_Female_K
   m_TagString: Untagged
@@ -742,6 +743,18 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 8238944ae648836429d082891f2f3cb8, type: 2}
   idleShuffleInterval: 15
   idleShuffleVariance: 5
+--- !u!114 &6384774193751851896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e085ce0b8183141ac112225bfa86cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.NPCDispatchHandler
 --- !u!1 &5806402840972407319
 GameObject:
   m_ObjectHideFlags: 0

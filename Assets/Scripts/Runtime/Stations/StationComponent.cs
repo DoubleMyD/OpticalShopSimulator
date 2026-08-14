@@ -1,3 +1,4 @@
+using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
@@ -38,10 +39,13 @@ namespace Blocks.Gameplay.Stations
 
         #region Unity lifecycle
 
-        private void Awake()
+        private void Start()
         {
             StationRegistry.Instance?.Register(this);
+            Debug.Log("[StationComponent] Station registered: " + gameObject.name);
         }
+
+
 
         private void OnDestroy()
         {

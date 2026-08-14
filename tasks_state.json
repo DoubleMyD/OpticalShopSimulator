@@ -190,6 +190,10 @@
                 {
                     "name": "Fixed customer NPC patience decay to trigger only after reaching queue slots or desk stations",
                     "status": "completed"
+                },
+                {
+                    "name": "Fixed NPC queue turn order logic for desk stations",
+                    "status": "completed"
                 }
             ]
         }

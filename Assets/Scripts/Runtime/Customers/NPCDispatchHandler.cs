@@ -17,7 +17,13 @@ namespace Blocks.Gameplay.Customers
         /// <summary>Called when player clicks "Go to Exam Chair" button. Dispatches this NPC to the nearest ExamChairStation.</summary>
         public void DispatchToExamChair()
         {
-            if (m_fsm == null) return;
+            Debug.Log("[NPCDispatchHandler] Dispatching to ExamChair");
+            if (m_fsm == null)
+            {
+                Debug.LogWarning("[NPCDispatchHandler] No FSM found");
+                return;
+            }
+
             var examChair = FindExamChairStation();
             if (examChair == null)
             {
@@ -26,6 +32,7 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
+            Debug.Log("[NPCDispatchHandler] Found ExamChairStation: " + examChair.name);
             DispatchTo(examChair);
         }
 
@@ -68,6 +75,7 @@ namespace Blocks.Gameplay.Customers
 
         private void DispatchTo(StationComponent station)
         {
+            Debug.Log("[NPCDispatchHandler] Dispatching to " + station.name);
             if (!station.TryReserve())
             {
                 Debug.LogWarning("[NPCDispatchHandler] Station reservation failed — already in use.");
@@ -75,54 +83,38 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
+            // Release the current desk station before moving to the new one.
+            // Without this, Bowl.IsBusy stays true and the desk queue is permanently blocked.
+            var currentStation = m_fsm.AssignedStation;
+            if (currentStation != null && currentStation != station)
+            {
+                if (currentStation.IsOccupiedBy(gameObject))
+                    currentStation.ReleaseStation();
+                else
+                    m_fsm.SetAssignedStation(null); // Clear ref without triggering release twice
+            }
+
             m_fsm.SetAssignedStation(station);
             m_fsm.TransitionTo<NavigateToStationState>();
+            Debug.Log("NPC Dispatch Handler: Dispatched to " + station.name);
         }
 
         private ExamChairStation FindExamChairStation()
         {
-            var stations = StationRegistry.Instance != null
-                ? StationRegistry.Instance.GetStationsOfType(typeof(ExamChairStation))
-                : Enumerable.Empty<StationComponent>();
+            if (StationRegistry.Instance == null)
+                Debug.LogWarning("[NPCDispatchHandler] No StationRegistry available.");
 
-            float closestDist = Mathf.Infinity;
-            ExamChairStation best = null;
-
-            foreach (var s in stations)
-            {
-                if (!s.enabled || !s.gameObject.activeInHierarchy) continue;
-                float dist = Vector3.Distance(transform.position, s.transform.position);
-                if (dist < closestDist && dist <= 50f)
-                {
-                    closestDist = dist;
-                    best = s as ExamChairStation;
-                }
-            }
-
-            return best;
+            // Automatically picks the closest chair that is NOT currently reserved
+            return StationRegistry.Instance.FindClosestAvailableStation<ExamChairStation>(transform.position);
         }
 
         private StationComponent FindRepairWorkbenchStation()
         {
-            var stations = StationRegistry.Instance != null
-                ? StationRegistry.Instance.GetStationsOfType(typeof(RepairWorkbenchStation))
-                : Enumerable.Empty<StationComponent>();
+            if (StationRegistry.Instance == null)
+                Debug.LogWarning("[NPCDispatchHandler] No StationRegistry available.");
 
-            float closestDist = Mathf.Infinity;
-            StationComponent best = null;
-
-            foreach (var s in stations)
-            {
-                if (!s.enabled || !s.gameObject.activeInHierarchy) continue;
-                float dist = Vector3.Distance(transform.position, s.transform.position);
-                if (dist < closestDist && dist <= 50f)
-                {
-                    closestDist = dist;
-                    best = s;
-                }
-            }
-
-            return best;
+            // Automatically picks the closest bench that is NOT currently reserved
+            return StationRegistry.Instance.FindClosestAvailableStation<RepairWorkbenchStation>(transform.position);
         }
     }
 }

@@ -73,7 +73,6 @@ GameObject:
   - component: {fileID: 3402600363609354333}
   - component: {fileID: 4046248426728059735}
   - component: {fileID: 3221409797173501192}
-  - component: {fileID: 5763881689282443825}
   - component: {fileID: 482338699828709148}
   - component: {fileID: 8168566183479891869}
   m_Layer: 0
@@ -117,6 +116,7 @@ MonoBehaviour:
   useProximityDetection: 0
   bowlField: {fileID: 3221409797173501192}
   queueMarker: {fileID: 7232668238139081910}
+  deskWaitPoint: {fileID: 0}
   queueSpacing: 1.5
 --- !u!114 &3221409797173501192
 MonoBehaviour:
@@ -137,18 +137,6 @@ MonoBehaviour:
   priority: 0
   promptText: Drop Item
   useProximityDetection: 0
---- !u!114 &5763881689282443825
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8305713904455527988}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4e085ce0b8183141ac112225bfa86cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.NPCDispatchHandler
 --- !u!114 &482338699828709148
 MonoBehaviour:
   m_ObjectHideFlags: 0
