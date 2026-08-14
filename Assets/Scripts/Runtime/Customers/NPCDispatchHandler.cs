@@ -22,6 +22,7 @@ namespace Blocks.Gameplay.Customers
             if (examChair == null)
             {
                 Debug.LogWarning("[NPCDispatchHandler] No ExamChairStation available.");
+                m_fsm.TransitionTo<ExitAngryState>();
                 return;
             }
 

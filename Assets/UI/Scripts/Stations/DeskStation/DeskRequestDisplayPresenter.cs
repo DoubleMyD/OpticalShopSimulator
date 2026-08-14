@@ -59,7 +59,22 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnActionButtonClicked()
         {
-            Debug.Log("<color=lime>[Presenter]</color> Received ActionButtonClicked callback!");
+            var npc = m_bowl?.GetActiveNPC();
+            if (npc == null) return;
+
+            var handler = npc.GetComponent<NPCDispatchHandler>();
+            if (handler == null) return;
+
+            var req = m_bowl.ActiveRequest;
+            switch (req.Type)
+            {
+                case RequestType.EyeExam:
+                    handler.DispatchToExamChair();
+                    break;
+                case RequestType.RepairJob:
+                    handler.DispatchToRepairBench();
+                    break;
+            }
         }
 
         #endregion

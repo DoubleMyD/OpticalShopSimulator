@@ -10,7 +10,7 @@ namespace Blocks.Gameplay.Customers.UI
         [SerializeField] private PatienceBarView m_view;
         [SerializeField] private CustomerBillboardRoot m_billboardRoot;
 
-        private void Start()
+        private void OnEnable()
         {
             // Ensure root initializes document and stylesheets
             m_billboardRoot.Initialize();
@@ -19,13 +19,15 @@ namespace Blocks.Gameplay.Customers.UI
             m_view = new PatienceBarView(m_billboardRoot.RootElement);
 
             // Subscribe to model changes
-            m_patienceSource.OnPatienceChanged += OnPatienceChanged;
-
-            // Initial sync
-            m_view.UpdateVisuals(m_patienceSource.CurrentPatience, m_patienceSource.MaxPatience);
+            if (m_patienceSource != null)
+            {
+                m_patienceSource.OnPatienceChanged += OnPatienceChanged;
+                // Initial sync
+                m_view.UpdateVisuals(m_patienceSource.CurrentPatience, m_patienceSource.MaxPatience);
+            }
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             if (m_patienceSource != null)
             {

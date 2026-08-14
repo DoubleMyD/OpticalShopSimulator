@@ -50,6 +50,7 @@
   - [-] Documented inspector-driven request type filtering design
   - [x] Fixed request data visibility for queued NPCs by binding UI to bowl state
   - [x] Refactored desk station queue positioning algorithm and implemented dynamic NPC line alignment
+  - [x] Fixed customer NPC patience decay to trigger only after reaching queue slots or desk stations
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*

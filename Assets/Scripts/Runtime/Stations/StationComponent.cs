@@ -25,6 +25,11 @@ namespace Blocks.Gameplay.Stations
     {
         protected GameObject m_currentCustomer;
 
+        public virtual bool IsOccupiedBy(GameObject customer)
+        {
+            return m_currentCustomer == customer;
+        }
+
         [Header("Interaction Settings")]
         [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
         [SerializeField] protected int priority = 0;

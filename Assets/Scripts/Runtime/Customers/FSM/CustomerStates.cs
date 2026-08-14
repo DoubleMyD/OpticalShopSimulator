@@ -197,7 +197,11 @@ namespace Blocks.Gameplay.Customers
             // Free the station
             if (stateMachine.AssignedStation != null)
             {
-                stateMachine.AssignedStation.ReleaseStation();
+                if (stateMachine.AssignedStation.IsOccupiedBy(customerObj))
+                {
+                    stateMachine.AssignedStation.ReleaseStation();
+                }
+                stateMachine.SetAssignedStation(null); // Clear it so it isn't released again
             }
 
             if (visuals != null)
@@ -232,7 +236,14 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (stateMachine.AssignedStation != null) stateMachine.AssignedStation.ReleaseStation();
+            if (stateMachine.AssignedStation != null) 
+            {
+                if (stateMachine.AssignedStation.IsOccupiedBy(customerObj))
+                {
+                    stateMachine.AssignedStation.ReleaseStation();
+                }
+                stateMachine.SetAssignedStation(null); // Clear it so it isn't released again
+            }
 
             if (visuals != null)
             {
@@ -362,7 +373,15 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (stateMachine.AssignedStation != null) stateMachine.AssignedStation.ReleaseStation();
+            base.Enter();
+            if (stateMachine.AssignedStation != null) 
+            {
+                if (stateMachine.AssignedStation.IsOccupiedBy(customerObj))
+                {
+                    stateMachine.AssignedStation.ReleaseStation();
+                }
+                stateMachine.SetAssignedStation(null); // Clear it so it isn't released again
+            }
 
             if (visuals != null)
             {

@@ -143,7 +143,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     // Refresh patience and freeze decay while walking to the desk
                     if (fsm.Patience != null)
                     {
-                        fsm.Patience.ResetPatience();
+                        //fsm.Patience.ResetPatience();
                         fsm.Patience.PauseDecay();
                     }
                     // Route through NavigateToStationState so decay triggers only upon reaching the desk counter
@@ -247,6 +247,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public override void NotifyCustomerArrived(GameObject customer)
         {
             m_currentCustomer = customer;
+        }
+
+        public override bool IsOccupiedBy(GameObject customer)
+        {
+            if (base.IsOccupiedBy(customer)) return true;
+            if (Bowl != null && Bowl.GetActiveNPC() == customer) return true;
+            return false;
         }
 
         public Transform GetDeskWaitPoint() => deskWaitPoint ?? (deskWaitPoint = Bowl != null ? Bowl.transform : transform);

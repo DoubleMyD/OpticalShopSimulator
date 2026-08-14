@@ -186,6 +186,10 @@
                 {
                     "name": "Refactored desk station queue positioning algorithm and implemented dynamic NPC line alignment",
                     "status": "completed"
+                },
+                {
+                    "name": "Fixed customer NPC patience decay to trigger only after reaching queue slots or desk stations",
+                    "status": "completed"
                 }
             ]
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -71,7 +72,10 @@ namespace Blocks.Gameplay.Customers
             AssignedStation = station;
             QueuePoint = queuePoint;
 
-            TransitionTo<SpawnState>();
+            Patience.ResetPatience();
+
+            // Do not force transition to SpawnState here; let CustomerManager control the initial state
+            // to avoid state conflict and duplicate NavMesh Agent MoveTo calls.
         }
 
         private void RegisterState(CustomerState state)

@@ -150,7 +150,7 @@ namespace Blocks.Gameplay.Customers
             if (customerObj == null) return;
             m_activeCount++;
 
-            // Initialize visuals before FSM Start() triggers first state
+            // 1. Initialize visuals before FSM Start() triggers first state
             var visuals = customerObj.GetComponent<CustomerVisuals>();
             if (visuals != null)
             {
@@ -159,6 +159,18 @@ namespace Blocks.Gameplay.Customers
                     visuals.Initialize(animator.runtimeAnimatorController);
             }
 
+            // 2. Initialize Billboard UI BEFORE resetting patience so events bind cleanly
+            var billboard = customerObj.GetComponentInChildren<CustomerBillboardRoot>(true);
+            if (billboard != null)
+            {
+                billboard.Initialize();
+            }
+
+            // 3. Reset patience BEFORE state transitions so ResetPatience() doesn't overwrite PauseDecay()
+            var patience = customerObj.GetComponent<CustomerPatience>();
+            patience?.ResetPatience();
+
+            // 4. Initialize or Restart State Machine
             var fsm = customerObj.GetComponent<CustomerStateMachine>();
             if (fsm == null) return;
 
@@ -208,13 +220,6 @@ namespace Blocks.Gameplay.Customers
             {
                 // All desks busy — NPC queues at desk position, patience decays
                 fsm.TransitionTo<QueueAtDeskState>();
-            }
-
-            // --- Billboard Setup ---
-            var billboard = customerObj.GetComponentInChildren<CustomerBillboardRoot>(true);
-            if (billboard != null)
-            {
-                billboard.Initialize();
             }
         }
 

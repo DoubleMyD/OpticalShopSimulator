@@ -51,6 +51,8 @@ public class ClockController : MonoBehaviour
 
     private void UpdateHandRotations(float totalHours)
     {
+        if (float.IsNaN(totalHours) || float.IsInfinity(totalHours)) return;
+
         // Calculate rotations assuming standard 12-hour or 24-hour clock visual layout.
         // For a standard 12-hour clock face mapping 7 to 21:
         float hourNormalized = (totalHours % 12f) / 12f;
