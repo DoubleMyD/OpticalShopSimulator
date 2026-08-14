@@ -8,6 +8,7 @@ namespace Blocks.Gameplay.Customers
 {
     [RequireComponent(typeof(CustomerNavigator))]
     [RequireComponent(typeof(CustomerPatience))]
+    [RequireComponent(typeof(Animator))]
     public class CustomerStateMachine : MonoBehaviour
     {
         public CustomerNavigator Navigator { get; private set; }
@@ -74,8 +75,17 @@ namespace Blocks.Gameplay.Customers
 
             Patience.ResetPatience();
 
-            // Do not force transition to SpawnState here; let CustomerManager control the initial state
-            // to avoid state conflict and duplicate NavMesh Agent MoveTo calls.
+            var animator = GetComponent<Animator>();
+            if (animator != null)
+            {
+                animator.Rebind();
+                animator.Update(0f);
+            }
+
+            if (Visuals != null)
+            {
+                Visuals.SetWalking(false);
+            }
         }
 
         private void RegisterState(CustomerState state)

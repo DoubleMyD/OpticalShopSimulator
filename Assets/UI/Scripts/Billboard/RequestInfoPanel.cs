@@ -9,17 +9,79 @@ namespace Blocks.Gameplay.Customers.UI
     [RequireComponent(typeof(CustomerBillboardRoot))]
     public class RequestInfoPanel : MonoBehaviour
     {
-        CustomerStateMachine m_fsm;
-        VisualElement m_requestContainer;
-        Label m_serviceLabel;
-        Label m_detailLabel;
+        private CustomerStateMachine m_fsm;
+        private CustomerBillboardRoot m_billboardRoot;
+        private VisualElement m_requestContainer;
+        private Label m_serviceLabel;
+        private Label m_detailLabel;
 
-        void Start()
+        private void Awake()
         {
-            var billboard = GetComponent<CustomerBillboardRoot>();
-            billboard.Initialize();
-            m_requestContainer = billboard.RootElement?.Q<VisualElement>("request_container");
+            m_billboardRoot = GetComponent<CustomerBillboardRoot>();
             m_fsm = GetComponentInParent<CustomerStateMachine>();
+        }
+
+        private void OnEnable()
+        {
+            BindUI();
+        }
+
+        private void OnDisable()
+        {
+            // Clear cached element references so orphaned elements aren't reused across pooling lifecycles
+            m_requestContainer = null;
+            m_serviceLabel = null;
+            m_detailLabel = null;
+        }
+
+        public void BindUI()
+        {
+            if (m_billboardRoot == null)
+                m_billboardRoot = GetComponent<CustomerBillboardRoot>();
+
+            if (m_billboardRoot != null)
+            {
+                m_billboardRoot.Initialize();
+                VisualElement root = m_billboardRoot.RootElement;
+                if (root != null)
+                {
+                    m_requestContainer = root.Q<VisualElement>("request_container");
+                    BindOrCreateLabels();
+                }
+            }
+
+            if (m_fsm == null)
+            {
+                m_fsm = GetComponentInParent<CustomerStateMachine>();
+            }
+        }
+
+        private void BindOrCreateLabels()
+        {
+            if (m_requestContainer == null) return;
+
+            m_serviceLabel = m_requestContainer.Q<Label>("service_label");
+            if (m_serviceLabel == null)
+            {
+                m_serviceLabel = new Label
+                {
+                    name = "service_label"
+                };
+                m_serviceLabel.style.fontSize = 14;
+                m_serviceLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+                m_requestContainer.Add(m_serviceLabel);
+            }
+
+            m_detailLabel = m_requestContainer.Q<Label>("detail_label");
+            if (m_detailLabel == null)
+            {
+                m_detailLabel = new Label
+                {
+                    name = "detail_label"
+                };
+                m_detailLabel.style.fontSize = 12;
+                m_requestContainer.Add(m_detailLabel);
+            }
         }
 
         void LateUpdate()
@@ -30,7 +92,14 @@ namespace Blocks.Gameplay.Customers.UI
         /// <summary>Call every frame (or when request changes) to sync billboard data.</summary>
         public void UpdateDisplay()
         {
-            if (m_fsm == null || !m_fsm.HasRequest || m_requestContainer == null) return;
+            if (m_fsm == null || !m_fsm.HasRequest) return;
+
+            // Re-bind if visual elements became detached or invalid
+            if (m_requestContainer == null || m_serviceLabel == null || m_detailLabel == null)
+            {
+                BindUI();
+                if (m_requestContainer == null || m_serviceLabel == null || m_detailLabel == null) return;
+            }
 
             var req = m_fsm.Request;
 
@@ -54,44 +123,8 @@ namespace Blocks.Gameplay.Customers.UI
                 _ => ""
             };
 
-            // Ensure label elements exist (created once)
-            if (m_serviceLabel == null || m_detailLabel == null)
-            {
-                CreateLabelElements();
-            }
-
             m_serviceLabel.text = serviceText;
             m_detailLabel.text = detailText;
-        }
-
-        private void CreateLabelElements()
-        {
-            if (m_requestContainer == null) return;
-
-            if (m_serviceLabel == null)
-            {
-                m_serviceLabel = m_requestContainer.Q<Label>("service_label");
-                if (m_serviceLabel == null)
-                {
-                    m_serviceLabel = new Label();
-                    m_serviceLabel.name = "service_label";
-                    m_serviceLabel.style.fontSize = 14;
-                    m_serviceLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-                    m_requestContainer.Add(m_serviceLabel);
-                }
-            }
-
-            if (m_detailLabel == null)
-            {
-                m_detailLabel = m_requestContainer.Q<Label>("detail_label");
-                if (m_detailLabel == null)
-                {
-                    m_detailLabel = new Label();
-                    m_detailLabel.name = "detail_label";
-                    m_detailLabel.style.fontSize = 12;
-                    m_requestContainer.Add(m_detailLabel);
-                }
-            }
         }
     }
 }

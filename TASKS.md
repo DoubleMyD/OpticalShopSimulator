@@ -53,6 +53,7 @@
   - [x] Fixed customer NPC patience decay to trigger only after reaching queue slots or desk stations
   - [x] Fixed NPC queue turn order logic for desk stations
   - [x] Fixed station registry registration by adjusting NPCDispatchHandler components on prefabs
+  - [x] Fixed desk request display for second customer and corrected despawn positions in state exit methods
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*

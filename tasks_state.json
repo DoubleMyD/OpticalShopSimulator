@@ -198,6 +198,10 @@
                 {
                     "name": "Fixed station registry registration by adjusting NPCDispatchHandler components on prefabs",
                     "status": "completed"
+                },
+                {
+                    "name": "Fixed desk request display for second customer and corrected despawn positions in state exit methods",
+                    "status": "completed"
                 }
             ]
         }
