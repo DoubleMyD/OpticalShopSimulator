@@ -194,6 +194,10 @@
                 {
                     "name": "Fixed NPC queue turn order logic for desk stations",
                     "status": "completed"
+                },
+                {
+                    "name": "Fixed station registry registration by adjusting NPCDispatchHandler components on prefabs",
+                    "status": "completed"
                 }
             ]
         }

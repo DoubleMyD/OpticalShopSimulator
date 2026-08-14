@@ -42,7 +42,6 @@ namespace Blocks.Gameplay.Stations
         private void Start()
         {
             StationRegistry.Instance?.Register(this);
-            Debug.Log("[StationComponent] Station registered: " + gameObject.name);
         }
 
 

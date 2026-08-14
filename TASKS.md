@@ -1,14 +1,12 @@
 # 📋 Project Task List
 
 ## Phase 1 — Foundation
-
 - [x] **Core Framework & Infrastructure**
   - [x] Restored Kenney Future SDF font asset data to fix gameHudView binding
   - [x] Resolved double spending bug in economy manager
   - [x] Implemented custom inspector description attribute and drawer
 
 ## Phase 2 — Player Foundation
-
 - [-] **FPS Controller & Interaction System**
   - [ ] Decouple CPlayerController from addon framework and implement standalone PlayerAddonHost lifecycle management
   - [ ] Refactor IInteractable interface and decouple focusedBy logic
@@ -33,14 +31,12 @@
   - [x] Added debug button to force immediate delivery box spawning in editor window
 
 ## Phase 3 — Shop Flow & Management
-
 - [x] **Shop Phase Manager** *(last: c0d8673)*
   - [x] Created shop UI layout and integrated Kenney Future font
   - [x] Added clock prefab with dedicated hand pivots to signal phase duration
 - [ ] **Furniture Placement System**
 
 ## Phase 4 — Customer & AI Engine
-
 - [x] **Customer AI & Patience Engine** *(last: a5a3d20)*
   - [x] Fixed NPC customer UI billboard visibility and orientation
   - [x] Fixed NPC customer state logic and associated UI elements
@@ -56,9 +52,9 @@
   - [x] Refactored desk station queue positioning algorithm and implemented dynamic NPC line alignment
   - [x] Fixed customer NPC patience decay to trigger only after reaching queue slots or desk stations
   - [x] Fixed NPC queue turn order logic for desk stations
+  - [x] Fixed station registry registration by adjusting NPCDispatchHandler components on prefabs
 
 ## Phase 5 — Minigame Architecture
-
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*
   - [x] Refactored inline styles to USS classes and created UIConstants
   - [x] Integrated patience bar visibility toggling and removed tolerance ring from the Snellen test UI
@@ -71,11 +67,9 @@
   - [x] Added routing for RepairJob requests to StationComponent
 
 ## Phase 6 — Management & UI Hub
-
 - [-] **Laptop Hub & Pricing Tab** *(last: 3b9490e)*
   - [x] Implemented laptop shop UI with category filters and dynamic item cards
 
 ## Phase 7 — Meta-Game & Expansion
-
 - [ ] **Sabotage & Rival Systems**
 - [ ] **Exterior Zone & Bomb System**

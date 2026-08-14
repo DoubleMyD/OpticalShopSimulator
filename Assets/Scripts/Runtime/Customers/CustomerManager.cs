@@ -23,7 +23,7 @@ namespace Blocks.Gameplay.Customers
 
 
         [Header("Routing Settings")]
-        [InspectorDescription("CRITICAL: Array order determines station checking priority!", DescriptionStyle.Prominent, "#FF9900")]
+        [Tooltip("The first station npc discovers is always the deskStation")]
         [SerializeField] private StationComponent[] availableStations;
         [Tooltip("After a customer completes an interaction, the NPC walks to this position before exiting. Set to empty if no queue is needed.")]
         [SerializeField] private Transform departurePoint;
@@ -34,6 +34,8 @@ namespace Blocks.Gameplay.Customers
         private Coroutine spawnCoroutine;
         private int m_activeCount;
         private Queue<GameObject> pool = new Queue<GameObject>();
+
+        public Transform DespawnPoint => departurePoint;
 
         private void Awake()
         {

@@ -33,6 +33,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (m_panelObject != null)
             {
                 m_panelObject.SetActive(true);
+
+                // Re-bind VisualElement references from the newly rebuilt UI Toolkit tree
+                if (m_panelObject.TryGetComponent(out m_uiDocument))
+                {
+                    m_root = m_uiDocument.rootVisualElement;
+                    BindUIElements();
+                }
                 return;
             }
 

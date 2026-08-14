@@ -92,7 +92,6 @@ namespace Blocks.Gameplay.Stations
 
         protected override void OnInteract(GameObject interactor)
         {
-            Debug.Log("[ExamChairStation] OnInteract triggered.");
             if (EyeTestSession.Active != null)
             {
                 Debug.LogWarning("[ExamChairStation] Session already active!");

@@ -1,6 +1,7 @@
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -32,7 +33,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (visuals != null) visuals.SetWalking(true);
 
-
+            patience.PauseDecay();
             if (stateMachine.AssignedStation != null)
             {
                 Transform approachPoint = stateMachine.AssignedStation.GetApproachPoint();
@@ -48,6 +49,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator.HasReachedDestination())
             {
+                patience.ResumeDecay();
                 stateMachine.TransitionTo<WaitAtStationState>();
             }
         }
@@ -236,7 +238,8 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (stateMachine.AssignedStation != null) 
+            if (stateMachine.AssignedStation != null)
+
             {
                 if (stateMachine.AssignedStation.IsOccupiedBy(customerObj))
                 {
@@ -252,7 +255,7 @@ namespace Blocks.Gameplay.Customers
             }
             // TODO: Add reputation, process payment here
 
-            navigator.MoveTo(new Vector3(0, 0, -10f)); // Mock door position
+            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position); // Mock door position
         }
 
         public override void Update()
@@ -374,7 +377,8 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             base.Enter();
-            if (stateMachine.AssignedStation != null) 
+            if (stateMachine.AssignedStation != null)
+
             {
                 if (stateMachine.AssignedStation.IsOccupiedBy(customerObj))
                 {
@@ -390,7 +394,7 @@ namespace Blocks.Gameplay.Customers
             }
             // TODO: Subtract reputation here
 
-            navigator.MoveTo(new Vector3(0, 0, -10f)); // Mock door position
+            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position); // Mock door position
         }
 
         public override void Update()

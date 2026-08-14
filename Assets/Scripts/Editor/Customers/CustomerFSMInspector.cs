@@ -10,6 +10,7 @@ namespace Blocks.Editor
     public class CustomerFSMInspector : UnityEditor.Editor
     {
         private const float HeaderHeight = 42f;
+        private Transform _currentDestination = null;
         private static readonly Color StateGreen = new(0.25f, 0.75f, 0.35f);
         private static readonly Color StateYellow = new(0.85f, 0.65f, 0.15f);
         private static readonly Color StateRed = new(0.8f, 0.2f, 0.25f);
@@ -36,6 +37,12 @@ namespace Blocks.Editor
 
             // Station section
             DrawStationSection(sm.AssignedStation);
+
+            // Destination section
+            string destLabel;
+            Transform currentDest = GetCurrentDestination(sm, out destLabel);
+            _currentDestination = currentDest;
+            DrawDestinationSection(destLabel, _currentDestination);
 
             // Movement section
             DrawMovementSection(sm.Navigator);
@@ -106,6 +113,54 @@ namespace Blocks.Editor
             // Status text next to dot
             var statusStyle = new GUIStyle(EditorStyles.miniLabel) { fontSize = 9 };
             GUI.Label(new Rect(dotRect.xMax + 4f, rect.yMin, rect.width - 50f, 14f), statusText, statusStyle);
+        }
+
+        private Transform GetCurrentDestination(CustomerStateMachine sm, out string label)
+        {
+            if (sm.CurrentState == null) { label = ""; return null; }
+
+            var type = sm.CurrentState.GetType().Name;
+
+            if (type == "NavigateToStationState" && sm.AssignedStation != null)
+            {
+                label = "Approach Point";
+                return sm.AssignedStation.GetApproachPoint();
+            }
+
+            if (type == "WaitMinigameEndState" && sm.AssignedStation != null)
+            {
+                label = "Minigame Chair";
+                return sm.AssignedStation.GetWaitMinigamePoint();
+            }
+
+            if ((type == "QueueAtDeskState" || type == "QueueState") && sm.QueuePoint != null)
+            {
+                label = "Queue Position";
+                return sm.QueuePoint;
+            }
+
+            if (type == "QueueAtDeskState")
+            {
+                // Queue positions are computed from desk geometry — no single Transform source
+                label = "Queue Position";
+                return null;
+            }
+
+            label = "";
+            return null;
+        }
+
+        private void DrawDestinationSection(string destLabel, Transform dest)
+        {
+            GUILayout.Label("DESTINATION", EditorStyles.miniLabel);
+
+            if (dest != null && Application.isPlaying)
+            {
+                // Label + ObjectField in single row
+                var destRect = EditorGUILayout.GetControlRect(false, 16f);
+                EditorGUI.LabelField(new Rect(destRect.x, destRect.y, 90f, 16f), destLabel, EditorStyles.miniLabel);
+                EditorGUILayout.ObjectField(dest, typeof(Transform), false);
+            }
         }
 
         private static Color GetStateColor(string stateName) => stateName switch

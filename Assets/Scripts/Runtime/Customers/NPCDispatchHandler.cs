@@ -17,7 +17,6 @@ namespace Blocks.Gameplay.Customers
         /// <summary>Called when player clicks "Go to Exam Chair" button. Dispatches this NPC to the nearest ExamChairStation.</summary>
         public void DispatchToExamChair()
         {
-            Debug.Log("[NPCDispatchHandler] Dispatching to ExamChair");
             if (m_fsm == null)
             {
                 Debug.LogWarning("[NPCDispatchHandler] No FSM found");
@@ -32,7 +31,6 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            Debug.Log("[NPCDispatchHandler] Found ExamChairStation: " + examChair.name);
             DispatchTo(examChair);
         }
 
@@ -75,7 +73,6 @@ namespace Blocks.Gameplay.Customers
 
         private void DispatchTo(StationComponent station)
         {
-            Debug.Log("[NPCDispatchHandler] Dispatching to " + station.name);
             if (!station.TryReserve())
             {
                 Debug.LogWarning("[NPCDispatchHandler] Station reservation failed — already in use.");
@@ -96,7 +93,6 @@ namespace Blocks.Gameplay.Customers
 
             m_fsm.SetAssignedStation(station);
             m_fsm.TransitionTo<NavigateToStationState>();
-            Debug.Log("NPC Dispatch Handler: Dispatched to " + station.name);
         }
 
         private ExamChairStation FindExamChairStation()
