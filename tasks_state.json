@@ -71,6 +71,10 @@
                 {
                     "name": "Implemented custom crosshair-based UI event injection system",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented drop input action and zero-force release logic in pickup addon",
+                    "status": "completed"
                 }
             ]
         },
@@ -112,6 +116,10 @@
                 },
                 {
                     "name": "Added placeholder prefabs for catalog accessory items with ItemDataProxy components",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated preview references and added interaction prompts for catalog item prefabs",
                     "status": "completed"
                 }
             ]

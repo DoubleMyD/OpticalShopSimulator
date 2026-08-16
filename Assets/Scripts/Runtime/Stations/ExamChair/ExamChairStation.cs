@@ -32,6 +32,15 @@ namespace Blocks.Gameplay.Stations
         [Header("Testing")]
         [SerializeField] private bool testSeatCustomer = false; // default true for station testing — set false in production when customer AI is wired
 
+        [Header("Tolerance")]
+        [SerializeField] private float successTolerance = 5.0f; // overridden at runtime by GetCurrentSuccessTolerance()
+        [SerializeField] private float perfectFitTolerance = 0.1f;
+
+        [Header("Rewards")]
+        [SerializeField] private float rewardPerfectAmount = 250f;
+        [SerializeField] private float rewardSuccessAmount = 100f;
+        [SerializeField] private float failRepPenalty = -5f;
+
         private bool isCustomerSeated;
         private ExamChairData currentExamData;
 
@@ -50,6 +59,25 @@ namespace Blocks.Gameplay.Stations
         /// Event raised with a PrescriptionTicket after session completion for economy/rep effects.
         /// </summary>
         public static System.Action<PrescriptionTicket> OnTicketGenerated;
+
+        /// <summary>
+        /// Event raised when an eye exam completes with a result. Payload contains outcome type, prescription value, and perfect-fit flag.
+        /// </summary>
+        public static System.Action<ExamResultData> OnExamResult;
+
+        public struct ExamResultData
+        {
+            public ExamResultType Type;
+            public float MyopiaValue;
+            public bool PerfectFit;
+        }
+
+        public enum ExamResultType
+        {
+            Perfect,
+            Success,
+            Fail
+        }
 
         #endregion
 
@@ -90,6 +118,14 @@ namespace Blocks.Gameplay.Stations
             return testSeatCustomer || isCustomerSeated;
         }
 
+        private float GetCurrentSuccessTolerance()
+        {
+            int repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1;
+            if (repLevel >= 5) return 0.5f;
+            if (repLevel >= 3) return 2.0f;
+            return 5.0f; // rep level 1-2
+        }
+
         protected override void OnInteract(GameObject interactor)
         {
             if (EyeTestSession.Active != null)
@@ -112,6 +148,7 @@ namespace Blocks.Gameplay.Stations
             var session = go.AddComponent<EyeTestSession>();
             Debug.Log("[ExamChairStation] Session object created, calling InitMiniGame.");
             session.Initialize(currentExamData, eyeTestConfig, playerMinigamePosition, phoropterTargetPosition);
+            session.SetTolerances(GetCurrentSuccessTolerance(), perfectFitTolerance);
 
             EyeTestSession.OnTicketGenerated += HandleTicketGenerated;
             EyeTestSession.OnSessionCancelled += HandleSessionCancelled;
@@ -137,7 +174,35 @@ namespace Blocks.Gameplay.Stations
         {
             EyeTestSession.OnTicketGenerated -= HandleTicketGenerated;
             EyeTestSession.OnSessionCancelled -= HandleSessionCancelled;
+
+            if (!ticket.Success)
+            {
+                CompleteInteraction(false);
+                EconomyManager.Instance.AddReputationXP(failRepPenalty);
+                TransitionCustomerToAngry();
+                OnExamResult?.Invoke(new ExamResultData { Type = ExamResultType.Fail, MyopiaValue = ticket.MyopiaValue });
+                return;
+            }
+
+            float distance = Mathf.Abs(ticket.MyopiaValue - currentExamData.TargetPrescriptionValue);
+            ExamResultType resultType = distance <= perfectFitTolerance ? ExamResultType.Perfect : ExamResultType.Success;
+
+            float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
+            float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
+
+            EconomyManager.Instance.AddMoney(rewardMoney, default, "EyeExam");
+            EconomyManager.Instance.AddReputationXP(rewardRep);
+
             CompleteInteraction(true);
+
+            OnExamResult?.Invoke(new ExamResultData
+            {
+                Type = resultType,
+                MyopiaValue = ticket.MyopiaValue,
+                PerfectFit = resultType == ExamResultType.Perfect
+            });
+
+            TransitionCustomerToSatisfied();
         }
 
         private void HandleSessionCancelled()
@@ -145,6 +210,7 @@ namespace Blocks.Gameplay.Stations
             EyeTestSession.OnTicketGenerated -= HandleTicketGenerated;
             EyeTestSession.OnSessionCancelled -= HandleSessionCancelled;
             CompleteInteraction(false);
+            TransitionCustomerToAngry();
         }
 
         /// <summary>
@@ -169,6 +235,26 @@ namespace Blocks.Gameplay.Stations
         public void SetCustomerSeated(bool seated)
         {
             isCustomerSeated = seated;
+        }
+
+        private void TransitionCustomerToSatisfied()
+        {
+            if (m_currentCustomer == null) return;
+            var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
+            if (fsm != null)
+            {
+                fsm.TransitionTo<ExitSatisfiedState>();
+            }
+        }
+
+        private void TransitionCustomerToAngry()
+        {
+            if (m_currentCustomer == null) return;
+            var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
+            if (fsm != null)
+            {
+                fsm.TransitionTo<ExitAngryState>();
+            }
         }
 
         #endregion
@@ -207,6 +293,7 @@ namespace Blocks.Gameplay.Stations
             var go = new GameObject("EyeTestSession");
             var session = go.AddComponent<EyeTestSession>();
             session.Initialize(currentExamData, eyeTestConfig, playerMinigamePosition, phoropterTargetPosition);
+            session.SetTolerances(GetCurrentSuccessTolerance(), perfectFitTolerance);
 
             EyeTestSession.OnTicketGenerated += HandleTicketGenerated;
             EyeTestSession.OnSessionCancelled += HandleSessionCancelled;

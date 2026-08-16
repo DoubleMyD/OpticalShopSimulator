@@ -20,6 +20,7 @@
   - [-] Specified hover-triggered UI panels and bowl drop-zone interaction logic
   - [x] Implemented desk station UI request display system with data generation logic and debugging tools
   - [x] Implemented custom crosshair-based UI event injection system
+  - [x] Implemented drop input action and zero-force release logic in pickup addon
 - [x] **Inventory & Stock System** *(last: 158a7f8)*
   - [x] Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics
   - [x] Implemented shelf slot preview material and assigned preview assets to catalog items
@@ -30,6 +31,7 @@
   - [x] Fixed inventory item state label rendering in shop sidebar
   - [x] Added debug button to force immediate delivery box spawning in editor window
   - [x] Added placeholder prefabs for catalog accessory items with ItemDataProxy components
+  - [x] Updated preview references and added interaction prompts for catalog item prefabs
 
 ## Phase 3 — Shop Flow & Management
 - [x] **Shop Phase Manager** *(last: c0d8673)*

@@ -37,8 +37,8 @@ namespace Blocks.Gameplay.Stations
         private Vector3 _dialOriginalPosition;
         private Quaternion _dialOriginalRotation;
 
-        // Tolerance tiers by reputation level
-        private static readonly float[] ToleranceTiers = { 5.0f, 2.0f, 0.5f }; // Rep 1-2, Rep 3-4, 5+
+        private float m_successTolerance;
+        private float m_perfectFitTolerance;
         private static readonly string[] AudioCues = { "Too blurry!", "Getting better...", "Perfect!" };
 
 
@@ -53,6 +53,15 @@ namespace Blocks.Gameplay.Stations
             _player = FindAnyObjectByType<CPlayerController>();
             _dial = FindAnyObjectByType<PhoropterDial>();
             _dialParent = _dial.transform.parent;
+        }
+
+        /// <summary>
+        /// Sets tolerance values from the calling station. Called during Initialize at startup.
+        /// </summary>
+        public void SetTolerances(float successTolerance, float perfectFitTolerance)
+        {
+            m_successTolerance = successTolerance;
+            m_perfectFitTolerance = perfectFitTolerance;
         }
 
         /// <summary>
@@ -90,7 +99,7 @@ namespace Blocks.Gameplay.Stations
             OnValueChanged?.Invoke(_currentValue);
 
             float distance = Mathf.Abs(_currentValue - _data.TargetPrescriptionValue);
-            float tolerance = GetToleranceForCurrentLevel();
+            float tolerance = GetCurrentTolerance();
             int cueIndex = GetCueIndex(distance, tolerance);
 
             // Only play when threshold crossed (prevents rapid repeating)
@@ -112,19 +121,18 @@ namespace Blocks.Gameplay.Stations
             _currentValue = finalValue;
             _isActive = false;
 
-            float tolerance = GetToleranceForCurrentLevel();
-            bool success = Mathf.Abs(_currentValue - _data.TargetPrescriptionValue) <= tolerance;
-            bool perfectFit = Mathf.Abs(_currentValue - _data.TargetPrescriptionValue) <= 0.1f;
+            float distance = Mathf.Abs(_currentValue - _data.TargetPrescriptionValue);
+            bool success = distance <= m_successTolerance;
+            bool perfectFit = success && distance <= m_perfectFitTolerance;
 
             PrescriptionTicket ticket = new()
             {
                 MyopiaValue = _data.TargetPrescriptionValue,
-                PerfectFit = perfectFit
+                PerfectFit = perfectFit,
+                Success = success
             };
 
-            // Report success/fail to ExamChairStation for economy/rep effects
             OnTicketGenerated?.Invoke(ticket);
-
             return ticket;
         }
 
@@ -159,14 +167,7 @@ namespace Blocks.Gameplay.Stations
             Destroy(gameObject);
         }
 
-        private float GetToleranceForCurrentLevel()
-        {
-            var phaseManager = PhaseManager.Instance;
-            int level = phaseManager != null ? 1 : 1; // default to Rep 1
-            if (level >= 5) return ToleranceTiers[2];
-            if (level >= 3) return ToleranceTiers[1];
-            return ToleranceTiers[0];
-        }
+        private float GetCurrentTolerance() => m_successTolerance;
 
         private int GetCueIndex(float distance, float tolerance)
         {

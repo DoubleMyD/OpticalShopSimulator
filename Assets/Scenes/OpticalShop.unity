@@ -1009,6 +1009,11 @@ MonoBehaviour:
   sitPoint: {fileID: 1399793496}
   morningOnly: 0
   testSeatCustomer: 0
+  successTolerance: 5
+  perfectFitTolerance: 0.1
+  rewardPerfectAmount: 250
+  rewardSuccessAmount: 100
+  failRepPenalty: -5
 --- !u!114 &292853442
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17366,6 +17371,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: DeskStation
       objectReference: {fileID: 0}
+    - target: {fileID: 8472093885958001281, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9136106988985126153, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.83
@@ -17466,6 +17475,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 68e8d4257fc1c7f47aebc9baa7896c57, type: 2}
     - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: onDropPressed
+      value: 
+      objectReference: {fileID: 11400000, guid: fa3ed30c3d5aa6c45a2959cbe6422395, type: 2}
+    - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: onDragPerformed
       value: 
       objectReference: {fileID: 11400000, guid: 024b2efff6fc73642923faf3becb9cd5, type: 2}
@@ -17532,6 +17545,7 @@ MonoBehaviour:
   interactionAddon: {fileID: 7464679842830940998}
   onInteractPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
   onSecondaryActionPressed: {fileID: 11400000, guid: 7980b19c34cba49e0ab89edafbc46cce, type: 2}
+  onDropPressed: {fileID: 11400000, guid: fa3ed30c3d5aa6c45a2959cbe6422395, type: 2}
 --- !u!114 &7464679842830940998
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -62,5 +62,6 @@ namespace Blocks.Gameplay.Stations
     {
         public float MyopiaValue;
         public bool PerfectFit;
+        public bool Success;
     }
 }
