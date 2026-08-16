@@ -47,16 +47,19 @@ namespace Blocks.Gameplay.Pickup
         [Tooltip("Event raised when secondary interaction button pressed — always drops/throws held object")]
         [SerializeField] private GameEvent onSecondaryActionPressed;
 
+        [Tooltip("Event raised to drop the currently held object without throwing it")]
+        [SerializeField] private GameEvent onDropPressed;
+
         #endregion
 
         #region State Fields
+
 
         private GameObject heldObj = null;
         private Rigidbody heldRb = null;
         private Collider heldCol = null;
         private Camera cam = null;
         private Transform mainTransform = null;
-        private Collider playerCollider = null;
         private Transform holdAnchor = null; // Hidden helper for initial OnPickup placement only — LateUpdate overrides immediately
 
         private Vector3 smoothHoldPos = Vector3.zero; // Smoothed world position toward camera-relative target
@@ -72,19 +75,21 @@ namespace Blocks.Gameplay.Pickup
         {
             mainTransform = player.transform;
             cam = Camera.main;
-            playerCollider = GetComponent<Collider>();
         }
 
         public void OnPlayerSpawn()
         {
             if (onInteractPressed != null) onInteractPressed.RegisterListener(HandleInteractionInput);
             if (onSecondaryActionPressed != null) onSecondaryActionPressed.RegisterListener(HandleSecondaryAction);
+            if (onDropPressed != null) onDropPressed.RegisterListener(HandleDropAction);
         }
 
         public void OnPlayerDespawn()
         {
             if (onInteractPressed != null) onInteractPressed.UnregisterListener(HandleInteractionInput);
             if (onSecondaryActionPressed != null) onSecondaryActionPressed.UnregisterListener(HandleSecondaryAction);
+            if (onDropPressed != null) onDropPressed.UnregisterListener(HandleDropAction);
+
             ForceDropObject();
 
             // Clean up temporary hold anchor GameObject
@@ -116,7 +121,13 @@ namespace Blocks.Gameplay.Pickup
         private void HandleSecondaryAction()
         {
             if (heldObj == null) return;
-            DoDropObject();
+            DoDropObject(this.throwForce);
+        }
+
+        private void HandleDropAction()
+        {
+            if (heldObj == null) return;
+            DoDropObject(0f); // Drop with 0 force
         }
 
         /// <summary>
@@ -130,6 +141,8 @@ namespace Blocks.Gameplay.Pickup
             if (heldObj != null && heldObj.activeInHierarchy)
                 heldObj.SetActive(false);
 
+            // Re-enable collider just in case the object goes to an object pool
+            if (heldCol != null) heldCol.enabled = true;
 
             heldObj = null;
             HeldItem = null;
@@ -142,7 +155,10 @@ namespace Blocks.Gameplay.Pickup
         /// </summary>
         public void TryPickUp(IPickableItem pickable)
         {
-            if (heldObj != null) { return; }
+            if (heldObj != null)
+            {
+                DoDropObject(0f);
+            }
 
             GameObject obj = (pickable as MonoBehaviour)?.gameObject;
             if (obj == null) { return; }
@@ -176,8 +192,10 @@ namespace Blocks.Gameplay.Pickup
             heldRb = obj.GetComponent<Rigidbody>();
             heldCol = obj.GetComponent<Collider>();
 
-            if (heldCol != null && playerCollider != null)
-                Physics.IgnoreCollision(playerCollider, heldCol, true);
+            if (heldCol != null)
+            {
+                heldCol.enabled = false;
+            }
 
             if (heldRb != null)
             {
@@ -191,7 +209,7 @@ namespace Blocks.Gameplay.Pickup
             heldObj.transform.SetParent(transform);
         }
 
-        private void DoDropObject()
+        private void DoDropObject(float appliedForce)
         {
             if (heldObj == null) return;
             if (!heldObj.activeInHierarchy) return;
@@ -218,8 +236,11 @@ namespace Blocks.Gameplay.Pickup
             // Unparent from player back to world space
             heldObj.transform.SetParent(null);
 
-            // Re-enable collisions with scene objects after carrying phase
-            if (heldCol != null && playerCollider != null) { Physics.IgnoreCollision(playerCollider, heldCol, false); }
+            // Re-enable collisions when dropped
+            if (heldCol != null)
+            {
+                heldCol.enabled = true;
+            }
 
             // Restore full rigidbody simulation: disable kinematic flag, re-enable gravity
             if (heldRb != null)
@@ -227,8 +248,11 @@ namespace Blocks.Gameplay.Pickup
                 heldRb.isKinematic = false;
                 heldRb.useGravity = true;
                 // Throw object using camera forward (player's look direction), scaled by item mass and throw multiplier
-                Vector3 throwDir = cam != null ? cam.transform.forward : mainTransform.forward;
-                heldRb.AddForce(HeldItem.ThrowForce * heldRb.mass * this.throwForce * throwDir, ForceMode.Impulse);
+                if (appliedForce > 0f)
+                {
+                    Vector3 throwDir = cam != null ? cam.transform.forward : mainTransform.forward;
+                    heldRb.AddForce(HeldItem.ThrowForce * heldRb.mass * appliedForce * throwDir, ForceMode.Impulse);
+                }
             }
 
             if (heldObj.TryGetComponent<IPickableItem>(out var ip))
@@ -247,10 +271,9 @@ namespace Blocks.Gameplay.Pickup
             if (heldObj != null)
                 heldObj.transform.SetParent(null);
 
-            if (heldCol != null && playerCollider != null)
-                Physics.IgnoreCollision(playerCollider, heldCol, false);
-
-            if (heldRb != null) { heldRb.isKinematic = false; }
+            // Restore collisions
+            if (heldCol != null) heldCol.enabled = true;
+            if (heldRb != null) heldRb.isKinematic = false;
 
             // Clear all cached references for next pickup cycle
             heldCol = null;
@@ -284,14 +307,6 @@ namespace Blocks.Gameplay.Pickup
 
             Vector3 finalTargetPos = idealTargetPos;
 
-            // 3. Temporarily disable the held item's collider so the SphereCast doesn't hit it
-            bool wasColliderEnabled = false;
-            if (heldCol != null)
-            {
-                wasColliderEnabled = heldCol.enabled;
-                heldCol.enabled = false;
-            }
-
             // 4. Cast a sphere forward to detect tables/walls
             if (Physics.SphereCast(rayOrigin, collisionRadius, rayDir, out RaycastHit hit, maxDist, obstacleLayers, QueryTriggerInteraction.Ignore))
             {
@@ -301,10 +316,6 @@ namespace Blocks.Gameplay.Pickup
                     {
                         // The player smashed the item into a wall, force drop it
                         ForceDropObject();
-
-                        // Re-enable the collider we disabled in Step 3 before exiting the method
-
-                        if (heldCol != null) heldCol.enabled = wasColliderEnabled;
                         return;
 
                     }
@@ -319,12 +330,6 @@ namespace Blocks.Gameplay.Pickup
                     // Normal behavior: Pull the target position back to where the sphere hit the wall
                     finalTargetPos = rayOrigin + rayDir * hit.distance;
                 }
-            }
-
-            // 5. Restore the held item's collider
-            if (heldCol != null)
-            {
-                heldCol.enabled = wasColliderEnabled;
             }
 
             // Smooth interpolation toward targets

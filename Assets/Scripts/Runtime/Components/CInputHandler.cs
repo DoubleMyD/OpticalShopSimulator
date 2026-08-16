@@ -42,6 +42,8 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     [SerializeField] private GameEvent onSecondaryActionPressed;
     [Tooltip("Raised when the secondary action button is released.")]
     [SerializeField] private GameEvent onSecondaryActionReleased;
+    [Tooltip("Raised when the drop button is pressed.")]
+    [SerializeField] private GameEvent onDropPressed;
     [Tooltip("Raised when the menu button is pressed.")]
     [SerializeField] private GameEvent onMenuPressed;
 
@@ -176,6 +178,11 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     {
         if (context.started) onSecondaryActionPressed?.Raise();
         else if (context.canceled) onSecondaryActionReleased?.Raise();
+    }
+
+    public void OnDrop(InputAction.CallbackContext context)
+    {
+        if (context.performed) onDropPressed?.Raise();
     }
 
     public void OnMenu(InputAction.CallbackContext context)
