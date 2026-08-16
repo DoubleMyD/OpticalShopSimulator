@@ -3,10 +3,10 @@ using UnityEngine;
 namespace Blocks.Gameplay.Stations.CustomerDesk
 {
     /// <summary>Lightweight component to tag GameObjects with an economy itemId for BowlComponent detection.</summary>
-    public class ItemIdTag : MonoBehaviour
+    public class ItemDataProxy : MonoBehaviour
     {
-        [SerializeField] string itemId;
+        [SerializeField] private SItemDefinition itemDefinition;
 
-        public string ItemId => itemId;
+        public string ItemId => itemDefinition.itemId;
     }
 }

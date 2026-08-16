@@ -250,7 +250,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private string GetItemIdFromCollider(Collider col)
         {
             if (col == null || col.gameObject == null) return null;
-            var tag = col.gameObject.GetComponentInChildren<ItemIdTag>();
+            var tag = col.gameObject.GetComponentInChildren<ItemDataProxy>();
             if (tag != null && !string.IsNullOrEmpty(tag.ItemId)) return tag.ItemId;
             return null;
         }
