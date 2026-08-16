@@ -19,5 +19,5 @@ MonoBehaviour:
   fairPriceMax: 120
   category: 1
   requiredUnlock: 1
-  previewPrefab: {fileID: 7824476795748654208, guid: 5ac132064f7eb8d4b92723a9e94e567c, type: 3}
+  previewPrefab: {fileID: 7824476795748654208, guid: 514fec4383c817f47985ad553c3c0b2b, type: 3}
   uiSprite: {fileID: 21300000, guid: b74c31d447d2f5d41a61081bdf5e7126, type: 3}

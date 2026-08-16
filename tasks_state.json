@@ -109,6 +109,10 @@
                 {
                     "name": "Added debug button to force immediate delivery box spawning in editor window",
                     "status": "completed"
+                },
+                {
+                    "name": "Added placeholder prefabs for catalog accessory items with ItemDataProxy components",
+                    "status": "completed"
                 }
             ]
         }

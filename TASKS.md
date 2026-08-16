@@ -29,6 +29,7 @@
   - [x] Updated item card dimensions and shop UI layout styles
   - [x] Fixed inventory item state label rendering in shop sidebar
   - [x] Added debug button to force immediate delivery box spawning in editor window
+  - [x] Added placeholder prefabs for catalog accessory items with ItemDataProxy components
 
 ## Phase 3 — Shop Flow & Management
 - [x] **Shop Phase Manager** *(last: c0d8673)*

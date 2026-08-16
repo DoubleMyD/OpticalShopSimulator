@@ -3006,13 +3006,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerManager
   customerPrefab: {fileID: 5415223199554756443, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
   spawnPoint: {fileID: 574289387}
-  baseSpawnInterval: 2
-  maxConcurrentCustomers: 5
+  baseSpawnInterval: 10
+  maxConcurrentCustomers: 6
   availableStations:
   - {fileID: 5779204280776775926}
   - {fileID: 292853441}
   departurePoint: {fileID: 1976220501}
-  allowedTypes: 0000000002000000
+  allowedTypes: 
 --- !u!1 &1027586973
 GameObject:
   m_ObjectHideFlags: 0
@@ -15487,8 +15487,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhaseManager
   startPhase: 0
-  morningDuration: 2
-  openDuration: Infinity
+  morningDuration: 10
+  openDuration: 180
   nightDuration: Infinity
   onPhaseStart: {fileID: 11400000, guid: aa71ec555d354e54192747d11dc35ee6, type: 2}
   onTimerUpdated: {fileID: 0}
