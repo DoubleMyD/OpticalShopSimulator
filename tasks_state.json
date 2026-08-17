@@ -246,6 +246,10 @@
                 {
                     "name": "Updated ExamChairStation to use requested prescription",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented exam result rewards and customer state transitions",
+                    "status": "completed"
                 }
             ]
         },

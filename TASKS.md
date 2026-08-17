@@ -66,6 +66,7 @@
   - [x] Added customer seated validation to exam chair focus condition
   - [x] Integrated target prescription data from requests into the exam chair station
   - [x] Updated ExamChairStation to use requested prescription
+  - [x] Implemented exam result rewards and customer state transitions
 - [ ] **Lens Cutter Machine**
 - [-] **Repair Bench**
   - [x] Added routing for RepairJob requests to StationComponent
