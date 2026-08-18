@@ -199,11 +199,23 @@ namespace Blocks.Gameplay.Stations.Shelves
                 return;
             }
 
-            Ray ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.4f, 0f));
-            if (shelfCollider.Raycast(ray, out RaycastHit hit, 5f))
+            // If player is currently focusing on an item (e.g., to pick it up off the shelf), hide placement preview
+            var interactionAddon = pickup != null ? pickup.GetComponent<InteractionAddon>() : null;
+            if (interactionAddon != null && interactionAddon.CurrentFocusedInteractable is PickableObject)
             {
-                UpdatePreview(hit.point);
+                HidePreview();
                 return;
+            }
+
+            // Use Physics.Raycast so placed items in front of the shelf block the preview raycast
+            Ray ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.4f, 0f));
+            if (Physics.Raycast(ray, out RaycastHit hit, 5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+            {
+                if (hit.collider == shelfCollider)
+                {
+                    UpdatePreview(hit.point);
+                    return;
+                }
             }
 
             HidePreview();
