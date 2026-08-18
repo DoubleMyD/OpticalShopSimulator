@@ -151,6 +151,28 @@ namespace Blocks.Gameplay.Pickup
         }
 
         /// <summary>
+        /// Removes the item from the player's hand without deactivating or destroying it.
+        /// Use this when transferring an item to a shelf, bowl, or NPC.
+        /// </summary>
+        public void TransferItem()
+        {
+            if (HeldItem == null) return;
+
+            // Unparent the object from the player's hand
+            GameObject heldObj = (HeldItem as MonoBehaviour)?.gameObject;
+            if (heldObj != null)
+            {
+                heldObj.transform.SetParent(null);
+            }
+
+            // Clear the internal reference
+            HeldItem = null;
+
+            // Add any other logic your script uses when hands become empty 
+            // (e.g., updating animations, firing events, hiding hand UI)
+        }
+
+        /// <summary>
         /// Called by a PickableObject (via IInteractable) when the player interacts with it.
         /// </summary>
         public void TryPickUp(IPickableItem pickable)
