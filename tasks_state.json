@@ -121,6 +121,10 @@
                 {
                     "name": "Updated preview references and added interaction prompts for catalog item prefabs",
                     "status": "completed"
+                },
+                {
+                    "name": "Updated shelf slot preview prefab to support non-consuming item removal",
+                    "status": "completed"
                 }
             ]
         }

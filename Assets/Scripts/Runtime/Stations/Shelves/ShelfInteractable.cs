@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.UI.BoxInterface;
 using UnityEngine;
 
@@ -35,6 +36,20 @@ namespace Blocks.Gameplay.Stations.Shelves
             if (slots == null) slots = new Transform[0];
             placedItems = new GameObject[slots.Length];
 
+            // TEST SPAWN: Read the ShelfSlotPreview on slots and spawn test prefabs if they exist
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] != null)
+                {
+                    var preview = slots[i].GetComponent<ShelfSlotPreview>();
+                    if (preview != null && preview.testItemPrefab != null)
+                    {
+                        var inst = Instantiate(preview.testItemPrefab, slots[i].position, slots[i].rotation, slots[i]);
+                        if (inst.TryGetComponent<Rigidbody>(out var rb)) rb.isKinematic = true;
+                        placedItems[i] = inst;
+                    }
+                }
+            }
 
             if (previewPrefab != null)
             {
@@ -46,80 +61,106 @@ namespace Blocks.Gameplay.Stations.Shelves
             mainCam = Camera.main;
         }
 
+        // --- Helper Methods to Decouple Interactions ---
+        private bool IsHoldingDeliveryBox(PickupAddon pickup) => pickup != null && pickup.HeldItem is DeliveryBox;
+
+
+        private bool IsHoldingValidItem(PickupAddon pickup)
+        {
+            if (pickup == null || pickup.HeldItem == null) return false;
+            GameObject heldObj = (pickup.HeldItem as MonoBehaviour)?.gameObject;
+            if (heldObj.GetComponent<ItemDataProxy>() == null)
+            {
+                Debug.Log("[ShelfInteractable] No ItemDataProxy component found on " + heldObj.name);
+            }
+            return heldObj != null && heldObj.GetComponent<ItemDataProxy>() != null;
+        }
+
         public bool CanBeFocused(GameObject interactor)
         {
             var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem is DeliveryBox;
+            return IsHoldingDeliveryBox(pickup) || IsHoldingValidItem(pickup);
         }
 
         public bool CanInteract(GameObject interactor)
         {
-            bool slotOk = currentTargetSlotIndex != -1;
-            bool uiOk = BoxInterfaceController.Instance != null;
-            string selectedId = BoxInterfaceController.Instance?.SelectedItemId ?? "(none)";
-            bool idOk = !string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId);
+            var pickup = interactor.GetComponent<PickupAddon>();
 
-            if (!slotOk || !uiOk || !idOk)
+            bool slotOk = currentTargetSlotIndex != -1 && placedItems[currentTargetSlotIndex] == null;
+            Debug.Log("[ShelfInteractable] CanInteract slotOk: " + slotOk);
+            if (!slotOk) return false;
+
+            if (IsHoldingDeliveryBox(pickup))
             {
-                Debug.Log($"[ShelfInteractable.CanInteract] slotIndex={currentTargetSlotIndex}, uiExists={uiOk}, selectedId='{selectedId}'");
+                bool uiOk = BoxInterfaceController.Instance != null;
+                Debug.Log("[ShelfInteractable] CanInteract uiOk: " + uiOk);
+                bool idOk = !string.IsNullOrEmpty(BoxInterfaceController.Instance?.SelectedItemId);
+                Debug.Log("[ShelfInteractable] CanInteract idOk: " + idOk);
+                return uiOk && idOk;
             }
+            else if (IsHoldingValidItem(pickup))
+            {
+                Debug.Log("[ShelfInteractable] CanInteract validItem: true");
+                return true;
 
-            return slotOk && uiOk && idOk;
+            }
+            Debug.Log("[ShelfInteractable] CanInteract false");
+
+            return false;
         }
 
         public void Interact(GameObject interactor)
         {
-            Debug.Log($"[ShelfInteractable.Interact] called, slotIndex={currentTargetSlotIndex}, selectedId='{BoxInterfaceController.Instance?.SelectedItemId ?? "(null)"}'");
+            if (currentTargetSlotIndex == -1 || placedItems[currentTargetSlotIndex] != null) return;
 
-            if (currentTargetSlotIndex == -1)
+            var pickup = interactor.GetComponent<PickupAddon>();
+
+            if (IsHoldingDeliveryBox(pickup))
             {
-                Debug.Log("[ShelfInteractable.Interact] blocked: no valid slot");
-                return;
+                if (BoxInterfaceController.Instance != null)
+                {
+                    string itemId = BoxInterfaceController.Instance.SelectedItemId;
+                    var oldItemCount = InventoryManager.Instance.GetBoxedQuantity(itemId);
+
+                    BoxInterfaceController.Instance.ConsumeSelectedItem();
+
+                    var newItemCount = InventoryManager.Instance.GetBoxedQuantity(itemId);
+
+                    // If stock was successfully consumed
+                    if (newItemCount < oldItemCount)
+                    {
+                        if (EconomyManager.Instance != null)
+                        {
+                            var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
+                            if (entry != null && entry.previewPrefab != null)
+                            {
+                                placedItems[currentTargetSlotIndex] = Instantiate(entry.previewPrefab, slots[currentTargetSlotIndex].position, slots[currentTargetSlotIndex].rotation, transform);
+                            }
+                        }
+
+
+                        currentTargetSlotIndex = -1;
+                        if (currentPreview != null) currentPreview.SetActive(false);
+                    }
+                }
             }
-
-
-            if (BoxInterfaceController.Instance != null)
+            else if (IsHoldingValidItem(pickup))
             {
-                string itemId = BoxInterfaceController.Instance.SelectedItemId;
+                // Direct Physical Placement
+                GameObject heldObj = (pickup.HeldItem as MonoBehaviour).gameObject;
+                pickup.TransferItem(); // Cleanly transfer the item without deactivating it
 
-                var oldItemCount = InventoryManager.Instance.GetBoxedQuantity(itemId);
-                Debug.Log($"[ShelfInteractable.Interact] itemId={itemId}, oldCount={oldItemCount}");
+                heldObj.transform.SetParent(slots[currentTargetSlotIndex]);
+                heldObj.transform.position = slots[currentTargetSlotIndex].position;
+                heldObj.transform.rotation = slots[currentTargetSlotIndex].rotation;
 
+                // Disable physics so it sits neatly on the shelf
+                if (heldObj.TryGetComponent<Rigidbody>(out var rb)) rb.isKinematic = true;
+                if (heldObj.TryGetComponent<Collider>(out var col)) col.enabled = true; // Make sure we can interact with it later
 
-                BoxInterfaceController.Instance.ConsumeSelectedItem();
-
-                var newItemCount = InventoryManager.Instance.GetBoxedQuantity(itemId);
-
-                // If stock was successfully consumed
-                if (newItemCount < oldItemCount)
-                {
-                    Debug.Log($"[ShelfInteractable.Interact] stock consumed, instantiating prefab at slot {currentTargetSlotIndex}");
-                    if (EconomyManager.Instance != null)
-                    {
-                        var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
-                        if (entry != null && entry.previewPrefab != null)
-                        {
-                            placedItems[currentTargetSlotIndex] = Instantiate(entry.previewPrefab, slots[currentTargetSlotIndex].position, slots[currentTargetSlotIndex].rotation, transform);
-                            Debug.Log($"[ShelfInteractable.Interact] prefab instantiated: {entry.previewPrefab.name}");
-                        }
-                        else
-                        {
-                            Debug.Log($"[ShelfInteractable.Interact] entry found but previewPrefab=null for itemId={itemId}");
-                        }
-                    }
-                    else
-                    {
-                        Debug.Log("[ShelfInteractable.Interact] EconomyManager.Instance is null!");
-                    }
-
-                    // Re-evaluate preview
-                    currentTargetSlotIndex = -1;
-                    if (currentPreview != null) currentPreview.SetActive(false);
-                }
-                else
-                {
-                    Debug.Log($"[ShelfInteractable.Interact] stock NOT consumed (oldCount={oldItemCount} == newCount={newItemCount})");
-                }
+                placedItems[currentTargetSlotIndex] = heldObj;
+                currentTargetSlotIndex = -1;
+                if (currentPreview != null) currentPreview.SetActive(false);
             }
         }
 
@@ -130,11 +171,29 @@ namespace Blocks.Gameplay.Stations.Shelves
 
         private void Update()
         {
-            if (mainCam == null || shelfCollider == null || BoxInterfaceController.Instance == null) return;
+            if (mainCam == null || shelfCollider == null) return;
 
-            // Only show preview if we have an active item selected
+            // Automatically free slots if their items were picked up (unparented)
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (placedItems[i] != null && placedItems[i].transform.parent != slots[i])
+                {
+                    placedItems[i] = null;
+                }
+            }
 
-            if (string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId))
+            var pickup = FindAnyObjectByType<PickupAddon>();
+            bool hasBox = IsHoldingDeliveryBox(pickup);
+            bool hasItem = IsHoldingValidItem(pickup);
+
+            if (!hasBox && !hasItem)
+            {
+                HidePreview();
+                return;
+            }
+
+            // If we have a delivery box, ensure an item is selected
+            if (hasBox && (BoxInterfaceController.Instance == null || string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId)))
             {
                 HidePreview();
                 return;
@@ -143,12 +202,8 @@ namespace Blocks.Gameplay.Stations.Shelves
             Ray ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.4f, 0f));
             if (shelfCollider.Raycast(ray, out RaycastHit hit, 5f))
             {
-                var pickup = FindAnyObjectByType<PickupAddon>();
-                if (pickup != null && pickup.HeldItem is DeliveryBox)
-                {
-                    UpdatePreview(hit.point);
-                    return;
-                }
+                UpdatePreview(hit.point);
+                return;
             }
 
             HidePreview();

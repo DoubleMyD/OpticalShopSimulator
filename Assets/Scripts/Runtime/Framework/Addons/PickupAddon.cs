@@ -158,14 +158,20 @@ namespace Blocks.Gameplay.Pickup
         {
             if (HeldItem == null) return;
 
+            // Call the cleanup hook to reset internal item state (e.g., _isHeld = false)
+            HeldItem.OnDestroy();
+
             // Unparent the object from the player's hand
-            GameObject heldObj = (HeldItem as MonoBehaviour)?.gameObject;
-            if (heldObj != null)
+            GameObject obj = (HeldItem as MonoBehaviour)?.gameObject;
+            if (obj != null)
             {
-                heldObj.transform.SetParent(null);
+                obj.transform.SetParent(null);
             }
 
             // Clear the internal reference
+            heldObj = null;
+            heldRb = null;
+            heldCol = null;
             HeldItem = null;
 
             // Add any other logic your script uses when hands become empty 
@@ -221,8 +227,11 @@ namespace Blocks.Gameplay.Pickup
 
             if (heldRb != null)
             {
-                heldRb.linearVelocity = Vector3.zero;
-                heldRb.angularVelocity = Vector3.zero;
+                if (!heldRb.isKinematic)
+                {
+                    heldRb.linearVelocity = Vector3.zero;
+                    heldRb.angularVelocity = Vector3.zero;
+                }
                 heldRb.isKinematic = true;
                 heldRb.useGravity = false;
             }
