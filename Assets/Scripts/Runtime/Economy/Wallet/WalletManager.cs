@@ -15,11 +15,11 @@ public class WalletManager
         Balance = initialAmount;
     }
 
-    public bool Spend(float amount)
+    public bool Spend(float amount, ItemCategory type = ItemCategory.Other, string itemName = "Expense")
     {
         if (Balance < amount) return false;
 
-        var tx = new WalletTransaction(-amount, ItemCategory.Other, "Expense");
+        var tx = new WalletTransaction(-amount, type, itemName);
         RecordTransaction(tx);
         return true;
     }

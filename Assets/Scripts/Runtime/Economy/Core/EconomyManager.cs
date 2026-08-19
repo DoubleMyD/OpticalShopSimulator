@@ -79,16 +79,9 @@ public class EconomyManager : MonoBehaviour
 
     // === Wallet API ===
 
-    public bool Spend(float amount, ItemCategory type = ItemCategory.Other, string itemName = "")
-    {
-        if (!_wallet.Spend(amount)) return false;
-        return true;
-    }
+    public bool Spend(float amount, ItemCategory type = ItemCategory.Other, string itemName = "Expense") => _wallet.Spend(amount, type, itemName);
 
-    public void AddMoney(float amount, ItemCategory type, string itemName)
-    {
-        _wallet.Add(amount, type, itemName);
-    }
+    public void AddMoney(float amount, ItemCategory type, string itemName) => _wallet.Add(amount, type, itemName);
 
     // === Pricing API ===
 

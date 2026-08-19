@@ -34,6 +34,16 @@ namespace Blocks.Gameplay.Customers
 
         public void SetAssignedStation(StationComponent station) => AssignedStation = station;
 
+        public void ReleaseAssignedStation()
+        {
+            if (AssignedStation != null)
+            {
+                if (AssignedStation.IsOccupiedBy(gameObject))
+                    AssignedStation.ReleaseStation();
+                AssignedStation = null;
+            }
+        }
+
         public CustomerState CurrentState => currentState;
 
         public void InitializeForStation(StationComponent station, Transform queuePoint)

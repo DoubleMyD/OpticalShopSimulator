@@ -82,13 +82,9 @@ namespace Blocks.Gameplay.Customers
 
             // Release the current desk station before moving to the new one.
             // Without this, Bowl.IsBusy stays true and the desk queue is permanently blocked.
-            var currentStation = m_fsm.AssignedStation;
-            if (currentStation != null && currentStation != station)
+            if (m_fsm.AssignedStation != station)
             {
-                if (currentStation.IsOccupiedBy(gameObject))
-                    currentStation.ReleaseStation();
-                else
-                    m_fsm.SetAssignedStation(null); // Clear ref without triggering release twice
+                m_fsm.ReleaseAssignedStation();
             }
 
             m_fsm.SetAssignedStation(station);

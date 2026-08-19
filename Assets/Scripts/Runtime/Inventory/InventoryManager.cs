@@ -31,10 +31,8 @@ namespace Blocks.Gameplay.Inventory
 
         public bool OrderItems(string itemId, int quantity)
         {
-            if (_inTransit.ContainsKey(itemId))
-                _inTransit[itemId] += quantity;
-            else
-                _inTransit[itemId] = quantity;
+            _inTransit.TryGetValue(itemId, out int current);
+            _inTransit[itemId] = current + quantity;
             return true;
         }
 
@@ -53,10 +51,8 @@ namespace Blocks.Gameplay.Inventory
 
             foreach (var kvp in _inTransit)
             {
-                if (_boxed.ContainsKey(kvp.Key))
-                    _boxed[kvp.Key] += kvp.Value;
-                else
-                    _boxed[kvp.Key] = kvp.Value;
+                _boxed.TryGetValue(kvp.Key, out int current);
+                _boxed[kvp.Key] = current + kvp.Value;
             }
             _inTransit.Clear();
 
@@ -93,10 +89,8 @@ namespace Blocks.Gameplay.Inventory
                 if (_boxed[itemId] <= 0)
                     _boxed.Remove(itemId);
 
-                if (_onShelf.ContainsKey(itemId))
-                    _onShelf[itemId]++;
-                else
-                    _onShelf[itemId] = 1;
+                _onShelf.TryGetValue(itemId, out int current);
+                _onShelf[itemId] = current + 1;
                 
                 OnShelfStockChanged?.Invoke(itemId, _onShelf[itemId]);
                 return true;

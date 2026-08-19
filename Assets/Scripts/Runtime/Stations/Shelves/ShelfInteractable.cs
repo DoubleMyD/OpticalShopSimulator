@@ -87,24 +87,18 @@ namespace Blocks.Gameplay.Stations.Shelves
             var pickup = interactor.GetComponent<PickupAddon>();
 
             bool slotOk = currentTargetSlotIndex != -1 && placedItems[currentTargetSlotIndex] == null;
-            Debug.Log("[ShelfInteractable] CanInteract slotOk: " + slotOk);
             if (!slotOk) return false;
 
             if (IsHoldingDeliveryBox(pickup))
             {
                 bool uiOk = BoxInterfaceController.Instance != null;
-                Debug.Log("[ShelfInteractable] CanInteract uiOk: " + uiOk);
                 bool idOk = !string.IsNullOrEmpty(BoxInterfaceController.Instance?.SelectedItemId);
-                Debug.Log("[ShelfInteractable] CanInteract idOk: " + idOk);
                 return uiOk && idOk;
             }
             else if (IsHoldingValidItem(pickup))
             {
-                Debug.Log("[ShelfInteractable] CanInteract validItem: true");
                 return true;
-
             }
-            Debug.Log("[ShelfInteractable] CanInteract false");
 
             return false;
         }
@@ -166,7 +160,6 @@ namespace Blocks.Gameplay.Stations.Shelves
 
         public void InteractionFailed(GameObject interactor)
         {
-            Debug.Log("[ShelfInteractable] Interaction failed");
         }
 
         private void Update()

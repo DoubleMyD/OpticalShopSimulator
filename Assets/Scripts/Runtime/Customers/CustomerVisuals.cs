@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Blocks.Gameplay.Customers.Animations;
 using UnityEngine;
 
@@ -21,13 +22,13 @@ namespace Blocks.Gameplay.Customers
         [SerializeField] private float idleShuffleVariance = 5f;
 
         private Animator animator;
-        private CustomerAnimations.ClipLookup clips;
+        private Dictionary<string, AnimationClip> clips;
         private System.Collections.IEnumerator idleShuffleCoroutine;
 
         public void Initialize(RuntimeAnimatorController controller)
         {
             animator = GetComponent<Animator>();
-            CustomerAnimations.LoadClips(controller, out clips);
+            clips = CustomerAnimations.LoadClips(controller);
         }
 
         #region Palette
@@ -41,9 +42,7 @@ namespace Blocks.Gameplay.Customers
             }
 
             Material chosen = paletteMaterials[Random.Range(0, paletteMaterials.Length)];
-            var renderers = GetComponentsInChildren<Renderer>();
-
-            foreach (var r in renderers)
+            foreach (var r in GetComponentsInChildren<Renderer>())
             {
                 if (r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("people_pal"))
                     r.material = chosen;
@@ -81,17 +80,18 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
+        private static readonly string[] IdleClips =
+
+        {
+            CustomerAnimations.ClipNames.IdleV1,
+            CustomerAnimations.ClipNames.IdleV2,
+            CustomerAnimations.ClipNames.IdleV3,
+        };
+
         private void PlayRandomIdle()
         {
-            string[] idleClips = new[]
-            {
-                CustomerAnimations.ClipNames.IdleV1,
-                CustomerAnimations.ClipNames.IdleV2,
-                CustomerAnimations.ClipNames.IdleV3,
-            };
-
-            string name = idleClips[Random.Range(0, idleClips.Length)];
-            if (clips.TryGet(name, out AnimationClip clip))
+            string name = IdleClips[Random.Range(0, IdleClips.Length)];
+            if (clips.TryGetValue(name, out AnimationClip clip))
                 animator.CrossFadeInFixedTime(clip.name, 0f, -1, Random.value * clip.length);
         }
         #endregion
@@ -189,7 +189,7 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogError("[CustomerVisuals] Animator is null. Did you call Initialize(controller)?", this);
                 return false;
             }
-            if (!clips.TryGet(clipName, out AnimationClip clip))
+            if (!clips.TryGetValue(clipName, out AnimationClip clip))
             {
                 Debug.LogWarning($"[CustomerVisuals] Clip '{clipName}' not found. LoadClips needs controller assigned.", this);
                 return false;

@@ -114,14 +114,8 @@ namespace Blocks.Gameplay.Stations
 
         private void TransitionToNextPhase()
         {
-            if (CurrentPhase == Phase.Morning)
-            {
-                SetPhase(Phase.Open);
-            }
-            else if (CurrentPhase == Phase.Open)
-            {
-                SetPhase(Phase.Night);
-            }
+            if (CurrentPhase == Phase.Morning) SetPhase(Phase.Open);
+            else if (CurrentPhase == Phase.Open) SetPhase(Phase.Night);
         }
 
         /// <summary>

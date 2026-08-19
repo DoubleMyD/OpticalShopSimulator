@@ -55,7 +55,7 @@ namespace Blocks.Gameplay.Customers
             // If we start in an active phase (Open or any timed phase), kick off spawning immediately.
             if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Open)
             {
-                StartSpawnCoroutine();
+                spawnCoroutine = StartCoroutine(SpawnRoutine());
             }
         }
 
@@ -68,25 +68,9 @@ namespace Blocks.Gameplay.Customers
         {
             if (newPhase == Phase.Open && spawnCoroutine == null)
             {
-                StartSpawnCoroutine();
-            }
-            else if (newPhase != Phase.Open)
-            {
-                StopSpawnCoroutine();
-            }
-        }
-
-        private void StartSpawnCoroutine()
-        {
-            if (spawnCoroutine == null)
-            {
                 spawnCoroutine = StartCoroutine(SpawnRoutine());
             }
-        }
-
-        private void StopSpawnCoroutine()
-        {
-            if (spawnCoroutine != null)
+            else if (newPhase != Phase.Open && spawnCoroutine != null)
             {
                 StopCoroutine(spawnCoroutine);
                 spawnCoroutine = null;
@@ -115,22 +99,13 @@ namespace Blocks.Gameplay.Customers
         {
             // Always target CustomerDeskStation via StationRegistry — no station iteration/fallback
             var desks = StationRegistry.Instance != null
-                ? StationRegistry.Instance.GetStationsOfType<CustomerDeskStation>().Select(s => s as CustomerDeskStation).Where(d => d != null).ToList()
+                ? StationRegistry.Instance.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList()
                 : new List<CustomerDeskStation>();
 
             if (desks.Count == 0) return; // No desks exist in scene
 
             // Find first free desk, or pick first if all busy (NPC will queue)
-            CustomerDeskStation targetDesk = null;
-            foreach (var desk in desks)
-            {
-                if (!desk.IsDeskBusy())
-                {
-                    targetDesk = desk;
-                    break;
-                }
-            }
-            if (targetDesk == null) targetDesk = desks[0];
+            CustomerDeskStation targetDesk = desks.FirstOrDefault(d => !d.IsDeskBusy()) ?? desks[0];
 
             GameObject customerObj = null;
             bool isFromPool = pool.Count > 0;

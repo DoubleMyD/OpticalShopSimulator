@@ -19,31 +19,18 @@ namespace Blocks.Gameplay.Customers.Animations
         /// <summary>
         /// Call this with the runtime animator controller at startup to populate clip lookups.
         /// </summary>
-        public static void LoadClips(RuntimeAnimatorController controller, out ClipLookup lookup)
+        public static Dictionary<string, AnimationClip> LoadClips(RuntimeAnimatorController controller)
         {
             var clips = new Dictionary<string, AnimationClip>();
             if (controller != null)
             {
-                Motion[] motions = controller.animationClips;
-                foreach (Motion motion in motions)
+                foreach (Motion motion in controller.animationClips)
                 {
                     if (motion is AnimationClip clip && !string.IsNullOrEmpty(clip.name))
                         clips[clip.name] = clip;
                 }
             }
-            lookup = new ClipLookup(clips);
-        }
-
-        public readonly struct ClipLookup
-        {
-            private readonly Dictionary<string, AnimationClip> _clips;
-
-            internal ClipLookup(Dictionary<string, AnimationClip> clips)
-            {
-                _clips = clips;
-            }
-
-            public bool TryGet(string clipName, out AnimationClip clip) => _clips.TryGetValue(clipName, out clip);
+            return clips;
         }
 
         // ─── Preset clip names (for reference / validation) ──────────────────────

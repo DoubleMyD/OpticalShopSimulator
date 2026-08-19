@@ -171,10 +171,9 @@ namespace Blocks.Gameplay.Stations
 
         private int GetCueIndex(float distance, float tolerance)
         {
-            if (distance <= 0.1f) return 2; // Perfect (±0.1 of target)
-            if (distance <= tolerance * 1.5f) return 1; // Getting better
-            if (distance <= tolerance) return 1; // Within tolerance
-            return distance > tolerance ? 0 : -1;
+            if (distance <= 0.1f) return 2; // Perfect
+            if (distance <= tolerance * 1.5f) return 1; // Getting better / Within tolerance
+            return 0; // Too blurry
         }
     }
 }

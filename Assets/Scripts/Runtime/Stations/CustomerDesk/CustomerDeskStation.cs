@@ -244,17 +244,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_npcQueue.Clear();
         }
 
-        public override void NotifyCustomerArrived(GameObject customer)
-        {
-            m_currentCustomer = customer;
-        }
+        public override void NotifyCustomerArrived(GameObject customer) => m_currentCustomer = customer;
 
-        public override bool IsOccupiedBy(GameObject customer)
-        {
-            if (base.IsOccupiedBy(customer)) return true;
-            if (Bowl != null && Bowl.GetActiveNPC() == customer) return true;
-            return false;
-        }
+        public override bool IsOccupiedBy(GameObject customer) => base.IsOccupiedBy(customer) || (Bowl != null && Bowl.GetActiveNPC() == customer);
 
         public Transform GetDeskWaitPoint() => deskWaitPoint ?? (deskWaitPoint = Bowl != null ? Bowl.transform : transform);
 
