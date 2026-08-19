@@ -10,6 +10,13 @@ namespace Blocks.Gameplay.Core
     /// </summary>
     public class InteractionAddon : MonoBehaviour, IPlayerAddon
     {
+        private struct RaycastHitComparer : System.Collections.Generic.IComparer<RaycastHit>
+        {
+            public int Compare(RaycastHit x, RaycastHit y) => x.distance.CompareTo(y.distance);
+        }
+
+        private static readonly RaycastHitComparer s_RaycastHitComparer = new RaycastHitComparer();
+
         #region Fields & Properties
 
         [Header("Detection Settings")]
@@ -39,6 +46,7 @@ namespace Blocks.Gameplay.Core
         private IInteractable m_CurrentFocusedInteractable;
         private float m_CooldownTimer;
         private readonly Collider[] m_ProximityColliders = new Collider[20];
+        private readonly RaycastHit[] m_RaycastHits = new RaycastHit[10];
 
         [Header("UI Events")]
         [Tooltip("Raised when a new interactable gains focus. Passes the interaction prompt text.")]
@@ -138,11 +146,28 @@ namespace Blocks.Gameplay.Core
             }
 
             Ray ray = m_MainCamera.ViewportPointToRay(new Vector3(viewportCrosshairPosition.x, viewportCrosshairPosition.y, 0f));
-            if (Physics.Raycast(ray, out var hit, raycastDistance, interactionLayer))
+
+            int rayHitCount = Physics.RaycastNonAlloc(ray, m_RaycastHits, raycastDistance, interactionLayer);
+
+            // 2. Sort hits by distance (closest first)
+            System.Array.Sort(m_RaycastHits, 0, rayHitCount, s_RaycastHitComparer);
+
+            for (int i = 0; i < rayHitCount; i++)
             {
-                if (hit.collider.TryGetComponent<IInteractable>(out var raycastTarget) && !IsPhysicsBased(raycastTarget.TriggerMode))
+                var hit = m_RaycastHits[i];
+                var raycastTarget = hit.collider.GetComponentInParent<IInteractable>();
+                if (raycastTarget != null && !IsPhysicsBased(raycastTarget.TriggerMode))
                 {
-                    interactables.Add(raycastTarget);
+                    if (!interactables.Contains(raycastTarget))
+                    {
+                        interactables.Add(raycastTarget);
+                    }
+                }
+
+                // Line-of-sight occlusion: solid child colliders block view to anything behind them
+                if (!hit.collider.isTrigger)
+                {
+                    break;
                 }
             }
 
@@ -150,7 +175,8 @@ namespace Blocks.Gameplay.Core
             for (int i = 0; i < hitCount; i++)
             {
                 var col = m_ProximityColliders[i];
-                if (col.TryGetComponent<IInteractable>(out var proximityTarget) &&
+                var proximityTarget = col.GetComponentInParent<IInteractable>();
+                if (proximityTarget != null &&
                     !interactables.Contains(proximityTarget) &&
                     !IsPhysicsBased(proximityTarget.TriggerMode) &&
                     proximityTarget.UseProximityDetection)
