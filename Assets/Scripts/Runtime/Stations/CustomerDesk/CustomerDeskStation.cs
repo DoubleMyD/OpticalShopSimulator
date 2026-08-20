@@ -3,6 +3,7 @@ using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
+using Blocks.Gameplay.Pickup;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -102,6 +103,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         protected override void OnInteract(GameObject interactor)
         {
+            Debug.Log($"[CustomerDeskStation.OnInteract] Interacted with desk by '{interactor.name}'. IsBusy={Bowl?.IsBusy}");
+
+
+            var pickup = interactor.GetComponent<PickupAddon>();
+            if (pickup != null && pickup.HeldItem != null && Bowl != null)
+            {
+                Debug.Log($"[CustomerDeskStation.OnInteract] Player is holding an item. Forwarding interaction to BowlComponent.");
+                Bowl.Interact(interactor);
+                return;
+            }
+
             // Player clicked "Check Items" on the desk. Pass to bowl for routing.
             if (Bowl != null && Bowl.GetActiveNPC() != null)
             {

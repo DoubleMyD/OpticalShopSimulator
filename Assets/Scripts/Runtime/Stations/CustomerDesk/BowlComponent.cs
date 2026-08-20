@@ -80,8 +80,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public bool CanBeFocused(GameObject interactor)
         {
-            if (IsBusy) return true;
-            // Allow focus if holding a placeable object so we can see the prompt
+            // Always require holding an item to see the prompt, even when busy
             var pickup = interactor.GetComponent<PickupAddon>();
             return pickup != null && pickup.HeldItem != null;
         }
@@ -101,19 +100,34 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public void Interact(GameObject interactor)
         {
-            var pickup = interactor.GetComponent<PickupAddon>();
+            Debug.Log($"[BowlComponent.Interact] Called by '{interactor?.name}'");
+            var pickup = interactor?.GetComponent<PickupAddon>();
             if (pickup != null && pickup.HeldItem != null)
             {
                 GameObject heldObj = (pickup.HeldItem as MonoBehaviour)?.gameObject;
-                if (heldObj != null && heldObj.GetComponent<ItemDataProxy>() != null)
+                Debug.Log($"[BowlComponent.Interact] Player is holding: '{(heldObj != null ? heldObj.name : "null")}'");
+                if (heldObj != null)
                 {
                     // Pass isDirectInteraction: true when player explicitly interacts
+                    // TryRegisterObject already checks for ItemDataProxy (including in children)
                     if (TryRegisterObject(heldObj, isDirectInteraction: true))
                     {
                         pickup.TransferItem();
+                        // TransferItem unparents obj (SetParent(null)), so we must ensure it stays parented to bowlCenter
+                        heldObj.transform.SetParent(bowlCenter);
+                        Debug.Log($"[BowlComponent.Interact] TryRegisterObject SUCCESS for '{heldObj.name}'. Placed in bowl.");
                         return;
                     }
+                    else
+                    {
+                        string itemId = GetItemIdFromObject(heldObj);
+                        Debug.LogWarning($"[BowlComponent.Interact] TryRegisterObject FAILED for '{heldObj.name}' (Detected ItemId='{itemId}').");
+                    }
                 }
+            }
+            else
+            {
+                Debug.Log($"[BowlComponent.Interact] Player is not holding any item (pickup={pickup != null}, HeldItem={pickup?.HeldItem != null}).");
             }
 
             ProcessCheckIn(interactor);
@@ -200,7 +214,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         /// <summary>Try to register a dropped item against the active request. Returns true if accepted.</summary>
         private bool TryRegisterItem(string itemId)
         {
-            if (!m_hasActiveRequest) return false;
+            if (!m_hasActiveRequest)
+            {
+                Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': No active request.");
+                return false;
+            }
 
             var req = m_activeRequestData;
 
@@ -208,7 +226,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 bool isFrame = itemId == req.FrameItemId && !m_collectedItems.ContainsKey(req.FrameItemId);
                 bool isLens = itemId == req.LensItemId && !m_collectedItems.ContainsKey(req.LensItemId);
-                if (!isFrame && !isLens) return false;
+                if (!isFrame && !isLens)
+                {
+                    Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': Request wants frame='{req.FrameItemId}' lens='{req.LensItemId}'.");
+                    return false;
+                }
 
                 string matchedId = isFrame ? req.FrameItemId : req.LensItemId;
                 m_collectedItems[matchedId] = 1;
@@ -216,12 +238,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             }
             else if (req.Type == RequestType.AccessoryPurchase)
             {
-                if (itemId != req.AccessoryItemId || m_collectedItems.ContainsKey(itemId)) return false;
+                if (itemId != req.AccessoryItemId || m_collectedItems.ContainsKey(itemId))
+                {
+                    Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': Request wants accessory='{req.AccessoryItemId}', already collected={m_collectedItems.ContainsKey(itemId)}.");
+                    return false;
+                }
                 m_collectedItems[itemId] = 1;
                 BowlItemAdded?.Invoke(itemId);
             }
             else
             {
+                Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': Request type '{req.Type}' does not accept dropped items.");
                 return false;
             }
 
@@ -249,11 +276,16 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             }
 
             string itemId = GetItemIdFromObject(obj);
-            if (string.IsNullOrEmpty(itemId)) return false;
+            if (string.IsNullOrEmpty(itemId))
+            {
+                if (isDirectInteraction)
+                    Debug.LogWarning($"[BowlComponent] TryRegisterObject rejected '{obj.name}': No ItemDataProxy found or ItemId is empty.");
+                return false;
+            }
 
             bool isAlreadyInBowl = m_physicalItemsInBowl.Contains(obj);
 
-            if (allowFreePlacementForTesting)
+            if (allowFreePlacementForTesting && (m_activeNPC == null || !m_hasActiveRequest))
             {
                 if (!isAlreadyInBowl)
                 {
@@ -312,8 +344,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (obj.TryGetComponent<Rigidbody>(out var rb))
             {
                 rb.isKinematic = true;
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
+                if (rb.isKinematic == false)
+                {
+                    rb.linearVelocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+                }
             }
 
             // Keep colliders enabled so player can interact with and pick up items from the bowl
@@ -344,7 +379,14 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         /// <summary>Process auto-purchase when all items are collected.</summary>
         public bool ProcessAutoComplete()
         {
-            if (!m_hasActiveRequest || m_deskStation == null) return false;
+            if (m_deskStation == null)
+                m_deskStation = GetComponentInParent<CustomerDeskStation>() ?? FindAnyObjectByType<CustomerDeskStation>();
+
+            if (!m_hasActiveRequest || m_deskStation == null)
+            {
+                Debug.LogWarning($"[BowlComponent.ProcessAutoComplete] Aborted: hasActiveRequest={m_hasActiveRequest}, deskStation={m_deskStation != null}");
+                return false;
+            }
 
             var req = m_activeRequestData;
             bool handled = false;
@@ -354,8 +396,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 case RequestType.FrameSale:
                     if (InventoryManager.Instance != null)
                     {
-                        InventoryManager.Instance.TryStockShelf(req.FrameItemId);
-                        InventoryManager.Instance.TryStockShelf(req.LensItemId);
+                        InventoryManager.Instance.ConsumeFromShelf(req.FrameItemId);
+                        InventoryManager.Instance.ConsumeFromShelf(req.LensItemId);
                     }
                     if (EconomyManager.Instance != null)
                     {
@@ -369,7 +411,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
                 case RequestType.AccessoryPurchase:
                     if (InventoryManager.Instance != null)
-                        InventoryManager.Instance.TryStockShelf(req.AccessoryItemId);
+                        InventoryManager.Instance.ConsumeFromShelf(req.AccessoryItemId);
 
                     if (EconomyManager.Instance != null)
                     {
@@ -383,6 +425,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             if (handled)
             {
+                Debug.Log($"[BowlComponent.ProcessAutoComplete] Purchase completed for request type: {req.Type}. Completing station interaction.");
                 // Only destroy physical items when purchase completes successfully
                 foreach (var obj in m_physicalItemsInBowl)
                 {

@@ -119,6 +119,11 @@ public class EconomyManager : MonoBehaviour
         return _pricing.GetCatalogEntry(itemId);
     }
 
+    public SItemDefinition[] GetItemsByCategory(ItemCategory category)
+    {
+        return _pricing.GetItemsByCategory(category);
+    }
+
     // === Persistence ===
 
 

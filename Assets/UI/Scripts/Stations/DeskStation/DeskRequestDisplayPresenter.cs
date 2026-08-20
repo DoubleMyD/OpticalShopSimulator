@@ -1,5 +1,6 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
+using Blocks.Gameplay.Inventory;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -28,6 +29,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_bowl.CompletePurchase += OnBowlCompletePurchase;
                 m_bowl.OnNPCActiveChanged += OnBowlNPCChanged;
+                m_bowl.BowlItemAdded += OnBowlItemAdded;
             }
         }
 
@@ -39,6 +41,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_bowl.CompletePurchase -= OnBowlCompletePurchase;
                 m_bowl.OnNPCActiveChanged -= OnBowlNPCChanged;
+                m_bowl.BowlItemAdded -= OnBowlItemAdded;
             }
         }
 
@@ -59,6 +62,12 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void OnBowlCompletePurchase()
         {
             m_bowl?.ProcessAutoComplete();
+        }
+
+        private void OnBowlItemAdded(string itemId)
+        {
+            if (m_bowl != null && m_bowl.IsBusy)
+                RenderRequest(m_bowl.ActiveRequest);
         }
 
         private void OnActionButtonClicked()
@@ -114,7 +123,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 RequestType.EyeExam => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
                 RequestType.RepairJob => $"Repair Fee: {request.ExpectedRevenue:C}",
-                _ => request.HasAllStock ? "All Items Available" : "Check Stock Shelves"
+                _ => CheckStockLive(request)
             };
             m_view.SetPrimaryDetailLabel(detailText);
 
@@ -142,6 +151,20 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     m_view.SetActionButton(string.Empty, false);
                     break;
             }
+        }
+
+        private string CheckStockLive(CustomerRequest request)
+        {
+            var inv = InventoryManager.Instance;
+            if (inv == null) return request.HasAllStock ? "All Items Available" : "Check Stock Shelves";
+
+            bool hasStock = request.Type switch
+            {
+                RequestType.FrameSale => inv.HasStockOnShelf(request.FrameItemId) && inv.HasStockOnShelf(request.LensItemId),
+                RequestType.AccessoryPurchase => inv.HasStockOnShelf(request.AccessoryItemId),
+                _ => true
+            };
+            return hasStock ? "All Items Available" : "Check Stock Shelves";
         }
 
         #endregion

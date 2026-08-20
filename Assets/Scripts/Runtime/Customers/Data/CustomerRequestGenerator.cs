@@ -14,25 +14,27 @@ namespace Blocks.Gameplay.Customers
             {   0.30f,  0.35f,   0.20f,     0.15f    }, // Rep 2+
         };
 
-        private static readonly string[] frameIds = {
-            "frame_plastic_square",
-            "frame_plastic_round",
-            "frame_metal_square",
-            "frame_metal_aviator",
-            "frame_acetate_square"
-        };
+        // ponytail: no local string arrays — item IDs come directly from the catalog already loaded by EconomyManager
+        private static string[] GetFrameIds() =>
+            EconomyManager.Instance?.GetItemsByCategory(ItemCategory.FramePlastic)
+                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.FrameMetal))
+                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.FramePremiumAcetate))
+                .Select(x => x.itemId).ToArray()
+            ?? Array.Empty<string>();
 
-        private static readonly string[] lensIds = {
-            "lens_clear",
-            "lens_bluecut",
-            "lens_photochromic"
-        };
+        private static string[] GetLensIds() =>
+            EconomyManager.Instance?.GetItemsByCategory(ItemCategory.LensClear)
+                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.LensBlueCut))
+                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.LensPhotochromic))
+                .Select(x => x.itemId).ToArray()
+            ?? Array.Empty<string>();
 
-        private static readonly string[] accessoryIds = {
-            "acc_microfiber_cloth",
-            "acc_cleaning_spray",
-            "acc_case"
-        };
+        private static string[] GetAccessoryIds() =>
+            EconomyManager.Instance?.GetItemsByCategory(ItemCategory.AccessoryMicrofiberCloth)
+                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.AccessoryCleaningSpray))
+                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.AccessoryCase))
+                .Select(x => x.itemId).ToArray()
+            ?? Array.Empty<string>();
 
         public static CustomerRequest Generate(int reputationLevel)
         {
@@ -70,7 +72,6 @@ namespace Blocks.Gameplay.Customers
             HashSet<RequestType> allowed = new HashSet<RequestType>(allowList);
             int weightRow = (reputationLevel >= 2) ? 1 : 0;
 
-            // Collect allowed weights and renormalize
             float sum = 0f;
             for (int i = 0; i < weights.GetLength(1); i++)
             {
@@ -78,7 +79,6 @@ namespace Blocks.Gameplay.Customers
                     sum += weights[weightRow, i];
             }
 
-            // All allowed types have zero weight — fall back to random
             if (sum <= 0f)
                 return Generate(reputationLevel);
 
@@ -106,7 +106,6 @@ namespace Blocks.Gameplay.Customers
                 }
             }
 
-            // Fallback (shouldn't reach here due to renormalization)
             var fallback = allowed.First();
             return fallback switch
             {
@@ -130,6 +129,11 @@ namespace Blocks.Gameplay.Customers
         {
             string frameId = PickFrameForRep(reputationLevel);
             string lensId = PickLensForRep(reputationLevel);
+            if (string.IsNullOrEmpty(frameId) || string.IsNullOrEmpty(lensId))
+            {
+                Debug.LogWarning("[CustomerRequestGenerator] No frame or lens items found in catalog. Check SItemCatalog entries and their ItemCategory.");
+                return GenerateEyeExam();
+            }
             var request = CustomerRequest.CreateFrameSale(frameId, lensId);
             request.ExpectedRevenue = EstimateSalePrice(frameId) + EstimateSalePrice(lensId);
             return request;
@@ -137,48 +141,53 @@ namespace Blocks.Gameplay.Customers
 
         private static CustomerRequest GenerateAccessoryPurchase()
         {
-            // Weighted toward higher-margin items
-            float[] accessoryWeights = { 0.3f, 0.45f, 0.25f }; // cloth, spray, case
+            string[] ids = GetAccessoryIds();
+            if (ids.Length == 0)
+            {
+                Debug.LogWarning("[CustomerRequestGenerator] No accessory items found in catalog. Check SItemCatalog entries and their ItemCategory.");
+                return GenerateEyeExam();
+            }
+
+            // Default to uniform weight; keep the original 3-slot weighting if exactly 3 accessories
+            float[] accessoryWeights = ids.Length == 3
+                ? new[] { 0.3f, 0.45f, 0.25f } // cloth, spray, case
+                : Enumerable.Repeat(1f / ids.Length, ids.Length).ToArray();
+
             float roll = UnityEngine.Random.value;
-            int idx = 0;
+            int idx = ids.Length - 1;
             for (int i = 0; i < accessoryWeights.Length; i++)
             {
                 roll -= accessoryWeights[i];
                 if (roll <= 0f) { idx = i; break; }
             }
-            var request = CustomerRequest.CreateAccessoryPurchase(accessoryIds[idx]);
-            request.ExpectedRevenue = EconomyManager.Instance?.GetSalePrice(accessoryIds[idx]) ?? 0f;
+
+            var request = CustomerRequest.CreateAccessoryPurchase(ids[idx]);
+            request.ExpectedRevenue = EconomyManager.Instance?.GetSalePrice(ids[idx]) ?? 0f;
             return request;
         }
 
         private static string PickFrameForRep(int rep)
         {
-            if (rep >= 4)
-                return frameIds[UnityEngine.Random.Range(0, frameIds.Length)];
-            if (rep >= 2)
-                return frameIds[UnityEngine.Random.Range(1, 4)];
-            return frameIds[UnityEngine.Random.Range(0, 2)];
+            string[] ids = GetFrameIds();
+            if (ids.Length == 0) return string.Empty;
+            if (rep >= 4) return ids[UnityEngine.Random.Range(0, ids.Length)];
+            if (rep >= 2) return ids[UnityEngine.Random.Range(0, Mathf.Min(3, ids.Length))];
+            return ids[UnityEngine.Random.Range(0, Mathf.Min(2, ids.Length))];
         }
 
         private static string PickLensForRep(int rep)
         {
-            if (rep >= 5)
-                return lensIds[UnityEngine.Random.Range(0, lensIds.Length)];
-            if (rep >= 3)
-                return lensIds[UnityEngine.Random.Range(0, 2)];
-            return "lens_clear";
+            string[] ids = GetLensIds();
+            if (ids.Length == 0) return string.Empty;
+            if (rep >= 5) return ids[UnityEngine.Random.Range(0, ids.Length)];
+            if (rep >= 3) return ids[UnityEngine.Random.Range(0, Mathf.Min(2, ids.Length))];
+            return ids[0]; // lowest-tier lens = first entry in catalog (LensClear)
         }
 
-        private static float EstimateSalePrice(string itemId)
-        {
-            return EconomyManager.Instance?.GetSalePrice(itemId) ?? 0f;
-        }
+        private static float EstimateSalePrice(string itemId) =>
+            EconomyManager.Instance?.GetSalePrice(itemId) ?? 0f;
 
-        private static float EstimateFrameSaleRevenue(int rep)
-        {
-            string frameId = PickFrameForRep(rep);
-            string lensId = PickLensForRep(rep);
-            return EstimateSalePrice(frameId) + EstimateSalePrice(lensId);
-        }
+        private static float EstimateFrameSaleRevenue(int rep) =>
+            EstimateSalePrice(PickFrameForRep(rep)) + EstimateSalePrice(PickLensForRep(rep));
     }
 }

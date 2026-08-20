@@ -703,7 +703,7 @@ GameObject:
   - component: {fileID: 147359460}
   - component: {fileID: 147359461}
   m_Layer: 0
-  m_Name: Container
+  m_Name: BowlContainer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3385,13 +3385,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerManager
   customerPrefab: {fileID: 5415223199554756443, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
   spawnPoint: {fileID: 574289387}
-  baseSpawnInterval: 10
+  baseSpawnInterval: 3
   maxConcurrentCustomers: 6
   availableStations:
   - {fileID: 5779204280776775926}
   - {fileID: 292853441}
   departurePoint: {fileID: 1976220501}
-  allowedTypes: 
+  allowedTypes: 0100000003000000
 --- !u!1 &1027586973
 GameObject:
   m_ObjectHideFlags: 0
@@ -5774,6 +5774,10 @@ PrefabInstance:
     - target: {fileID: 5415223199554756443, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7994415996855812837, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
+      propertyPath: baseDecayRate
+      value: 3.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
