@@ -11,7 +11,7 @@
 .item-card__icon {
     width: 128px;
     height: 128px;
-    margin-bottom: 8px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .item-card__title {
@@ -22,19 +22,18 @@
     -unity-font-style: var(--font-style-bold);
     -unity-text-align: middle-center;
     white-space: normal;
-
 }
 
 .item-card__price {
     height: 32px;
     font-size: var(--font-size-sm);
-    color: #ffd700;
-    margin-bottom: 8px;
+    color: var(--color-warning);
+    margin-bottom: var(--spacing-sm);
     -unity-text-align: middle-center;
     white-space: normal;
 }
 
-.item-card__button.btn.unity-button {
+.item-card__button.btn {
     width: 100%;
     height: var(--size-btn-height);
     background-color: var(--color-bg-button-primary);

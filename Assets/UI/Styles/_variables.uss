@@ -1,28 +1,33 @@
 :root {
+    /* --- Font Definition --- */
+    -unity-font-definition: url("project://database/Assets/Resources/Fonts%20&%20Materials/Kenney_Future_SDF.asset?fileID=11400000&guid=78d3bd24894bf694abb200a7a9a613c4&type=2#Kenney_Future_SDF");
+
+    /* --- Theme Colors --- */
     --color-success: rgb(105, 240, 174);
     --color-warning: rgb(255, 228, 77);
     --color-danger: rgb(255, 107, 107);
     --color-bg-dark: rgb(30, 30, 30);
     --color-bg-overlay: rgba(255, 255, 255, 0.15);
-    --color-bg-surface: rgba(255,240,240, 0.8);
+    --color-bg-surface: rgba(255, 240, 240, 0.8);
+    --color-bg-tooltip: rgba(29, 41, 55, 0.86);
     --color-bg-button-base: rgb(85, 85, 85);
     --color-bg-button-primary: rgb(76, 175, 80);
-    --color-text-primary: white;
-    --color-text-secondary: rgba(255, 255, 255, 0.7);
-    --color-border: white;
-    --border-width: 2px;
-}
+    --color-bg-shop-card: rgba(255, 0, 0, 1);
 
-:root {
+    /* --- Text & Border Colors --- */
+    --color-text-primary: rgb(255, 255, 255);
+    --color-text-secondary: rgba(255, 255, 255, 0.7);
+    --color-border: rgb(255, 255, 255);
+    --color-border-tooltip: rgb(74, 74, 74);
+
+    /* --- Spacing --- */
     --spacing-xs: 2px;
     --spacing-sm: 4px;
     --spacing-md: 10px;
     --spacing-lg: 20px;
     --spacing-xl: 40px;
-}
 
-:root {
-    -unity-font-definition: url("project://database/Assets/Resources/Fonts%20&%20Materials/Kenney_Future_SDF.asset?fileID=11400000&guid=78d3bd24894bf694abb200a7a9a613c4&type=2#Kenney_Future_SDF");
+    /* --- Typography --- */
     --font-size-xs: 12px;
     --font-size-sm: 16px;
     --font-size-md: 18px;
@@ -31,44 +36,21 @@
     --font-style-normal: normal;
     --font-style-bold: bold;
     --line-height-tight: 1.2;
-}
 
-:root {
+    /* --- Corner Radii --- */
     --radius-sm: 5px;
     --radius-md: 4px;
+    --radius-lg: 8px;
     --radius-full: 50%;
-}
 
-:root {
+    /* --- Border Widths --- */
+    --border-width: 2px;
+    --border-width-thick: 6px;
+
+    /* --- Component Metrics --- */
     --size-ring: 40px;
     --size-bar-height: 8px;
     --size-btn-height: 40px;
     --size-btn-width: 150px;
     --size-panel-padding: 20px;
 }
-
-:root {
-    --color-bg-tooltip: rgba(29, 41, 55, 0.86);
-    --color-border-tooltip: rgb(74, 74, 74);
-    --radius-lg: 8px;
-    --border-width-thick: 6px;
-}
-
-:root {
-    --color-bg-shop-card: rgba(255, 0, 0, 1);
-}
-
-
-/* 
-
-Selector,               Example,                        What it targets
-----------------        -------------------------       -------------------------------------------------------------------
-Element/Type,           Button,                         Every <Button> element.
-Class,                  .btn,                           "Any element with class=""btn""."
-ID,                     #buy-button,                    "The single element with name/id=""buy-button""."
-Multiple Classes,       .btn.item-card__button,         An element that has both classes at the same time.
-Descendant (Space),     .item-card .btn,                A .btn that lives inside an .item-card.
-Direct Child (>),       .item-card > TextElement,       A TextElement that is a direct child (one layer down) of .item-card.
-
-
-*/

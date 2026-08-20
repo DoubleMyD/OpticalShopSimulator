@@ -20,6 +20,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private Label m_statusBadge;
         private Label m_primaryDetailLabel;
         private Button m_actionButton;
+        private VisualElement m_itemList;
 
         private void Awake()
         {
@@ -105,6 +106,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_typeLabel = m_root.Q<Label>("request_type_label");
             m_statusBadge = m_root.Q<Label>("status_badge");
             m_primaryDetailLabel = m_root.Q<Label>("primary_detail_label");
+            m_itemList = m_root.Q<VisualElement>("item_list");
 
             // Cleanly unbind to prevent memory leaks if re-initialized
             if (m_actionButton != null)
@@ -127,6 +129,37 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void OnActionButtonClicked()
         {
             ActionButtonClicked?.Invoke();
+        }
+
+        public void ClearItemList()
+        {
+            if (m_itemList != null)
+                m_itemList.Clear();
+        }
+
+        public void AddItemToView(string itemId, bool isCollected)
+        {
+            if (m_itemList == null || EconomyManager.Instance == null) return;
+
+            var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
+            if (entry == null) return;
+
+            var row = new VisualElement();
+            row.AddToClassList("desk-item-row");
+
+            var icon = new VisualElement();
+            icon.AddToClassList("desk-item-icon");
+            if (entry.uiSprite != null)
+                icon.style.backgroundImage = new StyleBackground(entry.uiSprite);
+
+            var label = new Label(isCollected ? $"{entry.displayName} (Collected)" : entry.displayName);
+            label.AddToClassList("desk-item-label");
+            if (isCollected)
+                label.AddToClassList("desk-item-label--collected");
+
+            row.Add(icon);
+            row.Add(label);
+            m_itemList.Add(row);
         }
 
         #endregion

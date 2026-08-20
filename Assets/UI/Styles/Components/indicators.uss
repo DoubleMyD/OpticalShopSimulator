@@ -22,25 +22,25 @@
 
 .unity-progress-bar {
     width: 100%;
-    height: var(--size-bar-height, 24px);
+    height: var(--size-bar-height);
 }
 
 .unity-progress-bar__container {
-    min-height: var(--size-bar-height, 24px);
+    min-height: var(--size-bar-height);
     height: 100%;
 }
 
 .unity-progress-bar__background {
-    background-color: var(--color-bg-overlay, rgba(0, 0, 0, 0.5));
-    border-radius: var(--radius-md, 4px);
+    background-color: var(--color-bg-overlay);
+    border-radius: var(--radius-md);
     border-width: 0;
     overflow: hidden;
     height: 100%;
 }
 
 .unity-progress-bar__progress {
-    background-color: var(--color-success, rgb(34, 197, 94));
-    border-radius: var(--radius-md, 4px);
+    background-color: var(--color-success);
+    border-radius: var(--radius-md);
     margin: 0;
     height: 100%;
 }

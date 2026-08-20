@@ -63,23 +63,16 @@ namespace Blocks.Gameplay.Customers.UI
             m_serviceLabel = m_requestContainer.Q<Label>("service_label");
             if (m_serviceLabel == null)
             {
-                m_serviceLabel = new Label
-                {
-                    name = "service_label"
-                };
-                m_serviceLabel.style.fontSize = 14;
-                m_serviceLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+                m_serviceLabel = new Label { name = "service_label" };
+                m_serviceLabel.AddToClassList("label-heading");
                 m_requestContainer.Add(m_serviceLabel);
             }
 
             m_detailLabel = m_requestContainer.Q<Label>("detail_label");
             if (m_detailLabel == null)
             {
-                m_detailLabel = new Label
-                {
-                    name = "detail_label"
-                };
-                m_detailLabel.style.fontSize = 12;
+                m_detailLabel = new Label { name = "detail_label" };
+                m_detailLabel.AddToClassList("label-caption");
                 m_requestContainer.Add(m_detailLabel);
             }
         }

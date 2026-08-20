@@ -43,6 +43,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public bool IsBusy => m_activeNPC != null;
         public GameObject GetActiveNPC() => m_activeNPC;
         public int CollectedCount => m_collectedItems.Count;
+        public bool HasCollectedItem(string itemId) => m_collectedItems.ContainsKey(itemId);
 
 
         public event System.Action<string> BowlItemAdded;

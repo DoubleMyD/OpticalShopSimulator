@@ -1,170 +1,112 @@
+@import url("../_variables.uss");
+
 /* --- ROOT PANEL --- */
 .debug-panel-root {
-    background-color: rgba(20, 25, 35, 0.98);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    padding-left: 14px;
-    padding-right: 14px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    background-color: var(--color-bg-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
     min-width: 240px;
-    border-left-width: 2px;
-    border-right-width: 2px;
-    border-top-width: 2px;
-    border-bottom-width: 2px;
-    border-left-color: rgb(255, 0, 0);
-    border-right-color: rgb(255, 0, 0);
-    border-top-color: rgb(255, 0, 0);
-    border-bottom-color: rgb(255, 0, 0);
+    border-width: var(--border-width);
+    border-color: var(--color-border);
 }
 
 .debug-panel-root:hover {
-    border-left-color: rgb(0, 255, 0);
-    border-right-color: rgb(0, 255, 0);
-    border-top-color: rgb(0, 255, 0);
-    border-bottom-color: rgb(0, 255, 0);
-    background-color: rgba(40, 10, 10, 0.98);
+    border-color: var(--color-success);
 }
-
-.debug-panel-root:active {
-    border-left-color: rgb(255, 255, 0);
-    border-right-color: rgb(255, 255, 0);
-    border-top-color: rgb(255, 255, 0);
-    border-bottom-color: rgb(255, 255, 0);
-    background-color: rgba(10, 40, 10, 0.98);
-}
-
 
 /* --- HEADER CONTAINER --- */
 .debug-header-container {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    border-bottom-width: 2px;
-    border-bottom-color: rgb(255, 128, 0);
-    padding-bottom: 6px;
-    margin-bottom: 8px;
+    border-bottom-width: var(--border-width);
+    border-bottom-color: var(--color-border);
+    padding-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
 }
-
-.debug-header-container:hover {
-    border-bottom-color: rgb(0, 255, 255);
-    background-color: rgba(0, 255, 255, 0.1);
-}
-
-.debug-header-container:active {
-    border-bottom-color: rgb(255, 0, 255);
-    background-color: rgba(255, 0, 255, 0.2);
-}
-
 
 /* --- LABELS & BADGES --- */
 .debug-request-label {
-    font-size: 14px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    border-left-width: 1px;
-    border-left-color: rgb(100, 100, 100);
-}
-
-.debug-request-label:hover {
-    color: rgb(0, 255, 255);
-    background-color: rgba(0, 255, 255, 0.2);
+    font-size: var(--font-size-md);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
 }
 
 .debug-status-badge {
-    font-size: 11px;
-    background-color: rgba(255, 0, 0, 0.4);
-    padding-left: 6px;
-    padding-right: 6px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    border-radius: 4px;
-    color: rgb(255, 255, 255);
+    font-size: var(--font-size-xs);
+    background-color: var(--color-bg-overlay);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
     border-width: 1px;
-    border-color: rgb(255, 255, 255);
+    border-color: var(--color-border);
 }
-
-.debug-status-badge:hover {
-    background-color: rgb(0, 255, 0);
-    color: rgb(0, 0, 0);
-}
-
-.debug-status-badge:active {
-    background-color: rgb(255, 255, 0);
-    color: rgb(0, 0, 0);
-}
-
 
 /* --- DETAILS CONTAINER --- */
 .debug-details-container {
-    margin-bottom: 10px;
-    border-width: 1px;
-    border-color: rgb(150, 0, 150);
-}
-
-.debug-details-container:hover {
-    border-color: rgb(0, 255, 255);
-    background-color: rgba(150, 0, 150, 0.15);
+    margin-bottom: var(--spacing-md);
 }
 
 .debug-detail-info-label {
-    font-size: 12px;
-    color: rgb(220, 220, 220);
-    margin-bottom: 4px;
-}
-
-.debug-detail-info-label:hover {
-    color: rgb(255, 255, 0);
-    background-color: rgba(255, 255, 0, 0.2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-sm);
 }
 
 .debug-item-list {
     flex-direction: column;
-    border-width: 1px;
-    border-color: rgb(0, 100, 255);
     min-height: 10px;
 }
 
-.debug-item-list:hover {
-    border-color: rgb(255, 0, 255);
-    background-color: rgba(0, 100, 255, 0.2);
+/* --- ITEM ROW & ICON (Dynamic elements created by View) --- */
+.desk-item-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
 }
 
+.desk-item-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: var(--spacing-sm);
+    background-color: var(--color-bg-button-base);
+    border-radius: var(--radius-sm);
+}
+
+.desk-item-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-primary);
+    -unity-font-style: var(--font-style-normal);
+}
+
+.desk-item-label--collected {
+    color: var(--color-success);
+    -unity-font-style: var(--font-style-bold);
+}
 
 /* --- ACTION CONTAINER --- */
 .debug-action-container {
-    margin-top: 4px;
-    border-width: 1px;
-    border-color: rgb(100, 100, 100);
+    margin-top: var(--spacing-sm);
 }
 
-.debug-action-container:hover {
-    border-color: rgb(255, 255, 255);
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-
-/* --- ACTION BUTTON STATES --- */
+/* --- ACTION BUTTON --- */
 .debug-action-button {
-    height: 28px;
-    background-color: rgb(200, 50, 50);
-    color: rgb(255, 255, 255);
-    -unity-font-style: bold;
-    border-radius: 5px;
-    border-width: 2px;
-    border-color: rgb(255, 255, 255);
+    height: var(--size-btn-height);
+    background-color: var(--color-bg-button-primary);
+    color: var(--color-text-primary);
+    -unity-font-style: var(--font-style-bold);
+    font-size: var(--font-size-md);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-width);
+    border-color: var(--color-border);
+    -unity-text-align: middle-center;
 }
 
 .debug-action-button:hover {
-    background-color: rgb(0, 255, 0);
-    color: rgb(0, 0, 0);
-    border-color: rgb(255, 0, 255);
+    opacity: 0.85;
 }
 
 .debug-action-button:active {
-    background-color: rgb(255, 255, 0);
-    color: rgb(255, 0, 0);
-    border-color: rgb(0, 0, 255);
+    scale: 0.95;
 }

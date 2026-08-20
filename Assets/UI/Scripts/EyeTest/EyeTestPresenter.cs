@@ -131,11 +131,11 @@ namespace Blocks.Gameplay.Stations
         private string DetermineRingStatusClass(float distance, float tolerance)
         {
             if (distance <= 0.1f)
-                return "ring-status--success";
+                return UIConstants.RingSuccess;
             if (distance <= tolerance)
-                return "ring-status--warning";
+                return UIConstants.RingWarning;
 
-            return "ring-status--danger";
+            return UIConstants.RingDanger;
         }
 
         private float GetToleranceForCurrentLevel()

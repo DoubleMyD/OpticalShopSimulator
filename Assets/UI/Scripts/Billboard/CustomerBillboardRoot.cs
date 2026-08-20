@@ -30,12 +30,6 @@ namespace Blocks.Gameplay.Customers.UI
             }
 
             m_root = m_uiDocument.rootVisualElement;
-
-            // Apply USS Stylesheets (if not already linked inside the UXML file)
-            var variables = Resources.Load<StyleSheet>("Stylesheets/_bb_variables");
-            var progressStyles = Resources.Load<StyleSheet>("Stylesheets/b_bb_progress");
-            if (variables != null && m_root != null && !m_root.styleSheets.Contains(variables)) m_root.styleSheets.Add(variables);
-            if (progressStyles != null && m_root != null && !m_root.styleSheets.Contains(progressStyles)) m_root.styleSheets.Add(progressStyles);
         }
 
         private void LateUpdate()

@@ -118,6 +118,18 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             };
             m_view.SetPrimaryDetailLabel(detailText);
 
+            m_view.ClearItemList();
+            switch (request.Type)
+            {
+                case RequestType.FrameSale:
+                    m_view.AddItemToView(request.FrameItemId, m_bowl != null && m_bowl.HasCollectedItem(request.FrameItemId));
+                    m_view.AddItemToView(request.LensItemId, m_bowl != null && m_bowl.HasCollectedItem(request.LensItemId));
+                    break;
+                case RequestType.AccessoryPurchase:
+                    m_view.AddItemToView(request.AccessoryItemId, m_bowl != null && m_bowl.HasCollectedItem(request.AccessoryItemId));
+                    break;
+            }
+
             switch (request.Type)
             {
                 case RequestType.EyeExam:
