@@ -26,7 +26,7 @@ namespace Blocks.Gameplay.UI.Laptop
 
         public VisualTreeAsset ItemCardUxml => _itemCardUxml;
 
-        public bool IsVisible => !_rootContainer.ClassListContains(UIConstants.HiddenClass);
+        public bool IsVisible => !_rootContainer.ClassListContains(UIConstants.InvisibleClass);
 
         private void Awake()
         {
@@ -49,11 +49,11 @@ namespace Blocks.Gameplay.UI.Laptop
         {
             if (isVisible)
             {
-                _rootContainer.RemoveFromClassList(UIConstants.HiddenClass);
+                _rootContainer.RemoveFromClassList(UIConstants.InvisibleClass);
             }
             else
             {
-                _rootContainer.AddToClassList(UIConstants.HiddenClass);
+                _rootContainer.AddToClassList(UIConstants.InvisibleClass);
             }
         }
 

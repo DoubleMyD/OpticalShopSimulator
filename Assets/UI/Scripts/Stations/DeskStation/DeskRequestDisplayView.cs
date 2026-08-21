@@ -31,44 +31,22 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public void Show()
         {
-            if (m_panelObject != null)
+            if (m_panelObject == null && deskPanelPrefab != null)
             {
-                m_panelObject.SetActive(true);
-
-                // Re-bind VisualElement references from the newly rebuilt UI Toolkit tree
+                m_panelObject = Instantiate(deskPanelPrefab, displayAnchor.position, displayAnchor.rotation, displayAnchor);
                 if (m_panelObject.TryGetComponent(out m_uiDocument))
                 {
                     m_root = m_uiDocument.rootVisualElement;
                     BindUIElements();
                 }
-                return;
             }
 
-            if (deskPanelPrefab == null)
-            {
-                Debug.LogError("[DeskRequestDisplayView] Missing deskPanelPrefab reference!", this);
-                return;
-            }
-
-            m_panelObject = Instantiate(deskPanelPrefab, displayAnchor.position, displayAnchor.rotation, displayAnchor);
-
-            if (m_panelObject.TryGetComponent(out m_uiDocument))
-            {
-                m_root = m_uiDocument.rootVisualElement;
-                BindUIElements();
-            }
-            else
-            {
-                Debug.LogError("[DeskRequestDisplayView] Instantiated prefab is missing a UIDocument component!");
-            }
+            m_root?.RemoveFromClassList(UIConstants.InvisibleClass);
         }
 
         public void Hide()
         {
-            if (m_panelObject != null)
-            {
-                m_panelObject.SetActive(false);
-            }
+            m_root?.AddToClassList(UIConstants.InvisibleClass);
         }
 
         public void SetTypeLabel(string text)

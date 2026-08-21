@@ -8,5 +8,9 @@ VisualElement {
 }
 
 .is-hidden {
-    visibility: hidden;
+    display: none; /*layout collapsed*/
+}
+
+.is-invisible {
+    visibility: hidden; /*layout keep space*/
 }

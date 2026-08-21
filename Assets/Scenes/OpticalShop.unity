@@ -3391,6 +3391,8 @@ MonoBehaviour:
   - {fileID: 5779204280776775926}
   - {fileID: 292853441}
   departurePoint: {fileID: 1976220501}
+  defaultCustomerPatience: 300
+  patienceDecayRate: 5
   allowedTypes: 0100000003000000
 --- !u!1 &1027586973
 GameObject:
@@ -16093,7 +16095,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhaseManager
   startPhase: 0
-  morningDuration: 10
+  morningDuration: 1
   openDuration: 180
   nightDuration: Infinity
   onPhaseStart: {fileID: 11400000, guid: aa71ec555d354e54192747d11dc35ee6, type: 2}

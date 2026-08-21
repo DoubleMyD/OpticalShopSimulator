@@ -50,7 +50,7 @@ namespace Blocks.Gameplay.Customers.UI
             }
         }
 
-        public void HidePatienceBar() => m_progressBar?.AddToClassList(UIConstants.HiddenClass);
-        public void ShowPatienceBar() => m_progressBar?.RemoveFromClassList(UIConstants.HiddenClass);
+        public void HidePatienceBar() => m_progressBar?.AddToClassList(UIConstants.InvisibleClass);
+        public void ShowPatienceBar() => m_progressBar?.RemoveFromClassList(UIConstants.InvisibleClass);
     }
 }

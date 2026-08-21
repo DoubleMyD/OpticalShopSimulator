@@ -118,5 +118,16 @@ namespace Blocks.Gameplay.Customers
                 OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
             }
         }
+
+        public void SetMaxPatience(float newMaxPatience)
+        {
+            maxPatience = newMaxPatience;
+            ResetPatience(); // Reset current patience using the updated max value
+        }
+
+        public void SetDecayRate(float newDecayRate)
+        {
+            baseDecayRate = newDecayRate;
+        }
     }
 }

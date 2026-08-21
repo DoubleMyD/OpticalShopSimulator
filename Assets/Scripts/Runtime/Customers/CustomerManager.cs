@@ -28,6 +28,12 @@ namespace Blocks.Gameplay.Customers
         [Tooltip("After a customer completes an interaction, the NPC walks to this position before exiting. Set to empty if no queue is needed.")]
         [SerializeField] private Transform departurePoint;
 
+        [Header("Customer Settings")]
+        [InspectorDescription("Set global patience settings for all customers when spawned.\nOverrides the Patience Settings on the customer prefab", DescriptionStyle.Prominent)]
+        [SerializeField] private float defaultCustomerPatience = 100f;
+
+        [SerializeField] private float patienceDecayRate = 5.0f;
+
         [Header("Debug Settings")]
         [SerializeField] private List<RequestType> allowedTypes = new List<RequestType>();
 
@@ -145,7 +151,8 @@ namespace Blocks.Gameplay.Customers
 
             // 3. Reset patience BEFORE state transitions so ResetPatience() doesn't overwrite PauseDecay()
             var patience = customerObj.GetComponent<CustomerPatience>();
-            patience?.ResetPatience();
+            patience.SetDecayRate(patienceDecayRate);
+            patience.SetMaxPatience(defaultCustomerPatience);
 
             // 4. Initialize or Restart State Machine
             var fsm = customerObj.GetComponent<CustomerStateMachine>();

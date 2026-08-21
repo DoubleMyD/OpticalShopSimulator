@@ -52,9 +52,9 @@ namespace Blocks.Gameplay.Core
 
 
             // Ensure the central crosshair is always displayed by default
-            m_cursorPointer.RemoveFromClassList(UIConstants.HiddenClass);
+            m_cursorPointer.RemoveFromClassList(UIConstants.InvisibleClass);
             // Hide the prompt initially
-            m_cursorPrompt.AddToClassList(UIConstants.HiddenClass);
+            m_cursorPrompt.AddToClassList(UIConstants.InvisibleClass);
         }
 
         #endregion
@@ -84,24 +84,24 @@ namespace Blocks.Gameplay.Core
         public void ShowCursorPrompt(string promptText)
         {
             m_cursorPrompt.text = promptText;
-            m_cursorPrompt.RemoveFromClassList(UIConstants.HiddenClass);
+            m_cursorPrompt.RemoveFromClassList(UIConstants.InvisibleClass);
         }
 
         public void HideCursorPrompt()
         {
-            m_cursorPrompt.AddToClassList(UIConstants.HiddenClass);
+            m_cursorPrompt.AddToClassList(UIConstants.InvisibleClass);
         }
 
         public void HideCursorPointer()
         {
             if (m_cursorPointer != null)
-                m_cursorPointer.AddToClassList(UIConstants.HiddenClass);
+                m_cursorPointer.AddToClassList(UIConstants.InvisibleClass);
         }
 
         public void ShowCursorPointer()
         {
             if (m_cursorPointer != null)
-                m_cursorPointer.RemoveFromClassList(UIConstants.HiddenClass);
+                m_cursorPointer.RemoveFromClassList(UIConstants.InvisibleClass);
         }
 
         #endregion

@@ -50,6 +50,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public event System.Action CompletePurchase;
         public event System.Action<CustomerStateMachine, CustomerRequest> OnCheckInRequested;
         public event System.Action<GameObject> OnNPCActiveChanged; // fires when active NPC is set or cleared
+        public event System.Action<GameObject, string> OnWrongItemPlaced; // Event for external listeners (e.g., audio manager, camera shaker)
 
 
         /// <summary>Sets the NPC currently interacting with this bowl. Must be called before items can be registered.</summary>
@@ -120,7 +121,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     }
                     else
                     {
-                        string itemId = GetItemIdFromObject(heldObj);
+
+                        var (itemId, _) = GetItemIdFromObject(heldObj);
                         Debug.LogWarning($"[BowlComponent.Interact] TryRegisterObject FAILED for '{heldObj.name}' (Detected ItemId='{itemId}').");
                     }
                 }
@@ -161,7 +163,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 {
                     if (itemObj != null)
                     {
-                        string itemId = GetItemIdFromObject(itemObj);
+                        var (itemId, _) = GetItemIdFromObject(itemObj);
                         if (!string.IsNullOrEmpty(itemId) && m_collectedItems.ContainsKey(itemId))
                         {
                             m_collectedItems[itemId]--;
@@ -184,6 +186,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 if (hits[i].isTrigger) continue;
                 var targetObj = hits[i].attachedRigidbody ? hits[i].attachedRigidbody.gameObject : hits[i].gameObject;
+
+                // Skip objects that are disabled or pending destruction
+                if (!targetObj.activeInHierarchy) continue;
+
                 TryRegisterObject(targetObj, isDirectInteraction: false);
             }
         }
@@ -252,8 +258,22 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 return false;
             }
 
-            CheckCompletion();
             return true;
+        }
+
+        /// <summary>
+        /// Hook method called when an incorrect item is placed in the bowl.
+        /// Override or add audio/visual feedback here.
+        /// </summary>
+        protected virtual void HandleWrongItemFeedback(GameObject itemObj, string itemId)
+        {
+            Debug.LogWarning($"[BowlComponent] Wrong item placed: {itemId} on {itemObj.name}");
+
+            // TODO: Trigger feedback here:
+            // AudioManager.Instance?.PlaySFX("WrongItem");
+            // CameraShaker.Instance?.Shake();
+
+            OnWrongItemPlaced?.Invoke(itemObj, itemId);
         }
 
         private void CheckCompletion()
@@ -275,7 +295,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 return false;
             }
 
-            string itemId = GetItemIdFromObject(obj);
+            var (itemId, rootItemObj) = GetItemIdFromObject(obj);
             if (string.IsNullOrEmpty(itemId))
             {
                 if (isDirectInteraction)
@@ -283,7 +303,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 return false;
             }
 
-            bool isAlreadyInBowl = m_physicalItemsInBowl.Contains(obj);
+            bool isAlreadyInBowl = m_physicalItemsInBowl.Contains(rootItemObj);
 
             if (allowFreePlacementForTesting && (m_activeNPC == null || !m_hasActiveRequest))
             {
@@ -291,7 +311,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 {
                     if (m_physicalItemsInBowl.Count >= maxCapacity) return false;
                     m_collectedItems[itemId] = m_collectedItems.GetValueOrDefault(itemId) + 1;
-                    PlaceObjectInBowl(obj);
+                    PlaceObjectInBowl(rootItemObj);
                 }
                 return true;
             }
@@ -307,9 +327,19 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 if (!isAlreadyInBowl)
                 {
                     if (m_physicalItemsInBowl.Count >= maxCapacity) return false;
-                    PlaceObjectInBowl(obj);
+                    PlaceObjectInBowl(rootItemObj);
                 }
+
+                CheckCompletion();
                 return true;
+            }
+
+            // WRONG ITEM LOGIC:
+            if (!isAlreadyInBowl && m_physicalItemsInBowl.Count < maxCapacity)
+            {
+                PlaceObjectInBowl(rootItemObj);
+                HandleWrongItemFeedback(rootItemObj, itemId);
+                return true; // Accepted physically into bowl despite being wrong
             }
 
             Debug.Log($"[BowlComponent] Rejected {obj.name}: Item ID {itemId} does not match the active customer request.");
@@ -429,9 +459,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 // Only destroy physical items when purchase completes successfully
                 foreach (var obj in m_physicalItemsInBowl)
                 {
-                    if (obj != null) Destroy(obj);
+                    if (obj != null)
+                    {
+                        var colliders = obj.GetComponentsInChildren<Collider>();
+                        foreach (var col in colliders) col.enabled = false;
+
+                        obj.SetActive(false);
+                        Destroy(obj);
+                    }
                 }
                 m_physicalItemsInBowl.Clear();
+                m_collectedItems.Clear();
 
                 m_deskStation.CompleteInteraction(true);
             }
@@ -467,11 +505,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             return entry?.category ?? ItemCategory.Other;
         }
 
-        private string GetItemIdFromObject(GameObject obj)
+        private (string itemId, GameObject itemObj) GetItemIdFromObject(GameObject obj)
         {
             var tag = obj.GetComponentInChildren<ItemDataProxy>();
-            if (tag != null && !string.IsNullOrEmpty(tag.ItemId)) return tag.ItemId;
-            return null;
+            if (tag != null && !string.IsNullOrEmpty(tag.ItemId)) return (tag.ItemId, tag.gameObject);
+            return (null, null);
         }
     }
 }

@@ -59,9 +59,9 @@ namespace Blocks.Gameplay.Stations
             if (m_mainPanel == null) return;
 
             if (isVisible)
-                m_mainPanel.RemoveFromClassList(UIConstants.HiddenClass);
+                m_mainPanel.RemoveFromClassList(UIConstants.InvisibleClass);
             else
-                m_mainPanel.AddToClassList(UIConstants.HiddenClass);
+                m_mainPanel.AddToClassList(UIConstants.InvisibleClass);
         }
 
         public void SetLensValueText(string text)

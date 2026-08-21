@@ -49,6 +49,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator.HasReachedDestination())
             {
+                visuals.SetWalking(false);
                 patience.ResumeDecay();
                 stateMachine.TransitionTo<WaitAtStationState>();
             }
