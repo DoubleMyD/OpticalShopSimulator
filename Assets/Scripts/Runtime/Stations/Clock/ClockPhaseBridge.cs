@@ -2,22 +2,29 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Stations;
 using UnityEngine;
 
+/// <summary>
+/// Bridges the daily macro state in PhaseManager with the physical in-world ClockController.
+/// 
+/// BEHAVIOR:
+/// - Morning Phase: Clocks rests at the opening hour (progress = 0.0).
+/// - Open Shop Phase: Clocks smoothly advances from opening to closing time based on NormalizedOpenProgress.
+/// - Night Phase: Clocks rests at night time (21:00 / 9:00 PM).
+/// </summary>
 public class ClockPhaseBridge : MonoBehaviour
 {
     [SerializeField] private ClockController _clockController;
 
-    private float _totalActiveDuration;
     private bool _isTracking;
 
     private void OnEnable()
     {
-        // Subscribe to the reliable C# event instead of GameEvents
+        // Subscribe to phase change events from PhaseManager
         PhaseManager.OnPhaseChanged += HandlePhaseChanged;
     }
 
     private void OnDisable()
     {
-        // Properly unsubscribe
+        // Properly unsubscribe on disable to avoid leaks
         PhaseManager.OnPhaseChanged -= HandlePhaseChanged;
     }
 
@@ -30,43 +37,42 @@ public class ClockPhaseBridge : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Synchronizes the clock state whenever a new phase begins.
+    /// </summary>
+    /// <param name="newPhase">The newly active phase.</param>
     private void HandlePhaseChanged(Phase newPhase)
     {
-        if (newPhase == Phase.Morning || newPhase == Phase.Open)
+        if (_clockController == null) return;
+
+        switch (newPhase)
         {
-            _isTracking = true;
-            // Pre-calculate the total duration so we don't do it every frame
-            _totalActiveDuration = PhaseManager.Instance.MorningDuration + PhaseManager.Instance.OpenDuration;
-        }
-        else if (newPhase == Phase.Night)
-        {
-            _isTracking = false;
-            _clockController.SetHour(21f); // Lock at night time
+            case Phase.Morning:
+                _isTracking = false;
+                _clockController.SetTimeProgress(0f); // Resting at morning opening hour
+                break;
+
+            case Phase.Open:
+                _isTracking = true;
+                _clockController.SetTimeProgress(PhaseManager.Instance != null ? PhaseManager.Instance.NormalizedOpenProgress : 0f);
+                break;
+
+            case Phase.Night:
+                _isTracking = false;
+                _clockController.SetHour(21f); // Resting at 21:00 (Night phase)
+                break;
         }
     }
 
     private void Update()
     {
-        if (!_isTracking || PhaseManager.Instance == null) return;
+        if (!_isTracking || PhaseManager.Instance == null || _clockController == null) return;
 
-        Phase currentPhase = PhaseManager.Instance.CurrentPhase;
-        float timeRemaining = PhaseManager.Instance.TimerRemaining;
-        float elapsedActiveTime = 0f;
-
-        if (currentPhase == Phase.Morning)
+        // In Open phase, continuously advance clock based on remaining operational time
+        if (PhaseManager.Instance.CurrentPhase == Phase.Open)
         {
-            elapsedActiveTime = PhaseManager.Instance.MorningDuration - timeRemaining;
-        }
-        else if (currentPhase == Phase.Open)
-        {
-            elapsedActiveTime = PhaseManager.Instance.MorningDuration + (PhaseManager.Instance.OpenDuration - timeRemaining);
-        }
-
-        // Avoid division by zero if durations are 0
-        if (_totalActiveDuration > 0)
-        {
-            float progress = Mathf.Clamp01(elapsedActiveTime / _totalActiveDuration);
+            float progress = PhaseManager.Instance.NormalizedOpenProgress;
             _clockController.SetTimeProgress(progress);
         }
     }
-}
+}

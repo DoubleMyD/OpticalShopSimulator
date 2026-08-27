@@ -3,14 +3,22 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
+using Blocks.Gameplay.Stations.Placement;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
 {
     /// <summary>
-    /// Drop zone at CustomerDeskStation. Detects dropped items via trigger, 
-    /// tracks collection against ActiveRequest, fires CompletePurchase when all needed items present.
+    /// Drop zone at CustomerDeskStation. Composes ItemReceptacle, AreaDropTargeter, and CustomerRequestFilter
+    /// to validate dropped/placed items against the active customer request and trigger purchase completion.
+    /// 
+    /// WHY THIS IS REFACTORED:
+    /// BowlComponent previously mixed customer queue logic, transaction completion, overlap sphere physics,
+    /// and radial transform mathematics in one 500-line script. By delegating placement physics to
+    /// ItemReceptacle and AreaDropTargeter, BowlComponent focuses purely on desk checkout flow.
     /// </summary>
+    [RequireComponent(typeof(ItemReceptacle))]
+    [RequireComponent(typeof(AreaDropTargeter))]
     public class BowlComponent : MonoBehaviour, IInteractable
     {
         [Header("Interaction Settings")]
@@ -25,34 +33,71 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] private bool allowFreePlacementForTesting = false;
 
         [Header("Bowl Settings")]
-        [SerializeField] float bowlRadius = 0.5f;
-        [SerializeField] Transform bowlCenter;
+        [SerializeField] private float bowlRadius = 0.5f;
+        [SerializeField] private Transform bowlCenter;
         [SerializeField] private int maxCapacity = 4;
-        [Tooltip("Optional predefined slots inside the bowl. If left empty, items are placed evenly in a ring without overlapping.")]
+        [Tooltip("Optional predefined slots inside the bowl. If left empty, items are placed evenly in a dynamic ring without overlapping.")]
         [SerializeField] private Transform[] itemSlots;
 
         private CustomerDeskStation m_deskStation;
+        private ItemReceptacle m_receptacle;
+        private AreaDropTargeter m_dropTargeter;
+        private readonly CustomerRequestFilter m_requestFilter = new();
+
         private CustomerRequest m_activeRequestData;
         private bool m_hasActiveRequest;
         private GameObject m_activeNPC;
-
         private readonly Dictionary<string, int> m_collectedItems = new();
-        private readonly List<GameObject> m_physicalItemsInBowl = new(); // Tracks gameobjects to position and delete later
 
         public CustomerRequest ActiveRequest => m_activeRequestData;
         public bool IsBusy => m_activeNPC != null;
-        private bool IsFull => m_physicalItemsInBowl.Count >= maxCapacity;
+        public bool IsFull => m_receptacle != null && m_receptacle.IsFull;
         public GameObject GetActiveNPC() => m_activeNPC;
         public int CollectedCount => m_collectedItems.Count;
         public bool HasCollectedItem(string itemId) => m_collectedItems.ContainsKey(itemId);
-
+        public ItemReceptacle Receptacle => m_receptacle;
 
         public event System.Action<string> BowlItemAdded;
         public event System.Action CompletePurchase;
         public event System.Action<CustomerStateMachine, CustomerRequest> OnCheckInRequested;
-        public event System.Action<GameObject> OnNPCActiveChanged; // fires when active NPC is set or cleared
-        public event System.Action<GameObject, string> OnWrongItemPlaced; // Event for external listeners (e.g., audio manager, camera shaker)
+        public event System.Action<GameObject> OnNPCActiveChanged;
+        public event System.Action<GameObject, string> OnWrongItemPlaced;
 
+        private void Awake()
+        {
+            if (bowlCenter == null) bowlCenter = transform;
+            m_deskStation = GetComponentInParent<CustomerDeskStation>();
+            m_receptacle = GetComponent<ItemReceptacle>();
+            m_dropTargeter = GetComponent<AreaDropTargeter>();
+
+            if (itemSlots != null && itemSlots.Length > 0)
+            {
+                m_receptacle.SetSlotAnchors(itemSlots);
+            }
+
+            if (allowFreePlacementForTesting)
+            {
+                m_receptacle.SetFilter(new OpenPlacementFilter());
+            }
+            else
+            {
+                m_receptacle.SetFilter(m_requestFilter);
+            }
+
+            m_receptacle.OnItemPlaced += HandleItemPlaced;
+            m_receptacle.OnItemRemoved += HandleItemRemoved;
+            m_receptacle.OnWrongItemPlaced += HandleWrongItemPlaced;
+        }
+
+        private void OnDestroy()
+        {
+            if (m_receptacle != null)
+            {
+                m_receptacle.OnItemPlaced -= HandleItemPlaced;
+                m_receptacle.OnItemRemoved -= HandleItemRemoved;
+                m_receptacle.OnWrongItemPlaced -= HandleWrongItemPlaced;
+            }
+        }
 
         /// <summary>Sets the NPC currently interacting with this bowl. Must be called before items can be registered.</summary>
         public void SetActiveNPC(GameObject npc)
@@ -64,303 +109,18 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             }
         }
 
-        #region IInteractable Implementation
-
-        public InteractionTriggerMode TriggerMode => triggerMode;
-        public int Priority => priority;
-        // Dynamic prompt text depending on capacity state
-        public string InteractionPromptText
+        /// <summary>Set the active request. Collected items are cleared.</summary>
+        public void SetActiveRequest(CustomerRequest request)
         {
-            get
+            m_activeRequestData = request;
+            m_hasActiveRequest = true;
+            m_collectedItems.Clear();
+
+            if (!allowFreePlacementForTesting)
             {
-                if (IsFull)
-                    return fullPromptText;
-                return promptText;
+                m_requestFilter.SetActiveRequest(request);
+                m_receptacle.SetFilter(m_requestFilter);
             }
-        }
-        public bool UseProximityDetection => useProximityDetection;
-
-        public bool CanBeFocused(GameObject interactor)
-        {
-            // Always require holding an item to see the prompt, even when busy
-            var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem != null;
-        }
-
-        public bool CanInteract(GameObject interactor)
-        {
-            if (IsBusy) return true;
-            var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem != null && !IsFull;
-        }
-
-        public void Interact(GameObject interactor)
-        {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            GameObject heldObj = (pickup?.HeldItem as MonoBehaviour)?.gameObject;
-
-            bool registered = heldObj != null && TryRegisterObject(heldObj, isDirectInteraction: true);
-            Debug.Log($"[BowlComponent.Interact] {(registered ? "Registered" : "Rejected")} '{heldObj?.name}'.");
-            if (!registered)
-            {
-                ProcessCheckIn(interactor);
-                return;
-            }
-
-            pickup.TransferItem();
-            // Parent the tracked item root: ItemDataProxy may live on a child of heldObj, and TransferItem only releases heldObj itself
-            var (_, trackedRoot) = GetItemIdFromObject(heldObj);
-            (trackedRoot ?? heldObj).transform.SetParent(bowlCenter);
-        }
-
-
-        public void InteractionFailed(GameObject interactor)
-        {
-            if (IsFull)
-            {
-                Debug.Log("[BowlComponent] Interaction failed: Bowl is full.");
-            }
-        }
-
-        #endregion
-
-        private void Awake()
-        {
-            if (bowlCenter == null) bowlCenter = transform;
-            m_deskStation = GetComponentInParent<CustomerDeskStation>();
-        }
-
-        private void Update()
-        {
-            // Sync physical items: clean up items removed/picked up by player
-            for (int i = m_physicalItemsInBowl.Count - 1; i >= 0; i--)
-            {
-                var itemObj = m_physicalItemsInBowl[i];
-                if (itemObj != null && itemObj.transform.parent == bowlCenter) continue;
-
-                if (itemObj != null)
-                {
-                    var (itemId, _) = GetItemIdFromObject(itemObj);
-                    if (!string.IsNullOrEmpty(itemId) && m_collectedItems.ContainsKey(itemId))
-                    {
-                        m_collectedItems[itemId]--;
-                        if (m_collectedItems[itemId] <= 0)
-                            m_collectedItems.Remove(itemId);
-                    }
-                }
-                m_physicalItemsInBowl.RemoveAt(i);
-            }
-
-            CheckForDroppedItems();
-        }
-
-        private readonly Collider[] m_overlapBuffer = new Collider[10];
-
-        private void CheckForDroppedItems()
-        {
-            int count = Physics.OverlapSphereNonAlloc(bowlCenter.position, bowlRadius, m_overlapBuffer, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < count; i++)
-            {
-                if (m_overlapBuffer[i].isTrigger) continue;
-                var targetObj = m_overlapBuffer[i].attachedRigidbody ? m_overlapBuffer[i].attachedRigidbody.gameObject : m_overlapBuffer[i].gameObject;
-
-                if (!targetObj.activeInHierarchy) continue;
-
-                // Items already tracked in the bowl would otherwise be re-registered (and logged) every frame
-                var (_, rootItemObj) = GetItemIdFromObject(targetObj);
-                if (rootItemObj != null && m_physicalItemsInBowl.Contains(rootItemObj)) continue;
-
-                TryRegisterObject(targetObj, isDirectInteraction: false);
-            }
-        }
-
-        /// <summary>Checks if an object is currently being held by a player's PickupAddon.</summary>
-        private bool IsObjectHeldByPlayer(GameObject obj)
-        {
-            if (obj == null) return false;
-            var pickupAddons = FindObjectsByType<PickupAddon>();
-            foreach (var pickup in pickupAddons)
-            {
-                if (pickup != null && pickup.HeldItem != null)
-                {
-                    var heldGo = (pickup.HeldItem as MonoBehaviour)?.gameObject;
-                    if (heldGo == obj || obj.transform.IsChildOf(pickup.transform))
-                        return true;
-                }
-            }
-            return false;
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(bowlCenter.position, bowlRadius);
-        }
-
-        /// <summary>Try to register a dropped item against the active request. Returns true if accepted.</summary>
-        private bool TryRegisterItem(string itemId)
-        {
-            if (!m_hasActiveRequest)
-            {
-                Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': No active request.");
-                return false;
-            }
-
-            var req = m_activeRequestData;
-
-            if (req.Type == RequestType.FrameSale)
-            {
-                bool isFrame = itemId == req.FrameItemId && !m_collectedItems.ContainsKey(req.FrameItemId);
-                bool isLens = itemId == req.LensItemId && !m_collectedItems.ContainsKey(req.LensItemId);
-                if (!isFrame && !isLens)
-                {
-                    Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': Request wants frame='{req.FrameItemId}' lens='{req.LensItemId}'.");
-                    return false;
-                }
-
-                string matchedId = isFrame ? req.FrameItemId : req.LensItemId;
-                m_collectedItems[matchedId] = 1;
-                BowlItemAdded?.Invoke(matchedId);
-            }
-            else if (req.Type == RequestType.AccessoryPurchase)
-            {
-                if (itemId != req.AccessoryItemId || m_collectedItems.ContainsKey(itemId))
-                {
-                    Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': Request wants accessory='{req.AccessoryItemId}', already collected={m_collectedItems.ContainsKey(itemId)}.");
-                    return false;
-                }
-                m_collectedItems[itemId] = 1;
-                BowlItemAdded?.Invoke(itemId);
-            }
-            else
-            {
-                Debug.LogWarning($"[BowlComponent] TryRegisterItem rejected '{itemId}': Request type '{req.Type}' does not accept dropped items.");
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        /// Hook method called when an incorrect item is placed in the bowl.
-        /// Override or add audio/visual feedback here.
-        /// </summary>
-        protected virtual void HandleWrongItemFeedback(GameObject itemObj, string itemId)
-        {
-            Debug.LogWarning($"[BowlComponent] Wrong item placed: {itemId} on {itemObj.name}");
-
-            // TODO: Trigger feedback here:
-            // AudioManager.Instance?.PlaySFX("WrongItem");
-            // CameraShaker.Instance?.Shake();
-
-            OnWrongItemPlaced?.Invoke(itemObj, itemId);
-        }
-
-        private void CheckCompletion()
-        {
-            bool complete = false;
-            if (m_activeRequestData.Type == RequestType.FrameSale)
-                complete = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) && m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
-            else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
-                complete = m_collectedItems.ContainsKey(m_activeRequestData.AccessoryItemId);
-
-            if (complete) CompletePurchase?.Invoke();
-        }
-
-        public bool TryRegisterObject(GameObject obj, bool isDirectInteraction = false)
-        {
-            // Do not passively capture objects currently held in the player's hand
-            if (!isDirectInteraction && IsObjectHeldByPlayer(obj))
-            {
-                return false;
-            }
-
-            var (itemId, rootItemObj) = GetItemIdFromObject(obj);
-            if (string.IsNullOrEmpty(itemId))
-            {
-                if (isDirectInteraction)
-                    Debug.LogWarning($"[BowlComponent] TryRegisterObject rejected '{obj.name}': No ItemDataProxy found or ItemId is empty.");
-                return false;
-            }
-
-            bool isAlreadyInBowl = m_physicalItemsInBowl.Contains(rootItemObj);
-
-            if (allowFreePlacementForTesting && (m_activeNPC == null || !m_hasActiveRequest))
-            {
-                if (!isAlreadyInBowl)
-                {
-                    if (m_physicalItemsInBowl.Count >= maxCapacity) return false;
-                    m_collectedItems[itemId] = m_collectedItems.GetValueOrDefault(itemId) + 1;
-                    PlaceObjectInBowl(rootItemObj);
-                }
-                return true;
-            }
-
-            if (m_activeNPC == null)
-            {
-                Debug.Log($"[BowlComponent] Rejected {obj.name}: No active NPC at the desk. Enable 'allowFreePlacementForTesting' to bypass.");
-                return false;
-            }
-
-            if (TryRegisterItem(itemId))
-            {
-                if (!isAlreadyInBowl)
-                {
-                    if (m_physicalItemsInBowl.Count >= maxCapacity) return false;
-                    PlaceObjectInBowl(rootItemObj);
-                }
-
-                CheckCompletion();
-                return true;
-            }
-
-            if (!isAlreadyInBowl && m_physicalItemsInBowl.Count < maxCapacity)
-            {
-                PlaceObjectInBowl(rootItemObj);
-                HandleWrongItemFeedback(rootItemObj, itemId);
-                return true; // Accepted physically into bowl despite being wrong
-            }
-
-            Debug.Log($"[BowlComponent] Rejected {obj.name}: Item ID {itemId} does not match the active customer request.");
-            return false;
-        }
-
-
-        private void PlaceObjectInBowl(GameObject obj)
-        {
-            m_physicalItemsInBowl.Add(obj);
-            int index = m_physicalItemsInBowl.Count - 1;
-
-            obj.transform.SetParent(bowlCenter);
-
-            if (itemSlots != null && itemSlots.Length > 0)
-            {
-                Transform slot = itemSlots[index % itemSlots.Length];
-                obj.transform.position = slot.position;
-                obj.transform.rotation = slot.rotation;
-            }
-            else
-            {
-                // Non-overlapping ring layout around bowlCenter
-                float radiusOffset = bowlRadius * 0.4f;
-                float angle = (360f / Mathf.Max(1, maxCapacity)) * index;
-                Vector3 offset = Quaternion.Euler(0, angle, 0) * Vector3.forward * radiusOffset;
-
-                obj.transform.position = bowlCenter.position + offset;
-                obj.transform.rotation = Quaternion.Euler(0, Random.Range(0, 360), 0);
-            }
-
-            if (obj.TryGetComponent<Rigidbody>(out var rb))
-            {
-                rb.isKinematic = true;
-                // Zero stale velocities so items don't fly off when re-dynamicized on pickup
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-            }
-
-            // Keep colliders enabled so player can interact with and pick up items from the bowl
-            var colliders = obj.GetComponentsInChildren<Collider>();
-            foreach (var col in colliders) col.enabled = true;
         }
 
         /// <summary>Clear active request and tracking data. Preserves physical leftover items in bowl.</summary>
@@ -369,21 +129,67 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_hasActiveRequest = false;
             m_activeRequestData = default;
             m_collectedItems.Clear();
+            m_requestFilter.ClearRequest();
 
             GameObject previousNPC = m_activeNPC;
             m_activeNPC = null;
             if (previousNPC != null) OnNPCActiveChanged?.Invoke(null);
         }
 
-        /// <summary>Set the active request. Collected items are cleared.</summary>
-        public void SetActiveRequest(CustomerRequest request)
+        private void HandleItemPlaced(ItemSlot slot, GameObject itemObj)
         {
-            m_activeRequestData = request;
-            m_hasActiveRequest = true;
-            m_collectedItems.Clear();
+            string itemId = slot.ItemId;
+            if (!string.IsNullOrEmpty(itemId))
+            {
+                m_collectedItems[itemId] = m_collectedItems.GetValueOrDefault(itemId) + 1;
+                m_requestFilter.MarkItemCollected(itemId);
+                BowlItemAdded?.Invoke(itemId);
+                CheckCompletion();
+            }
         }
 
-        /// <summary>Process auto-purchase when all items are collected.</summary>
+        private void HandleItemRemoved(ItemSlot slot, GameObject itemObj)
+        {
+            string itemId = slot.ItemId;
+            if (!string.IsNullOrEmpty(itemId) && m_collectedItems.ContainsKey(itemId))
+            {
+                m_collectedItems[itemId]--;
+                if (m_collectedItems[itemId] <= 0)
+                {
+                    m_collectedItems.Remove(itemId);
+                    m_requestFilter.UnmarkItemCollected(itemId);
+                }
+            }
+        }
+
+        private void HandleWrongItemPlaced(GameObject itemObj, string itemId, string reason)
+        {
+            Debug.LogWarning($"[BowlComponent] Wrong item placed: {itemId} on {itemObj.name}. Reason: {reason}");
+            OnWrongItemPlaced?.Invoke(itemObj, itemId);
+        }
+
+        private void CheckCompletion()
+        {
+            if (!m_hasActiveRequest) return;
+
+            bool complete = false;
+            if (m_activeRequestData.Type == RequestType.FrameSale)
+            {
+                complete = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) &&
+                           m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
+            }
+            else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
+            {
+                complete = m_collectedItems.ContainsKey(m_activeRequestData.AccessoryItemId);
+            }
+
+            if (complete)
+            {
+                CompletePurchase?.Invoke();
+            }
+        }
+
+        /// <summary>Processes auto-purchase when all items are collected.</summary>
         public bool ProcessAutoComplete()
         {
             if (m_deskStation == null)
@@ -433,21 +239,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (handled)
             {
                 Debug.Log($"[BowlComponent.ProcessAutoComplete] Purchase completed for request type: {req.Type}. Completing station interaction.");
-                // Only destroy physical items when purchase completes successfully
-                foreach (var obj in m_physicalItemsInBowl)
-                {
-                    if (obj != null)
-                    {
-                        var colliders = obj.GetComponentsInChildren<Collider>();
-                        foreach (var col in colliders) col.enabled = false;
-
-                        obj.SetActive(false);
-                        Destroy(obj);
-                    }
-                }
-                m_physicalItemsInBowl.Clear();
+                // Destroy physical purchased items on completion
+                m_receptacle.ClearAll(destroyObjects: true);
                 m_collectedItems.Clear();
-
                 m_deskStation.CompleteInteraction(true);
             }
 
@@ -457,7 +251,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         /// <summary>Called when player clicks "Check Items" on the desk. Routes NPC based on request type.</summary>
         public bool ProcessCheckIn(GameObject npcObj)
         {
-            if (!m_hasActiveRequest || m_activeNPC != null && m_activeNPC != npcObj) return false;
+            if (!m_hasActiveRequest || (m_activeNPC != null && m_activeNPC != npcObj)) return false;
 
             if (m_activeNPC == null)
             {
@@ -482,11 +276,54 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             return entry?.category ?? ItemCategory.Other;
         }
 
-        private (string itemId, GameObject itemObj) GetItemIdFromObject(GameObject obj)
+        public bool TryRegisterObject(GameObject obj, bool isDirectInteraction = false)
         {
-            var tag = obj.GetComponentInChildren<ItemDataProxy>();
-            if (tag != null && !string.IsNullOrEmpty(tag.ItemId)) return (tag.ItemId, tag.gameObject);
-            return (null, null);
+            if (obj == null) return false;
+            return m_receptacle.TryPlaceItem(obj, -1, allowWrongItemPlacement: true);
         }
+
+        #region IInteractable Implementation
+
+        public InteractionTriggerMode TriggerMode => triggerMode;
+        public int Priority => priority;
+        public string InteractionPromptText => IsFull ? fullPromptText : promptText;
+        public bool UseProximityDetection => useProximityDetection;
+
+        public bool CanBeFocused(GameObject interactor)
+        {
+            var pickup = interactor.GetComponent<PickupAddon>();
+            return pickup != null && pickup.HeldItem != null;
+        }
+
+        public bool CanInteract(GameObject interactor)
+        {
+            if (IsBusy) return true;
+            var pickup = interactor.GetComponent<PickupAddon>();
+            return pickup != null && pickup.HeldItem != null && !IsFull;
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            var pickup = interactor.GetComponent<PickupAddon>();
+            GameObject heldObj = (pickup?.HeldItem as MonoBehaviour)?.gameObject;
+
+            if (heldObj != null && m_receptacle.TryPlaceItem(heldObj, -1, allowWrongItemPlacement: true))
+            {
+                pickup.TransferItem();
+                return;
+            }
+
+            ProcessCheckIn(interactor);
+        }
+
+        public void InteractionFailed(GameObject interactor)
+        {
+            if (IsFull)
+            {
+                Debug.Log("[BowlComponent] Interaction failed: Bowl is full.");
+            }
+        }
+
+        #endregion
     }
 }
