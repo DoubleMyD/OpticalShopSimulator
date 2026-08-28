@@ -61,6 +61,12 @@
       "skillPath": "skills/disciplines/game-ui-ux/SKILL.md",
       "computedHash": "4aeb677be89029728154d40bb1d98e07d809f019ff8cd0e9188fb4a1f9d51255"
     },
+    "initialize-ai-navigation": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/initialize-ai-navigation/SKILL.md",
+      "computedHash": "38c706da7de6f04a4697bf2451233a6473725484b909a10ca60624a6b12afc58"
+    },
     "input-systems": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -78,6 +84,12 @@
       "sourceType": "github",
       "skillPath": "skills/disciplines/level-design/SKILL.md",
       "computedHash": "30d5498877bacdfb4cb0fd2b287be802e65c4a1d068248c971b0eea756778ee9"
+    },
+    "optimize-audio": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/optimize-audio/SKILL.md",
+      "computedHash": "9d85de6cb1d448362e769d0bfbd54bfb71ef2d0efe0aa81ab6217c8cb69490af"
     },
     "performance-optimization": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
@@ -139,6 +151,12 @@
       "skillPath": "skills/disciplines/save-systems/SKILL.md",
       "computedHash": "ee4c0bf8fac8e9aa5fc109d0e18331d846e2146d521849c636ca065627eacd47"
     },
+    "shader-graph-create-custom-node": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/shader-graph-create-custom-node/SKILL.md",
+      "computedHash": "5050969554d0304524685c2575dd4836267a4b40ce33201eeba5f108655cb96a"
+    },
     "shader-programming": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -163,6 +181,12 @@
       "skillPath": "skills/genres/tower-defense/SKILL.md",
       "computedHash": "d7c7cb405d7b9edbe0b7134af9561ad907af38b9e53fe5c2caa4efe5dc6fd073"
     },
+    "ui-uitk": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/ui-uitk/SKILL.md",
+      "computedHash": "de71ce4ff446b4b4b6794b47d37d53f973d9211a0c73d6f8ea56caab61af10b4"
+    },
     "unity-animation": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -174,6 +198,12 @@
       "sourceType": "github",
       "skillPath": "skills/unity/unity-build-pipeline/SKILL.md",
       "computedHash": "7d7397a9b386773afe05ffd2df8019520e57abcf55f87899107f8ad06ab3e3e4"
+    },
+    "unity-cli": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/unity-cli/SKILL.md",
+      "computedHash": "c74f302cff06369fab01cbfdb7823623aa9f0b95adad12ba87cba33015184941"
     },
     "unity-csharp-scripting": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
