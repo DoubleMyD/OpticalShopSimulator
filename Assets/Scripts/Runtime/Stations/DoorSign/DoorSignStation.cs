@@ -36,8 +36,7 @@ namespace Blocks.Gameplay.Stations.DoorSign
         [SerializeField] private float flipDuration = 0.4f;
 
         [Header("Audio")]
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip flipSound;
+        [SerializeField] private SoundDef flipSoundDef;
 
         [Header("Custom Prompt Texts")]
         [SerializeField] private string morningPrompt = "Flip Sign to OPEN";
@@ -182,9 +181,9 @@ namespace Blocks.Gameplay.Stations.DoorSign
                 return;
             }
 
-            if (audioSource != null && flipSound != null)
+            if (flipSoundDef != null)
             {
-                audioSource.PlayOneShot(flipSound);
+                CoreDirector.RequestAudio(flipSoundDef).Play();
             }
 
             Debug.Log("[DoorSignStation] Player flipped door sign to OPEN! Transitioning to Open Shop phase.");

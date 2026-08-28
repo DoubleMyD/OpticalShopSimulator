@@ -14,8 +14,7 @@ namespace Blocks.Gameplay.Stations.OfficeBed
     public class OfficeBedStation : StationComponent
     {
         [Header("Audio")]
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip sleepSound;
+        [SerializeField] private SoundDef sleepSoundDef;
 
         [Header("Custom Prompt Texts")]
         [SerializeField] private string nightSleepPrompt = "Sleep & Save (Advance to Next Day)";
@@ -63,9 +62,9 @@ namespace Blocks.Gameplay.Stations.OfficeBed
                 return;
             }
 
-            if (audioSource != null && sleepSound != null)
+            if (sleepSoundDef != null)
             {
-                audioSource.PlayOneShot(sleepSound);
+                CoreDirector.RequestAudio(sleepSoundDef).Play();
             }
 
             Debug.Log("[OfficeBedStation] Player went to sleep. Triggering auto-save and advancing to next day Morning.");

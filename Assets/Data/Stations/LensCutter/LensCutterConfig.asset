@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81430bf306c76b54b97aded219b3b97c, type: 3}
+  m_Name: LensCutterConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.LensCutter.LensCutterConfig
+  normalCuttingRate: 15
+  dampedCuttingRate: 5
+  tier1CoolingRate: 8
+  tier2CoolingRate: 14
+  plasticStressMultiplier: 1
+  metalStressMultiplier: 1.4
+  acetateStressMultiplier: 2.2
+  shatterStressThreshold: 75
+  maxStress: 100
