@@ -3,6 +3,7 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
+using Blocks.Gameplay.Stations.LensCutter;
 using Blocks.Gameplay.Stations.Placement;
 using UnityEngine;
 
@@ -175,8 +176,12 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             bool complete = false;
             if (m_activeRequestData.Type == RequestType.FrameSale)
             {
-                complete = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) &&
-                           m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
+                string expectedGlassesId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
+                bool hasAssembledGlasses = m_collectedItems.ContainsKey(expectedGlassesId) || m_collectedItems.ContainsKey("glasses_assembled");
+                bool hasSeparateRawItems = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) &&
+                                           m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
+
+                complete = hasAssembledGlasses || hasSeparateRawItems;
             }
             else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
             {
@@ -207,17 +212,62 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             switch (req.Type)
             {
                 case RequestType.FrameSale:
-                    if (InventoryManager.Instance != null)
+                    // 1. Check if an assembled GlassesItem is present in the receptacle
+                    GlassesItem placedGlasses = null;
+                    foreach (var slot in m_receptacle.Slots)
                     {
-                        InventoryManager.Instance.ConsumeFromShelf(req.FrameItemId);
-                        InventoryManager.Instance.ConsumeFromShelf(req.LensItemId);
+                        if (slot.IsOccupied && slot.PlacedObject != null)
+                        {
+                            var glasses = slot.PlacedObject.GetComponentInChildren<GlassesItem>();
+                            if (glasses != null)
+                            {
+                                placedGlasses = glasses;
+                                break;
+                            }
+                        }
                     }
+
+                    float totalRevenue = 0f;
+                    float repXpGain = 10f; // Base XP for successful sale (GDD Section 3)
+
+                    if (placedGlasses != null)
+                    {
+                        // Assembled Glasses path (GDD Section 7 & 3)
+                        totalRevenue = placedGlasses.Data.CalculatedRetailPrice;
+                        if (totalRevenue <= 0f && EconomyManager.Instance != null)
+                        {
+                            float framePrice = EconomyManager.Instance.GetSalePrice(req.FrameItemId);
+                            float lensPrice = EconomyManager.Instance.GetSalePrice(req.LensItemId);
+                            float mult = placedGlasses.Data.IsPerfectFit ? 1.5f : 1.0f;
+                            totalRevenue = (framePrice + lensPrice) * mult;
+                        }
+
+                        if (placedGlasses.Data.IsPerfectFit)
+                        {
+                            repXpGain *= 1.5f; // GDD Section 7 & 3: 1.5x XP multiplier for Perfect Fit
+                            Debug.Log("[BowlComponent] Perfect Fit applied: 1.5x sale price & XP bonus!");
+                        }
+                    }
+                    else
+                    {
+                        // Raw items fallback path
+                        if (InventoryManager.Instance != null)
+                        {
+                            InventoryManager.Instance.ConsumeFromShelf(req.FrameItemId);
+                            InventoryManager.Instance.ConsumeFromShelf(req.LensItemId);
+                        }
+                        if (EconomyManager.Instance != null)
+                        {
+                            totalRevenue = EconomyManager.Instance.GetSalePrice(req.FrameItemId)
+                                         + EconomyManager.Instance.GetSalePrice(req.LensItemId);
+                        }
+                    }
+
                     if (EconomyManager.Instance != null)
                     {
-                        float total = EconomyManager.Instance.GetSalePrice(req.FrameItemId)
-                                    + EconomyManager.Instance.GetSalePrice(req.LensItemId);
                         ItemCategory cat = GetCategory(req.FrameItemId);
-                        EconomyManager.Instance.AddMoney(total, cat, req.FrameItemId);
+                        EconomyManager.Instance.AddMoney(totalRevenue, cat, req.FrameItemId);
+                        EconomyManager.Instance.AddReputationXP(repXpGain);
                     }
                     handled = true;
                     break;
@@ -231,6 +281,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                         float price = EconomyManager.Instance.GetSalePrice(req.AccessoryItemId);
                         ItemCategory cat = GetCategory(req.AccessoryItemId);
                         EconomyManager.Instance.AddMoney(price, cat, req.AccessoryItemId);
+                        EconomyManager.Instance.AddReputationXP(10f); // GDD Section 3: Successful sale +10 XP
                     }
                     handled = true;
                     break;

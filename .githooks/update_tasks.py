@@ -8,7 +8,7 @@ import difflib
 
 MODELS =["qwen3.6:35b-a3b", "qwen3.8:27b-unsloth-q3-64k" ]
 
-OLLAMA_MODEL = MODELS[1]
+OLLAMA_MODEL = MODELS[0]
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))

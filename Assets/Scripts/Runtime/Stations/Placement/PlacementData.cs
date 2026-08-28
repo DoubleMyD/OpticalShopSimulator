@@ -214,6 +214,20 @@ namespace Blocks.Gameplay.Stations.Placement
             switch (m_activeRequest.Type)
             {
                 case RequestType.FrameSale:
+                    // 1. Primary path (GDD Section 7): Check if the item is an assembled pair of glasses
+                    string expectedGlassesId = $"glasses_{m_activeRequest.FrameItemId}_{m_activeRequest.LensItemId}";
+                    if (itemId == expectedGlassesId || itemId == "glasses_assembled")
+                    {
+                        rejectionReason = string.Empty;
+                        return true;
+                    }
+                    else if (itemId.StartsWith("glasses_"))
+                    {
+                        rejectionReason = $"Assembled glasses do not match customer order (expected Frame '{m_activeRequest.FrameItemId}' and Lens '{m_activeRequest.LensItemId}').";
+                        return false;
+                    }
+
+                    // 2. Secondary/fallback path: Individual raw components
                     bool isFrame = itemId == m_activeRequest.FrameItemId;
                     bool isLens = itemId == m_activeRequest.LensItemId;
                     if (isFrame || isLens)
@@ -221,7 +235,7 @@ namespace Blocks.Gameplay.Stations.Placement
                         rejectionReason = string.Empty;
                         return true;
                     }
-                    rejectionReason = $"Request expects Frame '{m_activeRequest.FrameItemId}' or Lens '{m_activeRequest.LensItemId}'.";
+                    rejectionReason = $"Request expects assembled Glasses or Frame '{m_activeRequest.FrameItemId}' / Lens '{m_activeRequest.LensItemId}'.";
                     return false;
 
                 case RequestType.AccessoryPurchase:

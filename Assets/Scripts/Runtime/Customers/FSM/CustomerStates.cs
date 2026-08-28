@@ -1,7 +1,7 @@
+using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -76,6 +76,10 @@ namespace Blocks.Gameplay.Customers
             {
                 visuals.SetPose(stateMachine.AssignedStation.WaitPose);
             }
+
+            // Apply GDD Section 6 posture multiplier: 1.0x if seated, 2.0x if standing
+            bool isSeated = stateMachine.AssignedStation.WaitPose == StationPose.Sitting;
+            patience?.SetPosture(isSeated);
 
             stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
 
@@ -349,6 +353,7 @@ namespace Blocks.Gameplay.Customers
                     m_hasReachedQueueSlot = true;
                     visuals?.SetWalking(false);
                     visuals?.SetPose(StationPose.Standing);
+                    patience?.SetPosture(false); // Standing in queue -> 2.0x decay rate (GDD Section 6)
                     patience?.StartDecay();
                 }
 
@@ -369,7 +374,9 @@ namespace Blocks.Gameplay.Customers
                 visuals.SetWalking(true);
                 visuals.PlayAngryReaction();
             }
-            // TODO: Subtract reputation here
+
+            // GDD Section 6: If patience reaches 0% at any point, customer leaves angry, deducting Reputation XP (-5 XP)
+            EconomyManager.Instance?.AddReputationXP(-5f);
 
             navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position); // Mock door position
         }

@@ -32,7 +32,8 @@ namespace Blocks.Gameplay.Customers
         [InspectorDescription("Set global patience settings for all customers when spawned.\nOverrides the Patience Settings on the customer prefab", DescriptionStyle.Prominent)]
         [SerializeField] private float defaultCustomerPatience = 100f;
 
-        [SerializeField] private float patienceDecayRate = 5.0f;
+        [Tooltip("Base decay rate D_base (2.0 units/sec per GDD Section 6).")]
+        [SerializeField] private float patienceDecayRate = 2.0f;
 
         [Header("Debug Settings")]
         [SerializeField] private List<RequestType> allowedTypes = new List<RequestType>();
