@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/lens_cutter.uss" />
+
+    <ui:VisualElement name="lensCutterPanel" class="lens-cutter-panel">
+        <ui:Label text="LENS CUTTER MACHINE" class="cutter-title" />
+        <ui:Label name="materialInfoLabel" text="Cutting Lens..." class="cutter-subtitle" />
+
+        <!-- Cutting Progress -->
+        <ui:VisualElement class="meter-group">
+            <ui:VisualElement class="meter-label-row">
+                <ui:Label text="CUTTING PROGRESS" class="meter-name" />
+                <ui:Label name="progressValueLabel" text="0%" class="meter-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="cutter-bar-bg">
+                <ui:VisualElement name="progressBarFill" class="cutter-bar-fill" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Mechanical / Thermal Stress -->
+        <ui:VisualElement class="meter-group">
+            <ui:VisualElement class="meter-label-row">
+                <ui:Label text="THERMAL STRESS (Shatter > 75%)" class="meter-name" />
+                <ui:Label name="stressValueLabel" text="0%" class="meter-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="cutter-bar-bg">
+                <ui:VisualElement name="stressBarFill" class="cutter-bar-fill cutter-bar-fill--stress-low" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Damping Status -->
+        <ui:Label name="dampingLabel" text="HOLD [SPACE] TO COOL &amp; DAMPEN" class="damping-indicator" />
+
+        <!-- Status / Result Banner -->
+        <ui:Label name="statusBanner" text="" class="cutter-status-banner is-hidden" />
+
+        <!-- Controls Row -->
+        <ui:VisualElement class="layout-button-row">
+            <ui:Button name="stopCutterButton" text="Abort / Stop" class="btn btn--secondary" />
+        </ui:VisualElement>
+
+        <ui:Label text="Hold [Space] = Cool Cutter | [Esc / Right Click] = Cancel" class="cutter-controls-hint" />
+    </ui:VisualElement>
+</ui:UXML>

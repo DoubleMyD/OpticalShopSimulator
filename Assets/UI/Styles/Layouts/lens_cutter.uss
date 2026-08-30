@@ -1,0 +1,139 @@
+/* Lens Cutter Minigame UI Layout (GDD Section 7) */
+@namespace u url("urn:unity:ui");
+@import url("../_variables.uss");
+
+.lens-cutter-panel {
+    position: absolute;
+    width: 420px;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    background-color: rgba(25, 28, 35, 0.92);
+    border-width: var(--border-width);
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--size-panel-padding);
+    flex-direction: column;
+    align-items: center;
+}
+
+.cutter-title {
+    font-size: var(--font-size-xl);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-sm);
+    -unity-text-align: middle-center;
+}
+
+.cutter-subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-md);
+    -unity-text-align: middle-center;
+}
+
+.meter-group {
+    width: 100%;
+    flex-direction: column;
+    margin-bottom: var(--spacing-md);
+}
+
+.meter-label-row {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-xs);
+}
+
+.meter-name {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    -unity-font-style: var(--font-style-bold);
+}
+
+.meter-value {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.cutter-bar-bg {
+    width: 100%;
+    height: 18px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.cutter-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--radius-md);
+    background-color: var(--color-success);
+}
+
+.cutter-bar-fill--stress-low {
+    background-color: var(--color-success);
+}
+
+.cutter-bar-fill--stress-mid {
+    background-color: var(--color-warning);
+}
+
+.cutter-bar-fill--stress-high {
+    background-color: var(--color-danger);
+}
+
+.damping-indicator {
+    width: 100%;
+    padding: var(--spacing-sm);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-md);
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.damping-indicator--active {
+    background-color: rgba(105, 240, 174, 0.25);
+    border-width: 1px;
+    border-color: var(--color-success);
+    color: var(--color-success);
+    -unity-font-style: var(--font-style-bold);
+}
+
+.cutter-controls-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-top: var(--spacing-sm);
+    -unity-text-align: middle-center;
+}
+
+.cutter-status-banner {
+    width: 100%;
+    padding: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-md);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+}
+
+.cutter-status-banner--success {
+    background-color: rgba(105, 240, 174, 0.3);
+    color: var(--color-success);
+}
+
+.cutter-status-banner--shatter {
+    background-color: rgba(255, 107, 107, 0.35);
+    color: var(--color-danger);
+}
+
+.layout-button-row {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--spacing-lg);
+}
