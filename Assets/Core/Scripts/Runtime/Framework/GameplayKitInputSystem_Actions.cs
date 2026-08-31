@@ -564,7 +564,7 @@ namespace Blocks.Gameplay.Core
                     ""name"": ""Submit"",
                     ""type"": ""Button"",
                     ""id"": ""7607c7b6-cd76-4816-beef-bd0341cfe950"",
-                    ""expectedControlType"": ""Button"",
+                    ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
@@ -573,7 +573,7 @@ namespace Blocks.Gameplay.Core
                     ""name"": ""Cancel"",
                     ""type"": ""Button"",
                     ""id"": ""15cef263-9014-4fd5-94d9-4e4a6234a6ef"",
-                    ""expectedControlType"": ""Button"",
+                    ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
@@ -1077,9 +1077,27 @@ namespace Blocks.Gameplay.Core
                     ""initialStateCheck"": true
                 },
                 {
+                    ""name"": ""Cancel"",
+                    ""type"": ""Button"",
+                    ""id"": ""691a297a-6b49-4ee7-a2aa-b696c6fa26db"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""PrimaryAction"",
                     ""type"": ""Button"",
                     ""id"": ""a35c4ad8-74f2-4010-b9d3-db13cb762b40"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""SecondaryAction"",
+                    ""type"": ""Button"",
+                    ""id"": ""f9703921-067c-4131-a6be-6f76d99a6b9d"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -1122,12 +1140,45 @@ namespace Blocks.Gameplay.Core
                 },
                 {
                     ""name"": """",
+                    ""id"": ""e942bbae-23dd-4c46-a006-09be32404228"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse;Gamepad;Touch;Joystick;XR"",
+                    ""action"": ""Cancel"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e4b1ca69-79d3-46b7-a4b6-5aba595ebebd"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Cancel"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""563f95bf-cf9b-4fa7-a30f-71e28673f9ae"",
                     ""path"": ""<Mouse>/leftButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""PrimaryAction"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""307e0acb-f98f-4068-ad86-3055af953a38"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""SecondaryAction"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1226,7 +1277,9 @@ namespace Blocks.Gameplay.Core
             // Minigame
             m_Minigame = asset.FindActionMap("Minigame", throwIfNotFound: true);
             m_Minigame_Point = m_Minigame.FindAction("Point", throwIfNotFound: true);
+            m_Minigame_Cancel = m_Minigame.FindAction("Cancel", throwIfNotFound: true);
             m_Minigame_PrimaryAction = m_Minigame.FindAction("PrimaryAction", throwIfNotFound: true);
+            m_Minigame_SecondaryAction = m_Minigame.FindAction("SecondaryAction", throwIfNotFound: true);
         }
 
         ~@GameplayInputSystem_Actions()
@@ -1722,7 +1775,9 @@ namespace Blocks.Gameplay.Core
         private readonly InputActionMap m_Minigame;
         private List<IMinigameActions> m_MinigameActionsCallbackInterfaces = new List<IMinigameActions>();
         private readonly InputAction m_Minigame_Point;
+        private readonly InputAction m_Minigame_Cancel;
         private readonly InputAction m_Minigame_PrimaryAction;
+        private readonly InputAction m_Minigame_SecondaryAction;
         /// <summary>
         /// Provides access to input actions defined in input action map "Minigame".
         /// </summary>
@@ -1739,9 +1794,17 @@ namespace Blocks.Gameplay.Core
             /// </summary>
             public InputAction @Point => m_Wrapper.m_Minigame_Point;
             /// <summary>
+            /// Provides access to the underlying input action "Minigame/Cancel".
+            /// </summary>
+            public InputAction @Cancel => m_Wrapper.m_Minigame_Cancel;
+            /// <summary>
             /// Provides access to the underlying input action "Minigame/PrimaryAction".
             /// </summary>
             public InputAction @PrimaryAction => m_Wrapper.m_Minigame_PrimaryAction;
+            /// <summary>
+            /// Provides access to the underlying input action "Minigame/SecondaryAction".
+            /// </summary>
+            public InputAction @SecondaryAction => m_Wrapper.m_Minigame_SecondaryAction;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -1771,9 +1834,15 @@ namespace Blocks.Gameplay.Core
                 @Point.started += instance.OnPoint;
                 @Point.performed += instance.OnPoint;
                 @Point.canceled += instance.OnPoint;
+                @Cancel.started += instance.OnCancel;
+                @Cancel.performed += instance.OnCancel;
+                @Cancel.canceled += instance.OnCancel;
                 @PrimaryAction.started += instance.OnPrimaryAction;
                 @PrimaryAction.performed += instance.OnPrimaryAction;
                 @PrimaryAction.canceled += instance.OnPrimaryAction;
+                @SecondaryAction.started += instance.OnSecondaryAction;
+                @SecondaryAction.performed += instance.OnSecondaryAction;
+                @SecondaryAction.canceled += instance.OnSecondaryAction;
             }
 
             /// <summary>
@@ -1788,9 +1857,15 @@ namespace Blocks.Gameplay.Core
                 @Point.started -= instance.OnPoint;
                 @Point.performed -= instance.OnPoint;
                 @Point.canceled -= instance.OnPoint;
+                @Cancel.started -= instance.OnCancel;
+                @Cancel.performed -= instance.OnCancel;
+                @Cancel.canceled -= instance.OnCancel;
                 @PrimaryAction.started -= instance.OnPrimaryAction;
                 @PrimaryAction.performed -= instance.OnPrimaryAction;
                 @PrimaryAction.canceled -= instance.OnPrimaryAction;
+                @SecondaryAction.started -= instance.OnSecondaryAction;
+                @SecondaryAction.performed -= instance.OnSecondaryAction;
+                @SecondaryAction.canceled -= instance.OnSecondaryAction;
             }
 
             /// <summary>
@@ -2074,12 +2149,26 @@ namespace Blocks.Gameplay.Core
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnPoint(InputAction.CallbackContext context);
             /// <summary>
+            /// Method invoked when associated input action "Cancel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnCancel(InputAction.CallbackContext context);
+            /// <summary>
             /// Method invoked when associated input action "PrimaryAction" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
             /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnPrimaryAction(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "SecondaryAction" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSecondaryAction(InputAction.CallbackContext context);
         }
     }
 }

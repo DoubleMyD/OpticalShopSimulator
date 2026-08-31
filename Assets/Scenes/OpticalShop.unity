@@ -19132,9 +19132,14 @@ MonoBehaviour:
   outputSlotAnchor: {fileID: 2064673224}
   playerMinigameStance: {fileID: 1436221001}
   defaultGlassesPrefab: {fileID: 7824476795748654208, guid: 89ee120b7b82b4145ad2cda67d8a88b9, type: 3}
-  cutStartSoundDef: {fileID: 0}
-  shatterSoundDef: {fileID: 0}
-  assemblyCompleteSoundDef: {fileID: 0}
+  cutStartSoundDef: {fileID: 11400000, guid: e1b9b92f6ea25b24d8629b01648b06bf, type: 2}
+  shatterSoundDef: {fileID: 11400000, guid: fd3a082a7ff60d645b64de223efa2204, type: 2}
+  assemblyCompleteSoundDef: {fileID: 11400000, guid: 61bc30cdd6f82cb44ab99418649cf4c6, type: 2}
+  onSwitchToMinigameInputMap: {fileID: 11400000, guid: 43918b2fb39a8334ab26fda6a1b51b3a, type: 2}
+  onSwitchToPlayerInputMap: {fileID: 11400000, guid: b7e943e6d58236e4c8d953d523b6d634, type: 2}
+  onMinigameSecondaryActionPressed: {fileID: 11400000, guid: dce8cb2f541565a46907390498b83507, type: 2}
+  onMinigameSecondaryActionReleased: {fileID: 11400000, guid: 05e69f0a71e484d45b32576c327b45b1, type: 2}
+  onMinigameCancelPressed: {fileID: 11400000, guid: dd4ae9c7de2a4b240b118aecde92760c, type: 2}
 --- !u!4 &2143792166
 Transform:
   m_ObjectHideFlags: 0
@@ -19637,6 +19642,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 12c243fda02f8d343bdc2927159d66ba, type: 2}
     - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: onMinigameCancelPressed
+      value: 
+      objectReference: {fileID: 11400000, guid: dd4ae9c7de2a4b240b118aecde92760c, type: 2}
+    - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: onPlayerScrollWheelInput
       value: 
       objectReference: {fileID: 11400000, guid: de464ba1f7365ea42b8709cb980678dd, type: 2}
@@ -19648,6 +19657,14 @@ PrefabInstance:
       propertyPath: onSwitchToMinigameInputMap
       value: 
       objectReference: {fileID: 11400000, guid: 43918b2fb39a8334ab26fda6a1b51b3a, type: 2}
+    - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: onMinigameSecondaryActionPressed
+      value: 
+      objectReference: {fileID: 11400000, guid: dce8cb2f541565a46907390498b83507, type: 2}
+    - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: onMinigameSecondaryActionReleased
+      value: 
+      objectReference: {fileID: 11400000, guid: 05e69f0a71e484d45b32576c327b45b1, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

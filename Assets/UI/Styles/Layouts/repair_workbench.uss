@@ -1,0 +1,173 @@
+/* Repair Workbench Minigame UI Layout (GDD Section 7) */
+@namespace u url("urn:unity:ui");
+@import url("../_variables.uss");
+
+.repair-workbench-panel {
+    position: absolute;
+    width: 480px;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    background-color: rgba(25, 28, 35, 0.94);
+    border-width: var(--border-width);
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--size-panel-padding);
+    flex-direction: column;
+    align-items: center;
+}
+
+.repair-title {
+    font-size: var(--font-size-xl);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xs);
+    -unity-text-align: middle-center;
+}
+
+.repair-task-name {
+    font-size: var(--font-size-md);
+    color: var(--color-warning);
+    -unity-font-style: var(--font-style-bold);
+    margin-bottom: var(--spacing-xs);
+    -unity-text-align: middle-center;
+}
+
+.repair-instruction {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-lg);
+    -unity-text-align: middle-center;
+}
+
+/* Task Container Generic */
+.repair-task-box {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+/* Task 1: Loose Screw */
+.screw-meter-track {
+    width: 100%;
+    height: 28px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: var(--spacing-sm);
+}
+
+.screw-target-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 65%;
+    width: 20%;
+    background-color: rgba(105, 240, 174, 0.45);
+    border-width: 1px;
+    border-color: var(--color-success);
+}
+
+.screw-fill-bar {
+    height: 100%;
+    width: 0%;
+    background-color: var(--color-warning);
+    border-radius: var(--radius-md);
+}
+
+/* Task 2: Bent Frame Dial */
+.dial-track {
+    width: 100%;
+    height: 36px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: var(--spacing-sm);
+    justify-content: center;
+}
+
+.dial-center-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 40%;
+    width: 20%;
+    background-color: rgba(105, 240, 174, 0.4);
+    border-width: 1px;
+    border-color: var(--color-success);
+}
+
+.dial-needle {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 50%;
+    width: 6px;
+    translate: -50% 0;
+    background-color: var(--color-danger);
+    border-radius: 3px;
+}
+
+/* Task 3: Broken Arm Options Tray */
+.arm-options-row {
+    width: 100%;
+    flex-direction: column;
+    margin-bottom: var(--spacing-md);
+}
+
+.arm-option-btn {
+    width: 100%;
+    height: 42px;
+    margin-bottom: var(--spacing-sm);
+    background-color: rgba(255, 255, 255, 0.1);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    -unity-text-align: middle-center;
+}
+
+.arm-option-btn:hover {
+    background-color: rgba(105, 240, 174, 0.25);
+    border-color: var(--color-success);
+}
+
+/* Result & Hint */
+.repair-status-banner {
+    width: 100%;
+    padding: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-md);
+    -unity-font-style: var(--font-style-bold);
+}
+
+.repair-status-banner--success {
+    background-color: rgba(105, 240, 174, 0.3);
+    color: var(--color-success);
+}
+
+.repair-status-banner--fail {
+    background-color: rgba(255, 107, 107, 0.35);
+    color: var(--color-danger);
+}
+
+.layout-button-row {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--spacing-lg);
+}
+
+.cutter-controls-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-top: var(--spacing-sm);
+    -unity-text-align: middle-center;
+}

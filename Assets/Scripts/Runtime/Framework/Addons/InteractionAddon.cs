@@ -235,7 +235,7 @@ namespace Blocks.Gameplay.Core
             }
 
             bool canInteract = m_CurrentFocusedInteractable.CanInteract(gameObject);
-            Debug.Log($"[InteractionAddon.TryInteract] target={(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}, CanInteract={canInteract}");
+            //Debug.Log($"[InteractionAddon.TryInteract] target={(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}, CanInteract={canInteract}");
 
             if (!canInteract)
             {
@@ -245,7 +245,7 @@ namespace Blocks.Gameplay.Core
             }
 
             m_CurrentFocusedInteractable.Interact(gameObject);
-            Debug.Log($"[InteractionAddon.TryInteract] -> Interact() called on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
+            //Debug.Log($"[InteractionAddon.TryInteract] -> Interact() called on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
             m_CooldownTimer = interactionCooldown;
         }
 

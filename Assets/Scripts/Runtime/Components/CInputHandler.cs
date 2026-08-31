@@ -16,6 +16,9 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     [SerializeField] private Vector2Event onDragPerformed;
     [Tooltip("Event to raise when the drag end action is released.")]
     [SerializeField] private GameEvent onDragEnd;
+    [SerializeField] private GameEvent onMinigameSecondaryActionPressed;
+    [SerializeField] private GameEvent onMinigameSecondaryActionReleased;
+    [SerializeField] private GameEvent onMinigameCancelPressed;
 
     private Vector2 _currentPointerPosition;
 
@@ -214,6 +217,17 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     {
         _currentPointerPosition = context.ReadValue<Vector2>();
         onDragPerformed?.Raise(_currentPointerPosition);
+    }
+
+    void GameplayInputSystem_Actions.IMinigameActions.OnSecondaryAction(InputAction.CallbackContext context)
+    {
+        if (context.started) onMinigameSecondaryActionPressed?.Raise();
+        else if (context.canceled) onMinigameSecondaryActionReleased?.Raise();
+    }
+
+    void GameplayInputSystem_Actions.IMinigameActions.OnCancel(InputAction.CallbackContext context)
+    {
+        if (context.performed) onMinigameCancelPressed?.Raise();
     }
 
     #endregion

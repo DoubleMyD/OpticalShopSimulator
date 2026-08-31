@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.LensCutter.LensCutterConfig
   normalCuttingRate: 15
   dampedCuttingRate: 5
-  tier1CoolingRate: 8
-  tier2CoolingRate: 14
+  tier1CoolingRate: 12
+  tier2CoolingRate: 21
   plasticStressMultiplier: 1
   metalStressMultiplier: 1.4
   acetateStressMultiplier: 2.2

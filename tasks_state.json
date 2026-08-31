@@ -75,6 +75,10 @@
                 {
                     "name": "Implemented drop input action and zero-force release logic in pickup addon",
                     "status": "completed"
+                },
+                {
+                    "name": "Fixed context-sensitive prompt text refresh while visible",
+                    "status": "completed"
                 }
             ]
         },
@@ -258,9 +262,14 @@
             ]
         },
         "Lens Cutter Machine": {
-            "status": "todo",
+            "status": "in_progress",
             "last_commit": null,
-            "subtasks": []
+            "subtasks": [
+                {
+                    "name": "Added GlassesItem inventory prefab",
+                    "status": "in_progress"
+                }
+            ]
         },
         "Repair Bench": {
             "status": "in_progress",

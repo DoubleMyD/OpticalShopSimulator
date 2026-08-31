@@ -34,6 +34,12 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private bool m_isPerfectFit;
         private int m_machineTier;
 
+        private GameEvent m_onSwitchToMinigameInputMap;
+        private GameEvent m_onSwitchToPlayerInputMap;
+        private GameEvent m_onSecondaryPressed;
+        private GameEvent m_onSecondaryReleased;
+        private GameEvent m_onCancelPressed;
+
         private float m_currentProgress; // 0.0 to 100.0%
         private float m_currentStress;   // 0.0 to 100.0%
         private bool m_isActive;
@@ -55,7 +61,12 @@ namespace Blocks.Gameplay.Stations.LensCutter
             string lensItemId,
             float prescriptionValue,
             bool isPerfectFit,
-            int machineTier)
+            int machineTier,
+            GameEvent onSwitchToMinigameInputMap,
+            GameEvent onSwitchToPlayerInputMap,
+            GameEvent onSecondaryPressed,
+            GameEvent onSecondaryReleased,
+            GameEvent onCancelPressed)
         {
             m_config = config;
             m_frameItemId = frameItemId;
@@ -63,6 +74,12 @@ namespace Blocks.Gameplay.Stations.LensCutter
             m_prescriptionValue = prescriptionValue;
             m_isPerfectFit = isPerfectFit;
             m_machineTier = machineTier;
+
+            m_onSwitchToMinigameInputMap = onSwitchToMinigameInputMap;
+            m_onSwitchToPlayerInputMap = onSwitchToPlayerInputMap;
+            m_onSecondaryPressed = onSecondaryPressed;
+            m_onSecondaryReleased = onSecondaryReleased;
+            m_onCancelPressed = onCancelPressed;
 
             m_materialMultiplier = m_config != null
                 ? m_config.GetMaterialMultiplier(frameItemId, lensItemId)
@@ -85,6 +102,11 @@ namespace Blocks.Gameplay.Stations.LensCutter
             m_currentStress = 0f;
             m_isActive = true;
 
+            m_onSecondaryPressed?.RegisterListener(HandleSecondaryPressed);
+            m_onSecondaryReleased?.RegisterListener(HandleSecondaryReleased);
+            m_onCancelPressed?.RegisterListener(CancelSession);
+            m_onSwitchToMinigameInputMap?.Raise();
+
             Debug.Log($"[LensCutterSession] Started cutting for '{m_frameItemId}' + '{m_lensItemId}'. C_material={m_materialMultiplier}, K_cooling={m_coolingRate}");
             OnCuttingProgressUpdated?.Invoke(0f, 0f);
         }
@@ -92,21 +114,6 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private void Update()
         {
             if (!m_isActive) return;
-
-            // Check cancel input (Right Click / Escape)
-            if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
-            {
-                CancelSession();
-                return;
-            }
-
-            // Check damping input: Holding [Space] slows cutting speed to dissipate heat
-            bool dampingHeld = Input.GetKey(KeyCode.Space);
-            if (dampingHeld != m_isDamping)
-            {
-                m_isDamping = dampingHeld;
-                OnDampingStateChanged?.Invoke(m_isDamping);
-            }
 
             float rCut = m_isDamping ? m_config.dampedCuttingRate : m_config.normalCuttingRate;
 
@@ -138,6 +145,24 @@ namespace Blocks.Gameplay.Stations.LensCutter
             if (m_currentProgress >= 100f)
             {
                 CompleteCuttingSuccess();
+            }
+        }
+
+        private void HandleSecondaryPressed()
+        {
+            if (!m_isDamping)
+            {
+                m_isDamping = true;
+                OnDampingStateChanged?.Invoke(true);
+            }
+        }
+
+        private void HandleSecondaryReleased()
+        {
+            if (m_isDamping)
+            {
+                m_isDamping = false;
+                OnDampingStateChanged?.Invoke(false);
             }
         }
 
@@ -194,6 +219,11 @@ namespace Blocks.Gameplay.Stations.LensCutter
 
         private void EndSession()
         {
+            m_onSecondaryPressed?.UnregisterListener(HandleSecondaryPressed);
+            m_onSecondaryReleased?.UnregisterListener(HandleSecondaryReleased);
+            m_onCancelPressed?.UnregisterListener(CancelSession);
+            m_onSwitchToPlayerInputMap?.Raise();
+
             if (Active == this) Active = null;
             Destroy(gameObject);
         }

@@ -44,6 +44,13 @@ namespace Blocks.Gameplay.Stations.LensCutter
         [SerializeField] private SoundDef shatterSoundDef;
         [SerializeField] private SoundDef assemblyCompleteSoundDef;
 
+        [Header("Input System Events")]
+        [SerializeField] private GameEvent onSwitchToMinigameInputMap;
+        [SerializeField] private GameEvent onSwitchToPlayerInputMap;
+        [SerializeField] private GameEvent onMinigameSecondaryActionPressed;
+        [SerializeField] private GameEvent onMinigameSecondaryActionReleased;
+        [SerializeField] private GameEvent onMinigameCancelPressed;
+
         // Loaded item references
         private GameObject m_loadedFrameObj;
         private string m_loadedFrameItemId;
@@ -230,9 +237,14 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 config,
                 m_loadedFrameItemId,
                 m_loadedLensItemId,
-                prescriptionValue: 0f,
-                isPerfectFit: false,
-                machineTier: machineTier
+                prescriptionValue: 0f, //TODO: add actual prescription value from the EyeTestStation
+                isPerfectFit: false, //TODO: add actual perfect fit value from the EyeTestStation
+                machineTier: machineTier,
+                onSwitchToMinigameInputMap,
+                onSwitchToPlayerInputMap,
+                onMinigameSecondaryActionPressed,
+                onMinigameSecondaryActionReleased,
+                onMinigameCancelPressed
             );
 
             LensCutterSession.OnCuttingCompleted += HandleCuttingCompleted;
