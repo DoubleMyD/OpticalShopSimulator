@@ -122,7 +122,7 @@ namespace Blocks.Gameplay.Core
 
         private void OnCursorFocusEnter(string promptText)
         {
-            if (m_IsPromptVisible) return;
+            //if (m_IsPromptVisible) return;
             m_IsPromptVisible = true;
             hudView.ShowCursorPrompt(promptText);
         }
