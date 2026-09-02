@@ -129,6 +129,10 @@
                 {
                     "name": "Updated shelf slot preview prefab to support non-consuming item removal",
                     "status": "completed"
+                },
+                {
+                    "name": "Removed duplicated slots anchor in ShelfInteractable",
+                    "status": "completed"
                 }
             ]
         }

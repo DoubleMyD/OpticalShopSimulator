@@ -113,6 +113,21 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 m_requestFilter.SetActiveRequest(request);
                 m_receptacle.SetFilter(m_requestFilter);
             }
+
+            // Scan existing bowl slots and count items that match the new request.
+            // Fixes: pre-placed items should be visible to the customer request system.
+            foreach (var slot in m_receptacle.Slots)
+            {
+                if (slot.IsOccupied && !string.IsNullOrEmpty(slot.ItemId))
+                {
+                    m_collectedItems[slot.ItemId] = m_collectedItems.GetValueOrDefault(slot.ItemId) + 1;
+                    if (!allowFreePlacementForTesting)
+                        m_requestFilter.MarkItemCollected(slot.ItemId);
+                }
+            }
+
+            // Check if pre-placed items already satisfy the request.
+            CheckCompletion();
         }
 
         /// <summary>Clear active request and tracking data. Preserves physical leftover items in bowl.</summary>
@@ -281,8 +296,38 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (handled)
             {
                 Debug.Log($"[BowlComponent.ProcessAutoComplete] Purchase completed for request type: {req.Type}. Completing station interaction.");
-                // Destroy physical purchased items on completion
-                m_receptacle.ClearAll(destroyObjects: true);
+
+                // Collect IDs of items that were actually consumed by this purchase
+                var consumedItemIds = new HashSet<string>();
+                switch (req.Type)
+                {
+                    case RequestType.FrameSale:
+                        string assembledId = $"glasses_{req.FrameItemId}_{req.LensItemId}";
+                        if (m_collectedItems.ContainsKey(assembledId) || m_collectedItems.ContainsKey("glasses_assembled"))
+                            consumedItemIds.Add(m_collectedItems.ContainsKey(assembledId) ? assembledId : "glasses_assembled");
+                        else
+                        {
+                            consumedItemIds.Add(req.FrameItemId);
+                            consumedItemIds.Add(req.LensItemId);
+                        }
+                        break;
+                    case RequestType.AccessoryPurchase:
+                        if (m_collectedItems.ContainsKey(req.AccessoryItemId))
+                            consumedItemIds.Add(req.AccessoryItemId);
+                        break;
+                }
+
+                // Destroy only the consumed items, leave unrequested leftovers in the bowl
+                foreach (var slot in m_receptacle.Slots)
+                {
+                    if (slot.IsOccupied && !string.IsNullOrEmpty(slot.ItemId) && consumedItemIds.Contains(slot.ItemId))
+                    {
+                        GameObject obj = slot.PlacedObject;
+                        slot.Clear();
+                        if (obj != null) Destroy(obj);
+                    }
+                }
+
                 m_collectedItems.Clear();
                 m_deskStation.CompleteInteraction(true);
             }

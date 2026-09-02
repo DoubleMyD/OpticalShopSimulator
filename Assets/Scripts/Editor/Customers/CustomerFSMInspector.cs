@@ -46,6 +46,10 @@ namespace Blocks.Editor
 
             // Movement section
             DrawMovementSection(sm.Navigator);
+
+            // Request section
+            if (sm.HasRequest)
+                DrawRequestSection(sm.Request);
         }
 
         private void DrawHeader(string stateName, Color color)
@@ -177,5 +181,73 @@ namespace Blocks.Editor
             > 0.3f => StateYellow,
             _ => StateRed
         };
+
+        private void DrawRequestSection(CustomerRequest req)
+        {
+            GUILayout.Label("REQUEST", EditorStyles.miniLabel);
+
+            var typeLabel = req.Type.ToString().Replace("Job", "").Replace("Purchase", "");
+            var labelStyle = new GUIStyle(EditorStyles.boldLabel) { fontSize = 10 };
+            EditorGUI.BeginDisabledGroup(true);
+            EditorGUILayout.SelectableLabel(typeLabel, labelStyle);
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+
+            switch (req.Type)
+            {
+                case RequestType.EyeExam:
+                    DrawRequestDetail($"Target prescription: {req.TargetPrescriptionValue:F1} D");
+                    break;
+                case RequestType.FrameSale:
+                    DrawComponents(req.FrameItemId, req.LensItemId);
+                    break;
+                case RequestType.RepairJob:
+                    DrawRequestDetail("No materials needed — service only");
+                    break;
+                case RequestType.AccessoryPurchase:
+                    DrawRequestDetail(req.AccessoryItemId);
+                    break;
+            }
+
+            var stockColor = req.HasAllStock ? new Color(0.3f, 0.75f, 0.4f) : StateRed;
+            GUILayout.Space(2f);
+            var dotRect = EditorGUILayout.GetControlRect(false, 12f);
+            EditorGUI.DrawRect(new Rect(dotRect.xMin + 8f, dotRect.yMax - 6f, 8f, 8f), stockColor);
+            EditorGUI.LabelField(new Rect(dotRect.xMin + 20f, dotRect.yMin, 200f, 12f),
+                req.HasAllStock ? "All stock available" : "Missing items",
+                EditorStyles.miniLabel);
+
+            GUILayout.Space(4f);
+        }
+
+        private void DrawComponents(string itemIdA, string itemIdB)
+        {
+            EconomyManager econ = EconomyManager.Instance;
+            var defA = econ?.GetCatalogEntry(itemIdA);
+            var defB = econ?.GetCatalogEntry(itemIdB);
+            var nameA = defA != null ? defA.displayName : itemIdA;
+            var nameB = defB != null ? defB.displayName : itemIdB;
+            DrawComponentRow(nameA, "Frame", itemIdA);
+            DrawComponentRow(nameB, "Lens", itemIdB);
+        }
+
+        private void DrawComponentRow(string displayName, string category, string itemId)
+        {
+            GUILayout.BeginHorizontal();
+            EditorGUI.BeginDisabledGroup(true);
+            GUILayout.Label(displayName, EditorStyles.miniLabel, GUILayout.Width(140f));
+            GUILayout.Label($"[{category}]", EditorStyles.miniLabel);
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawRequestDetail(string text)
+        {
+            EditorGUI.BeginDisabledGroup(true);
+            EditorGUILayout.SelectableLabel(text, EditorStyles.miniLabel);
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+        }
     }
 }

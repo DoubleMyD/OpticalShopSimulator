@@ -34,6 +34,7 @@
   - [x] Added placeholder prefabs for catalog accessory items with ItemDataProxy components
   - [x] Updated preview references and added interaction prompts for catalog item prefabs
   - [x] Updated shelf slot preview prefab to support non-consuming item removal
+  - [x] Removed duplicated slots anchor in ShelfInteractable
 
 ## Phase 3 — Shop Flow & Management
 - [x] **Shop Phase Manager** *(last: c0d8673)*

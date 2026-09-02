@@ -26,6 +26,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private Transform m_lastDepartedNPCTransform;
         private bool m_bowlWired;
+        private Coroutine m_completionCoroutine;
 
         public BowlComponent Bowl
         {
@@ -41,6 +42,24 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             m_bowlWired = true;
             Bowl.OnCheckInRequested += OnBowlCheckIn;
+            Bowl.CompletePurchase += OnCompletePurchase;
+        }
+
+        private void OnCompletePurchase()
+        {
+            // Prevent stacking multiple coroutines if completion fires rapidly
+            if (m_completionCoroutine != null)
+                Bowl.StopCoroutine(m_completionCoroutine);
+            m_completionCoroutine = StartCoroutine(AutoCompleteAfterDelay(1f));
+        }
+
+        private System.Collections.IEnumerator AutoCompleteAfterDelay(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (Bowl != null && Bowl.GetActiveNPC() != null)
+            {
+                Bowl.ProcessAutoComplete();
+            }
         }
 
         private void OnBowlCheckIn(CustomerStateMachine fsm, CustomerRequest req)
