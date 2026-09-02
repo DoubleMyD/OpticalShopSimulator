@@ -28,11 +28,6 @@ namespace Blocks.Gameplay.Stations.Shelves
         public string InteractionPromptText => _interactionPromptText;
         public bool UseProximityDetection => _useProximityDetection;
 
-        [Header("Shelf Settings")]
-        [SerializeField] private Transform[] slots;
-        [SerializeField] private GameObject previewPrefab;
-        [SerializeField] private Collider shelfCollider;
-
         private ItemReceptacle m_receptacle;
         private RaycastSlotTargeter m_slotTargeter;
         private DeliveryBoxUnboxProvider m_unboxProvider;
@@ -45,26 +40,23 @@ namespace Blocks.Gameplay.Stations.Shelves
             m_receptacle = GetComponent<ItemReceptacle>();
             m_slotTargeter = GetComponent<RaycastSlotTargeter>();
             m_unboxProvider = GetComponent<DeliveryBoxUnboxProvider>();
-
-            if (slots != null && slots.Length > 0)
-            {
-                m_receptacle.SetSlotAnchors(slots);
-            }
         }
 
         private void Start()
         {
             // TEST SPAWN: Read the ShelfSlotPreview on slots and spawn test prefabs if they exist
-            if (slots != null)
+            if (m_receptacle != null)
             {
-                for (int i = 0; i < slots.Length; i++)
+                var slots = m_receptacle.Slots;
+                for (int i = 0; i < slots.Count; i++)
                 {
-                    if (slots[i] != null)
+                    Transform anchor = slots[i].SlotAnchor;
+                    if (anchor != null)
                     {
-                        var preview = slots[i].GetComponent<ShelfSlotPreview>();
+                        var preview = anchor.GetComponent<ShelfSlotPreview>();
                         if (preview != null && preview.testItemPrefab != null)
                         {
-                            var inst = Instantiate(preview.testItemPrefab, slots[i].position, slots[i].rotation, slots[i]);
+                            var inst = Instantiate(preview.testItemPrefab, anchor.position, anchor.rotation, anchor);
                             m_receptacle.TryPlaceItem(inst, i);
                         }
                     }

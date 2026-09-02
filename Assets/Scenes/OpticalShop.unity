@@ -3913,6 +3913,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1663496654}
     m_Modifications:
+    - target: {fileID: 5188988946759295529, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
+      propertyPath: m_Name
+      value: Visuals
+      objectReference: {fileID: 0}
     - target: {fileID: 5835211177665344659, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
       propertyPath: m_Name
       value: (Prb)Desk1 (2)
@@ -4014,21 +4018,6 @@ MonoBehaviour:
   _priority: 1
   _interactionPromptText: Place Item
   _useProximityDetection: 0
-  slots:
-  - {fileID: 1390769379850309229}
-  - {fileID: 1088014876}
-  - {fileID: 1914470849}
-  - {fileID: 1438196265}
-  - {fileID: 433490231}
-  - {fileID: 635630267}
-  - {fileID: 1868110693}
-  - {fileID: 1061053376}
-  - {fileID: 720559960}
-  - {fileID: 249070897}
-  - {fileID: 1945401445}
-  - {fileID: 1876902087}
-  previewPrefab: {fileID: 5613608009667230484, guid: 3eb955c57a2099641aaed9e155542fcc, type: 3}
-  shelfCollider: {fileID: 1737758793}
 --- !u!114 &1076042847
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4057,8 +4046,8 @@ MonoBehaviour:
   priority: 1
   interactionPromptText: Place Item
   useProximityDetection: 0
-  surfaceCollider: {fileID: 0}
-  previewPrefab: {fileID: 0}
+  surfaceCollider: {fileID: 1737758793}
+  previewPrefab: {fileID: 5613608009667230484, guid: 3eb955c57a2099641aaed9e155542fcc, type: 3}
   maxRaycastDistance: 5
   viewportRaycastPoint: {x: 0.5, y: 0.4}
 --- !u!114 &1076042849
@@ -4074,9 +4063,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.Placement.ItemReceptacle
   receptacleId: receptacle_01
-  initialSlotAnchors: []
-  maxCapacity: 4
-  receptacleCenter: {fileID: 0}
+  initialSlotAnchors:
+  - {fileID: 1390769379850309229}
+  - {fileID: 1088014876}
+  - {fileID: 1914470849}
+  - {fileID: 1438196265}
+  - {fileID: 433490231}
+  - {fileID: 635630267}
+  - {fileID: 1868110693}
+  - {fileID: 1061053376}
+  - {fileID: 720559960}
+  - {fileID: 249070897}
+  - {fileID: 1945401445}
+  - {fileID: 1876902087}
+  maxCapacity: 12
+  receptacleCenter: {fileID: 1737758791}
   dynamicLayoutRadius: 0.35
 --- !u!1001 &1083859407
 PrefabInstance:

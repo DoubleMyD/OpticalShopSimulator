@@ -1,25 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "mcp__ide__getDiagnostics",
-      "mcp__UnityMCP__find_gameobjects",
-      "mcp__UnityMCP__unity_reflect",
-      "mcp__UnityMCP__find_in_file",
-      "mcp__UnityMCP__read_console",
-      "mcp__UnityMCP__execute_code",
-      "mcp__UnityMCP__manage_components",
-      "mcp__UnityMCP__unity_docs",
-      "mcp__UnityMCP__manage_scene",
-      "mcp__UnityMCP__manage_gameobject",
-      "mcp__UnityMCP__manage_animation",
-      "mcp__ai-game-developer__animator-get-data",
-      "mcp__ai-game-developer__animator-modify",
-      "mcp__UnityMCP__manage_asset",
-      "mcp__UnityMCP__create_script"
+      "Skill(unity-cli)"
     ]
   },
-  "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": [
-    "ai-game-developer"
-  ]
+  "enableAllProjectMcpServers": true
 }
