@@ -71,6 +71,7 @@
   - [x] Implemented exam result rewards and customer state transitions
 - [-] **Lens Cutter Machine**
   - [-] Added GlassesItem inventory prefab
+  - [x] Added minigame cancel and secondary input bindings and lens cutter audio definitions
 - [-] **Repair Bench**
   - [x] Added routing for RepairJob requests to StationComponent
 

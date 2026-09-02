@@ -63,11 +63,11 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
 
     public virtual void Interact(GameObject interactor)
     {
-        Debug.Log($"[PickableObject] '{name}' Interact called by '{interactor.name}'");
+        //Debug.Log($"[PickableObject] '{name}' Interact called by '{interactor.name}'");
         var pickupAddon = interactor.GetComponent<PickupAddon>();
         if (pickupAddon != null)
         {
-            Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
+            //Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
             pickupAddon.TryPickUp(this);
         }
     }

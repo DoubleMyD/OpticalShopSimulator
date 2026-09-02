@@ -1,6 +1,9 @@
 .btn {
     height: var(--size-btn-height);
-    width: var(--size-btn-width);
+    min-width: var(--size-btn-width); /* Allows growth if text is longer */
+    width: auto;                      /* Let Yoga calculate text auto-width */
+    padding-left: var(--spacing-md);  /* Ensure spacing around text */
+    padding-right: var(--spacing-md);
     background-color: var(--color-bg-button-base);
     border-width: var(--border-width);
     border-color: var(--color-border);

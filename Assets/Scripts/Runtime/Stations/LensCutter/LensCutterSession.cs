@@ -133,9 +133,10 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 float pShatterPerSec = m_config.CalculateShatterProbabilityPerSecond(m_currentStress);
                 // Continuous time probability approximation: P(dt) = 1 - (1 - P_sec)^dt
                 float frameShatterChance = 1f - Mathf.Pow(1f - pShatterPerSec, Time.deltaTime);
-
+                Debug.LogError($"[LensCutterSession] Stress is {m_currentStress:F1}%, Shatter Chance: {pShatterPerSec:F2}");
                 if (UnityEngine.Random.value < frameShatterChance)
                 {
+                    Debug.LogError($"[LensCutterSession] LENS SHATTERED! Stress was {m_currentStress:F1}%. Raw lens material lost.");
                     TriggerShatter();
                     return;
                 }

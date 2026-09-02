@@ -34,11 +34,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] private bool allowFreePlacementForTesting = false;
 
         [Header("Bowl Settings")]
-        [SerializeField] private float bowlRadius = 0.5f;
         [SerializeField] private Transform bowlCenter;
-        [SerializeField] private int maxCapacity = 4;
-        [Tooltip("Optional predefined slots inside the bowl. If left empty, items are placed evenly in a dynamic ring without overlapping.")]
-        [SerializeField] private Transform[] itemSlots;
 
         private CustomerDeskStation m_deskStation;
         private ItemReceptacle m_receptacle;
@@ -70,11 +66,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_deskStation = GetComponentInParent<CustomerDeskStation>();
             m_receptacle = GetComponent<ItemReceptacle>();
             m_dropTargeter = GetComponent<AreaDropTargeter>();
-
-            if (itemSlots != null && itemSlots.Length > 0)
-            {
-                m_receptacle.SetSlotAnchors(itemSlots);
-            }
 
             if (allowFreePlacementForTesting)
             {

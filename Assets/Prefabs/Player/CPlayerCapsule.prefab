@@ -14,7 +14,11 @@ GameObject:
   - component: {fileID: -4113637346585369921}
   - component: {fileID: 6283798645968892546}
   - component: {fileID: 1725370499140730857}
-  m_Layer: 8
+  - component: {fileID: 4337026790653629839}
+  - component: {fileID: 1123028270825844644}
+  - component: {fileID: 2193536695493759788}
+  - component: {fileID: 1289901607121460666}
+  m_Layer: 7
   m_Name: CPlayerCapsule
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -97,6 +101,8 @@ MonoBehaviour:
   onLookInput: {fileID: 11400000, guid: 8af931367978e4bc9bae53b88856ff5b, type: 2}
   onJumpPressed: {fileID: 11400000, guid: 84375de8d548d4a43a42608cffd89549, type: 2}
   onSprintStateChanged: {fileID: 11400000, guid: c3ec94fe2e7dd47aaadddb5e98e7c375, type: 2}
+  footstepSoundDef: {fileID: 11400000, guid: 0ac20e1c8db2ca94e99dc720070a8b23, type: 2}
+  stepDistanceInterval: 2
   MoveSpeed: 4
   SprintSpeed: 6
   RotationSpeed: 1
@@ -131,8 +137,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be5d8ebfda6827e428b16f604862ea9a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CStarterInputHandler
+  onSwitchToMinigameInputMap: {fileID: 11400000, guid: 43918b2fb39a8334ab26fda6a1b51b3a, type: 2}
+  onDragStart: {fileID: 11400000, guid: 68e8d4257fc1c7f47aebc9baa7896c57, type: 2}
+  onDragPerformed: {fileID: 11400000, guid: 024b2efff6fc73642923faf3becb9cd5, type: 2}
+  onDragEnd: {fileID: 11400000, guid: 87d96a26c7796a64183d06190dd9374b, type: 2}
+  onMinigameSecondaryActionPressed: {fileID: 11400000, guid: dce8cb2f541565a46907390498b83507, type: 2}
+  onMinigameSecondaryActionReleased: {fileID: 11400000, guid: 05e69f0a71e484d45b32576c327b45b1, type: 2}
+  onMinigameCancelPressed: {fileID: 11400000, guid: dd4ae9c7de2a4b240b118aecde92760c, type: 2}
+  onSwitchToPlayerInputMap: {fileID: 11400000, guid: b7e943e6d58236e4c8d953d523b6d634, type: 2}
   onMoveInput: {fileID: 11400000, guid: a9096ef1199d14af0bd27800ad2e3ebf, type: 2}
   onLookInput: {fileID: 11400000, guid: 8af931367978e4bc9bae53b88856ff5b, type: 2}
+  onPlayerScrollWheelInput: {fileID: 11400000, guid: de464ba1f7365ea42b8709cb980678dd, type: 2}
   onJumpPressed: {fileID: 11400000, guid: 84375de8d548d4a43a42608cffd89549, type: 2}
   onJumpReleased: {fileID: 11400000, guid: 4c295680fb10f4080ae6688f6a96a009, type: 2}
   onSprintStateChanged: {fileID: 11400000, guid: c3ec94fe2e7dd47aaadddb5e98e7c375, type: 2}
@@ -140,7 +155,9 @@ MonoBehaviour:
   onPrimaryActionReleased: {fileID: 11400000, guid: a670f0da4a4d64cea91ff13081e68da8, type: 2}
   onSecondaryActionPressed: {fileID: 11400000, guid: 7980b19c34cba49e0ab89edafbc46cce, type: 2}
   onSecondaryActionReleased: {fileID: 11400000, guid: 76a5c0308e4f74df6b44dc2a4d2def3c, type: 2}
+  onDropPressed: {fileID: 11400000, guid: fa3ed30c3d5aa6c45a2959cbe6422395, type: 2}
   onMenuPressed: {fileID: 11400000, guid: 5f76e3427057c467fa2f4de049753b9e, type: 2}
+  onSwitchToUIInputMap: {fileID: 11400000, guid: 12c243fda02f8d343bdc2927159d66ba, type: 2}
   cursorLocked: 1
   cursorInputForLook: 1
 --- !u!114 &1725370499140730857
@@ -160,6 +177,85 @@ MonoBehaviour:
     m_Bits: 0
   canPush: 0
   strength: 1.1
+--- !u!114 &4337026790653629839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839815646187394558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d35fbd0007fcb4182ba221af42617f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.PlayerAddonHost
+--- !u!114 &1123028270825844644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839815646187394558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42d1e0091df1d2e4991dae69d4836e86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.InteractionAddon
+  interactionLayer:
+    serializedVersion: 2
+    m_Bits: 1
+  raycastDistance: 3.5
+  proximityRadius: 2
+  interactionCooldown: 0.2
+  viewportCrosshairPosition: {x: 0.5, y: 0.5}
+  onInteractPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
+  onFocusEnter: {fileID: 11400000, guid: 9238c6683a23b6441ac35f1185a8f1b9, type: 2}
+  onFocusExit: {fileID: 11400000, guid: 1db86db376ba9c045ba74e0732d07883, type: 2}
+--- !u!114 &2193536695493759788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839815646187394558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22155f6c3792d7b43a3ecb1ee90c608d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.PickupAddon
+  throwForce: 5
+  holdDistanceFromCamera: 1
+  holdViewportPosition: {x: 0.9, y: 0.15}
+  holdSmoothness: 30
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 127
+  collisionRadius: 0.2
+  minHoldDistance: 0.7
+  dropIfCrushed: 0
+  interactionAddon: {fileID: 1123028270825844644}
+  onInteractPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
+  onSecondaryActionPressed: {fileID: 11400000, guid: 7980b19c34cba49e0ab89edafbc46cce, type: 2}
+  onDropPressed: {fileID: 11400000, guid: fa3ed30c3d5aa6c45a2959cbe6422395, type: 2}
+--- !u!114 &1289901607121460666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839815646187394558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8070a83584ce6e468c27573bf8e8c33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIWorldSpaceCrosshairInteractor
+  m_interactionAddon: {fileID: 1123028270825844644}
+  crosshairViewport: {x: 0.5, y: 0.315}
+  onPrimaryActionPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
+  interactionDistance: 3
+  uiLayerMask:
+    serializedVersion: 2
+    m_Bits: 32
 --- !u!1 &3982614306762047159
 GameObject:
   m_ObjectHideFlags: 0
@@ -169,7 +265,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2596573445567853951}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: PlayerCameraRoot
   m_TagString: CinemachineTarget
   m_Icon: {fileID: 0}
@@ -203,7 +299,7 @@ GameObject:
   - component: {fileID: 4696953422214979526}
   - component: {fileID: 1113465767428660450}
   - component: {fileID: 7479956060345894072}
-  m_Layer: 8
+  m_Layer: 7
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}

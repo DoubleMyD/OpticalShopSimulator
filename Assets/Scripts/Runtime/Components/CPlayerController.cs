@@ -17,6 +17,15 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     [Tooltip("The same event asset assigned to StarterAssetsInputs for sprint state.")]
     [SerializeField] private BoolEvent onSprintStateChanged;
 
+    [Header("Audio")]
+    [Tooltip("Footstep sound definition.")]
+    [SerializeField] private Blocks.Gameplay.Core.SoundDef footstepSoundDef;
+
+    [Header("Step Timing")]
+    [Tooltip("Minimum horizontal distance to travel before playing the next footstep.")]
+    [SerializeField] private float stepDistanceInterval = 1f;
+    private Vector2 _lastFootstepPositionXZ;
+
     [Header("Player")]
     public float MoveSpeed = 4.0f;
     public float SprintSpeed = 6.0f;
@@ -100,6 +109,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
         _jumpTimeoutDelta = JumpTimeout;
         _fallTimeoutDelta = FallTimeout;
+        _lastFootstepPositionXZ = new Vector2(transform.position.x, transform.position.z);
     }
 
     private void OnDestroy()
@@ -276,6 +286,22 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         }
 
         _controller.Move(movement * Time.deltaTime);
+
+        // Footstep trigger: play when walking/running, phase by horizontal distance
+        if (_speed > 0.1f && footstepSoundDef != null && Grounded)
+        {
+            float xzDist = Vector2.Distance(
+                _lastFootstepPositionXZ,
+                new Vector2(transform.position.x, transform.position.z));
+
+            if (xzDist >= stepDistanceInterval)
+            {
+                CoreDirector.RequestAudio(footstepSoundDef)
+                    .AttachedTo(transform)
+                    .Play();
+                _lastFootstepPositionXZ = new Vector2(transform.position.x, transform.position.z);
+            }
+        }
     }
 
     private void JumpAndGravity()

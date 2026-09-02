@@ -202,9 +202,9 @@ namespace Blocks.Gameplay.Stations.Placement
 
             if (obj.TryGetComponent<Rigidbody>(out var rb))
             {
-                rb.isKinematic = true;
                 rb.linearVelocity = Vector3.zero;
                 rb.angularVelocity = Vector3.zero;
+                rb.isKinematic = true;
             }
 
             // Ensure colliders remain enabled so the player can interact with and pick the item back up

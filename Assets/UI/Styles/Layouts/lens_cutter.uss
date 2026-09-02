@@ -1,10 +1,8 @@
-/* Lens Cutter Minigame UI Layout (GDD Section 7) */
-@namespace u url("urn:unity:ui");
-@import url("../_variables.uss");
+@import url("project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&guid=b947df03e500d614ab038380925135ed&type=3#_variables");
 
 .lens-cutter-panel {
     position: absolute;
-    width: 420px;
+    width: 640px;
     top: 50%;
     left: 50%;
     translate: -50% -50%;
