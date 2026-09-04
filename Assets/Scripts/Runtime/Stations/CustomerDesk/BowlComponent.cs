@@ -171,7 +171,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             m_hasActiveRequest = false;
             m_activeRequestData = default;
-            m_collectedItems.Clear();
+            ResyncCollectedItems();
+
             m_requestFilter.ClearRequest();
 
             GameObject previousNPC = m_activeNPC;
@@ -240,13 +241,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         /// <summary>Processes auto-purchase when all items are collected.</summary>
         public bool ProcessAutoComplete()
         {
-            // Guard: prevent concurrent purchase processing from nested events (SetActiveRequest repopulating m_collectedItems during CompletePurchase event)
             if (m_purchaseInProgress > 0 || m_processingPurchase) return false;
-            m_purchaseInProgress = 1;
-            m_processingPurchase = true;
 
-            if (m_deskStation == null)
-                m_deskStation = GetComponentInParent<CustomerDeskStation>();
+
+            m_deskStation ??= GetComponentInParent<CustomerDeskStation>();
+
 
             if (!m_hasActiveRequest || m_deskStation == null)
             {
@@ -254,156 +253,210 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 return false;
             }
 
-            var req = m_activeRequestData;
-            bool handled = false;
+            m_purchaseInProgress = 1;
+            m_processingPurchase = true;
 
-            switch (req.Type)
+            bool handled = m_activeRequestData.Type switch
             {
-                case RequestType.FrameSale:
-                    // 1. Check if an assembled GlassesItem is present in the receptacle
-                    GlassesItem placedGlasses = null;
-                    foreach (var slot in m_receptacle.Slots)
-                    {
-                        if (slot.IsOccupied && slot.PlacedObject != null)
-                        {
-                            var glasses = slot.PlacedObject.GetComponentInChildren<GlassesItem>();
-                            if (glasses != null)
-                            {
-                                placedGlasses = glasses;
-                                break;
-                            }
-                        }
-                    }
+                RequestType.FrameSale => ProcessFrameSale(),
+                RequestType.AccessoryPurchase => ProcessAccessoryPurchase(),
+                _ => false
+            };
 
-                    float totalRevenue = 0f;
-                    float repXpGain = 10f; // Base XP for successful sale (GDD Section 3)
+            if (handled) FinalizeSuccessfulPurchase();
 
-                    if (placedGlasses != null)
-                    {
-                        // Assembled Glasses path (GDD Section 7 & 3)
-                        totalRevenue = placedGlasses.Data.CalculatedRetailPrice;
-                        if (totalRevenue <= 0f && EconomyManager.Instance != null)
-                        {
-                            float framePrice = EconomyManager.Instance.GetSalePrice(req.FrameItemId);
-                            float lensPrice = EconomyManager.Instance.GetSalePrice(req.LensItemId);
-                            float mult = placedGlasses.Data.IsPerfectFit ? 1.5f : 1.0f;
-                            totalRevenue = (framePrice + lensPrice) * mult;
-                        }
-
-                        if (placedGlasses.Data.IsPerfectFit)
-                        {
-                            repXpGain *= 1.5f; // GDD Section 7 & 3: 1.5x XP multiplier for Perfect Fit
-                            Debug.Log("[BowlComponent] Perfect Fit applied: 1.5x sale price & XP bonus!");
-                        }
-                    }
-                    else
-                    {
-                        // Raw items fallback path
-                        if (InventoryManager.Instance != null)
-                        {
-                            InventoryManager.Instance.ConsumeFromShelf(req.FrameItemId);
-                            InventoryManager.Instance.ConsumeFromShelf(req.LensItemId);
-                        }
-                        if (EconomyManager.Instance != null)
-                        {
-                            totalRevenue = EconomyManager.Instance.GetSalePrice(req.FrameItemId)
-                                         + EconomyManager.Instance.GetSalePrice(req.LensItemId);
-                        }
-                    }
-
-                    if (EconomyManager.Instance != null)
-                    {
-                        ItemCategory cat = GetCategory(req.FrameItemId);
-                        EconomyManager.Instance.AddMoney(totalRevenue, cat, req.FrameItemId);
-                        EconomyManager.Instance.AddReputationXP(repXpGain);
-                    }
-                    handled = true;
-                    break;
-
-                case RequestType.AccessoryPurchase:
-                    if (InventoryManager.Instance != null)
-                        InventoryManager.Instance.ConsumeFromShelf(req.AccessoryItemId);
-
-                    if (EconomyManager.Instance != null)
-                    {
-                        float price = EconomyManager.Instance.GetSalePrice(req.AccessoryItemId);
-                        ItemCategory cat = GetCategory(req.AccessoryItemId);
-                        EconomyManager.Instance.AddMoney(price, cat, req.AccessoryItemId);
-                        EconomyManager.Instance.AddReputationXP(10f); // GDD Section 3: Successful sale +10 XP
-                    }
-                    handled = true;
-                    break;
-            }
-
-            if (handled)
-            {
-                Debug.Log($"[BowlComponent.ProcessAutoComplete] Purchase completed for request type: {req.Type}. Completing station interaction.");
-
-                // Track satisfaction for departure sound
-                m_wasSatisfied = true;
-
-                // Collect IDs of items that were actually consumed by this purchase, respecting quantity counts
-                var consumeCounts = new Dictionary<string, int>();
-                switch (req.Type)
-                {
-                    case RequestType.FrameSale:
-                        string assembledId = $"glasses_{req.FrameItemId}_{req.LensItemId}";
-                        if (m_collectedItems.ContainsKey(assembledId) || m_collectedItems.ContainsKey("glasses_assembled"))
-                            consumeCounts.Add(m_collectedItems.ContainsKey(assembledId) ? assembledId : "glasses_assembled", 1);
-                        else
-                        {
-                            consumeCounts.Add(req.FrameItemId, 1);
-                            if (!consumeCounts.ContainsKey(req.LensItemId))
-                                consumeCounts.Add(req.LensItemId, 1);
-                        }
-                        break;
-                    case RequestType.AccessoryPurchase:
-                        if (m_collectedItems.ContainsKey(req.AccessoryItemId))
-                            consumeCounts.Add(req.AccessoryItemId, 1);
-                        break;
-                }
-
-                // Destroy exactly the requested count of each item type, leave leftovers in bowl
-                foreach (var slot in m_receptacle.Slots)
-                {
-                    if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
-
-                    string id = slot.ItemId;
-                    if (consumeCounts.TryGetValue(id, out int needed) && needed > 0)
-                    {
-                        GameObject obj = slot.PlacedObject;
-                        slot.Clear();
-                        if (obj != null) Destroy(obj);
-                        needed--;
-                    }
-
-                    // Safely update back — TryGetValue ensures key exists, but guard against stale entries
-                    if (!consumeCounts.ContainsKey(id)) continue;
-                    consumeCounts[id] = needed;
-                }
-
-                // Remove any unrequested items still sitting in slots to prevent spurious completions for next customer
-                foreach (var slot in m_receptacle.Slots)
-                {
-                    if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
-                    bool isConsumed = consumeCounts.ContainsKey(slot.ItemId);
-                    if (!isConsumed)
-                    {
-                        GameObject obj = slot.PlacedObject;
-                        slot.Clear();
-                        if (obj != null) Destroy(obj);
-                    }
-                }
-
-                // Clear tracking before events to prevent re-entrant CheckCompletion from finding phantom items
-                m_collectedItems.Clear();
-                m_deskStation.CompleteInteraction(true);
-            }
-
-            // Unset AFTER all events fire so SetActiveRequest/CheckCompletion see stale state during event dispatch
             m_processingPurchase = false;
             m_purchaseInProgress = 0;
             return handled;
+        }
+
+        private bool ProcessFrameSale()
+        {
+            GlassesItem placedGlasses = FindPlacedGlasses();
+            float totalRevenue = 0f;
+            float repXpGain = BASE_SALE_XP;
+
+            if (placedGlasses != null)
+            {
+                totalRevenue = CalculateAssembledGlassesRevenue(placedGlasses, out float xpMultiplier);
+                repXpGain *= xpMultiplier;
+            }
+            else
+            {
+                totalRevenue = CalculateAndConsumeRawItems();
+            }
+
+            ProcessEconomyTransaction(totalRevenue, GetCategory(m_activeRequestData.FrameItemId), m_activeRequestData.FrameItemId, repXpGain);
+            return true;
+        }
+
+        private GlassesItem FindPlacedGlasses()
+        {
+            foreach (var slot in m_receptacle.Slots)
+            {
+                if (slot.IsOccupied && slot.PlacedObject != null)
+                {
+                    var glasses = slot.PlacedObject.GetComponentInChildren<GlassesItem>();
+                    if (glasses != null) return glasses;
+                }
+            }
+            return null;
+        }
+
+        private float CalculateAssembledGlassesRevenue(GlassesItem placedGlasses, out float xpMultiplier)
+        {
+            float revenue = placedGlasses.Data.CalculatedRetailPrice;
+            xpMultiplier = 1.0f;
+
+            if (revenue <= 0f && EconomyManager.Instance != null)
+            {
+                float framePrice = EconomyManager.Instance.GetSalePrice(m_activeRequestData.FrameItemId);
+                float lensPrice = EconomyManager.Instance.GetSalePrice(m_activeRequestData.LensItemId);
+                float mult = placedGlasses.Data.IsPerfectFit ? PERFECT_FIT_MULTIPLIER : 1.0f;
+                revenue = (framePrice + lensPrice) * mult;
+            }
+
+            if (placedGlasses.Data.IsPerfectFit)
+            {
+                xpMultiplier = PERFECT_FIT_MULTIPLIER;
+                Debug.Log("[BowlComponent] Perfect Fit applied: 1.5x sale price & XP bonus!");
+            }
+
+            return revenue;
+        }
+
+        private float CalculateAndConsumeRawItems()
+        {
+            if (InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.FrameItemId);
+                InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.LensItemId);
+            }
+
+
+            if (EconomyManager.Instance != null)
+            {
+                return EconomyManager.Instance.GetSalePrice(m_activeRequestData.FrameItemId)
+                     + EconomyManager.Instance.GetSalePrice(m_activeRequestData.LensItemId);
+            }
+            return 0f;
+        }
+
+        private bool ProcessAccessoryPurchase()
+        {
+            if (InventoryManager.Instance != null)
+                InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.AccessoryItemId);
+
+            float price = EconomyManager.Instance?.GetSalePrice(m_activeRequestData.AccessoryItemId) ?? 0f;
+            ProcessEconomyTransaction(price, GetCategory(m_activeRequestData.AccessoryItemId), m_activeRequestData.AccessoryItemId, BASE_SALE_XP);
+            return true;
+        }
+
+        private void ProcessEconomyTransaction(float amount, ItemCategory category, string itemId, float xpGain)
+        {
+            if (EconomyManager.Instance == null) return;
+            EconomyManager.Instance.AddMoney(amount, category, itemId);
+            EconomyManager.Instance.AddReputationXP(xpGain);
+        }
+
+        private void FinalizeSuccessfulPurchase()
+        {
+            Debug.Log($"[BowlComponent.ProcessAutoComplete] Purchase completed for request type: {m_activeRequestData.Type}.");
+            m_wasSatisfied = true;
+            ConsumePurchasedItemsFromReceptacle();
+            ResyncCollectedItems();
+            m_deskStation.CompleteInteraction(true);
+        }
+
+        private void ConsumePurchasedItemsFromReceptacle()
+        {
+            var consumeCounts = GetRequiredConsumptionCounts();
+
+            foreach (var slot in m_receptacle.Slots)
+            {
+                if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
+
+                string id = slot.ItemId;
+
+                // 1. Direct match with specific quantity required
+                if (consumeCounts.TryGetValue(id, out int needed) && needed > 0)
+                {
+                    DestroyItemInSlot(slot);
+                    consumeCounts[id] = needed - 1;
+                    continue;
+                }
+
+                // 2. Assembled glasses fallback matching
+                if (m_activeRequestData.Type == RequestType.FrameSale)
+                {
+                    bool isAssembledSlot = id == ASSEMBLED_GLASSES_ID || id.StartsWith("glasses_");
+                    if (isAssembledSlot)
+                    {
+                        string matchingKey = null;
+                        foreach (var kvp in consumeCounts)
+                        {
+                            if (kvp.Value > 0 && (kvp.Key == ASSEMBLED_GLASSES_ID || kvp.Key.StartsWith("glasses_")))
+                            {
+                                matchingKey = kvp.Key;
+                                break;
+                            }
+                        }
+
+                        if (matchingKey != null)
+                        {
+                            DestroyItemInSlot(slot);
+                            consumeCounts[matchingKey]--;
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+
+        private void ResyncCollectedItems()
+        {
+            m_collectedItems.Clear();
+            foreach (var slot in m_receptacle.Slots)
+            {
+                if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
+                m_collectedItems[slot.ItemId] = m_collectedItems.GetValueOrDefault(slot.ItemId) + 1;
+            }
+        }
+
+        private void DestroyItemInSlot(ItemSlot slot)
+        {
+            GameObject obj = slot.PlacedObject;
+            slot.Clear();
+            if (obj != null) Destroy(obj);
+        }
+
+        private Dictionary<string, int> GetRequiredConsumptionCounts()
+        {
+            var counts = new Dictionary<string, int>();
+            var req = m_activeRequestData;
+
+            if (req.Type == RequestType.FrameSale)
+            {
+                string assembledId = $"glasses_{req.FrameItemId}_{req.LensItemId}";
+                if (m_collectedItems.ContainsKey(assembledId))
+                {
+                    counts[assembledId] = 1;
+                }
+                else if (m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID))
+                {
+                    counts[ASSEMBLED_GLASSES_ID] = 1;
+                }
+                else
+                {
+                    counts[req.FrameItemId] = 1;
+                    counts[req.LensItemId] = 1;
+                }
+            }
+            else if (req.Type == RequestType.AccessoryPurchase && m_collectedItems.ContainsKey(req.AccessoryItemId))
+            {
+                counts[req.AccessoryItemId] = 1;
+            }
+            return counts;
         }
 
         /// <summary>Called when player clicks "Check Items" on the desk. Routes NPC based on request type.</summary>
@@ -411,54 +464,32 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (!m_hasActiveRequest || (m_activeNPC != null && m_activeNPC != npcObj)) return false;
 
-            if (m_activeNPC == null)
-            {
-                m_activeNPC = npcObj;
-                OnNPCActiveChanged?.Invoke(npcObj);
-            }
+            SetActiveNPC(npcObj);
 
-            var req = m_activeRequestData;
-            if (req.Type == RequestType.RepairJob || req.Type == RequestType.EyeExam)
+            if (m_activeRequestData.Type == RequestType.RepairJob || m_activeRequestData.Type == RequestType.EyeExam)
             {
                 var fsm = npcObj.GetComponent<CustomerStateMachine>();
-                OnCheckInRequested?.Invoke(fsm, req);
+                OnCheckInRequested?.Invoke(fsm, m_activeRequestData);
                 return true;
             }
-
             return false;
         }
 
-        private ItemCategory GetCategory(string itemId)
-        {
-            var entry = EconomyManager.Instance?.GetCatalogEntry(itemId);
-            return entry?.category ?? ItemCategory.Other;
-        }
+        private ItemCategory GetCategory(string itemId) => EconomyManager.Instance?.GetCatalogEntry(itemId)?.category ?? ItemCategory.Other;
 
-        public bool TryRegisterObject(GameObject obj, bool isDirectInteraction = false)
-        {
-            if (obj == null) return false;
-            return m_receptacle.TryPlaceItem(obj, -1, allowWrongItemPlacement: true);
-        }
+        public bool TryRegisterObject(GameObject obj, bool isDirectInteraction = false) =>
+
+            obj != null && m_receptacle.TryPlaceItem(obj, -1, allowWrongItemPlacement: true);
 
         #region IInteractable Implementation
-
         public InteractionTriggerMode TriggerMode => triggerMode;
         public int Priority => priority;
         public string InteractionPromptText => IsFull ? fullPromptText : promptText;
         public bool UseProximityDetection => useProximityDetection;
 
-        public bool CanBeFocused(GameObject interactor)
-        {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem != null;
-        }
+        public bool CanBeFocused(GameObject interactor) => interactor.GetComponent<PickupAddon>()?.HeldItem != null;
 
-        public bool CanInteract(GameObject interactor)
-        {
-            if (IsBusy) return true;
-            var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem != null && !IsFull;
-        }
+        public bool CanInteract(GameObject interactor) => IsBusy || (CanBeFocused(interactor) && !IsFull);
 
         public void Interact(GameObject interactor)
         {
@@ -476,12 +507,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public void InteractionFailed(GameObject interactor)
         {
-            if (IsFull)
-            {
-                Debug.Log("[BowlComponent] Interaction failed: Bowl is full.");
-            }
+            if (IsFull) Debug.Log("[BowlComponent] Interaction failed: Bowl is full.");
         }
-
         #endregion
     }
 }

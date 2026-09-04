@@ -74,9 +74,7 @@ namespace Blocks.Gameplay.Customers
         private void HandlePhaseChanged(Phase newPhase)
         {
             if (newPhase == Phase.Open && spawnCoroutine == null)
-            {
                 spawnCoroutine = StartCoroutine(SpawnRoutine());
-            }
             else if (newPhase != Phase.Open && spawnCoroutine != null)
             {
                 StopCoroutine(spawnCoroutine);
@@ -88,120 +86,137 @@ namespace Blocks.Gameplay.Customers
         {
             while (true)
             {
-                // Wait for the interval first
                 float repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1f;
                 float interval = baseSpawnInterval / Mathf.Max(1f, repLevel * 0.5f);
-                // Bouncer sabotage logic can multiply interval here
                 yield return new WaitForSeconds(interval);
 
-                // Enforce max concurrent customers cap
-                if (m_activeCount >= maxConcurrentCustomers)
-                    continue;
-
-                SpawnCustomer();
+                if (m_activeCount < maxConcurrentCustomers) SpawnCustomer();
             }
         }
 
         private void SpawnCustomer()
         {
-            // Always target CustomerDeskStation via StationRegistry — no station iteration/fallback
-            var desks = StationRegistry.Instance != null
-                ? StationRegistry.Instance.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList()
-                : new List<CustomerDeskStation>();
+            var targetDesk = GetAvailableDesk();
+            if (targetDesk == null) return;
 
-            if (desks.Count == 0) return; // No desks exist in scene
+            var customerObj = InstantiateCustomer(out bool isFromPool);
+            if (customerObj == null) return;
 
-            // Find first free desk, or pick first if all busy (NPC will queue)
-            CustomerDeskStation targetDesk = desks.FirstOrDefault(d => !d.IsDeskBusy()) ?? desks[0];
+            m_activeCount++;
+            InitializeCustomerSystems(customerObj, targetDesk, isFromPool);
+            AssignCustomerRequest(customerObj);
+            RouteCustomerToDesk(customerObj, targetDesk);
+        }
 
-            GameObject customerObj = null;
-            bool isFromPool = pool.Count > 0;
+        private CustomerDeskStation GetAvailableDesk()
+        {
+            if (StationRegistry.Instance == null) return null;
+
+
+            var desks = StationRegistry.Instance.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList();
+            if (desks.Count == 0) return null;
+
+            return desks.FirstOrDefault(d => !d.IsDeskBusy()) ?? desks[0];
+        }
+
+        private GameObject InstantiateCustomer(out bool isFromPool)
+        {
+            isFromPool = pool.Count > 0;
+            GameObject customerObj;
 
             if (isFromPool)
             {
                 customerObj = pool.Dequeue();
-                customerObj.transform.position = spawnPoint.position;
                 customerObj.SetActive(true);
-                // Re-randomize palette on reuse so returning customers look different
-                customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
+
+                // Warp the agent to the spawn point so NavMeshAgent updates its position
+                var nav = customerObj.GetComponent<CustomerNavigator>();
+                if (nav != null)
+                {
+                    nav.WarpTo(spawnPoint.position, spawnPoint.rotation);
+                }
+                else
+                {
+                    customerObj.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
+                }
             }
-            else if (customerPrefab != null && spawnPoint != null)
+            else
             {
-                customerObj = Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation);
-                customerObj.GetComponent<CustomerVisuals>()?.RandomizePalette();
+                customerObj = customerPrefab != null ? Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation) : null;
             }
 
-            if (customerObj == null) return;
-            m_activeCount++;
+            customerObj?.GetComponent<CustomerVisuals>()?.RandomizePalette();
+            return customerObj;
+        }
 
-            // 1. Initialize visuals before FSM Start() triggers first state
+        private void InitializeCustomerSystems(GameObject customerObj, CustomerDeskStation targetDesk, bool isFromPool)
+        {
             var visuals = customerObj.GetComponent<CustomerVisuals>();
-            if (visuals != null)
-            {
-                var animator = customerObj.GetComponent<Animator>();
-                if (animator && animator.runtimeAnimatorController != null)
-                    visuals.Initialize(animator.runtimeAnimatorController);
-            }
+            var animator = customerObj.GetComponent<Animator>();
+            if (visuals != null && animator?.runtimeAnimatorController != null)
+                visuals.Initialize(animator.runtimeAnimatorController);
 
-            // 2. Initialize Billboard UI BEFORE resetting patience so events bind cleanly
-            var billboard = customerObj.GetComponentInChildren<CustomerBillboardRoot>(true);
-            if (billboard != null)
-            {
-                billboard.Initialize();
-            }
+            customerObj.GetComponentInChildren<CustomerBillboardRoot>(true)?.Initialize();
 
-            // 3. Reset patience BEFORE state transitions so ResetPatience() doesn't overwrite PauseDecay()
             var patience = customerObj.GetComponent<CustomerPatience>();
             patience.SetDecayRate(patienceDecayRate);
             patience.SetMaxPatience(defaultCustomerPatience);
 
-            // 4. Initialize or Restart State Machine
+            var fsm = customerObj.GetComponent<CustomerStateMachine>();
+            if (fsm != null)
+            {
+                if (isFromPool) fsm.Restart(targetDesk, departurePoint);
+                else fsm.InitializeForStation(targetDesk, departurePoint);
+            }
+        }
+
+        private void AssignCustomerRequest(GameObject customerObj)
+        {
             var fsm = customerObj.GetComponent<CustomerStateMachine>();
             if (fsm == null) return;
 
-            if (isFromPool)
-                fsm.Restart(targetDesk, departurePoint); // Handles AssignedStation + QueuePoint reset
-            else
-                fsm.InitializeForStation(targetDesk, departurePoint);
-
-            // Generate customer request based on current reputation level
             int repLevel = EconomyManager.Instance != null ? Mathf.Max(1, EconomyManager.Instance.ReputationLevel) : 1;
             CustomerRequest request = allowedTypes.Count > 0
                 ? CustomerRequestGenerator.Generate(repLevel, allowedTypes)
                 : CustomerRequestGenerator.Generate(repLevel);
 
-            // Pre-check stock for requests that need inventory
-            if (request.Type == RequestType.FrameSale)
-            {
-                bool hasFrameStock = InventoryManager.Instance != null && InventoryManager.Instance.HasStockOnShelf(request.FrameItemId);
-                bool hasLensStock = InventoryManager.Instance != null && InventoryManager.Instance.HasStockOnShelf(request.LensItemId);
-                request.HasAllStock = hasFrameStock && hasLensStock;
-
-                float framePrice = EconomyManager.Instance?.GetSalePrice(request.FrameItemId) ?? 0f;
-                float lensPrice = EconomyManager.Instance?.GetSalePrice(request.LensItemId) ?? 0f;
-                request.ExpectedRevenue = framePrice + lensPrice;
-            }
-            else if (request.Type == RequestType.AccessoryPurchase)
-            {
-                request.HasAllStock = InventoryManager.Instance != null && InventoryManager.Instance.HasStockOnShelf(request.AccessoryItemId);
-                request.ExpectedRevenue = EconomyManager.Instance?.GetSalePrice(request.AccessoryItemId) ?? 0f;
-            }
-            else if (request.Type == RequestType.RepairJob)
-            {
-                request.ExpectedRevenue = 25f;
-            }
-
+            EnrichRequestWithStockData(ref request);
             fsm.SetRequest(request);
+        }
+
+        private void EnrichRequestWithStockData(ref CustomerRequest request)
+        {
+            var inv = InventoryManager.Instance;
+            var eco = EconomyManager.Instance;
+
+            switch (request.Type)
+            {
+                case RequestType.FrameSale:
+                    request.HasAllStock = inv != null && inv.HasStockOnShelf(request.FrameItemId) && inv.HasStockOnShelf(request.LensItemId);
+                    request.ExpectedRevenue = (eco?.GetSalePrice(request.FrameItemId) ?? 0f) + (eco?.GetSalePrice(request.LensItemId) ?? 0f);
+                    break;
+                case RequestType.AccessoryPurchase:
+                    request.HasAllStock = inv != null && inv.HasStockOnShelf(request.AccessoryItemId);
+                    request.ExpectedRevenue = eco?.GetSalePrice(request.AccessoryItemId) ?? 0f;
+                    break;
+                case RequestType.RepairJob:
+                    request.ExpectedRevenue = 25f;
+                    break;
+            }
+        }
+
+        private void RouteCustomerToDesk(GameObject customerObj, CustomerDeskStation targetDesk)
+        {
+            var fsm = customerObj.GetComponent<CustomerStateMachine>();
+            if (fsm == null) return;
 
             if (!targetDesk.IsDeskBusy())
             {
-                // Desk free — NPC walks directly to counter, bowl pre-set for CheckItems interaction
                 targetDesk.ReserveForCustomer(customerObj);
                 fsm.TransitionTo<NavigateToStationState>();
             }
             else
             {
-                // All desks busy — NPC queues at desk position, patience decays
                 fsm.TransitionTo<QueueAtDeskState>();
             }
         }

@@ -12,6 +12,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
     /// <summary>CustomerDeskStation — the StationComponent that owns a BowlComponent drop zone, handles desk queue logic, and auto-registers to StationRegistry.</summary>
     public class CustomerDeskStation : StationComponent
     {
+        [Header("Settings")]
+        [SerializeField] private float dispatch_delay = 2f;
+        [SerializeField] private float autocomplete_delay = 1f;
+
         [Header("Bowl")]
         [SerializeField] BowlComponent bowlField;
 
@@ -34,6 +38,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private Transform m_lastDepartedNPCTransform;
         private bool m_bowlWired;
         private Coroutine m_completionCoroutine;
+        private readonly Queue<GameObject> m_npcQueue = new();
 
         public BowlComponent Bowl
         {
@@ -46,6 +51,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         }
 
         public GameObject IncomingCustomer { get; private set; }
+        public event System.Action<GameObject> OnDeskAvailableForQueuedNPC;
 
         private void WireBowlEvents()
         {
@@ -57,30 +63,20 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnCompletePurchase()
         {
-            // Prevent stacking multiple coroutines if completion fires rapidly
-            if (m_completionCoroutine != null)
-                Bowl.StopCoroutine(m_completionCoroutine);
-            m_completionCoroutine = StartCoroutine(AutoCompleteAfterDelay(1f));
+            if (m_completionCoroutine != null) Bowl.StopCoroutine(m_completionCoroutine);
+            m_completionCoroutine = StartCoroutine(AutoCompleteAfterDelay(autocomplete_delay));
         }
 
         private System.Collections.IEnumerator AutoCompleteAfterDelay(float delay)
         {
             yield return new WaitForSeconds(delay);
-            if (Bowl != null && Bowl.GetActiveNPC() != null)
-            {
-                Bowl.ProcessAutoComplete();
-            }
+            if (Bowl != null && Bowl.GetActiveNPC() != null) Bowl.ProcessAutoComplete();
         }
 
-        private void OnBowlCheckIn(CustomerStateMachine fsm, CustomerRequest req)
-        {
-            var handler = fsm.gameObject.GetComponent<NPCDispatchHandler>();
-            handler?.AutoDispatch();
-        }
+        private void OnBowlCheckIn(CustomerStateMachine fsm, CustomerRequest req) => fsm.gameObject.GetComponent<NPCDispatchHandler>()?.AutoDispatch();
 
-        // --- NPC Queue Management ---
-        private readonly Queue<GameObject> m_npcQueue = new();
-        public event System.Action<GameObject> OnDeskAvailableForQueuedNPC; // fires when a queued NPC gets the desk
+
+        #region NPC Queue Management
 
         public int EnqueueNPC(GameObject npcObj)
         {
@@ -90,125 +86,107 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public GameObject TryDequeueNext()
         {
-            if (m_npcQueue.Count == 0) return null;
-            return m_npcQueue.Dequeue();
+            while (m_npcQueue.Count > 0)
+            {
+                var next = m_npcQueue.Dequeue();
+                if (next != null && next.activeInHierarchy) return next;
+            }
+            return null;
         }
 
         public void RemoveFromQueue(GameObject npcObj)
         {
-            var filtered = new List<GameObject>();
-            foreach (var x in m_npcQueue) if (x != npcObj) filtered.Add(x);
+            var filtered = m_npcQueue.Where(x => x != npcObj).ToList();
             m_npcQueue.Clear();
             foreach (var x in filtered) m_npcQueue.Enqueue(x);
         }
 
         public int GetQueuePosition(GameObject npcObj)
         {
-            int pos = 0;
-            foreach (var npc in m_npcQueue) { if (npc == npcObj) return pos + 1; pos++; }
+            int pos = 1;
+            foreach (var npc in m_npcQueue)
+            {
+                if (npc == npcObj) return pos;
+                pos++;
+            }
             return -1;
         }
 
         public bool IsNPCInQueue(GameObject npcObj) => m_npcQueue.Contains(npcObj);
 
-        protected override bool OnCanBeFocused(GameObject interactor)
-        {
-            return Bowl != null && Bowl.IsBusy;
-        }
+        protected override bool OnCanBeFocused(GameObject interactor) => Bowl != null && Bowl.IsBusy;
+        protected override bool OnCanInteract(GameObject interactor) => Bowl != null && Bowl.IsBusy;
 
-        protected override bool OnCanInteract(GameObject interactor)
-        {
-            return Bowl != null && Bowl.IsBusy;
-        }
-
-        public override string InteractionPromptText
-        {
-            get
-            {
-                if (Bowl == null || !Bowl.IsBusy) return "Waiting for Customer";
-                return "Check Items";
-            }
-        }
+        public override string InteractionPromptText => (Bowl == null || !Bowl.IsBusy) ? "Waiting for Customer" : "Check Items";
 
         protected override void OnInteract(GameObject interactor)
         {
             Debug.Log($"[CustomerDeskStation.OnInteract] Interacted with desk by '{interactor.name}'. IsBusy={Bowl?.IsBusy}");
 
 
+            if (Bowl == null) return;
+
             var pickup = interactor.GetComponent<PickupAddon>();
-            if (pickup != null && pickup.HeldItem != null && Bowl != null)
+            if (pickup != null && pickup.HeldItem != null)
             {
                 Debug.Log($"[CustomerDeskStation.OnInteract] Player is holding an item. Forwarding interaction to BowlComponent.");
                 Bowl.Interact(interactor);
                 return;
             }
 
-            // Player clicked "Check Items" on the desk. Pass to bowl for routing.
-            if (Bowl != null && Bowl.GetActiveNPC() != null)
-            {
-                Bowl.ProcessCheckIn(Bowl.GetActiveNPC());
-            }
+            if (Bowl.GetActiveNPC() != null) Bowl.ProcessCheckIn(Bowl.GetActiveNPC());
         }
 
-        /// <summary>Set the active request on this station's bowl.</summary>
-        public void SetActiveRequest(CustomerRequest request)
-        {
-            Bowl?.SetActiveRequest(request);
-        }
+        public void SetActiveRequest(CustomerRequest request) => Bowl?.SetActiveRequest(request);
 
         /// <summary>Release the bowl and clear any active request (called on NPC departure). Auto-dispatches next queued NPC.</summary>
         public override void ReleaseStation()
         {
-            // Preserve departing NPC's transform as queue anchor before clearing m_activeNPC
             bool hadActiveNPC = Bowl != null && Bowl.GetActiveNPC() != null;
-            if (Bowl != null && Bowl.GetActiveNPC() != null)
-                m_lastDepartedNPCTransform = Bowl.GetActiveNPC().transform;
+            if (hadActiveNPC) m_lastDepartedNPCTransform = Bowl.GetActiveNPC().transform;
 
             Bowl?.ClearRequest();
 
-            // Play departure sound based on satisfaction
-            if (hadActiveNPC)
-            {
-                if (Bowl.WasLastCustomerSatisfied)
-                    CoreDirector.RequestAudio(customerDepartsSatisfiedSound).AttachedTo(m_lastDepartedNPCTransform).Play();
-                else
-                    CoreDirector.RequestAudio(customerDepartsUnsatisfiedSound).AttachedTo(m_lastDepartedNPCTransform).Play();
-                Bowl.ClearSatisfactionFlag();
-            }
-            // Auto-dispatch next queued NPC after 2s delay so departing NPC has time to leave
+            if (hadActiveNPC) PlayDepartureSound();
+
             GameObject nextNPC = TryDequeueNext();
             if (nextNPC != null)
             {
-                var fsm = nextNPC.GetComponent<CustomerStateMachine>();
-                // Fix Queue Bug: Mark them dispatched immediately so QueueAtDeskState ignores the missing queue slot
-                fsm?.SetDispatchedFromQueue();
-
+                nextNPC.GetComponent<CustomerStateMachine>()?.SetDispatchedFromQueue();
                 ReserveForCustomer(nextNPC);
-                StartCoroutine(DelayedDispatch(nextNPC, 2f));
+                StartCoroutine(DelayedDispatch(nextNPC, dispatch_delay));
             }
 
+        }
+
+        private void PlayDepartureSound()
+        {
+            var soundToPlay = Bowl.WasLastCustomerSatisfied ? customerDepartsSatisfiedSound : customerDepartsUnsatisfiedSound;
+            CoreDirector.RequestAudio(soundToPlay).AttachedTo(m_lastDepartedNPCTransform).Play();
+            Bowl.ClearSatisfactionFlag();
         }
 
         private System.Collections.IEnumerator DelayedDispatch(GameObject npc, float delay)
         {
             yield return new WaitForSeconds(delay);
+
+            // Guard against NPC being destroyed or returned to pool during the delay
+            if (npc == null || !npc.activeInHierarchy) yield break;
+
             var fsm = npc.GetComponent<CustomerStateMachine>();
             CoreDirector.RequestAudio(customerArrivesSound).WithPosition(soundSource.position).Play();
+
             IsReserved = true;
             m_currentCustomer = npc;
 
             if (fsm != null)
             {
                 fsm.AssignedStation = this;
-
                 if (fsm.Patience != null)
                 {
-                    fsm.Patience.ResetPatience(); // Ensure patience is restored!
+                    fsm.Patience.ResetPatience();
                     fsm.Patience.PauseDecay();
                 }
-
-                // Skip WaitAtStationState completely. Just route them to walk to the desk.
-                // NotifyCustomerArrived will handle the rest when they get there.
                 fsm.TransitionTo<NavigateToStationState>();
             }
 
@@ -216,15 +194,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             ShiftQueue();
         }
 
-        public void ReserveForCustomer(GameObject customer)
-        {
-            IncomingCustomer = customer;
-        }
-
-        /// <summary>Check if this desk is currently busy. Used by CustomerManager for queue logic.</summary>
+        public void ReserveForCustomer(GameObject customer) => IncomingCustomer = customer;
         public bool IsDeskBusy() => IncomingCustomer != null || (Bowl != null && Bowl.IsBusy);
 
-        /// <summary>Get the queue marker position for waiting customers. Falls back to transform.position + offset.</summary>
         public Transform GetQueueMarker()
         {
             if (queueMarker == null)
@@ -237,73 +209,50 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             return queueMarker;
         }
 
-        /// <summary>Computes the queue position for an NPC at a given 0-based queue index by stepping down the line.</summary>
         public Vector3 ComputeQueuePositionForIndex(int targetIndex)
         {
             Vector3 startPos = GetQueueMarker().position;
             if (targetIndex <= 0) return startPos;
 
-            // Dynamically calculate queue line direction from DeskWaitPoint to QueueMarker
-            Vector3 deskPos = GetDeskWaitPoint().position;
-            Vector3 queueDir = startPos - deskPos;
-            queueDir.y = 0f;
-
-            if (queueDir.sqrMagnitude < 0.001f)
-                queueDir = -transform.forward;
-            else
-                queueDir.Normalize();
-
+            Vector3 queueDir = CalculateLineDirection(startPos);
             Vector3 currentPos = startPos;
 
             for (int i = 1; i <= targetIndex; i++)
             {
-                // 1. Try straight behind along the line direction
-                Vector3 straightBehind = currentPos + queueDir * queueSpacing;
-
-                if (IsPositionWalkable(straightBehind))
-                {
-                    currentPos = straightBehind;
-                }
-                else
-                {
-                    // 2. Check right/left relative to the queue direction if straight path is blocked
-                    Vector3 rightDir = Quaternion.Euler(0, 90, 0) * queueDir;
-                    Vector3 toRight = currentPos + rightDir * queueSpacing;
-                    Vector3 toLeft = currentPos - rightDir * queueSpacing;
-
-                    if (IsPositionWalkable(toRight))
-                        currentPos = toRight;
-                    else if (IsPositionWalkable(toLeft))
-                        currentPos = toLeft;
-                    else
-                        currentPos = straightBehind;
-                }
+                currentPos = FindWalkableQueuePosition(currentPos, queueDir);
             }
 
             return currentPos;
         }
 
-        /// <summary>Computes position for the last enqueued NPC (0-based index).</summary>
-        public Vector3 ComputeNextQueuePosition()
+        private Vector3 CalculateLineDirection(Vector3 startPos)
         {
-            int queueIndex = Mathf.Max(0, m_npcQueue.Count - 1);
-            return ComputeQueuePositionForIndex(queueIndex);
+            Vector3 queueDir = startPos - GetDeskWaitPoint().position;
+            queueDir.y = 0f;
+            return queueDir.sqrMagnitude < 0.001f ? -transform.forward : queueDir.normalized;
         }
 
-        private bool IsPositionWalkable(Vector3 position)
+        private Vector3 FindWalkableQueuePosition(Vector3 currentPos, Vector3 queueDir)
         {
-            // Validates point on NavMesh without false-positive collisions from floor geometry
-            return NavMesh.SamplePosition(position, out _, 0.5f, NavMesh.AllAreas);
-        }
-        public void ShiftQueue()
-        {
-            OnDeskAvailableForQueuedNPC?.Invoke(null);
+            Vector3 straightBehind = currentPos + queueDir * queueSpacing;
+            if (IsPositionWalkable(straightBehind)) return straightBehind;
+
+            Vector3 rightDir = Quaternion.Euler(0, 90, 0) * queueDir;
+            Vector3 toRight = currentPos + rightDir * queueSpacing;
+            if (IsPositionWalkable(toRight)) return toRight;
+
+            Vector3 toLeft = currentPos - rightDir * queueSpacing;
+            if (IsPositionWalkable(toLeft)) return toLeft;
+
+            return straightBehind; // Fallback
         }
 
-        public void ClearQueue()
-        {
-            m_npcQueue.Clear();
-        }
+        public Vector3 ComputeNextQueuePosition() => ComputeQueuePositionForIndex(Mathf.Max(0, m_npcQueue.Count - 1));
+
+        private bool IsPositionWalkable(Vector3 position) => NavMesh.SamplePosition(position, out _, 0.5f, NavMesh.AllAreas);
+
+        public void ShiftQueue() => OnDeskAvailableForQueuedNPC?.Invoke(null);
+        public void ClearQueue() => m_npcQueue.Clear();
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
@@ -313,23 +262,23 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             var fsm = customer.GetComponent<CustomerStateMachine>();
             if (fsm != null)
             {
-                // Activate the bowl (and UI) ONLY when they arrive
                 Bowl?.SetActiveRequest(fsm.Request);
                 Bowl?.SetActiveNPC(customer);
             }
         }
 
         public override bool IsOccupiedBy(GameObject customer) => base.IsOccupiedBy(customer) || (Bowl != null && Bowl.GetActiveNPC() == customer);
-
         public Transform GetDeskWaitPoint() => deskWaitPoint ?? (deskWaitPoint = Bowl != null ? Bowl.transform : transform);
 
-        #region StationCustomer API Overrides
+        #endregion
 
+        #region StationCustomer API Overrides
         public override Transform GetApproachPoint() => GetDeskWaitPoint();
         public override StationPose WaitPose => StationPose.Standing;
         public override Transform GetWaitMinigamePoint() => Bowl != null ? Bowl.transform : transform;
         public override StationPose WaitMinigamePose => StationPose.Standing;
-
         #endregion
+
+
     }
 }

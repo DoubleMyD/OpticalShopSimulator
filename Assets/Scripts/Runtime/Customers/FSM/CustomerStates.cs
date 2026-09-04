@@ -6,34 +6,28 @@ using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
-    /// <summary>Why: initial validation state. Ensures station assignment exists before starting movement. Transitions to navigation on next frame.</summary>
     public class SpawnState : CustomerState
     {
         public override void Enter()
         {
-            if (visuals != null) visuals.SetWalking(false);
-            patience?.PauseDecay(); // Freeze patience — don't drain until reaching station or entering queue
+            visuals?.SetWalking(false);
+            patience?.PauseDecay();
 
             if (stateMachine.AssignedStation != null)
-            {
                 stateMachine.TransitionTo<NavigateToStationState>();
-            }
             else
-            {
-                // If no station assigned (shouldn't happen unless full), leave angry
                 stateMachine.TransitionTo<ExitAngryState>();
-            }
         }
     }
 
-    /// <summary>Why: transfers control to the NavMesh agent. Once reached, NPC is at the correct station and transitions to waiting.</summary>
     public class NavigateToStationState : CustomerState
     {
         public override void Enter()
         {
-            if (visuals != null) visuals.SetWalking(true);
-
+            visuals?.SetWalking(true);
             patience.PauseDecay();
+
+
             if (stateMachine.AssignedStation != null)
             {
                 Transform approachPoint = stateMachine.AssignedStation.GetApproachPoint();
@@ -56,65 +50,55 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
-    /// <summary>Why: NPC has arrived at the station and is standing with full patience, waiting for player interaction. Hands off to WaitMinigameEndState when minigame starts. Re-enters on cancel with fresh patience reset.</summary>
     public class WaitAtStationState : CustomerState
     {
         private StationComponent subscribedStation;
 
         public override void Enter()
         {
-            patience?.StartDecay(); // Start draining when customer reaches station (direct-desk path)
-
+            patience?.StartDecay();
             subscribedStation = stateMachine.AssignedStation;
+
+
             if (subscribedStation == null)
             {
                 stateMachine.TransitionTo<ExitAngryState>();
                 return;
             }
 
-            if (visuals != null)
-            {
-                visuals.SetPose(stateMachine.AssignedStation.WaitPose);
-            }
+            visuals?.SetPose(stateMachine.AssignedStation.WaitPose);
 
-            // Apply GDD Section 6 posture multiplier: 1.0x if seated, 2.0x if standing
+
             bool isSeated = stateMachine.AssignedStation.WaitPose == StationPose.Sitting;
             patience?.SetPosture(isSeated);
 
-            stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
-
             subscribedStation.OnMinigameStarted += OnMinigameStarted;
-            // Listen for bowl auto-purchase completion (FrameSale/AccessoryPurchase with stock)
             subscribedStation.OnInteractionFinished += OnBowlCompleted;
+
+            stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
         }
 
         public override void Exit()
         {
-            if (subscribedStation != null)
-            {
-                subscribedStation.OnMinigameStarted -= OnMinigameStarted;
-                subscribedStation.OnInteractionFinished -= OnBowlCompleted;
-                subscribedStation = null;
-            }
+            if (subscribedStation == null) return;
+            subscribedStation.OnMinigameStarted -= OnMinigameStarted;
+            subscribedStation.OnInteractionFinished -= OnBowlCompleted;
+            subscribedStation = null;
         }
 
-        /// <summary>Why: player triggered interaction — transition to the state that owns minigame-wait (patience paused). Hands off request data to the station.</summary>
         private void OnMinigameStarted()
         {
-            // Pass request data to the station so it can prepare its session
             subscribedStation.HandleCustomerRequest(stateMachine.Request);
-
             patience.PauseDecay();
             stateMachine.TransitionTo<WaitMinigameEndState>();
         }
 
-        /// <summary>Why: bowl auto-purchase succeeded — reset patience (reward), transition to post-interaction queue.</summary>
         private void OnBowlCompleted(bool wasSuccessful)
         {
             if (wasSuccessful)
             {
                 patience.PauseDecay();
-                patience.ResetPatience(); // Full patience reward for completed visit
+                patience.ResetPatience();
                 stateMachine.TransitionTo<QueueState>();
             }
             else
@@ -124,18 +108,18 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
-    /// <summary>Why: separate from WaitAtStation because patience semantics differ — decay is paused during player-controlled minigame. Owns the full pause/resume lifecycle and success/cancel transitions.</summary>
     public class WaitMinigameEndState : CustomerState
     {
         private bool arrived = false;
         private StationComponent subscribedStation;
+        private const float CHAIR_SLIDE_DURATION = 1f;
 
         public override void Enter()
         {
-            // Patience must not drain while player controls the pace
             patience.PauseDecay();
-
             subscribedStation = stateMachine.AssignedStation;
+
+
             if (subscribedStation == null)
             {
                 patience.ResumeDecay();
@@ -144,30 +128,16 @@ namespace Blocks.Gameplay.Customers
             }
 
             Transform targetPoint = stateMachine.AssignedStation.GetWaitMinigamePoint();
-
-            // Smoothly slide/rotate into the chair over 0.3 seconds instead of teleporting
-            navigator.SmoothMoveToTarget(targetPoint, 1f, () =>
-            {
-                if (visuals != null)
-                {
-                    visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
-                }
-            });
-
-            // Listen for minigame completion (success or cancel)
-
+            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(stateMachine.AssignedStation.WaitMinigamePose));
             subscribedStation.OnInteractionFinished += OnInteractionFinished;
         }
 
         public override void Exit()
         {
-            // Always restore decay when leaving, regardless of outcome
             patience.ResumeDecay();
-            if (subscribedStation != null)
-            {
-                subscribedStation.OnInteractionFinished -= OnInteractionFinished;
-                subscribedStation = null;
-            }
+            if (subscribedStation == null) return;
+            subscribedStation.OnInteractionFinished -= OnInteractionFinished;
+            subscribedStation = null;
         }
 
         public override void Update()
@@ -177,10 +147,8 @@ namespace Blocks.Gameplay.Customers
                 visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
                 arrived = true;
             }
-
         }
 
-        /// <summary>Why: success → full patience restore (reward). Cancel → resume decay from current value (no free-reset exploit).</summary>
         private void OnInteractionFinished(bool wasSuccessful)
         {
             if (wasSuccessful)
@@ -196,70 +164,52 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
-    /// <summary>Why: post-interaction waiting area before departure. Reclaims station reservation, moves NPC to queue point. Purely transitional.</summary>
     public class QueueState : CustomerState
     {
         public override void Enter()
         {
             stateMachine.ReleaseAssignedStation();
-
-            if (visuals != null)
-            {
-                visuals.SetPose(StationPose.Walking);
-            }
+            visuals?.SetPose(StationPose.Walking);
 
             if (stateMachine.QueuePoint != null)
-            {
                 navigator.MoveTo(stateMachine.QueuePoint.position);
-            }
             else
-            {
-                // Fallback
                 stateMachine.TransitionTo<ExitSatisfiedState>();
-            }
         }
 
         public override void Update()
         {
             if (navigator.HasReachedDestination())
             {
-                if (visuals != null) visuals.SetWalking(false);
-                // The actual queue logic is out of scope. We'll transition to ExitSatisfied for now to complete loop.
+                visuals?.SetWalking(false);
                 stateMachine.TransitionTo<ExitSatisfiedState>();
             }
         }
     }
 
-    /// <summary>Why: NPC completed its visit successfully. Rewards patience, plays happy reaction, walks to exit and returns to pool.</summary>
     public class ExitSatisfiedState : CustomerState
     {
         public override void Enter()
         {
             stateMachine.ReleaseAssignedStation();
-
             if (visuals != null)
             {
                 visuals.SetWalking(true);
                 visuals.PlayHappyReaction();
             }
-            // TODO: Add reputation, process payment here
-
-            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position); // Mock door position
+            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position);
         }
 
         public override void Update()
         {
-            if (navigator.HasReachedDestination())
-            {
-                if (CustomerManager.Instance != null)
-                    CustomerManager.Instance.ReturnToPool(customerObj);
-                else
-                    GameObject.Destroy(customerObj);
-            }
+            if (!navigator.HasReachedDestination()) return;
+
+
+            if (CustomerManager.Instance != null) CustomerManager.Instance.ReturnToPool(customerObj);
+            else GameObject.Destroy(customerObj);
         }
     }
 
-    /// <summary>Why: NPC is waiting at desk queue. Patience decays normally. Transitions to WaitAtStationState when desk opens.</summary>
     public class QueueAtDeskState : CustomerState
     {
         private CustomerDeskStation m_deskStation;
@@ -277,25 +227,24 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            patience?.PauseDecay(); // Freeze patience while walking to the queue slot
+            patience?.PauseDecay();
             m_hasReachedQueueSlot = false;
             m_navStartTime = Time.time;
-
             m_myQueuePos = m_deskStation.EnqueueNPC(customerObj);
 
-            WalkToQueuePosition();
 
+            WalkToQueuePosition();
             m_deskStation.OnDeskAvailableForQueuedNPC += OnDeskAvailable;
         }
 
         private void WalkToQueuePosition()
         {
             Vector3 queuePos = m_deskStation.ComputeNextQueuePosition();
-            if (queuePos != Vector3.zero)
-            {
-                visuals?.SetWalking(true);
-                navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
-            }
+            if (queuePos == Vector3.zero) return;
+
+
+            visuals?.SetWalking(true);
+            navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
         }
 
         public override void Exit()
@@ -310,24 +259,27 @@ namespace Blocks.Gameplay.Customers
         {
             if (npc == customerObj)
             {
-                // Desk is now mine — transition to waiting at the bowl
                 patience?.ResetPatience();
                 patience?.PauseDecay();
             }
             else if (npc == null && m_myQueuePos > 0)
             {
-                // Queue shifted — pause decay while stepping forward
-                patience?.PauseDecay();
-                m_hasReachedQueueSlot = false;
-                m_navStartTime = Time.time;
+                ShiftForwardInQueue();
+            }
+        }
 
-                int newPos = m_deskStation.GetQueuePosition(customerObj);
-                if (newPos > 0)
-                {
-                    Vector3 queuePos = m_deskStation.ComputeQueuePositionForIndex(newPos - 1);
-                    visuals?.SetWalking(true);
-                    navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
-                }
+        private void ShiftForwardInQueue()
+        {
+            patience?.PauseDecay();
+            m_hasReachedQueueSlot = false;
+            m_navStartTime = Time.time;
+
+            int newPos = m_deskStation.GetQueuePosition(customerObj);
+            if (newPos > 0)
+            {
+                Vector3 queuePos = m_deskStation.ComputeQueuePositionForIndex(newPos - 1);
+                visuals?.SetWalking(true);
+                navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
             }
         }
 
@@ -335,35 +287,32 @@ namespace Blocks.Gameplay.Customers
         {
             if (m_myQueuePos == -1) return;
 
-            if (m_deskStation != null)
+            if (m_deskStation != null && m_deskStation.GetQueuePosition(customerObj) == -1 && !stateMachine.IsDispatchedFromQueue)
             {
-                int pos = m_deskStation.GetQueuePosition(customerObj);
-                if (pos == -1 && !stateMachine.IsDispatchedFromQueue)
-                {
-                    stateMachine.TransitionTo<ExitAngryState>();
-                    return;
-                }
+                stateMachine.TransitionTo<ExitAngryState>();
+                return;
             }
 
-            // Start patience decay ONLY when the NPC physically arrives at its queue slot
-            if (!m_hasReachedQueueSlot)
+            if (!m_hasReachedQueueSlot && (navigator.HasReachedDestination() || Time.time - m_navStartTime > NAV_TIMEOUT))
             {
-                if (navigator.HasReachedDestination() || Time.time - m_navStartTime > NAV_TIMEOUT)
-                {
-                    m_hasReachedQueueSlot = true;
-                    visuals?.SetWalking(false);
-                    visuals?.SetPose(StationPose.Standing);
-                    patience?.SetPosture(false); // Standing in queue -> 2.0x decay rate (GDD Section 6)
-                    patience?.StartDecay();
-                }
-
+                MarkQueueSlotReached();
             }
+        }
+
+        private void MarkQueueSlotReached()
+        {
+            m_hasReachedQueueSlot = true;
+            visuals?.SetWalking(false);
+            visuals?.SetPose(StationPose.Standing);
+            patience?.SetPosture(false);
+            patience?.StartDecay();
         }
     }
 
-    /// <summary>Why: patience depleted at any point triggers this emergency exit. NPC abandons the queue, plays angry reaction, and returns to pool.</summary>
     public class ExitAngryState : CustomerState
     {
+        private const float ANGRY_EXIT_XP_PENALTY = -5f;
+
         public override void Enter()
         {
             base.Enter();
@@ -375,21 +324,17 @@ namespace Blocks.Gameplay.Customers
                 visuals.PlayAngryReaction();
             }
 
-            // GDD Section 6: If patience reaches 0% at any point, customer leaves angry, deducting Reputation XP (-5 XP)
-            EconomyManager.Instance?.AddReputationXP(-5f);
-
-            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position); // Mock door position
+            EconomyManager.Instance?.AddReputationXP(ANGRY_EXIT_XP_PENALTY);
+            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position);
         }
 
         public override void Update()
         {
-            if (navigator.HasReachedDestination())
-            {
-                if (CustomerManager.Instance != null)
-                    CustomerManager.Instance.ReturnToPool(customerObj);
-                else
-                    GameObject.Destroy(customerObj);
-            }
+            if (!navigator.HasReachedDestination()) return;
+
+
+            if (CustomerManager.Instance != null) CustomerManager.Instance.ReturnToPool(customerObj);
+            else GameObject.Destroy(customerObj);
         }
     }
 }
