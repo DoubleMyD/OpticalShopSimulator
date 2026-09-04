@@ -16637,6 +16637,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1104526907}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1979867279 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8733613001041267600, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1991229785
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17508,6 +17513,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: soundSource
+      value: 
+      objectReference: {fileID: 5779204280776775929}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: customerArrivesSound
+      value: 
+      objectReference: {fileID: 11400000, guid: 30bb3aa93cc39994da21991866275dcd, type: 2}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: customerDepartsSatisfiedSound
+      value: 
+      objectReference: {fileID: 11400000, guid: 960ff2f4b711a9a45a9e124869ed89b9, type: 2}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: customerDepartsUnsatisfiedSound
+      value: 
+      objectReference: {fileID: 11400000, guid: 66ae46ecf7593844886ef87bac09cd10, type: 2}
+    - target: {fileID: 6155783428136685541, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: soundSource
+      value: 
+      objectReference: {fileID: 1979867279}
+    - target: {fileID: 6155783428136685541, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: wrongItemSound
+      value: 
+      objectReference: {fileID: 11400000, guid: 1098ab285f10a73458b7564e59da3f97, type: 2}
+    - target: {fileID: 6155783428136685541, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: correctItemSound
+      value: 
+      objectReference: {fileID: 11400000, guid: d7c63334fcd0acc429fccd00d4c656f5, type: 2}
     - target: {fileID: 8305713904455527988, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_Name
       value: DeskStation
@@ -17528,6 +17561,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e79eff3c9d536e349b4c97154e6149de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation
+--- !u!4 &5779204280776775929 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3402600363609354333, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7464679842830940995
 PrefabInstance:
   m_ObjectHideFlags: 0

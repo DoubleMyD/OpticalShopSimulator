@@ -338,7 +338,7 @@ namespace Blocks.Gameplay.Customers
             if (m_deskStation != null)
             {
                 int pos = m_deskStation.GetQueuePosition(customerObj);
-                if (pos == -1) // No longer in queue — desk taken by new customer before we could take it
+                if (pos == -1 && !stateMachine.IsDispatchedFromQueue)
                 {
                     stateMachine.TransitionTo<ExitAngryState>();
                     return;

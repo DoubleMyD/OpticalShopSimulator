@@ -24,6 +24,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("Queue")]
         [SerializeField] float queueSpacing = 1.5f;
 
+        [Header("Sounds")]
+        [SerializeField] private SoundDef customerArrivesSound;
+        [SerializeField] private SoundDef customerDepartsSatisfiedSound;
+        [SerializeField] private SoundDef customerDepartsUnsatisfiedSound;
+        [Header("Sound Source")]
+        [SerializeField] private Transform soundSource;
+
         private Transform m_lastDepartedNPCTransform;
         private bool m_bowlWired;
         private Coroutine m_completionCoroutine;
@@ -38,11 +45,14 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             }
         }
 
+        public GameObject IncomingCustomer { get; private set; }
+
         private void WireBowlEvents()
         {
             m_bowlWired = true;
             Bowl.OnCheckInRequested += OnBowlCheckIn;
             Bowl.CompletePurchase += OnCompletePurchase;
+            if (soundSource == null) soundSource = transform;
         }
 
         private void OnCompletePurchase()
@@ -150,49 +160,69 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public override void ReleaseStation()
         {
             // Preserve departing NPC's transform as queue anchor before clearing m_activeNPC
+            bool hadActiveNPC = Bowl != null && Bowl.GetActiveNPC() != null;
             if (Bowl != null && Bowl.GetActiveNPC() != null)
                 m_lastDepartedNPCTransform = Bowl.GetActiveNPC().transform;
 
             Bowl?.ClearRequest();
 
-            // Auto-dispatch next queued NPC if available
+            // Play departure sound based on satisfaction
+            if (hadActiveNPC)
+            {
+                if (Bowl.WasLastCustomerSatisfied)
+                    CoreDirector.RequestAudio(customerDepartsSatisfiedSound).AttachedTo(m_lastDepartedNPCTransform).Play();
+                else
+                    CoreDirector.RequestAudio(customerDepartsUnsatisfiedSound).AttachedTo(m_lastDepartedNPCTransform).Play();
+                Bowl.ClearSatisfactionFlag();
+            }
+            // Auto-dispatch next queued NPC after 2s delay so departing NPC has time to leave
             GameObject nextNPC = TryDequeueNext();
             if (nextNPC != null)
             {
                 var fsm = nextNPC.GetComponent<CustomerStateMachine>();
-                IsReserved = true;
-                m_currentCustomer = nextNPC;
-                if (fsm != null)
-                {
-                    fsm.AssignedStation = this;
-                    Bowl?.SetActiveRequest(fsm.Request);
-                    Bowl?.SetActiveNPC(nextNPC);
-                    // Mark as dispatched so Exit handler doesn't try to remove from already-cleared queue
-                    fsm.SetDispatchedFromQueue();
-                    fsm.TransitionTo<WaitAtStationState>();
+                // Fix Queue Bug: Mark them dispatched immediately so QueueAtDeskState ignores the missing queue slot
+                fsm?.SetDispatchedFromQueue();
 
-                    // Refresh patience and freeze decay while walking to the desk
-                    if (fsm.Patience != null)
-                    {
-                        //fsm.Patience.ResetPatience();
-                        fsm.Patience.PauseDecay();
-                    }
-                    // Route through NavigateToStationState so decay triggers only upon reaching the desk counter
-                    fsm.TransitionTo<NavigateToStationState>();
-                }
+                ReserveForCustomer(nextNPC);
+                StartCoroutine(DelayedDispatch(nextNPC, 2f));
             }
-            else
+
+        }
+
+        private System.Collections.IEnumerator DelayedDispatch(GameObject npc, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            var fsm = npc.GetComponent<CustomerStateMachine>();
+            CoreDirector.RequestAudio(customerArrivesSound).WithPosition(soundSource.position).Play();
+            IsReserved = true;
+            m_currentCustomer = npc;
+
+            if (fsm != null)
             {
-                IsReserved = false;
+                fsm.AssignedStation = this;
+
+                if (fsm.Patience != null)
+                {
+                    fsm.Patience.ResetPatience(); // Ensure patience is restored!
+                    fsm.Patience.PauseDecay();
+                }
+
+                // Skip WaitAtStationState completely. Just route them to walk to the desk.
+                // NotifyCustomerArrived will handle the rest when they get there.
+                fsm.TransitionTo<NavigateToStationState>();
             }
 
-            // Notify dispatched NPC and shift remaining queue members to recalculate positions
-            OnDeskAvailableForQueuedNPC?.Invoke(nextNPC);
+            OnDeskAvailableForQueuedNPC?.Invoke(npc);
             ShiftQueue();
         }
 
+        public void ReserveForCustomer(GameObject customer)
+        {
+            IncomingCustomer = customer;
+        }
+
         /// <summary>Check if this desk is currently busy. Used by CustomerManager for queue logic.</summary>
-        public bool IsDeskBusy() => Bowl != null && Bowl.IsBusy;
+        public bool IsDeskBusy() => IncomingCustomer != null || (Bowl != null && Bowl.IsBusy);
 
         /// <summary>Get the queue marker position for waiting customers. Falls back to transform.position + offset.</summary>
         public Transform GetQueueMarker()
@@ -275,7 +305,19 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_npcQueue.Clear();
         }
 
-        public override void NotifyCustomerArrived(GameObject customer) => m_currentCustomer = customer;
+        public override void NotifyCustomerArrived(GameObject customer)
+        {
+            m_currentCustomer = customer;
+            if (IncomingCustomer == customer) IncomingCustomer = null;
+
+            var fsm = customer.GetComponent<CustomerStateMachine>();
+            if (fsm != null)
+            {
+                // Activate the bowl (and UI) ONLY when they arrive
+                Bowl?.SetActiveRequest(fsm.Request);
+                Bowl?.SetActiveNPC(customer);
+            }
+        }
 
         public override bool IsOccupiedBy(GameObject customer) => base.IsOccupiedBy(customer) || (Bowl != null && Bowl.GetActiveNPC() == customer);
 

@@ -196,9 +196,7 @@ namespace Blocks.Gameplay.Customers
             if (!targetDesk.IsDeskBusy())
             {
                 // Desk free — NPC walks directly to counter, bowl pre-set for CheckItems interaction
-                targetDesk.SetActiveRequest(request);
-                var bowl = targetDesk.GetComponentInChildren<BowlComponent>();
-                bowl?.SetActiveNPC(customerObj);
+                targetDesk.ReserveForCustomer(customerObj);
                 fsm.TransitionTo<NavigateToStationState>();
             }
             else

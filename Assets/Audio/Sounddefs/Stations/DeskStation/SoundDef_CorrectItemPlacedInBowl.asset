@@ -18,7 +18,8 @@ MonoBehaviour:
   baseLowPassCutoff: 0
   playbackType: 0
   playCount: 1
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 85016e0f2b01da248b9663dd49a161b0, type: 3}
   repeatInfo:
     loopCount: 1
     repeatMin: 1

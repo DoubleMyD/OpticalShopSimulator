@@ -22,6 +22,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
     [RequireComponent(typeof(AreaDropTargeter))]
     public class BowlComponent : MonoBehaviour, IInteractable
     {
+        private const string ASSEMBLED_GLASSES_ID = "glasses_assembled";
+        private const float PERFECT_FIT_MULTIPLIER = 1.5f;
+        private const float BASE_SALE_XP = 10f;
+
         [Header("Interaction Settings")]
         [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
         [SerializeField] protected int priority = 0;
@@ -36,22 +40,30 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("Bowl Settings")]
         [SerializeField] private Transform bowlCenter;
 
+        [Header("Sounds")]
+        [SerializeField] private SoundDef correctItemSound;
+        [SerializeField] private SoundDef wrongItemSound;
+        [Header("Sound Source")]
+        [SerializeField] private Transform soundSource;
+
         private CustomerDeskStation m_deskStation;
         private ItemReceptacle m_receptacle;
         private AreaDropTargeter m_dropTargeter;
         private readonly CustomerRequestFilter m_requestFilter = new();
+        private readonly Dictionary<string, int> m_collectedItems = new();
 
         private CustomerRequest m_activeRequestData;
         private bool m_hasActiveRequest;
         private GameObject m_activeNPC;
-        private readonly Dictionary<string, int> m_collectedItems = new();
+        private bool m_wasSatisfied;
+        private int m_purchaseInProgress;
+        private bool m_processingPurchase;
 
+        public bool WasLastCustomerSatisfied => m_wasSatisfied;
         public CustomerRequest ActiveRequest => m_activeRequestData;
         public bool IsBusy => m_activeNPC != null;
         public bool IsFull => m_receptacle != null && m_receptacle.IsFull;
-        public GameObject GetActiveNPC() => m_activeNPC;
         public int CollectedCount => m_collectedItems.Count;
-        public bool HasCollectedItem(string itemId) => m_collectedItems.ContainsKey(itemId);
         public ItemReceptacle Receptacle => m_receptacle;
 
         public event System.Action<string> BowlItemAdded;
@@ -62,26 +74,38 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void Awake()
         {
+            InitializeComponents();
+            ConfigureFilters();
+            WireEvents();
+        }
+
+        private void OnDestroy() => UnwireEvents();
+
+        private void InitializeComponents()
+        {
             if (bowlCenter == null) bowlCenter = transform;
+            if (soundSource == null) soundSource = transform;
             m_deskStation = GetComponentInParent<CustomerDeskStation>();
             m_receptacle = GetComponent<ItemReceptacle>();
             m_dropTargeter = GetComponent<AreaDropTargeter>();
+        }
 
+        private void ConfigureFilters()
+        {
             if (allowFreePlacementForTesting)
-            {
                 m_receptacle.SetFilter(new OpenPlacementFilter());
-            }
             else
-            {
                 m_receptacle.SetFilter(m_requestFilter);
-            }
+        }
 
+        private void WireEvents()
+        {
             m_receptacle.OnItemPlaced += HandleItemPlaced;
             m_receptacle.OnItemRemoved += HandleItemRemoved;
             m_receptacle.OnWrongItemPlaced += HandleWrongItemPlaced;
         }
 
-        private void OnDestroy()
+        private void UnwireEvents()
         {
             if (m_receptacle != null)
             {
@@ -94,16 +118,21 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         /// <summary>Sets the NPC currently interacting with this bowl. Must be called before items can be registered.</summary>
         public void SetActiveNPC(GameObject npc)
         {
-            if (m_activeNPC != npc)
-            {
-                m_activeNPC = npc;
-                OnNPCActiveChanged?.Invoke(npc);
-            }
+            if (m_activeNPC == npc) return;
+            m_activeNPC = npc;
+            OnNPCActiveChanged?.Invoke(npc);
         }
+
+        public GameObject GetActiveNPC() => m_activeNPC;
+        public bool HasCollectedItem(string itemId) => m_collectedItems.ContainsKey(itemId);
 
         /// <summary>Set the active request. Collected items are cleared.</summary>
         public void SetActiveRequest(CustomerRequest request)
         {
+            // Guard: don't repopulate m_collectedItems while ProcessAutoComplete may be mid-stream.
+            // Prevents re-entrant CheckCompletion from finding phantom items.
+            if (m_purchaseInProgress > 0 || m_processingPurchase) return;
+
             m_activeRequestData = request;
             m_hasActiveRequest = true;
             m_collectedItems.Clear();
@@ -114,21 +143,28 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 m_receptacle.SetFilter(m_requestFilter);
             }
 
-            // Scan existing bowl slots and count items that match the new request.
-            // Fixes: pre-placed items should be visible to the customer request system.
-            foreach (var slot in m_receptacle.Slots)
-            {
-                if (slot.IsOccupied && !string.IsNullOrEmpty(slot.ItemId))
-                {
-                    m_collectedItems[slot.ItemId] = m_collectedItems.GetValueOrDefault(slot.ItemId) + 1;
-                    if (!allowFreePlacementForTesting)
-                        m_requestFilter.MarkItemCollected(slot.ItemId);
-                }
-            }
-
+            ScanExistingItems();
             // Check if pre-placed items already satisfy the request.
             CheckCompletion();
         }
+
+        /// <summary>
+        /// Scan existing bowl slots and count items that match the new request.
+        /// </summary>
+        private void ScanExistingItems()
+        {
+            foreach (var slot in m_receptacle.Slots)
+            {
+                if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
+
+
+                m_collectedItems[slot.ItemId] = m_collectedItems.GetValueOrDefault(slot.ItemId) + 1;
+                if (!allowFreePlacementForTesting)
+                    m_requestFilter.MarkItemCollected(slot.ItemId);
+            }
+        }
+
+
 
         /// <summary>Clear active request and tracking data. Preserves physical leftover items in bowl.</summary>
         public void ClearRequest()
@@ -143,29 +179,31 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (previousNPC != null) OnNPCActiveChanged?.Invoke(null);
         }
 
+        /// <summary>Clear satisfaction flag after station reads it. Must be called on customer departure.</summary>
+        public void ClearSatisfactionFlag() => m_wasSatisfied = false;
+
         private void HandleItemPlaced(ItemSlot slot, GameObject itemObj)
         {
             string itemId = slot.ItemId;
-            if (!string.IsNullOrEmpty(itemId))
-            {
-                m_collectedItems[itemId] = m_collectedItems.GetValueOrDefault(itemId) + 1;
-                m_requestFilter.MarkItemCollected(itemId);
-                BowlItemAdded?.Invoke(itemId);
-                CheckCompletion();
-            }
+            if (string.IsNullOrEmpty(itemId)) return;
+
+            m_collectedItems[itemId] = m_collectedItems.GetValueOrDefault(itemId) + 1;
+            m_requestFilter.MarkItemCollected(itemId);
+            BowlItemAdded?.Invoke(itemId);
+            CheckCompletion();
+            CoreDirector.RequestAudio(correctItemSound).WithPosition(soundSource.position).Play();
         }
 
         private void HandleItemRemoved(ItemSlot slot, GameObject itemObj)
         {
             string itemId = slot.ItemId;
-            if (!string.IsNullOrEmpty(itemId) && m_collectedItems.ContainsKey(itemId))
+            if (string.IsNullOrEmpty(itemId) || !m_collectedItems.ContainsKey(itemId)) return;
+
+            m_collectedItems[itemId]--;
+            if (m_collectedItems[itemId] <= 0)
             {
-                m_collectedItems[itemId]--;
-                if (m_collectedItems[itemId] <= 0)
-                {
-                    m_collectedItems.Remove(itemId);
-                    m_requestFilter.UnmarkItemCollected(itemId);
-                }
+                m_collectedItems.Remove(itemId);
+                m_requestFilter.UnmarkItemCollected(itemId);
             }
         }
 
@@ -173,36 +211,40 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             Debug.LogWarning($"[BowlComponent] Wrong item placed: {itemId} on {itemObj.name}. Reason: {reason}");
             OnWrongItemPlaced?.Invoke(itemObj, itemId);
+            CoreDirector.RequestAudio(wrongItemSound).WithPosition(soundSource.position).Play();
         }
 
         private void CheckCompletion()
         {
-            if (!m_hasActiveRequest) return;
+            if (!m_hasActiveRequest || m_processingPurchase) return;
 
-            bool complete = false;
-            if (m_activeRequestData.Type == RequestType.FrameSale)
+            bool complete = m_activeRequestData.Type switch
             {
-                string expectedGlassesId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
-                bool hasAssembledGlasses = m_collectedItems.ContainsKey(expectedGlassesId) || m_collectedItems.ContainsKey("glasses_assembled");
-                bool hasSeparateRawItems = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) &&
-                                           m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
+                RequestType.FrameSale => HasCompleteFrameSaleItems(),
+                RequestType.AccessoryPurchase => m_collectedItems.ContainsKey(m_activeRequestData.AccessoryItemId),
+                _ => false
+            };
 
-                complete = hasAssembledGlasses || hasSeparateRawItems;
-            }
-            else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
-            {
-                complete = m_collectedItems.ContainsKey(m_activeRequestData.AccessoryItemId);
-            }
+            if (complete) CompletePurchase?.Invoke();
+        }
 
-            if (complete)
-            {
-                CompletePurchase?.Invoke();
-            }
+        private bool HasCompleteFrameSaleItems()
+        {
+            string expectedGlassesId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
+            bool hasAssembledGlasses = m_collectedItems.ContainsKey(expectedGlassesId) || m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID);
+            bool hasSeparateRawItems = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) &&
+                                       m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
+            return hasAssembledGlasses || hasSeparateRawItems;
         }
 
         /// <summary>Processes auto-purchase when all items are collected.</summary>
         public bool ProcessAutoComplete()
         {
+            // Guard: prevent concurrent purchase processing from nested events (SetActiveRequest repopulating m_collectedItems during CompletePurchase event)
+            if (m_purchaseInProgress > 0 || m_processingPurchase) return false;
+            m_purchaseInProgress = 1;
+            m_processingPurchase = true;
+
             if (m_deskStation == null)
                 m_deskStation = GetComponentInParent<CustomerDeskStation>();
 
@@ -297,30 +339,55 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 Debug.Log($"[BowlComponent.ProcessAutoComplete] Purchase completed for request type: {req.Type}. Completing station interaction.");
 
-                // Collect IDs of items that were actually consumed by this purchase
-                var consumedItemIds = new HashSet<string>();
+                // Track satisfaction for departure sound
+                m_wasSatisfied = true;
+
+                // Collect IDs of items that were actually consumed by this purchase, respecting quantity counts
+                var consumeCounts = new Dictionary<string, int>();
                 switch (req.Type)
                 {
                     case RequestType.FrameSale:
                         string assembledId = $"glasses_{req.FrameItemId}_{req.LensItemId}";
                         if (m_collectedItems.ContainsKey(assembledId) || m_collectedItems.ContainsKey("glasses_assembled"))
-                            consumedItemIds.Add(m_collectedItems.ContainsKey(assembledId) ? assembledId : "glasses_assembled");
+                            consumeCounts.Add(m_collectedItems.ContainsKey(assembledId) ? assembledId : "glasses_assembled", 1);
                         else
                         {
-                            consumedItemIds.Add(req.FrameItemId);
-                            consumedItemIds.Add(req.LensItemId);
+                            consumeCounts.Add(req.FrameItemId, 1);
+                            if (!consumeCounts.ContainsKey(req.LensItemId))
+                                consumeCounts.Add(req.LensItemId, 1);
                         }
                         break;
                     case RequestType.AccessoryPurchase:
                         if (m_collectedItems.ContainsKey(req.AccessoryItemId))
-                            consumedItemIds.Add(req.AccessoryItemId);
+                            consumeCounts.Add(req.AccessoryItemId, 1);
                         break;
                 }
 
-                // Destroy only the consumed items, leave unrequested leftovers in the bowl
+                // Destroy exactly the requested count of each item type, leave leftovers in bowl
                 foreach (var slot in m_receptacle.Slots)
                 {
-                    if (slot.IsOccupied && !string.IsNullOrEmpty(slot.ItemId) && consumedItemIds.Contains(slot.ItemId))
+                    if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
+
+                    string id = slot.ItemId;
+                    if (consumeCounts.TryGetValue(id, out int needed) && needed > 0)
+                    {
+                        GameObject obj = slot.PlacedObject;
+                        slot.Clear();
+                        if (obj != null) Destroy(obj);
+                        needed--;
+                    }
+
+                    // Safely update back — TryGetValue ensures key exists, but guard against stale entries
+                    if (!consumeCounts.ContainsKey(id)) continue;
+                    consumeCounts[id] = needed;
+                }
+
+                // Remove any unrequested items still sitting in slots to prevent spurious completions for next customer
+                foreach (var slot in m_receptacle.Slots)
+                {
+                    if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
+                    bool isConsumed = consumeCounts.ContainsKey(slot.ItemId);
+                    if (!isConsumed)
                     {
                         GameObject obj = slot.PlacedObject;
                         slot.Clear();
@@ -328,10 +395,14 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     }
                 }
 
+                // Clear tracking before events to prevent re-entrant CheckCompletion from finding phantom items
                 m_collectedItems.Clear();
                 m_deskStation.CompleteInteraction(true);
             }
 
+            // Unset AFTER all events fire so SetActiveRequest/CheckCompletion see stale state during event dispatch
+            m_processingPurchase = false;
+            m_purchaseInProgress = 0;
             return handled;
         }
 
