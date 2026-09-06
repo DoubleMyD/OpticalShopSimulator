@@ -230,6 +230,10 @@
                 {
                     "name": "Added desk station audio definitions and shelf prefab for customer item placement feedback",
                     "status": "completed"
+                },
+                {
+                    "name": "Refactored customer spawning and initialization pipeline into modular methods",
+                    "status": "completed"
                 }
             ]
         }

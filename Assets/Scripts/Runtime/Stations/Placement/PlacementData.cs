@@ -214,7 +214,8 @@ namespace Blocks.Gameplay.Stations.Placement
             switch (m_activeRequest.Type)
             {
                 case RequestType.FrameSale:
-                    // 1. Primary path (GDD Section 7): Check if the item is an assembled pair of glasses
+                    // WHY: FrameSale requires assembled glasses from the Lens Cutter.
+                    // Raw frame/lens items are no longer accepted in the bowl — player must use the station.
                     string expectedGlassesId = $"glasses_{m_activeRequest.FrameItemId}_{m_activeRequest.LensItemId}";
                     if (itemId == expectedGlassesId || itemId == "glasses_assembled")
                     {
@@ -227,15 +228,8 @@ namespace Blocks.Gameplay.Stations.Placement
                         return false;
                     }
 
-                    // 2. Secondary/fallback path: Individual raw components
-                    bool isFrame = itemId == m_activeRequest.FrameItemId;
-                    bool isLens = itemId == m_activeRequest.LensItemId;
-                    if (isFrame || isLens)
-                    {
-                        rejectionReason = string.Empty;
-                        return true;
-                    }
-                    rejectionReason = $"Request expects assembled Glasses or Frame '{m_activeRequest.FrameItemId}' / Lens '{m_activeRequest.LensItemId}'.";
+                    // Reject raw components — must be assembled at the Lens Cutter first.
+                    rejectionReason = $"FrameSale requires assembled glasses. Use the Lens Cutter to combine Frame '{m_activeRequest.FrameItemId}' and Lens '{m_activeRequest.LensItemId}'. ";
                     return false;
 
                 case RequestType.AccessoryPurchase:

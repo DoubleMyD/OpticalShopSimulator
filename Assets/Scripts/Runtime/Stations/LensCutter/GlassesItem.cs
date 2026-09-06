@@ -35,6 +35,10 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 proxy = gameObject.AddComponent<ItemDataProxy>();
             }
 
+            // WHY: Bowl checks for assembled glasses by runtime ID, not catalogItemId.
+            // Ponytail: keep; name alone won't suffice — bowl reads ItemId property from proxy.
+            proxy.SetRuntimeId($"glasses_{glassesData.FrameItemId}_{glassesData.LensItemId}");
+
             gameObject.name = $"Glasses_{glassesData.FrameItemId}_{glassesData.LensItemId}";
         }
 

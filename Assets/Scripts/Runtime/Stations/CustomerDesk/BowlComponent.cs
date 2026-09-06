@@ -231,11 +231,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private bool HasCompleteFrameSaleItems()
         {
+            // WHY: FrameSale now requires assembled glasses only — raw items rejected by CustomerRequestFilter.
             string expectedGlassesId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
-            bool hasAssembledGlasses = m_collectedItems.ContainsKey(expectedGlassesId) || m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID);
-            bool hasSeparateRawItems = m_collectedItems.ContainsKey(m_activeRequestData.FrameItemId) &&
-                                       m_collectedItems.ContainsKey(m_activeRequestData.LensItemId);
-            return hasAssembledGlasses || hasSeparateRawItems;
+            return m_collectedItems.ContainsKey(expectedGlassesId) || m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID);
         }
 
         /// <summary>Processes auto-purchase when all items are collected.</summary>
@@ -272,19 +270,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private bool ProcessFrameSale()
         {
+            // WHY: FrameSale now requires assembled glasses only — raw item fallback removed.
             GlassesItem placedGlasses = FindPlacedGlasses();
-            float totalRevenue = 0f;
-            float repXpGain = BASE_SALE_XP;
-
-            if (placedGlasses != null)
-            {
-                totalRevenue = CalculateAssembledGlassesRevenue(placedGlasses, out float xpMultiplier);
-                repXpGain *= xpMultiplier;
-            }
-            else
-            {
-                totalRevenue = CalculateAndConsumeRawItems();
-            }
+            float totalRevenue = CalculateAssembledGlassesRevenue(placedGlasses, out float xpMultiplier);
+            float repXpGain = BASE_SALE_XP * xpMultiplier;
 
             ProcessEconomyTransaction(totalRevenue, GetCategory(m_activeRequestData.FrameItemId), m_activeRequestData.FrameItemId, repXpGain);
             return true;
@@ -323,23 +312,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             }
 
             return revenue;
-        }
-
-        private float CalculateAndConsumeRawItems()
-        {
-            if (InventoryManager.Instance != null)
-            {
-                InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.FrameItemId);
-                InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.LensItemId);
-            }
-
-
-            if (EconomyManager.Instance != null)
-            {
-                return EconomyManager.Instance.GetSalePrice(m_activeRequestData.FrameItemId)
-                     + EconomyManager.Instance.GetSalePrice(m_activeRequestData.LensItemId);
-            }
-            return 0f;
         }
 
         private bool ProcessAccessoryPurchase()
@@ -437,6 +409,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             if (req.Type == RequestType.FrameSale)
             {
+                // WHY: Only assembled glasses are valid for FrameSale now.
                 string assembledId = $"glasses_{req.FrameItemId}_{req.LensItemId}";
                 if (m_collectedItems.ContainsKey(assembledId))
                 {
@@ -445,11 +418,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 else if (m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID))
                 {
                     counts[ASSEMBLED_GLASSES_ID] = 1;
-                }
-                else
-                {
-                    counts[req.FrameItemId] = 1;
-                    counts[req.LensItemId] = 1;
                 }
             }
             else if (req.Type == RequestType.AccessoryPurchase && m_collectedItems.ContainsKey(req.AccessoryItemId))

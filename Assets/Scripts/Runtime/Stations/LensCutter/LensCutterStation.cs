@@ -211,6 +211,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
         {
             if (string.IsNullOrEmpty(itemId)) return false;
             string id = itemId.ToLowerInvariant();
+            if (id.StartsWith("glasses_") || id == "glasses_assembled") return false;
             return id.Contains("frame") || id.Contains("plastic") || id.Contains("metal") || id.Contains("acetate");
         }
 
@@ -218,6 +219,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
         {
             if (string.IsNullOrEmpty(itemId)) return false;
             string id = itemId.ToLowerInvariant();
+            if (id.StartsWith("glasses_") || id == "glasses_assembled") return false;
             return id.Contains("lens") || id.Contains("clear") || id.Contains("blue") || id.Contains("photochromic");
         }
 

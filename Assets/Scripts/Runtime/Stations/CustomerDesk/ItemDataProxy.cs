@@ -6,7 +6,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
     public class ItemDataProxy : MonoBehaviour
     {
         [SerializeField] private SItemDefinition itemDefinition;
+        private string m_runtimeId;
 
-        public string ItemId => itemDefinition.itemId;
+        public string ItemId => !string.IsNullOrEmpty(m_runtimeId) ? m_runtimeId : itemDefinition?.itemId;
+
+        public void SetRuntimeId(string id) => m_runtimeId = id;
     }
 }
