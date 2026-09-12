@@ -234,6 +234,10 @@
                 {
                     "name": "Refactored customer spawning and initialization pipeline into modular methods",
                     "status": "completed"
+                },
+                {
+                    "name": "Enforced customer desk validation to require fully assembled glasses",
+                    "status": "completed"
                 }
             ]
         }

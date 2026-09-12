@@ -7,6 +7,12 @@
       "skillPath": "skills/disciplines/audio-design/SKILL.md",
       "computedHash": "3238c0500fe6ba6d689f4cecc9033aaed54f960aff60b064e91b844ff3765acb"
     },
+    "audio-setup-mixers": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/audio-setup-mixers/SKILL.md",
+      "computedHash": "e661d7d5ee1ac81a901c5c0709b1e616ae4003a7993b5fa32137ee047e9db709"
+    },
     "camera-systems": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -61,6 +67,12 @@
       "skillPath": "skills/disciplines/game-ui-ux/SKILL.md",
       "computedHash": "4aeb677be89029728154d40bb1d98e07d809f019ff8cd0e9188fb4a1f9d51255"
     },
+    "generate-editor-search-query": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/generate-editor-search-query/SKILL.md",
+      "computedHash": "cf35ae1f09f1a9447f066859120ad4b439bcfffdda60422452439f70780ace6b"
+    },
     "initialize-ai-navigation": {
       "source": "Unity-Technologies/skills",
       "sourceType": "github",
@@ -85,11 +97,29 @@
       "skillPath": "skills/disciplines/level-design/SKILL.md",
       "computedHash": "30d5498877bacdfb4cb0fd2b287be802e65c4a1d068248c971b0eea756778ee9"
     },
+    "localization": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/localization/SKILL.md",
+      "computedHash": "d881f38aea3ba3c2d7c522b8c30dcf8e36d06fb8dbdd0e9937fea18a4afc4680"
+    },
+    "manage-sprite-atlas": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/manage-sprite-atlas/SKILL.md",
+      "computedHash": "3bd208c59c3f80a2dc7f6d014cfff1090aefa047b9faec22cc77263d72cf50d4"
+    },
     "optimize-audio": {
       "source": "Unity-Technologies/skills",
       "sourceType": "github",
       "skillPath": "skills/optimize-audio/SKILL.md",
-      "computedHash": "9d85de6cb1d448362e769d0bfbd54bfb71ef2d0efe0aa81ab6217c8cb69490af"
+      "computedHash": "cf099c78705f44aeb57d0a33d8e20a817d3e188ded8ee69eaa10769e54c71270"
+    },
+    "optimize-text-mesh-pro": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/optimize-text-mesh-pro/SKILL.md",
+      "computedHash": "55e9f5b87700beaf12b7aaae0e7ce9fc28dc9b1a836b7c43b545261aca663cd0"
     },
     "performance-optimization": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
@@ -163,6 +193,18 @@
       "skillPath": "skills/disciplines/shader-programming/SKILL.md",
       "computedHash": "19fbb1bc4715179388a9c8fcf92f2534cb821f655ca76120c19f3c6bb86de4bf"
     },
+    "sprite-editor": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/sprite-editor/SKILL.md",
+      "computedHash": "28c133ccb07881fc7bb9053731dea089efde1787968340a1d4e2bb462236522a"
+    },
+    "sprite-segment-3x3grid": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/sprite-segment-3x3grid/SKILL.md",
+      "computedHash": "622a5cd3a389479174b13757fa380d935da522f8893641b54c334a7b5483488b"
+    },
     "steam-publish": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -185,7 +227,7 @@
       "source": "Unity-Technologies/skills",
       "sourceType": "github",
       "skillPath": "skills/ui-uitk/SKILL.md",
-      "computedHash": "de71ce4ff446b4b4b6794b47d37d53f973d9211a0c73d6f8ea56caab61af10b4"
+      "computedHash": "4bd667565042d2152cf4725f0936183eb4661d829e1847a7ee1ba2a4f9e41094"
     },
     "unity-animation": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
@@ -223,6 +265,12 @@
       "skillPath": "skills/unity/unity-navmesh/SKILL.md",
       "computedHash": "326c3cab680657c6ec29c81dc0d7101b47983fddf1b021fc10b0d61c478f40f5"
     },
+    "unity-package-management": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/unity-package-management/SKILL.md",
+      "computedHash": "461a74883a92a2319250bc4c5defdbaf9f76e0d56f0daae1c953fc8cbd6cd6f3"
+    },
     "unity-physics": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -240,6 +288,18 @@
       "sourceType": "github",
       "skillPath": "skills/unity/unity-tilemap-2d/SKILL.md",
       "computedHash": "7f1122e6ee7b92307a0778bf705537d133b56dfc405ec553bfa10c6cc3c32205"
+    },
+    "urp-postprocessing": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/urp-postprocessing/SKILL.md",
+      "computedHash": "d0de6fe3f38ae365abfcc30f29b626414a790011fba3bda7e5c9b35baf2637d0"
+    },
+    "validate-urp-render-graph-renderer-feature": {
+      "source": "Unity-Technologies/skills",
+      "sourceType": "github",
+      "skillPath": "skills/validate-urp-render-graph-renderer-feature/SKILL.md",
+      "computedHash": "4b00705fc7c7e186fad931606d6242175b8c32f9a1b6c0b3fb859d2ff1fb11af"
     },
     "visual-novel": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
