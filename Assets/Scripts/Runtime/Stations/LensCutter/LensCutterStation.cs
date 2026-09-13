@@ -29,6 +29,9 @@ namespace Blocks.Gameplay.Stations.LensCutter
         [Tooltip("Transform anchor where the inserted uncut lens sits in the machine.")]
         [SerializeField] private Transform lensSlotAnchor;
 
+        [Tooltip("Transform anchor where the inserted prescription ticket sits in the machine.")]
+        [SerializeField] private Transform ticketSlotAnchor;
+
         [Tooltip("Transform anchor where the assembled finished glasses appear.")]
         [SerializeField] private Transform outputSlotAnchor;
 
@@ -38,6 +41,9 @@ namespace Blocks.Gameplay.Stations.LensCutter
         [Header("Prefabs & Visuals")]
         [Tooltip("Prefab instantiated when assembling the finished glasses.")]
         [SerializeField] private GameObject defaultGlassesPrefab;
+
+        [Tooltip("Particle system emitting thermal smoke/steam based on thermal stress.")]
+        [SerializeField] private ParticleSystem thermalSmokeParticleSystem;
 
         [Header("Audio")]
         [SerializeField] private SoundDef cutStartSoundDef;
@@ -58,12 +64,16 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private GameObject m_loadedLensObj;
         private string m_loadedLensItemId;
 
+        private GameObject m_loadedTicketObj;
+        private PrescriptionTicket? m_loadedTicketData;
+
         private GameObject m_finishedGlassesObj;
 
         public bool HasFrame => !string.IsNullOrEmpty(m_loadedFrameItemId);
         public bool HasLens => !string.IsNullOrEmpty(m_loadedLensItemId);
+        public bool HasTicket => m_loadedTicketData.HasValue;
         public bool HasFinishedProduct => m_finishedGlassesObj != null;
-        public bool IsMachineReady => HasFrame && HasLens && !HasFinishedProduct && LensCutterSession.Active == null;
+        public bool IsMachineReady => HasFrame && HasLens && HasTicket && !HasFinishedProduct && LensCutterSession.Active == null;
         public int MachineTier => machineTier;
 
         /// <summary>Upgrades the machine tier (e.g. from Laptop unlock matrix Tier 1 -> Tier 2).</summary>
@@ -94,6 +104,8 @@ namespace Blocks.Gameplay.Stations.LensCutter
                     if (IsFrameItem(itemId) && !HasFrame) return true;
                     if (IsLensItem(itemId) && !HasLens) return true;
                 }
+
+                if (IsTicketItem(heldObj, out _) && !HasTicket) return true;
             }
 
             return IsMachineReady;
@@ -109,14 +121,17 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 if (IsMachineReady)
                     return "Start Lens Cutting (Space to Damp Stress)";
 
-                if (!HasFrame && !HasLens)
-                    return "Insert Frame & Uncut Lens";
+                if (!HasFrame && !HasLens && !HasTicket)
+                    return "Insert Frame, Uncut Lens & Prescription Ticket";
 
                 if (!HasFrame)
                     return "Insert Frame";
 
                 if (!HasLens)
                     return "Insert Uncut Lens";
+
+                if (!HasTicket)
+                    return "Insert Prescription Ticket";
 
                 return promptText;
             }
@@ -157,6 +172,12 @@ namespace Blocks.Gameplay.Stations.LensCutter
                         InsertLens(rootObj != null ? rootObj : heldObj, itemId, pickupAddon);
                         return;
                     }
+                }
+
+                if (IsTicketItem(heldObj, out var ticketData) && !HasTicket)
+                {
+                    InsertTicket(rootObj != null ? rootObj : heldObj, ticketData, pickupAddon);
+                    return;
                 }
             }
 
@@ -207,6 +228,37 @@ namespace Blocks.Gameplay.Stations.LensCutter
             Debug.Log($"[LensCutterStation] Lens '{lensId}' inserted into cutter.");
         }
 
+        private void InsertTicket(GameObject ticketObj, PrescriptionTicket ticketData, PickupAddon pickup)
+        {
+            pickup.TransferItem();
+            m_loadedTicketObj = ticketObj;
+            m_loadedTicketData = ticketData;
+
+            ticketObj.transform.SetParent(ticketSlotAnchor != null ? ticketSlotAnchor : transform);
+            ticketObj.transform.localPosition = Vector3.zero;
+            ticketObj.transform.localRotation = Quaternion.identity;
+
+            if (ticketObj.TryGetComponent<Rigidbody>(out var rb))
+            {
+                rb.isKinematic = true;
+            }
+
+            Debug.Log($"[LensCutterStation] Prescription ticket ({ticketData.MyopiaValue:F2}D, Perfect={ticketData.PerfectFit}) inserted into cutter.");
+        }
+
+        private bool IsTicketItem(GameObject obj, out PrescriptionTicket ticketData)
+        {
+            ticketData = default;
+            if (obj == null) return false;
+            var ticketComponent = obj.GetComponentInChildren<ExamChair.PrescriptionTicketItem>();
+            if (ticketComponent != null)
+            {
+                ticketData = ticketComponent.Data;
+                return true;
+            }
+            return false;
+        }
+
         private bool IsFrameItem(string itemId)
         {
             if (string.IsNullOrEmpty(itemId)) return false;
@@ -227,6 +279,25 @@ namespace Blocks.Gameplay.Stations.LensCutter
 
         #region Minigame Session Management
 
+        private void Update()
+        {
+            if (thermalSmokeParticleSystem != null)
+            {
+                var session = LensCutterSession.Active;
+                if (session != null && session.IsActive)
+                {
+                    var emission = thermalSmokeParticleSystem.emission;
+                    float normalizedStress = session.CurrentStress / 100f;
+                    emission.rateOverTime = Mathf.Lerp(0f, 40f, normalizedStress);
+                }
+                else
+                {
+                    var emission = thermalSmokeParticleSystem.emission;
+                    emission.rateOverTime = 0f;
+                }
+            }
+        }
+
         /// <summary>
         /// Spawns the LensCutterSession controller and binds event callbacks.
         /// </summary>
@@ -235,12 +306,15 @@ namespace Blocks.Gameplay.Stations.LensCutter
             var sessionObj = new GameObject("ActiveLensCutterSession");
             var session = sessionObj.AddComponent<LensCutterSession>();
 
+            float prescriptionVal = m_loadedTicketData.HasValue ? m_loadedTicketData.Value.MyopiaValue : 0f;
+            bool isPerfect = m_loadedTicketData.HasValue && m_loadedTicketData.Value.PerfectFit;
+
             session.Initialize(
                 config,
                 m_loadedFrameItemId,
                 m_loadedLensItemId,
-                prescriptionValue: 0f, //TODO: add actual prescription value from the EyeTestStation
-                isPerfectFit: false, //TODO: add actual perfect fit value from the EyeTestStation
+                prescriptionValue: prescriptionVal,
+                isPerfectFit: isPerfect,
                 machineTier: machineTier,
                 onSwitchToMinigameInputMap,
                 onSwitchToPlayerInputMap,
@@ -264,14 +338,17 @@ namespace Blocks.Gameplay.Stations.LensCutter
         {
             UnbindSessionEvents();
 
-            // Destroy the raw materials
+            // Destroy the raw materials and ticket
             if (m_loadedFrameObj != null) Destroy(m_loadedFrameObj);
             if (m_loadedLensObj != null) Destroy(m_loadedLensObj);
+            if (m_loadedTicketObj != null) Destroy(m_loadedTicketObj);
 
             m_loadedFrameObj = null;
             m_loadedFrameItemId = null;
             m_loadedLensObj = null;
             m_loadedLensItemId = null;
+            m_loadedTicketObj = null;
+            m_loadedTicketData = null;
 
             // Spawn finished assembled glasses
             Transform spawnAnchor = outputSlotAnchor != null ? outputSlotAnchor : transform;

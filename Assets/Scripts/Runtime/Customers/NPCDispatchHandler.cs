@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using UnityEngine;
 
@@ -49,6 +50,31 @@ namespace Blocks.Gameplay.Customers
             DispatchTo(bench);
         }
 
+        /// <summary>Dispatches NPC back to the CustomerDeskStation queue after exam completion.</summary>
+        public void DispatchToCustomerDesk()
+        {
+            if (m_fsm == null) return;
+            var desk = StationRegistry.Instance != null
+
+                ? StationRegistry.Instance.FindClosestAvailableStation<CustomerDeskStation>(transform.position)
+                : FindAnyObjectByType<CustomerDeskStation>();
+
+            if (desk == null)
+            {
+                Debug.LogWarning("[NPCDispatchHandler] No CustomerDeskStation available.");
+                m_fsm.TransitionTo<ExitAngryState>();
+                return;
+            }
+
+            if (m_fsm.AssignedStation != desk)
+            {
+                m_fsm.ReleaseAssignedStation();
+            }
+
+            m_fsm.SetAssignedStation(desk);
+            m_fsm.TransitionTo<QueueAtDeskState>();
+        }
+
         /// <summary>Auto-dispatch NPC based on request type (called from BowlComponent ProcessCheckIn).</summary>
         public void AutoDispatch()
         {
@@ -61,11 +87,12 @@ namespace Blocks.Gameplay.Customers
                     DispatchToRepairBench();
                     break;
                 case RequestType.EyeExam:
+                case RequestType.FrameSale:
+                    // FrameSale requires an eye exam first to get the prescription ticket!
                     DispatchToExamChair();
                     break;
-                case RequestType.FrameSale:
                 case RequestType.AccessoryPurchase:
-                    // These are handled by bowl auto-purchase at desk — no dispatch needed
+                    // Handled by bowl auto-purchase at desk — no dispatch needed
                     m_fsm.TransitionTo<ExitSatisfiedState>();
                     break;
             }

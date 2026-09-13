@@ -1,19 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ui="UnityEngine.UIElements"
-    xmlns:uie="UnityEditor.UIElements"
-    xsi:noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd"
->
-    <ui:Template name="PatienceBar" src="Customer_patience_bar_billboard.uxml" />
-    <ui:Template name="RequestInfo" src="Customer_request_billboard.uxml" />
-
-    <!-- Root container layout -->
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="PatienceBar" src="project://database/Assets/UI/UXML/Billboard/Customer_patience_bar_billboard.uxml?fileID=9197481963319205126&amp;guid=3cf35027b1358b8449eca3564f1cc345&amp;type=3#Customer_patience_bar_billboard"/>
+    <ui:Template name="RequestInfo" src="project://database/Assets/UI/UXML/Billboard/Customer_request_billboard.uxml?fileID=9197481963319205126&amp;guid=4b3f7b38f0d26524eab2dc9c83aea086&amp;type=3#Customer_request_billboard"/>
     <ui:VisualElement name="billboard_main_container" style="align-items: center; justify-content: center; flex-direction: column;">
-        <!-- 1. Patience Bar on top -->
-        <ui:Instance template="PatienceBar" name="patience_bar_instance" />
-        
-        <!-- 2. Request Info below -->
-        <ui:Instance template="RequestInfo" name="request_info_instance" />
+        <ui:Instance template="PatienceBar" name="patience_bar_instance"/>
+        <ui:Instance template="RequestInfo" name="request_info_instance" style="display: none; visibility: visible;"/>
     </ui:VisualElement>
 </ui:UXML>

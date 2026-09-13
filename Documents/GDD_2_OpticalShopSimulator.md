@@ -395,3 +395,6 @@ The Exterior Zone is a self-contained 3D urban commercial street accessible via 
 | **D5** | Repair Failures | Zero Payment / Unrepaired Return | Material Destruction | Maintains operational consequences while respecting player time investment. |
 | **D6** | Pricing Access | Integrated Laptop Hub Tab | Individual Shelf Tag Placement | Centralizes economic tuning into a streamlined management interface. |
 | **D7** | Data Persistence | Night-Phase Sleep Auto-Save | Continuous Checkpoints / Manual Saves | Preserves operational stakes per in-game day. |
+| **D8** | Exam Cancellation | 10% Patience Penalty, Customer Remains Seated | Immediate Angry Walkout | Gives player flexibility to multitask without harsh punitiveness. |
+| **D9** | Cutter Background Execution | Asynchronous Cutting with Dynamic Smoke Particle Feedback | Locked-in Modal Minigame | Enables true multitasking, environmental spatial awareness, and optical lab atmosphere. |
+| **D10** | Prescription Transfer | Physical `PrescriptionTicketItem` Token Passing | Virtual HUD Clipboard Sync | Enhances physical tactile fantasy and aligns with GDD item-handling philosophy. |

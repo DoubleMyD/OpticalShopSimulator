@@ -1,6 +1,7 @@
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Customers.UI;
+using Blocks.Gameplay.Stations.ExamChair;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -25,6 +26,10 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] private Transform chairTransform;
         [SerializeField] private Transform approachPoint;
         [SerializeField] private Transform sitPoint;
+
+        [Header("Ticket Spawn")]
+        [SerializeField] private Transform ticketSpawnAnchor;
+        [SerializeField] private GameObject defaultTicketPrefab;
 
         [Header("Phases")]
         [SerializeField] private bool morningOnly = false; // phase gating direction controlled by OnCanInteract
@@ -178,7 +183,7 @@ namespace Blocks.Gameplay.Stations
             if (!ticket.Success)
             {
                 CompleteInteraction(false);
-                EconomyManager.Instance.AddReputationXP(failRepPenalty);
+                EconomyManager.Instance?.AddReputationXP(failRepPenalty);
                 TransitionCustomerToAngry();
                 OnExamResult?.Invoke(new ExamResultData { Type = ExamResultType.Fail, MyopiaValue = ticket.MyopiaValue });
                 return;
@@ -187,13 +192,8 @@ namespace Blocks.Gameplay.Stations
             float distance = Mathf.Abs(ticket.MyopiaValue - currentExamData.TargetPrescriptionValue);
             ExamResultType resultType = distance <= perfectFitTolerance ? ExamResultType.Perfect : ExamResultType.Success;
 
-            float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
-            float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
-
-            EconomyManager.Instance.AddMoney(rewardMoney, default, "EyeExam");
-            EconomyManager.Instance.AddReputationXP(rewardRep);
-
-            CompleteInteraction(true);
+            // Spawn physical Prescription Ticket item
+            SpawnPrescriptionTicketItem(ticket);
 
             OnExamResult?.Invoke(new ExamResultData
             {
@@ -202,7 +202,62 @@ namespace Blocks.Gameplay.Stations
                 PerfectFit = resultType == ExamResultType.Perfect
             });
 
-            TransitionCustomerToSatisfied();
+            // Check customer request type
+            var customer = m_currentCustomer;
+            var fsm = customer != null ? customer.GetComponent<CustomerStateMachine>() : null;
+
+            if (fsm != null && fsm.HasRequest && fsm.Request.Type == RequestType.FrameSale)
+            {
+                // Customer requested glasses -> return customer to CustomerDesk queue after receiving prescription
+                CompleteInteraction(true);
+                var dispatchHandler = customer.GetComponent<NPCDispatchHandler>();
+                if (dispatchHandler != null)
+                {
+                    dispatchHandler.DispatchToCustomerDesk();
+                }
+                else
+                {
+                    fsm.TransitionTo<QueueState>();
+                }
+                ReleaseStation();
+            }
+            else
+            {
+                // Standalone EyeExam request -> award money/rep and satisfy
+                float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
+                float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
+
+                EconomyManager.Instance?.AddMoney(rewardMoney, default, "EyeExam");
+                EconomyManager.Instance?.AddReputationXP(rewardRep);
+
+                CompleteInteraction(true);
+                TransitionCustomerToSatisfied();
+            }
+        }
+
+        private void SpawnPrescriptionTicketItem(PrescriptionTicket ticket)
+        {
+            Transform spawnPoint = ticketSpawnAnchor != null ? ticketSpawnAnchor : (approachPoint != null ? approachPoint : transform);
+            GameObject ticketObj;
+            if (defaultTicketPrefab != null)
+            {
+                ticketObj = Instantiate(defaultTicketPrefab, spawnPoint.position, spawnPoint.rotation);
+            }
+            else
+            {
+                // Procedural fallback if no prefab assigned
+                ticketObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ticketObj.transform.localScale = new Vector3(0.15f, 0.01f, 0.2f);
+                ticketObj.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
+            }
+
+            var ticketItem = ticketObj.GetComponent<PrescriptionTicketItem>();
+            if (ticketItem == null)
+            {
+                ticketItem = ticketObj.AddComponent<PrescriptionTicketItem>();
+            }
+            ticketItem.Initialize(ticket);
+            Debug.Log($"[ExamChairStation] Spawned physical PrescriptionTicketItem ({ticket.MyopiaValue:F2}D, Perfect={ticket.PerfectFit}).");
         }
 
         private void HandleSessionCancelled()
@@ -210,7 +265,17 @@ namespace Blocks.Gameplay.Stations
             EyeTestSession.OnTicketGenerated -= HandleTicketGenerated;
             EyeTestSession.OnSessionCancelled -= HandleSessionCancelled;
             CompleteInteraction(false);
-            TransitionCustomerToAngry();
+
+            // Apply 10% patience penalty to customer, but keep them seated so player can resume exam
+            if (m_currentCustomer != null)
+            {
+                var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
+                if (fsm != null && fsm.Patience != null)
+                {
+                    fsm.Patience.ModifyPatience(-fsm.Patience.MaxPatience * 0.10f);
+                    Debug.Log("[ExamChairStation] Exam cancelled. Customer patience reduced by 10%; customer remains seated.");
+                }
+            }
         }
 
         /// <summary>
@@ -278,6 +343,10 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public override void HandleCustomerRequest(CustomerRequest request)
         {
+            // Skip when a customer is already seated — OnInteract (player click) handles session creation.
+            // Without this guard the customer's own FSM callback fires here, creating a duplicate session.
+            if (isCustomerSeated) return;
+
             if (request.Type != RequestType.EyeExam) return;
 
             if (EyeTestSession.Active != null)
