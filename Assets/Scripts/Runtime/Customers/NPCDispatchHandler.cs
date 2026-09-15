@@ -32,7 +32,7 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            DispatchTo(examChair);
+            DispatchTo(examChair, false);
         }
 
         /// <summary>Called when player clicks "Go to Repair Bench" button.</summary>
@@ -50,7 +50,9 @@ namespace Blocks.Gameplay.Customers
             DispatchTo(bench);
         }
 
-        /// <summary>Dispatches NPC back to the CustomerDeskStation queue after exam completion.</summary>
+        /// <summary>Dispatches NPC back to the CustomerDeskStation after exam completion.
+        /// FrameSale customers go to WaitingForGlassesState (frozen patience, no re-enqueue).
+        /// EyeExam customers go to QueueAtDeskState for normal departure flow.</summary>
         public void DispatchToCustomerDesk()
         {
             if (m_fsm == null) return;
@@ -72,7 +74,17 @@ namespace Blocks.Gameplay.Customers
             }
 
             m_fsm.SetAssignedStation(desk);
-            m_fsm.TransitionTo<QueueAtDeskState>();
+
+            // FrameSale: customer stays at desk with frozen patience until assembled glasses arrive.
+            // Prevents re-enqueueing and new customers displacing them during the crafting gap.
+            if (m_fsm.HasRequest && m_fsm.Request.Type == RequestType.FrameSale)
+            {
+                m_fsm.TransitionTo<WaitingForGlassesState>();
+            }
+            else
+            {
+                m_fsm.TransitionTo<QueueAtDeskState>();
+            }
         }
 
         /// <summary>Auto-dispatch NPC based on request type (called from BowlComponent ProcessCheckIn).</summary>
@@ -98,7 +110,10 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-        private void DispatchTo(StationComponent station)
+        /// <summary>
+        /// Dispatches NPC to the specified station, optionally releasing the current assigned station first.
+        /// </summary>
+        private void DispatchTo(StationComponent station, bool releaseAssignedStationOnDispatch = true)
         {
             if (!station.TryReserve())
             {
@@ -109,7 +124,7 @@ namespace Blocks.Gameplay.Customers
 
             // Release the current desk station before moving to the new one.
             // Without this, Bowl.IsBusy stays true and the desk queue is permanently blocked.
-            if (m_fsm.AssignedStation != station)
+            if (releaseAssignedStationOnDispatch && m_fsm.AssignedStation != station)
             {
                 m_fsm.ReleaseAssignedStation();
             }

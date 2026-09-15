@@ -1,6 +1,8 @@
+using System.Linq;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Customers.UI;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.ExamChair;
 using UnityEngine;
 
@@ -38,7 +40,6 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] private bool testSeatCustomer = false; // default true for station testing — set false in production when customer AI is wired
 
         [Header("Tolerance")]
-        [SerializeField] private float successTolerance = 5.0f; // overridden at runtime by GetCurrentSuccessTolerance()
         [SerializeField] private float perfectFitTolerance = 0.1f;
 
         [Header("Rewards")]
@@ -144,8 +145,22 @@ namespace Blocks.Gameplay.Stations
             var patienceBar = m_currentCustomer?.GetComponentInChildren<PatienceBarController>();
             patienceBar?.HidePatienceBar();
 
-            // Generate random target prescription (-6.0 to +6.0 diopters)
-            float targetValue = Random.Range(-15f, 15f);
+            // Use customer's target prescription if they have one, otherwise fallback to random
+            float targetValue = 0f;
+            if (m_currentCustomer != null)
+            {
+                var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
+                if (fsm != null && fsm.HasRequest)
+                {
+                    targetValue = fsm.Request.TargetPrescriptionValue;
+                }
+            }
+
+            if (targetValue == 0f)
+            {
+                targetValue = Random.Range(-15f, 15f);
+            }
+
             currentExamData = new ExamChairData(phoropterTransform, chairTransform, targetValue);
 
             // Spawn session GameObject that triggers Start() in Awake
@@ -223,15 +238,52 @@ namespace Blocks.Gameplay.Stations
             }
             else
             {
-                // Standalone EyeExam request -> award money/rep and satisfy
+                // Standalone EyeExam -> award money/rep, then convert to FrameSale so customer can order glasses with measured prescription
                 float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
                 float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
 
                 EconomyManager.Instance?.AddMoney(rewardMoney, default, "EyeExam");
                 EconomyManager.Instance?.AddReputationXP(rewardRep);
 
+                // Pick frame + lens at customer's reputation level
+                var em = EconomyManager.Instance;
+                string[] frames = em != null
+                    ? em.GetItemsByCategory(ItemCategory.FramePlastic)
+                          .Concat(em.GetItemsByCategory(ItemCategory.FrameMetal))
+                          .Select(x => x.itemId).ToArray()
+                    : System.Array.Empty<string>();
+
+                string[] lenses = em != null
+                    ? em.GetItemsByCategory(ItemCategory.LensClear)
+                          .Concat(em.GetItemsByCategory(ItemCategory.LensBlueCut))
+                          .Select(x => x.itemId).ToArray()
+                    : System.Array.Empty<string>();
+
+                int rep = em != null ? Mathf.Max(1, em.ReputationLevel) : 1;
+                string pickedFrameId = frames.Length > 0
+                    ? frames[UnityEngine.Random.Range(0, rep >= 4 ? frames.Length : Mathf.Min(2, frames.Length))]
+                    : "frame_plastic";
+
+                string pickedLensId = lenses.Length > 0
+                    ? lenses[UnityEngine.Random.Range(0, rep >= 5 ? lenses.Length : (rep >= 3 ? Mathf.Min(2, lenses.Length) : 1))]
+                    : "lens_clear";
+
+                CustomerRequest newRequest = CustomerRequest.CreateFrameSale(pickedFrameId, pickedLensId, ticket.MyopiaValue);
+                fsm.SetRequest(newRequest);
+
                 CompleteInteraction(true);
-                TransitionCustomerToSatisfied();
+                // Manual desk update: skip DispatchToCustomerDesk (it calls TryReserve which fails because customer is still at exam chair).
+                if (fsm.AssignedStation != null)
+                {
+                    var desk = fsm.AssignedStation as CustomerDeskStation;
+                    if (desk != null && desk.Bowl != null)
+                    {
+                        desk.Bowl.SetActiveRequest(newRequest);
+                        desk.Bowl.SetActiveNPC(customer);
+                    }
+                }
+                fsm.TransitionTo<WaitingForGlassesState>();
+                ReleaseStation();
             }
         }
 

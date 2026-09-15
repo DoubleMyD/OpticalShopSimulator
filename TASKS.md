@@ -73,6 +73,7 @@
   - [x] Integrated target prescription data from requests into the exam chair station
   - [x] Updated ExamChairStation to use requested prescription
   - [x] Implemented exam result rewards and customer state transitions
+  - [-] Added PrescriptionTicket prefab with pickup interaction
 - [-] **Lens Cutter Machine**
   - [-] Added GlassesItem inventory prefab
   - [x] Added minigame cancel and secondary input bindings and lens cutter audio definitions

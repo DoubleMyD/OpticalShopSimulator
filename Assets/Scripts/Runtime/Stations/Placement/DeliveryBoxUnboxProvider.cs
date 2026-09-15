@@ -63,7 +63,7 @@ namespace Blocks.Gameplay.Stations.Placement
 
             // Validate that the receptacle can accept this item before consuming stock
             var filter = m_receptacle.GetFilter();
-            if (filter != null && !filter.CanAcceptItem(itemId, targetSlotIndex, out string reason))
+            if (filter != null && !filter.CanAcceptItem(null, itemId, targetSlotIndex, out string reason))
             {
                 Debug.Log($"[DeliveryBoxUnboxProvider] Cannot unbox '{itemId}' to slot {targetSlotIndex}: {reason}");
                 return false;

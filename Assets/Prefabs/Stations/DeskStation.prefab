@@ -420,6 +420,9 @@ MonoBehaviour:
   useProximityDetection: 0
   allowFreePlacementForTesting: 1
   bowlCenter: {fileID: 1001244844715790787}
+  correctItemSound: {fileID: 11400000, guid: d7c63334fcd0acc429fccd00d4c656f5, type: 2}
+  wrongItemSound: {fileID: 11400000, guid: 1098ab285f10a73458b7564e59da3f97, type: 2}
+  soundSource: {fileID: 8733613001041267600}
 --- !u!114 &2128465021897771843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -507,6 +510,7 @@ GameObject:
   - component: {fileID: 4046248426728059735}
   - component: {fileID: 482338699828709148}
   - component: {fileID: 8168566183479891869}
+  - component: {fileID: 7656029273533687090}
   m_Layer: 0
   m_Name: DeskStation
   m_TagString: Untagged
@@ -546,10 +550,14 @@ MonoBehaviour:
   priority: 0
   promptText: Interact
   useProximityDetection: 0
+  dispatch_delay: 2
+  autocomplete_delay: 1
   bowlField: {fileID: 6155783428136685541}
-  queueMarker: {fileID: 7232668238139081910}
   deskWaitPoint: {fileID: 8820919507520054402}
-  queueSpacing: 1.5
+  customerArrivesSound: {fileID: 11400000, guid: 30bb3aa93cc39994da21991866275dcd, type: 2}
+  customerDepartsSatisfiedSound: {fileID: 11400000, guid: 960ff2f4b711a9a45a9e124869ed89b9, type: 2}
+  customerDepartsUnsatisfiedSound: {fileID: 11400000, guid: 66ae46ecf7593844886ef87bac09cd10, type: 2}
+  soundSource: {fileID: 3402600363609354333}
 --- !u!114 &482338699828709148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -576,6 +584,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1439002e8af43044e98c30b05f35f3af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskRequestDisplayPresenter
+--- !u!114 &7656029273533687090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8305713904455527988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15d247b75f74bee428ceeb2aef322525, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.StationQueueComponent
+  queueMarker: {fileID: 7232668238139081910}
+  queueSpacing: 1.5
+  deskWaitPoint: {fileID: 8820919507520054402}
 --- !u!1001 &292572117833853577
 PrefabInstance:
   m_ObjectHideFlags: 0

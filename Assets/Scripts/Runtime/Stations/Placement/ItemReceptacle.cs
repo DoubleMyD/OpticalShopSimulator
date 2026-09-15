@@ -152,7 +152,7 @@ namespace Blocks.Gameplay.Stations.Placement
             }
 
             // Validate against active filter
-            bool isValid = m_activeFilter.CanAcceptItem(itemId, slotIdx, out string reason);
+            bool isValid = m_activeFilter.CanAcceptItem(rootItemObj, itemId, slotIdx, out string reason);
             if (!isValid && !allowWrongItemPlacement)
             {
                 Debug.Log($"[ItemReceptacle:{receptacleId}] Item '{itemId}' rejected: {reason}");

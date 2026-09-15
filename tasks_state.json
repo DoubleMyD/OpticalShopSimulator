@@ -274,6 +274,10 @@
                 {
                     "name": "Implemented exam result rewards and customer state transitions",
                     "status": "completed"
+                },
+                {
+                    "name": "Added PrescriptionTicket prefab with pickup interaction",
+                    "status": "in_progress"
                 }
             ]
         },

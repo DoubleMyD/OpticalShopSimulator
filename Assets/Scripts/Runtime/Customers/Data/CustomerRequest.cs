@@ -40,13 +40,14 @@ namespace Blocks.Gameplay.Customers
             };
         }
 
-        public static CustomerRequest CreateFrameSale(string frameId, string lensId)
+        public static CustomerRequest CreateFrameSale(string frameId, string lensId, float targetPrescription)
         {
             return new CustomerRequest
             {
                 Type = RequestType.FrameSale,
                 FrameItemId = frameId,
                 LensItemId = lensId,
+                TargetPrescriptionValue = targetPrescription,
                 ExpectedRevenue = 0f,
                 HasAllStock = true
             };

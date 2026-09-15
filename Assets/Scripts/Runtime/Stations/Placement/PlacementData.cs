@@ -74,11 +74,12 @@ namespace Blocks.Gameplay.Stations.Placement
         /// <summary>
         /// Evaluates if the item with the given ID can be placed into the specified slot index.
         /// </summary>
+        /// <param name="itemObj">The physical GameObject of the item.</param>
         /// <param name="itemId">The economy identifier of the item.</param>
         /// <param name="slotIndex">The target slot index within the receptacle.</param>
         /// <param name="rejectionReason">Human-readable description if rejected, for debug and feedback.</param>
         /// <returns>True if the item is permitted, false otherwise.</returns>
-        bool CanAcceptItem(string itemId, int slotIndex, out string rejectionReason);
+        bool CanAcceptItem(GameObject itemObj, string itemId, int slotIndex, out string rejectionReason);
     }
 
     /// <summary>
@@ -89,7 +90,7 @@ namespace Blocks.Gameplay.Stations.Placement
     /// </summary>
     public class OpenPlacementFilter : IPlacementFilter
     {
-        public bool CanAcceptItem(string itemId, int slotIndex, out string rejectionReason)
+        public bool CanAcceptItem(GameObject itemObj, string itemId, int slotIndex, out string rejectionReason)
         {
             if (string.IsNullOrEmpty(itemId))
             {
@@ -123,7 +124,7 @@ namespace Blocks.Gameplay.Stations.Placement
                 allowedCategories.AddRange(categories);
         }
 
-        public bool CanAcceptItem(string itemId, int slotIndex, out string rejectionReason)
+        public bool CanAcceptItem(GameObject itemObj, string itemId, int slotIndex, out string rejectionReason)
         {
             if (string.IsNullOrEmpty(itemId))
             {
@@ -197,7 +198,7 @@ namespace Blocks.Gameplay.Stations.Placement
                 m_alreadyCollectedItemIds.Remove(itemId);
         }
 
-        public bool CanAcceptItem(string itemId, int slotIndex, out string rejectionReason)
+        public bool CanAcceptItem(GameObject itemObj, string itemId, int slotIndex, out string rejectionReason)
         {
             if (!m_hasActiveRequest)
             {
@@ -219,6 +220,17 @@ namespace Blocks.Gameplay.Stations.Placement
                     string expectedGlassesId = $"glasses_{m_activeRequest.FrameItemId}_{m_activeRequest.LensItemId}";
                     if (itemId == expectedGlassesId || itemId == "glasses_assembled")
                     {
+                        var glasses = itemObj?.GetComponent<Blocks.Gameplay.Stations.LensCutter.GlassesItem>();
+                        if (glasses != null)
+                        {
+                            if (Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequest.TargetPrescriptionValue) > 0.25f)
+                            {
+                                rejectionReason = $"Prescription mismatch. Expected {m_activeRequest.TargetPrescriptionValue:F2}D but glasses are {glasses.Data.PrescriptionValue:F2}D.";
+                                return false;
+                            }
+                        }
+
+
                         rejectionReason = string.Empty;
                         return true;
                     }

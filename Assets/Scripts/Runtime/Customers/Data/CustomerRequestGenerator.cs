@@ -134,7 +134,8 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogWarning("[CustomerRequestGenerator] No frame or lens items found in catalog. Check SItemCatalog entries and their ItemCategory.");
                 return GenerateEyeExam();
             }
-            var request = CustomerRequest.CreateFrameSale(frameId, lensId);
+            float target = UnityEngine.Random.Range(-5f, 5f);
+            var request = CustomerRequest.CreateFrameSale(frameId, lensId, target);
             request.ExpectedRevenue = EstimateSalePrice(frameId) + EstimateSalePrice(lensId);
             return request;
         }
