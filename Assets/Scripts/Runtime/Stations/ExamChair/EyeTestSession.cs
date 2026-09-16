@@ -29,6 +29,8 @@ namespace Blocks.Gameplay.Stations
         public static event System.Action OnSessionCancelled;
 
         public ExamChairData Data => _data;
+        public float CurrentValue => _currentValue;
+        public bool IsActive => _isActive;
 
         private bool _isActive;
         private float _currentValue;

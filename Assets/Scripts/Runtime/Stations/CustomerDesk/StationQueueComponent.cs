@@ -23,6 +23,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public int QueueCount => m_npcQueue.Count;
 
+        /// <summary>Returns queue members in order (for editor debugging only).</summary>
+        public System.Collections.Generic.IEnumerable<GameObject> QueuedNPCs => m_npcQueue;
+
         public int EnqueueNPC(GameObject npcObj)
         {
             if (npcObj != null)

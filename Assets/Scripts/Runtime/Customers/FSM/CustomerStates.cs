@@ -155,6 +155,7 @@ namespace Blocks.Gameplay.Customers
             {
                 patience.ResetPatience();
                 stateMachine.TransitionTo<QueueState>();
+                //FIX MEEEEE: WHEN exma chari station end successfull it goes into queeu state, which is wrong
             }
             else
             {

@@ -1,6 +1,7 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations.CustomerDesk;
+using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -43,12 +44,17 @@ namespace Blocks.Gameplay.Customers
 
                 Vector3 walkTarget;
                 var desk = stateMachine.AssignedStation as CustomerDeskStation;
+                Debug.Log($"Tipo di AssignedStation: {stateMachine.AssignedStation.GetType()}");
                 if (desk != null)
+                {
+                    Debug.Log("[WaitingForGlassesState] desk is finded");
                     walkTarget = desk.GetDeskWaitPoint().position;
-                else if (customerObj != null)
-                    walkTarget = customerObj.transform.position;
+                }
                 else
+                {
+                    Debug.Log("[WaitingForGlassesState] desk not finded");
                     walkTarget = Vector3.zero;
+                }
 
                 navigator.MoveTo(walkTarget, Quaternion.identity);
                 m_arrived = true;

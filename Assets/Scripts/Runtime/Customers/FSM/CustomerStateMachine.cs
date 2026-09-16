@@ -41,6 +41,7 @@ namespace Blocks.Gameplay.Customers
                 if (AssignedStation.IsOccupiedBy(gameObject))
                     AssignedStation.ReleaseStation();
                 AssignedStation = null;
+                Debug.Log("AssignedStation released");
             }
         }
 

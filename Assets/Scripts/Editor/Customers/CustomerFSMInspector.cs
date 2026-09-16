@@ -1,6 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.CustomerDesk;
+using Blocks.Gameplay.Stations.ExamChair;
+using Blocks.Gameplay.Stations.LensCutter;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,6 +14,7 @@ namespace Blocks.Editor
     public class CustomerFSMInspector : UnityEditor.Editor
     {
         private const float HeaderHeight = 42f;
+        private const int StepBoxWidth = 110;
         private Transform _currentDestination = null;
         private static readonly Color StateGreen = new(0.25f, 0.75f, 0.35f);
         private static readonly Color StateYellow = new(0.85f, 0.65f, 0.15f);
@@ -49,7 +54,10 @@ namespace Blocks.Editor
 
             // Request section
             if (sm.HasRequest)
+            {
                 DrawRequestSection(sm.Request);
+                DrawFlowPathSection(sm);
+            }
         }
 
         private void DrawHeader(string stateName, Color color)
@@ -248,6 +256,215 @@ namespace Blocks.Editor
             EditorGUILayout.SelectableLabel(text, EditorStyles.miniLabel);
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();
+        }
+
+        // ── Flow Path Section ──────────────────────────────────────────────
+
+        private void DrawFlowPathSection(CustomerStateMachine sm)
+        {
+            GUILayout.Space(6f);
+            EditorGUILayout.LabelField("FLOW PATH", EditorStyles.miniLabel);
+
+            string[] steps = GetRequestSteps(sm.Request.Type);
+            bool[] completed = GetCompletedSteps(steps, sm);
+            int currentStep = GetCurrentStepIndex(steps, sm);
+
+            // Step row with horizontal layout
+            float totalWidth = steps.Length * (StepBoxWidth + 12f) - 12f;
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(4f);
+            for (int i = 0; i < steps.Length; i++)
+            {
+                DrawFlowStep(steps[i], i, completed[i], i == currentStep, GetFlowColor(sm.Request.Type));
+                if (i < steps.Length - 1)
+                    GUILayout.Label("→", EditorStyles.miniLabel);
+            }
+            GUILayout.EndHorizontal();
+
+            // Available stations for each step
+            GUILayout.Space(4f);
+            if (currentStep >= 0 && currentStep < steps.Length)
+                DrawAvailableStations(steps[currentStep], sm);
+
+            // Special info: lens cutter status for FrameSale
+            if (sm.Request.Type == RequestType.FrameSale)
+                DrawLensCutterStatus();
+        }
+
+        private string[] GetRequestSteps(RequestType type) => type switch
+        {
+            RequestType.EyeExam => new[] { "Desk", "ExamChair", "ExitSatisfied" },
+            RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "ExitSatisfied" },
+            RequestType.RepairJob => new[] { "Desk", "RepairBench", "BackToDesk", "ExitSatisfied" },
+            RequestType.AccessoryPurchase => new[] { "Desk", "ExitSatisfied" },
+            _ => System.Array.Empty<string>()
+        };
+
+        private int GetCurrentStepIndex(string[] steps, CustomerStateMachine sm)
+        {
+            if (sm.CurrentState == null) return -1;
+            var state = sm.CurrentState.GetType().Name;
+
+            // ExitSatisfied/ExitAngry → final step completed
+            if (state == "ExitSatisfiedState" || state == "ExitAngryState")
+                return steps.Length - 1;
+
+            // WaitingForGlasses → step 3 (index 2) for FrameSale
+            if (state == "WaitingForGlassesState")
+            {
+                int idx = Array.FindIndex(steps, s => s == "WaitingForGlasses");
+                return idx >= 0 ? idx : -1;
+            }
+
+            // QueueAtDeskState → back to desk (RepairJob) or initial desk
+            if (state == "QueueAtDeskState")
+            {
+                if (sm.Request.Type == RequestType.RepairJob)
+                    return Array.FindIndex(steps, s => s == "BackToDesk");
+                return 0; // Desk
+            }
+
+            // WaitMinigameEndState → exam chair or repair bench in progress
+            if (state == "WaitMinigameEndState")
+            {
+                var station = sm.AssignedStation;
+                if (station is ExamChairStation)
+                    return Array.FindIndex(steps, s => s == "ExamChair");
+                if (station != null)
+                    return Array.FindIndex(steps, s => s == "RepairBench");
+                return -1;
+            }
+
+            // NavigateToStationState → moving to next step
+            if (state == "NavigateToStationState")
+            {
+                var station = sm.AssignedStation;
+                int idx;
+                if (station is ExamChairStation)
+                    idx = Array.FindIndex(steps, s => s == "ExamChair");
+                else if (station != null && !(station is CustomerDeskStation))
+                    idx = Array.FindIndex(steps, s => s == "RepairBench");
+                else
+                    return -1;
+                // If we're navigating TO this step, it's the current one (not yet completed)
+                return idx >= 0 ? idx : -1;
+            }
+
+            // WaitAtStationState → at station waiting for minigame
+            if (state == "WaitAtStationState")
+            {
+                var station = sm.AssignedStation;
+                int idx;
+                if (station is ExamChairStation)
+                    idx = Array.FindIndex(steps, s => s == "ExamChair");
+                else
+                    idx = Array.FindIndex(steps, s => s == "RepairBench");
+                return idx >= 0 ? idx : -1;
+            }
+
+            // Desk initial step
+            return Array.FindIndex(steps, s => s == "Desk");
+        }
+
+        private bool[] GetCompletedSteps(string[] steps, CustomerStateMachine sm)
+        {
+            bool[] result = new bool[steps.Length];
+            int currentIdx = GetCurrentStepIndex(steps, sm);
+            for (int i = 0; i < currentIdx; i++)
+                result[i] = true;
+            return result;
+        }
+
+        private Color GetFlowColor(RequestType type) => type switch
+        {
+            RequestType.EyeExam => new(0.4f, 0.75f, 0.85f),
+            RequestType.FrameSale => new(0.85f, 0.6f, 0.2f),
+            RequestType.RepairJob => new(0.6f, 0.4f, 0.85f),
+            RequestType.AccessoryPurchase => StateGreen,
+            _ => Color.gray
+        };
+
+        private void DrawFlowStep(string label, int index, bool completed, bool current, Color color)
+        {
+            var rect = EditorGUILayout.GetControlRect(false, StepBoxWidth);
+
+            // Background
+            float bgAlpha = current ? 0.5f : completed ? 0.35f : 0.15f;
+            GUI.color = new Color(color.r, color.g, color.b, bgAlpha);
+            GUI.DrawTexture(rect, EditorGUIUtility.whiteTexture);
+            GUI.color = Color.white;
+
+            // Border
+            GUI.backgroundColor = current ? color : completed ? StateGreen * 1.2f : new(0.35f, 0.35f, 0.4f);
+            var borderRect = new Rect(rect.x - 1, rect.y - 1, rect.width + 2, rect.height + 2);
+            EditorGUI.DrawRect(borderRect, GUI.backgroundColor);
+            GUI.backgroundColor = Color.white;
+
+            // Label
+            var style = new GUIStyle(EditorStyles.boldLabel)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 9,
+                normal = new() { textColor = current ? color : completed ? Color.white : new(0.6f, 0.6f, 0.7f) }
+            };
+
+            // Checkmark or number
+            string displayText;
+            if (completed)
+                displayText = $"✓ {label}";
+            else if (current)
+                displayText = $"> {label}";
+            else
+                displayText = $"{index + 1}. {label}";
+
+            var labelRect = new Rect(rect.x, rect.yMax - 18f, rect.width, 16f);
+            GUI.Label(labelRect, displayText, style);
+        }
+
+        private void DrawAvailableStations(string stepName, CustomerStateMachine sm)
+        {
+            if (StationRegistry.Instance == null) return;
+
+            string stationType = stepName switch
+            {
+                "ExamChair" => "ExamChairStation",
+                "RepairBench" => "RepairWorkbenchStation",
+                "Desk" => "CustomerDeskStation",
+                "WaitingForGlasses" => "LensCutterStation",
+                _ => null
+            };
+
+            if (string.IsNullOrEmpty(stationType)) return;
+
+            GUILayout.BeginHorizontal();
+            EditorGUI.BeginDisabledGroup(true);
+            GUILayout.Label("  Available:", EditorStyles.miniLabel, GUILayout.Width(70f));
+
+            var stations = StationRegistry.Instance.GetActiveStationsInCurrentPhase();
+            foreach (var s in stations)
+            {
+                if (s.GetType().Name == stationType && !s.IsReserved)
+                    GUILayout.Label($"  ● {s.gameObject.name}", EditorStyles.miniLabel);
+            }
+
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawLensCutterStatus()
+        {
+            var session = LensCutterSession.Active;
+            if (session != null)
+            {
+                GUILayout.BeginHorizontal();
+                EditorGUI.BeginDisabledGroup(true);
+                GUILayout.Label("  Lab:", EditorStyles.miniLabel, GUILayout.Width(70f));
+                GUILayout.Label($"● Cutting — {session.CurrentProgress:F0}% progress, {session.CurrentStress:F0}% stress", EditorStyles.miniLabel);
+                GUI.enabled = true;
+                EditorGUI.EndDisabledGroup();
+                GUILayout.EndHorizontal();
+            }
         }
     }
 }

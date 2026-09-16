@@ -238,6 +238,10 @@
                 {
                     "name": "Enforced customer desk validation to require fully assembled glasses",
                     "status": "completed"
+                },
+                {
+                    "name": "Configured desk station request delays and interaction audio cues",
+                    "status": "in_progress"
                 }
             ]
         }

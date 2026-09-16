@@ -213,6 +213,8 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
             Debug.Log($"[RepairWorkbenchStation] Station tier updated to Tier {stationTier}.");
         }
 
+        public int StationTier => stationTier;
+
         #endregion
     }
 }

@@ -25,6 +25,7 @@ namespace Blocks.Gameplay.Stations
     public abstract class StationComponent : MonoBehaviour, IInteractable
     {
         protected GameObject m_currentCustomer;
+        public GameObject CurrentCustomer => m_currentCustomer;
 
         public virtual bool IsOccupiedBy(GameObject customer)
         {

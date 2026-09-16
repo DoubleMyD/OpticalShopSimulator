@@ -71,6 +71,8 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public static System.Action<ExamResultData> OnExamResult;
 
+        public bool IsCustomerSeated => isCustomerSeated;
+
         public struct ExamResultData
         {
             public ExamResultType Type;
@@ -272,18 +274,10 @@ namespace Blocks.Gameplay.Stations
                 fsm.SetRequest(newRequest);
 
                 CompleteInteraction(true);
-                // Manual desk update: skip DispatchToCustomerDesk (it calls TryReserve which fails because customer is still at exam chair).
-                if (fsm.AssignedStation != null)
-                {
-                    var desk = fsm.AssignedStation as CustomerDeskStation;
-                    if (desk != null && desk.Bowl != null)
-                    {
-                        desk.Bowl.SetActiveRequest(newRequest);
-                        desk.Bowl.SetActiveNPC(customer);
-                    }
-                }
+
                 fsm.TransitionTo<WaitingForGlassesState>();
                 ReleaseStation();
+                Debug.Log("[ExamChairStation] ReleasingStation, customer in WaitingForGlassesState");
             }
         }
 

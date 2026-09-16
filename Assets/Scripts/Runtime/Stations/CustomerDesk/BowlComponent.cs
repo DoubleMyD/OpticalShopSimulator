@@ -61,6 +61,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public bool WasLastCustomerSatisfied => m_wasSatisfied;
         public CustomerRequest ActiveRequest => m_activeRequestData;
+        public bool HasActiveRequest => m_hasActiveRequest;
         public bool IsBusy => m_activeNPC != null;
         public bool IsFull => m_receptacle != null && m_receptacle.IsFull;
         public int CollectedCount => m_collectedItems.Count;
