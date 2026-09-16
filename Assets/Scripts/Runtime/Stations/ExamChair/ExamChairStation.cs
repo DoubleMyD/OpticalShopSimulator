@@ -54,22 +54,32 @@ namespace Blocks.Gameplay.Stations
         /// Event raised when a Snellen Eye Test begins. Payload contains phoropter + prescription data.
         /// Minigame UI subscribes to this event.
         /// </summary>
-        public static System.Action<ExamChairData> OnEyeTestStarted;
+        public System.Action<ExamChairData> OnEyeTestStarted;
 
         /// <summary>
         /// Event raised when the eye test completes (success or failure). No payload.
         /// </summary>
-        public static System.Action OnEyeTestCompleted;
+        public System.Action OnEyeTestCompleted;
 
         /// <summary>
         /// Event raised with a PrescriptionTicket after session completion for economy/rep effects.
         /// </summary>
-        public static System.Action<PrescriptionTicket> OnTicketGenerated;
+        public System.Action<PrescriptionTicket> OnTicketGenerated;
 
         /// <summary>
         /// Event raised when an eye exam completes with a result. Payload contains outcome type, prescription value, and perfect-fit flag.
         /// </summary>
-        public static System.Action<ExamResultData> OnExamResult;
+        public System.Action<ExamResultData> OnExamResult;
+
+        public System.Action<bool> OnExamFinished;
+
+        /// <summary>
+        /// Called by your minigame controller when the exam finishes.
+        /// </summary>
+        public void CompleteExam(bool success)
+        {
+            OnExamFinished?.Invoke(success);
+        }
 
         public bool IsCustomerSeated => isCustomerSeated;
 
@@ -201,7 +211,6 @@ namespace Blocks.Gameplay.Stations
             {
                 CompleteInteraction(false);
                 EconomyManager.Instance?.AddReputationXP(failRepPenalty);
-                TransitionCustomerToAngry();
                 OnExamResult?.Invoke(new ExamResultData { Type = ExamResultType.Fail, MyopiaValue = ticket.MyopiaValue });
                 return;
             }
@@ -212,6 +221,14 @@ namespace Blocks.Gameplay.Stations
             // Spawn physical Prescription Ticket item
             SpawnPrescriptionTicketItem(ticket);
 
+            // Award money/rep for the exam itself
+            float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
+            float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
+
+            EconomyManager.Instance?.AddMoney(rewardMoney, default, "EyeExam");
+            EconomyManager.Instance?.AddReputationXP(rewardRep);
+
+            // Fire the result event (The CustomerStateMachine will listen to this or CompleteInteraction to decide its next state)
             OnExamResult?.Invoke(new ExamResultData
             {
                 Type = resultType,
@@ -219,66 +236,11 @@ namespace Blocks.Gameplay.Stations
                 PerfectFit = resultType == ExamResultType.Perfect
             });
 
-            // Check customer request type
-            var customer = m_currentCustomer;
-            var fsm = customer != null ? customer.GetComponent<CustomerStateMachine>() : null;
-
-            if (fsm != null && fsm.HasRequest && fsm.Request.Type == RequestType.FrameSale)
-            {
-                // Customer requested glasses -> return customer to CustomerDesk queue after receiving prescription
-                CompleteInteraction(true);
-                var dispatchHandler = customer.GetComponent<NPCDispatchHandler>();
-                if (dispatchHandler != null)
-                {
-                    dispatchHandler.DispatchToCustomerDesk();
-                }
-                else
-                {
-                    fsm.TransitionTo<QueueState>();
-                }
-                ReleaseStation();
-            }
-            else
-            {
-                // Standalone EyeExam -> award money/rep, then convert to FrameSale so customer can order glasses with measured prescription
-                float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
-                float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
-
-                EconomyManager.Instance?.AddMoney(rewardMoney, default, "EyeExam");
-                EconomyManager.Instance?.AddReputationXP(rewardRep);
-
-                // Pick frame + lens at customer's reputation level
-                var em = EconomyManager.Instance;
-                string[] frames = em != null
-                    ? em.GetItemsByCategory(ItemCategory.FramePlastic)
-                          .Concat(em.GetItemsByCategory(ItemCategory.FrameMetal))
-                          .Select(x => x.itemId).ToArray()
-                    : System.Array.Empty<string>();
-
-                string[] lenses = em != null
-                    ? em.GetItemsByCategory(ItemCategory.LensClear)
-                          .Concat(em.GetItemsByCategory(ItemCategory.LensBlueCut))
-                          .Select(x => x.itemId).ToArray()
-                    : System.Array.Empty<string>();
-
-                int rep = em != null ? Mathf.Max(1, em.ReputationLevel) : 1;
-                string pickedFrameId = frames.Length > 0
-                    ? frames[UnityEngine.Random.Range(0, rep >= 4 ? frames.Length : Mathf.Min(2, frames.Length))]
-                    : "frame_plastic";
-
-                string pickedLensId = lenses.Length > 0
-                    ? lenses[UnityEngine.Random.Range(0, rep >= 5 ? lenses.Length : (rep >= 3 ? Mathf.Min(2, lenses.Length) : 1))]
-                    : "lens_clear";
-
-                CustomerRequest newRequest = CustomerRequest.CreateFrameSale(pickedFrameId, pickedLensId, ticket.MyopiaValue);
-                fsm.SetRequest(newRequest);
-
-                CompleteInteraction(true);
-
-                fsm.TransitionTo<WaitingForGlassesState>();
-                ReleaseStation();
-                Debug.Log("[ExamChairStation] ReleasingStation, customer in WaitingForGlassesState");
-            }
+            // DUMB STATION: Just finish the interaction and let the chair go. 
+            // The NPC's Brain will handle what to do next based on receiving a ticket.
+            CompleteExam(true);
+            CompleteInteraction(true);
+            ReleaseStation();
         }
 
         private void SpawnPrescriptionTicketItem(PrescriptionTicket ticket)
@@ -310,6 +272,7 @@ namespace Blocks.Gameplay.Stations
         {
             EyeTestSession.OnTicketGenerated -= HandleTicketGenerated;
             EyeTestSession.OnSessionCancelled -= HandleSessionCancelled;
+            CompleteExam(false);
             CompleteInteraction(false);
 
             // Apply 10% patience penalty to customer, but keep them seated so player can resume exam
@@ -348,26 +311,6 @@ namespace Blocks.Gameplay.Stations
             isCustomerSeated = seated;
         }
 
-        private void TransitionCustomerToSatisfied()
-        {
-            if (m_currentCustomer == null) return;
-            var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
-            if (fsm != null)
-            {
-                fsm.TransitionTo<ExitSatisfiedState>();
-            }
-        }
-
-        private void TransitionCustomerToAngry()
-        {
-            if (m_currentCustomer == null) return;
-            var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
-            if (fsm != null)
-            {
-                fsm.TransitionTo<ExitAngryState>();
-            }
-        }
-
         #endregion
 
         #region Customer API Implementation
@@ -389,35 +332,7 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public override void HandleCustomerRequest(CustomerRequest request)
         {
-            // Skip when a customer is already seated — OnInteract (player click) handles session creation.
-            // Without this guard the customer's own FSM callback fires here, creating a duplicate session.
-            if (isCustomerSeated) return;
-
             if (request.Type != RequestType.EyeExam) return;
-
-            if (EyeTestSession.Active != null)
-            {
-                Debug.LogWarning("[ExamChairStation] Eye test already in progress, ignoring request.");
-                return;
-            }
-
-            // Use the requested target prescription value from the customer request
-            currentExamData = new ExamChairData(phoropterTransform, chairTransform, request.TargetPrescriptionValue);
-
-            // Spawn session GameObject that triggers Start() in Awake
-            var go = new GameObject("EyeTestSession");
-            var session = go.AddComponent<EyeTestSession>();
-            session.Initialize(currentExamData, eyeTestConfig, playerMinigamePosition, phoropterTargetPosition);
-            session.SetTolerances(GetCurrentSuccessTolerance(), perfectFitTolerance);
-
-            EyeTestSession.OnTicketGenerated += HandleTicketGenerated;
-            EyeTestSession.OnSessionCancelled += HandleSessionCancelled;
-
-            session.StartMiniGame();
-
-            // Signal NPCs that the minigame has started — they transition to WaitMinigameEndState (patience paused)
-            FireMinigameStarted();
-            OnEyeTestStarted?.Invoke(currentExamData);
         }
 
         #endregion

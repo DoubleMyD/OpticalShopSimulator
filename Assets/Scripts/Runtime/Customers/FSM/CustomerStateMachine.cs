@@ -14,13 +14,17 @@ namespace Blocks.Gameplay.Customers
         public CustomerNavigator Navigator { get; private set; }
         public CustomerPatience Patience { get; private set; }
         public CustomerVisuals Visuals { get; private set; }
+        public NPCDispatchHandler DispatchHandler { get; private set; }
 
         public StationComponent AssignedStation { get; internal set; }
+        public StationComponent ReservedDesk { get; private set; }
+
         public Transform QueuePoint { get; private set; }
         public bool HasRequest => m_requestHasValue;
         private CustomerRequest m_requestData;
         private bool m_requestHasValue;
         internal bool IsDispatchedFromQueue { get; private set; }
+        public bool HasCompletedEyeExam { get; set; }
 
         internal void SetDispatchedFromQueue() => IsDispatchedFromQueue = true;
 
@@ -45,6 +49,17 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
+
+        public void ReserveDesk(StationComponent desk)
+        {
+            ReservedDesk = desk;
+        }
+
+        public void ClearReservedDesk()
+        {
+            ReservedDesk = null;
+        }
+
         public CustomerState CurrentState => currentState;
 
         public void InitializeForStation(StationComponent station, Transform queuePoint)
@@ -62,6 +77,7 @@ namespace Blocks.Gameplay.Customers
             Navigator = GetComponent<CustomerNavigator>();
             Patience = GetComponent<CustomerPatience>();
             Visuals = GetComponent<CustomerVisuals>();
+            DispatchHandler = GetComponent<NPCDispatchHandler>();
 
             // Register all states
             RegisterState(new SpawnState());

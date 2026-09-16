@@ -25,7 +25,7 @@ namespace Blocks.Gameplay.Customers
             m_arrived = false;
 
             // Wire to bowl completion and station completion as fallback paths.
-            var desk = stateMachine.AssignedStation as CustomerDeskStation;
+            var desk = m_fsm.AssignedStation as CustomerDeskStation;
             if (desk != null)
             {
                 desk.Bowl.OnNPCActiveChanged += OnNPCClear;
@@ -43,8 +43,8 @@ namespace Blocks.Gameplay.Customers
                 visuals.SetWalking(true);
 
                 Vector3 walkTarget;
-                var desk = stateMachine.AssignedStation as CustomerDeskStation;
-                Debug.Log($"Tipo di AssignedStation: {stateMachine.AssignedStation.GetType()}");
+                var desk = m_fsm.AssignedStation as CustomerDeskStation;
+                Debug.Log($"Tipo di AssignedStation: {m_fsm.AssignedStation.GetType()}");
                 if (desk != null)
                 {
                     Debug.Log("[WaitingForGlassesState] desk is finded");
@@ -67,7 +67,7 @@ namespace Blocks.Gameplay.Customers
         {
             patience?.ResumeDecay();
 
-            var desk = stateMachine.AssignedStation as CustomerDeskStation;
+            var desk = m_fsm.AssignedStation as CustomerDeskStation;
             if (desk != null && desk.Bowl != null)
                 desk.Bowl.OnNPCActiveChanged -= OnNPCClear;
 
@@ -78,17 +78,17 @@ namespace Blocks.Gameplay.Customers
         private void OnPurchaseCompleted()
         {
             // Already transitioning — guard against double-transition.
-            if (stateMachine.CurrentState is ExitSatisfiedState) return;
+            if (m_fsm.CurrentState is ExitSatisfiedState) return;
             patience?.PauseDecay();
-            stateMachine.TransitionTo<ExitSatisfiedState>();
+            m_fsm.TransitionTo<ExitSatisfiedState>();
         }
 
         private void OnNPCClear(GameObject npc)
         {
             // NPC cleared from bowl — purchase finalized, customer departed.
-            if (stateMachine.CurrentState is ExitSatisfiedState) return;
+            if (m_fsm.CurrentState is ExitSatisfiedState) return;
             patience?.PauseDecay();
-            stateMachine.TransitionTo<ExitSatisfiedState>();
+            m_fsm.TransitionTo<ExitSatisfiedState>();
         }
     }
 }

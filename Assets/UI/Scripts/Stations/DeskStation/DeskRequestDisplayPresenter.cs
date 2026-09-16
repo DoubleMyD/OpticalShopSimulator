@@ -80,7 +80,12 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             switch (req.Type)
             {
                 case RequestType.EyeExam:
-                    handler.DispatchToExamChair();
+                    // EyeExam only: release the desk
+                    handler.DispatchToExamChair(false);
+                    break;
+                case RequestType.FrameSale:
+                    // FrameSale: reserve the desk so they can come back
+                    handler.DispatchToExamChair(true);
                     break;
                 case RequestType.RepairJob:
                     handler.DispatchToRepairBench();
@@ -95,6 +100,16 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void RenderRequest(CustomerRequest request)
         {
             m_view.Show();
+
+            bool needsExam = false;
+            if (request.Type == RequestType.FrameSale && m_bowl != null)
+            {
+                var fsm = m_bowl.GetActiveNPC()?.GetComponent<CustomerStateMachine>();
+                if (fsm != null && !fsm.HasCompletedEyeExam)
+                {
+                    needsExam = true;
+                }
+            }
 
             string typeString = request.Type switch
             {
@@ -123,6 +138,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 RequestType.EyeExam => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
                 RequestType.RepairJob => $"Repair Fee: {request.ExpectedRevenue:C}",
+                RequestType.FrameSale => needsExam ? "Requires Eye Exam First" : CheckStockLive(request),
                 _ => CheckStockLive(request)
             };
             m_view.SetPrimaryDetailLabel(detailText);
@@ -139,17 +155,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     break;
             }
 
-            switch (request.Type)
+            if (request.Type == RequestType.EyeExam || needsExam)
             {
-                case RequestType.EyeExam:
-                    m_view.SetActionButton("Go to Exam Chair", true);
-                    break;
-                case RequestType.RepairJob:
-                    m_view.SetActionButton("Go to Repair Bench", true);
-                    break;
-                default:
-                    m_view.SetActionButton(string.Empty, false);
-                    break;
+                m_view.SetActionButton("Go to Exam Chair", true);
+            }
+            else if (request.Type == RequestType.RepairJob)
+            {
+                m_view.SetActionButton("Go to Repair Bench", true);
+            }
+            else
+            {
+                m_view.SetActionButton(string.Empty, false);
             }
         }
 

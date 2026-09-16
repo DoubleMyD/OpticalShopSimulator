@@ -13,10 +13,10 @@ namespace Blocks.Gameplay.Customers
             visuals?.SetWalking(false);
             patience?.PauseDecay();
 
-            if (stateMachine.AssignedStation != null)
-                stateMachine.TransitionTo<NavigateToStationState>();
+            if (m_fsm.AssignedStation != null)
+                m_fsm.TransitionTo<NavigateToStationState>();
             else
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
         }
     }
 
@@ -28,14 +28,14 @@ namespace Blocks.Gameplay.Customers
             patience.PauseDecay();
 
 
-            if (stateMachine.AssignedStation != null)
+            if (m_fsm.AssignedStation != null)
             {
-                Transform approachPoint = stateMachine.AssignedStation.GetApproachPoint();
+                Transform approachPoint = m_fsm.AssignedStation.GetApproachPoint();
                 navigator.MoveTo(approachPoint.position, approachPoint.rotation);
             }
             else
             {
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
             }
         }
 
@@ -45,7 +45,7 @@ namespace Blocks.Gameplay.Customers
             {
                 visuals.SetWalking(false);
                 patience.ResumeDecay();
-                stateMachine.TransitionTo<WaitAtStationState>();
+                m_fsm.TransitionTo<WaitAtStationState>();
             }
         }
     }
@@ -57,25 +57,25 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             patience?.StartDecay();
-            subscribedStation = stateMachine.AssignedStation;
+            subscribedStation = m_fsm.AssignedStation;
 
 
             if (subscribedStation == null)
             {
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
                 return;
             }
 
-            visuals?.SetPose(stateMachine.AssignedStation.WaitPose);
+            visuals?.SetPose(m_fsm.AssignedStation.WaitPose);
 
 
-            bool isSeated = stateMachine.AssignedStation.WaitPose == StationPose.Sitting;
+            bool isSeated = m_fsm.AssignedStation.WaitPose == StationPose.Sitting;
             patience?.SetPosture(isSeated);
 
             subscribedStation.OnMinigameStarted += OnMinigameStarted;
             subscribedStation.OnInteractionFinished += OnBowlCompleted;
 
-            stateMachine.AssignedStation.NotifyCustomerArrived(customerObj);
+            m_fsm.AssignedStation.NotifyCustomerArrived(customerObj);
         }
 
         public override void Exit()
@@ -88,9 +88,9 @@ namespace Blocks.Gameplay.Customers
 
         private void OnMinigameStarted()
         {
-            subscribedStation.HandleCustomerRequest(stateMachine.Request);
+            subscribedStation.HandleCustomerRequest(m_fsm.Request);
             patience.PauseDecay();
-            stateMachine.TransitionTo<WaitMinigameEndState>();
+            m_fsm.TransitionTo<WaitMinigameEndState>();
         }
 
         private void OnBowlCompleted(bool wasSuccessful)
@@ -99,11 +99,11 @@ namespace Blocks.Gameplay.Customers
             {
                 patience.PauseDecay();
                 patience.ResetPatience();
-                stateMachine.TransitionTo<QueueState>();
+                m_fsm.TransitionTo<QueueState>();
             }
             else
             {
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
             }
         }
     }
@@ -117,18 +117,18 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             patience.PauseDecay();
-            subscribedStation = stateMachine.AssignedStation;
+            subscribedStation = m_fsm.AssignedStation;
 
 
             if (subscribedStation == null)
             {
                 patience.ResumeDecay();
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
                 return;
             }
 
-            Transform targetPoint = stateMachine.AssignedStation.GetWaitMinigamePoint();
-            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(stateMachine.AssignedStation.WaitMinigamePose));
+            Transform targetPoint = m_fsm.AssignedStation.GetWaitMinigamePoint();
+            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(m_fsm.AssignedStation.WaitMinigamePose));
             subscribedStation.OnInteractionFinished += OnInteractionFinished;
         }
 
@@ -144,23 +144,42 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator.HasReachedDestination() && !arrived)
             {
-                visuals.SetPose(stateMachine.AssignedStation.WaitMinigamePose);
+                visuals.SetPose(m_fsm.AssignedStation.WaitMinigamePose);
                 arrived = true;
             }
         }
 
-        private void OnInteractionFinished(bool wasSuccessful)
+        private void OnInteractionFinished(bool success)
         {
-            if (wasSuccessful)
+            if (success)
             {
-                patience.ResetPatience();
-                stateMachine.TransitionTo<QueueState>();
-                //FIX MEEEEE: WHEN exma chari station end successfull it goes into queeu state, which is wrong
+                m_fsm.HasCompletedEyeExam = true;
+
+                if (m_fsm.Request.Type == RequestType.FrameSale)
+                {
+                    // Route back to the desk they reserved!
+                    if (m_fsm.ReservedDesk != null)
+                    {
+                        // Re-assign them to their reserved desk
+                        m_fsm.SetAssignedStation(m_fsm.ReservedDesk);
+                        m_fsm.TransitionTo<NavigateToStationState>();
+                    }
+                    else
+                    {
+                        // Fallback in case something went wrong
+                        m_fsm.TransitionTo<QueueState>();
+                    }
+                }
+                else if (m_fsm.Request.Type == RequestType.EyeExam)
+                {
+                    // If it was just an eye exam, they are done. Route to exit.
+                    m_fsm.TransitionTo<ExitSatisfiedState>();
+                }
             }
             else
             {
                 patience.ResumeDecay();
-                stateMachine.TransitionTo<WaitAtStationState>();
+                m_fsm.TransitionTo<WaitAtStationState>();
             }
         }
     }
@@ -169,13 +188,13 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            stateMachine.ReleaseAssignedStation();
+            m_fsm.ReleaseAssignedStation();
             visuals?.SetPose(StationPose.Walking);
 
-            if (stateMachine.QueuePoint != null)
-                navigator.MoveTo(stateMachine.QueuePoint.position);
+            if (m_fsm.QueuePoint != null)
+                navigator.MoveTo(m_fsm.QueuePoint.position);
             else
-                stateMachine.TransitionTo<ExitSatisfiedState>();
+                m_fsm.TransitionTo<ExitSatisfiedState>();
         }
 
         public override void Update()
@@ -183,7 +202,7 @@ namespace Blocks.Gameplay.Customers
             if (navigator.HasReachedDestination())
             {
                 visuals?.SetWalking(false);
-                stateMachine.TransitionTo<ExitSatisfiedState>();
+                m_fsm.TransitionTo<ExitSatisfiedState>();
             }
         }
     }
@@ -192,7 +211,18 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            stateMachine.ReleaseAssignedStation();
+            if (m_fsm.ReservedDesk != null)
+            {
+                m_fsm.ReservedDesk.ReleaseStation();
+                m_fsm.ClearReservedDesk();
+            }
+
+            if (m_fsm.AssignedStation != null)
+            {
+                m_fsm.AssignedStation.ReleaseStation();
+                m_fsm.SetAssignedStation(null);
+            }
+
             if (visuals != null)
             {
                 visuals.SetWalking(true);
@@ -221,10 +251,10 @@ namespace Blocks.Gameplay.Customers
 
         public override void Enter()
         {
-            m_deskStation = stateMachine.AssignedStation as CustomerDeskStation;
+            m_deskStation = m_fsm.AssignedStation as CustomerDeskStation;
             if (m_deskStation == null)
             {
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
                 return;
             }
 
@@ -250,7 +280,7 @@ namespace Blocks.Gameplay.Customers
 
         public override void Exit()
         {
-            if (m_deskStation != null && m_myQueuePos > 0 && !stateMachine.IsDispatchedFromQueue)
+            if (m_deskStation != null && m_myQueuePos > 0 && !m_fsm.IsDispatchedFromQueue)
                 m_deskStation.RemoveFromQueue(customerObj);
             if (m_deskStation != null)
                 m_deskStation.OnDeskAvailableForQueuedNPC -= OnDeskAvailable;
@@ -288,9 +318,9 @@ namespace Blocks.Gameplay.Customers
         {
             if (m_myQueuePos == -1) return;
 
-            if (m_deskStation != null && m_deskStation.GetQueuePosition(customerObj) == -1 && !stateMachine.IsDispatchedFromQueue)
+            if (m_deskStation != null && m_deskStation.GetQueuePosition(customerObj) == -1 && !m_fsm.IsDispatchedFromQueue)
             {
-                stateMachine.TransitionTo<ExitAngryState>();
+                m_fsm.TransitionTo<ExitAngryState>();
                 return;
             }
 
@@ -317,7 +347,7 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             base.Enter();
-            stateMachine.ReleaseAssignedStation();
+            m_fsm.ReleaseAssignedStation();
 
             if (visuals != null)
             {

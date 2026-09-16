@@ -7,19 +7,21 @@ namespace Blocks.Gameplay.Customers
     /// </summary>
     public abstract class CustomerState
     {
-        protected CustomerStateMachine stateMachine;
+        protected CustomerStateMachine m_fsm;
         protected GameObject customerObj;
         protected CustomerNavigator navigator;
         protected CustomerPatience patience;
         protected CustomerVisuals visuals;
+        protected NPCDispatchHandler dispatchHandler;
 
         public virtual void Initialize(CustomerStateMachine sm)
         {
-            stateMachine = sm;
+            m_fsm = sm;
             customerObj = sm.gameObject;
             navigator = sm.Navigator;
             patience = sm.Patience;
             visuals = sm.Visuals;
+            dispatchHandler = sm.DispatchHandler;
         }
 
         public virtual void Enter() { }

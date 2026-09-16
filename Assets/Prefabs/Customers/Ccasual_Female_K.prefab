@@ -688,7 +688,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerPatience
   maxPatience: 100
-  baseDecayRate: 7.5
+  baseDecayRate: 2
   OnPatienceDepleted:
     m_PersistentCalls:
       m_Calls: []
