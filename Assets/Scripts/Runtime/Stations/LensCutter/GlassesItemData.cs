@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Assertions.Comparers;
 
 namespace Blocks.Gameplay.Stations.LensCutter
 {
@@ -50,8 +51,9 @@ namespace Blocks.Gameplay.Stations.LensCutter
         {
             string frameName = !string.IsNullOrEmpty(FrameItemId) ? FrameItemId.Replace("frame_", "").Replace("_", " ") : "Frame";
             string lensName = !string.IsNullOrEmpty(LensItemId) ? LensItemId.Replace("lens_", "").Replace("_", " ") : "Lens";
-            string fitTag = IsPerfectFit ? " (Perfect Fit)" : "";
-            return $"Glasses [{frameName} + {lensName}]{fitTag}";
+            string prescriptionStr = $"{PrescriptionValue:+0.00;-0.00;0.00} D";
+            string fitTag = IsPerfectFit ? " (Perfect Fit)" : "(Normal Fit)";
+            return $"Glasses [{frameName} + {lensName}] {prescriptionStr} : {fitTag}";
         }
     }
 }

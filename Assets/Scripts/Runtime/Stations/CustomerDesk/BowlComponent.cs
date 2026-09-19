@@ -234,7 +234,19 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             // WHY: FrameSale now requires assembled glasses only — raw items rejected by CustomerRequestFilter.
             string expectedGlassesId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
-            return m_collectedItems.ContainsKey(expectedGlassesId) || m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID);
+            if (!m_collectedItems.ContainsKey(expectedGlassesId) && !m_collectedItems.ContainsKey(ASSEMBLED_GLASSES_ID))
+                return false;
+
+            // Explicit prescription verification (defense in depth — filter may be bypassed)
+            var glasses = FindPlacedGlasses();
+            if (glasses != null)
+            {
+                // ponytail: 0.1D matches ExamChairData precision threshold
+                if (Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequestData.TargetPrescriptionValue) > 0.1f)
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>Processes auto-purchase when all items are collected.</summary>

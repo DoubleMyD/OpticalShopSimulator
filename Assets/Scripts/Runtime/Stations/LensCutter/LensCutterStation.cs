@@ -359,7 +359,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
             else
             {
                 // Fallback procedural GameObject if no prefab assigned in inspector
-                m_finishedGlassesObj = new GameObject($"Glasses_{glassesData.FrameItemId}_{glassesData.LensItemId}");
+                m_finishedGlassesObj = new GameObject($"Glasses_{glassesData.FrameItemId}_{glassesData.LensItemId}_{glassesData.PrescriptionValue}");
                 m_finishedGlassesObj.transform.SetPositionAndRotation(spawnAnchor.position, spawnAnchor.rotation);
             }
 

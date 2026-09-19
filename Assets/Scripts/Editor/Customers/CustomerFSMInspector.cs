@@ -55,7 +55,7 @@ namespace Blocks.Editor
             // Request section
             if (sm.HasRequest)
             {
-                DrawRequestSection(sm.Request);
+                DrawRequestSection(sm, sm.Request);
                 DrawFlowPathSection(sm);
             }
         }
@@ -190,7 +190,7 @@ namespace Blocks.Editor
             _ => StateRed
         };
 
-        private void DrawRequestSection(CustomerRequest req)
+        private void DrawRequestSection(CustomerStateMachine sm, CustomerRequest req)
         {
             GUILayout.Label("REQUEST", EditorStyles.miniLabel);
 
@@ -208,6 +208,7 @@ namespace Blocks.Editor
                     break;
                 case RequestType.FrameSale:
                     DrawComponents(req.FrameItemId, req.LensItemId);
+                    DrawPrescriptionInfo(sm, req.TargetPrescriptionValue);
                     break;
                 case RequestType.RepairJob:
                     DrawRequestDetail("No materials needed — service only");
@@ -450,6 +451,27 @@ namespace Blocks.Editor
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();
             GUILayout.EndHorizontal();
+        }
+
+        private void DrawPrescriptionInfo(CustomerStateMachine sm, float targetValue)
+        {
+            if (!sm.HasRequest) return;
+
+            string[] steps = GetRequestSteps(sm.Request.Type);
+            int currentIdx = GetCurrentStepIndex(steps, sm);
+            int examChairIdx = System.Array.IndexOf(steps, "ExamChair");
+
+            bool done = currentIdx >= 0 && currentIdx >= examChairIdx;
+
+            string statusLabel;
+            if (targetValue == 0f)
+                statusLabel = "No prescription needed (0 D)";
+            else if (done)
+                statusLabel = $"Evaluated — target: {targetValue:+0.0;-0.0} D";
+            else
+                statusLabel = $"Needed — {targetValue:+0.0;-0.0} D (not yet evaluated)";
+
+            DrawRequestDetail(statusLabel);
         }
 
         private void DrawLensCutterStatus()

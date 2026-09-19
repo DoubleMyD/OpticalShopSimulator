@@ -223,12 +223,19 @@ namespace Blocks.Gameplay.Stations.Placement
                         var glasses = itemObj?.GetComponent<Blocks.Gameplay.Stations.LensCutter.GlassesItem>();
                         if (glasses != null)
                         {
-                            if (Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequest.TargetPrescriptionValue) > 0.25f)
+                            // ponytail: 0.1D matches ExamChairData.IsPerfectFit precision threshold
+                            if (Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequest.TargetPrescriptionValue) > 0.1f)
                             {
                                 rejectionReason = $"Prescription mismatch. Expected {m_activeRequest.TargetPrescriptionValue:F2}D but glasses are {glasses.Data.PrescriptionValue:F2}D.";
                                 return false;
                             }
                         }
+                    else
+                    {
+                        // ponytail: guard — if runtime ID is a known glasses ID but component lookup failed, reject
+                        rejectionReason = "Assembled glasses object missing GlassesItem component.";
+                        return false;
+                    }
 
 
                         rejectionReason = string.Empty;
