@@ -5997,6 +5997,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6171759925564722307, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8337789301720284995, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17801,7 +17809,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 984038508803845895, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.89
+      value: 1.523
       objectReference: {fileID: 0}
     - target: {fileID: 984038508803845895, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
       propertyPath: m_LocalPosition.y
@@ -17809,7 +17817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 984038508803845895, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -7.81
+      value: -15.45
       objectReference: {fileID: 0}
     - target: {fileID: 984038508803845895, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
       propertyPath: m_LocalRotation.w
@@ -17846,10 +17854,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8546678514791881770}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
 --- !u!1001 &5779204280776775922
 PrefabInstance:
@@ -17976,11 +17981,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
---- !u!1 &7717169373162251996 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
-  m_PrefabInstance: {fileID: 4277701362461933275}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8218768623949419265
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18183,26 +18183,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
---- !u!114 &8546678514791881770
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7717169373162251996}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67f2ff0709d850c4d9b43dda061135cf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChair.PrescriptionTicketItem
-  _triggerMode: 0
-  _priority: 0
-  _interactionPromptText: Pick Up
-  _canBePickedUp: 1
-  _throwForceMultiplier: 1
-  _useProximityDetection: 0
-  holdPositionOffset: {x: 0, y: 0, z: 0}
-  holdRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

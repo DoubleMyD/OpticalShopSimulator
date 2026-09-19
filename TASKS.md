@@ -75,6 +75,7 @@
   - [x] Updated ExamChairStation to use requested prescription
   - [x] Implemented exam result rewards and customer state transitions
   - [-] Added PrescriptionTicket prefab with pickup interaction
+  - [x] Fixed prescription value validation in customer acceptance flow
 - [-] **Lens Cutter Machine**
   - [-] Added GlassesItem inventory prefab
   - [x] Added minigame cancel and secondary input bindings and lens cutter audio definitions

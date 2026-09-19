@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3673051589051579258}
   - component: {fileID: 8962371264127451527}
   - component: {fileID: 8041803276933357147}
-  - component: {fileID: -6257630318593624566}
+  - component: {fileID: 6347326630594887844}
   m_Layer: 0
   m_Name: PrescriptionTicket
   m_TagString: Untagged
@@ -141,7 +141,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &-6257630318593624566
+--- !u!114 &6347326630594887844
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

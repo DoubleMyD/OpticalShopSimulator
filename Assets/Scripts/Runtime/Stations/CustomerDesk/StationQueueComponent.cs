@@ -52,11 +52,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (npcObj == null || m_npcQueue.Count == 0) return;
 
+            int originalCount = m_npcQueue.Count;
             var filtered = m_npcQueue.Where(x => x != npcObj).ToList();
             m_npcQueue.Clear();
             foreach (var x in filtered)
             {
                 m_npcQueue.Enqueue(x);
+            }
+
+            if (m_npcQueue.Count < originalCount)
+            {
+                ShiftQueue();
             }
         }
 

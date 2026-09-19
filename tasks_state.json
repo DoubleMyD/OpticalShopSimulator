@@ -282,6 +282,10 @@
                 {
                     "name": "Added PrescriptionTicket prefab with pickup interaction",
                     "status": "in_progress"
+                },
+                {
+                    "name": "Fixed prescription value validation in customer acceptance flow",
+                    "status": "completed"
                 }
             ]
         },

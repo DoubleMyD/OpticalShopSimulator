@@ -146,6 +146,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 nextNPC.GetComponent<CustomerStateMachine>()?.SetDispatchedFromQueue();
                 ReserveForCustomer(nextNPC);
+                ShiftQueue();
                 StartCoroutine(DelayedDispatch(nextNPC, dispatch_delay));
             }
         }
@@ -182,7 +183,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             }
 
             QueueComponent.NotifyDeskAvailable(npc);
-            ShiftQueue();
         }
 
         public void ReserveForCustomer(GameObject customer) => IncomingCustomer = customer;
