@@ -3523,6 +3523,7 @@ MonoBehaviour:
   availableStations:
   - {fileID: 5779204280776775926}
   - {fileID: 292853441}
+  - {fileID: 1694992500}
   departurePoint: {fileID: 1976220501}
   defaultCustomerPatience: 100
   patienceDecayRate: 2

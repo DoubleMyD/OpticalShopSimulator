@@ -9,7 +9,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 {
     /// <summary>CustomerDeskStation — the StationComponent that owns a BowlComponent drop zone, manages station interactions, and coordinates with StationQueueComponent.</summary>
     [RequireComponent(typeof(StationQueueComponent))]
-    public class CustomerDeskStation : StationComponent
+    public class CustomerDeskStation : StationComponent, IQueueableStation
     {
         [Header("Settings")]
         [SerializeField] private float dispatch_delay = 2f;
@@ -57,7 +57,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public GameObject IncomingCustomer { get; private set; }
 
-        public event System.Action<GameObject> OnDeskAvailableForQueuedNPC
+        public event System.Action<GameObject> OnStationAvailableForQueuedNPC
         {
             add => QueueComponent.OnDeskAvailableForQueuedNPC += value;
             remove => QueueComponent.OnDeskAvailableForQueuedNPC -= value;

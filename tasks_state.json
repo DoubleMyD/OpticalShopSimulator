@@ -242,6 +242,10 @@
                 {
                     "name": "Configured desk station request delays and interaction audio cues",
                     "status": "in_progress"
+                },
+                {
+                    "name": "Fixed customer queue dispatch logic and removed obsolete desk interaction state",
+                    "status": "completed"
                 }
             ]
         }

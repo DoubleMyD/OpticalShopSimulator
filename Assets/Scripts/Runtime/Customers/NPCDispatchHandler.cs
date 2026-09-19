@@ -102,7 +102,7 @@ namespace Blocks.Gameplay.Customers
 
             m_fsm.ReleaseAssignedStation();
             m_fsm.SetAssignedStation(desk);
-            m_fsm.TransitionTo<QueueAtDeskState>();
+            m_fsm.TransitionTo<QueueAtStationState>();
         }
 
         /// <summary>Auto-dispatch NPC based on request type (called from BowlComponent ProcessCheckIn).</summary>

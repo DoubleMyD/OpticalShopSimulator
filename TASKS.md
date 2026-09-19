@@ -64,6 +64,7 @@
   - [x] Refactored customer spawning and initialization pipeline into modular methods
   - [x] Enforced customer desk validation to require fully assembled glasses
   - [-] Configured desk station request delays and interaction audio cues
+  - [x] Fixed customer queue dispatch logic and removed obsolete desk interaction state
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*

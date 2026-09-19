@@ -1,3 +1,4 @@
+using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
@@ -188,22 +189,34 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            m_fsm.ReleaseAssignedStation();
-            visuals?.SetPose(StationPose.Walking);
-
-            if (m_fsm.QueuePoint != null)
-                navigator.MoveTo(m_fsm.QueuePoint.position);
-            else
-                m_fsm.TransitionTo<ExitSatisfiedState>();
-        }
-
-        public override void Update()
-        {
-            if (navigator.HasReachedDestination())
+            // 1. Get the current assigned desk (where they just checked in)
+            var deskStation = m_fsm.AssignedStation as CustomerDeskStation;
+            if (deskStation == null)
             {
-                visuals?.SetWalking(false);
-                m_fsm.TransitionTo<ExitSatisfiedState>();
+                m_fsm.TransitionTo<ExitSatisfiedState>(); // Fallback if no desk is assigned
+                return;
             }
+
+            // 2. Look for an available lobby chair
+            var availableChair = StationRegistry.Instance.GetAvailableStationsOfType<Blocks.Gameplay.Stations.LobbyChair.LobbyChairStation>().FirstOrDefault();
+
+            if (availableChair != null)
+            {
+                // Reserve the chair so no one else takes it
+                availableChair.TryReserve();
+
+                // Assign the chair as their CURRENT station, but keep their reserved desk
+                m_fsm.ReserveDesk(deskStation);
+                m_fsm.SetAssignedStation(availableChair);
+
+                m_fsm.TransitionTo<QueueAtLobbyChairState>();
+            }
+            else
+            {
+                // Fallback to standing in the normal queue line
+                m_fsm.TransitionTo<QueueAtStationState>();
+            }
+
         }
     }
 
@@ -241,9 +254,9 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
-    public class QueueAtDeskState : CustomerState
+    public class QueueAtStationState : CustomerState
     {
-        private CustomerDeskStation m_deskStation;
+        private IQueueableStation m_queueStation;
         private int m_myQueuePos = -1;
         private float m_navStartTime;
         private const float NAV_TIMEOUT = 2.5f;
@@ -251,8 +264,8 @@ namespace Blocks.Gameplay.Customers
 
         public override void Enter()
         {
-            m_deskStation = m_fsm.AssignedStation as CustomerDeskStation;
-            if (m_deskStation == null)
+            m_queueStation = m_fsm.AssignedStation as IQueueableStation;
+            if (m_queueStation == null)
             {
                 m_fsm.TransitionTo<ExitAngryState>();
                 return;
@@ -261,32 +274,32 @@ namespace Blocks.Gameplay.Customers
             patience?.PauseDecay();
             m_hasReachedQueueSlot = false;
             m_navStartTime = Time.time;
-            m_myQueuePos = m_deskStation.EnqueueNPC(customerObj);
+            m_myQueuePos = m_queueStation.EnqueueNPC(customerObj);
 
 
             WalkToQueuePosition();
-            m_deskStation.OnDeskAvailableForQueuedNPC += OnDeskAvailable;
+            m_queueStation.OnStationAvailableForQueuedNPC += OnStationAvailable;
         }
 
         private void WalkToQueuePosition()
         {
-            Vector3 queuePos = m_deskStation.ComputeNextQueuePosition();
+            Vector3 queuePos = m_queueStation.ComputeNextQueuePosition();
             if (queuePos == Vector3.zero) return;
 
 
             visuals?.SetWalking(true);
-            navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
+            navigator.MoveTo(queuePos, m_fsm.AssignedStation.transform.rotation);
         }
 
         public override void Exit()
         {
-            if (m_deskStation != null && m_myQueuePos > 0 && !m_fsm.IsDispatchedFromQueue)
-                m_deskStation.RemoveFromQueue(customerObj);
-            if (m_deskStation != null)
-                m_deskStation.OnDeskAvailableForQueuedNPC -= OnDeskAvailable;
+            if (m_queueStation != null && m_myQueuePos > 0 && !m_fsm.IsDispatchedFromQueue)
+                m_queueStation.RemoveFromQueue(customerObj);
+            if (m_queueStation != null)
+                m_queueStation.OnStationAvailableForQueuedNPC -= OnStationAvailable;
         }
 
-        private void OnDeskAvailable(GameObject npc)
+        private void OnStationAvailable(GameObject npc)
         {
             if (npc == customerObj)
             {
@@ -305,12 +318,12 @@ namespace Blocks.Gameplay.Customers
             m_hasReachedQueueSlot = false;
             m_navStartTime = Time.time;
 
-            int newPos = m_deskStation.GetQueuePosition(customerObj);
+            int newPos = m_queueStation.GetQueuePosition(customerObj);
             if (newPos > 0)
             {
-                Vector3 queuePos = m_deskStation.ComputeQueuePositionForIndex(newPos - 1);
+                Vector3 queuePos = m_queueStation.ComputeQueuePositionForIndex(newPos - 1);
                 visuals?.SetWalking(true);
-                navigator.MoveTo(queuePos, m_deskStation.transform.rotation);
+                navigator.MoveTo(queuePos, m_fsm.AssignedStation.transform.rotation);
             }
         }
 
@@ -318,7 +331,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (m_myQueuePos == -1) return;
 
-            if (m_deskStation != null && m_deskStation.GetQueuePosition(customerObj) == -1 && !m_fsm.IsDispatchedFromQueue)
+            if (m_queueStation != null && m_queueStation.GetQueuePosition(customerObj) == -1 && !m_fsm.IsDispatchedFromQueue)
             {
                 m_fsm.TransitionTo<ExitAngryState>();
                 return;

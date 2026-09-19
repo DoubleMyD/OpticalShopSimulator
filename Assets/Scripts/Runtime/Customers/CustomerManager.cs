@@ -217,7 +217,7 @@ namespace Blocks.Gameplay.Customers
             }
             else
             {
-                fsm.TransitionTo<QueueAtDeskState>();
+                fsm.TransitionTo<QueueState>();
             }
         }
 

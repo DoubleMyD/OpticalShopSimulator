@@ -87,8 +87,9 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitAngryState());
             RegisterState(new WaitMinigameEndState());
-            RegisterState(new QueueAtDeskState());
+            RegisterState(new QueueAtStationState());
             RegisterState(new WaitingForGlassesState());
+            RegisterState(new QueueAtLobbyChairState());
 
             // Listen to patience depletion
 
