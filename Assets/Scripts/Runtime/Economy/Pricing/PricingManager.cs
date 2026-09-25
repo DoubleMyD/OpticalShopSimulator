@@ -7,7 +7,7 @@ public class PricingManager
     public event Action<string> OnPlayerPriceChanged;
 
     private SItemCatalog _catalog;
-    private Dictionary<string, SItemDefinition> _catalogLookup;
+    private Dictionary<string, SGlassesItemDefinition> _catalogLookup;
     private Dictionary<string, float> _playerPrices;
 
     // Price bounds for sensitivity calculation
@@ -19,7 +19,7 @@ public class PricingManager
     public void Initialize(SItemCatalog catalog)
     {
         _catalog = catalog;
-        _catalogLookup = new Dictionary<string, SItemDefinition>();
+        _catalogLookup = new Dictionary<string, SGlassesItemDefinition>();
         for (int i = 0; i < catalog.items.Length; i++)
             _catalogLookup[catalog.items[i].itemId] = catalog.items[i];
         _playerPrices = new Dictionary<string, float>();
@@ -74,7 +74,7 @@ public class PricingManager
         OnPlayerPriceChanged?.Invoke(itemId);
     }
 
-    public SItemDefinition GetCatalogEntry(string itemId)
+    public SGlassesItemDefinition GetCatalogEntry(string itemId)
     {
         if (_catalogLookup.TryGetValue(itemId, out var entry))
             return entry;
@@ -94,9 +94,9 @@ public class PricingManager
         return false;
     }
 
-    public SItemDefinition[] GetItemsByCategory(ItemCategory category)
+    public SGlassesItemDefinition[] GetItemsByCategory(ItemCategory category)
     {
-        var results = new List<SItemDefinition>();
+        var results = new List<SGlassesItemDefinition>();
         for (int i = 0; i < _catalog.items.Length; i++)
         {
             if (_catalog.items[i].category == category)

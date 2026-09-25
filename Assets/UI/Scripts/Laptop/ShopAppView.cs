@@ -1,3 +1,4 @@
+using Blocks.Gameplay.Economy.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,10 +20,28 @@ namespace Blocks.Gameplay.UI.Laptop
         private VisualElement _economyContainer;
         private Button _closeButton;
 
+        private Button _tabStockBtn;
+        private Button _tabFurnitureBtn;
+
+        private VisualElement _furnitureInspector;
+        private Label _furnitureName;
+        private Label _furnitureDesc;
+        private Label _furnitureCost;
+        private Label _furnitureRep;
+        private Button _placeFurnitureBtn;
+        private VisualElement _furniturePreviewContainer;
+
         // Events exposed to the Presenter/Controller
-        public event Action<ShopAppController.ShopItemModel> OnBuyRequested;
+        public event Action<StockShopController.ShopItemModel> OnBuyRequested;
         public event Action<ItemCategory> OnFilterRequested;
         public event Action OnCloseClicked;
+        
+        public event Action OnTabStockClicked;
+        public event Action OnTabFurnitureClicked;
+        public event Action<SFurnitureItemDefinition> OnFurnitureCardClicked;
+        public event Action<SFurnitureItemDefinition> OnFurniturePlaceRequested;
+        
+        private SFurnitureItemDefinition _currentInspectedFurniture;
 
         public VisualTreeAsset ItemCardUxml => _itemCardUxml;
 
@@ -37,7 +56,25 @@ namespace Blocks.Gameplay.UI.Laptop
             _economyContainer = root.Q<VisualElement>("economyContainer");
             _closeButton = root.Q<Button>("closeButton");
 
+            _tabStockBtn = root.Q<Button>("tabStockBtn");
+            _tabFurnitureBtn = root.Q<Button>("tabFurnitureBtn");
+            
+            _furnitureInspector = root.Q<VisualElement>("furnitureInspector");
+            _furnitureName = root.Q<Label>("furnitureName");
+            _furnitureDesc = root.Q<Label>("furnitureDesc");
+            _furnitureCost = root.Q<Label>("furnitureCost");
+            _furnitureRep = root.Q<Label>("furnitureRep");
+            _placeFurnitureBtn = root.Q<Button>("placeFurnitureBtn");
+            _furniturePreviewContainer = root.Q<VisualElement>("furniturePreviewContainer");
+
             _closeButton.clicked += CloseApp;
+            
+            if (_tabStockBtn != null) _tabStockBtn.clicked += () => OnTabStockClicked?.Invoke();
+            if (_tabFurnitureBtn != null) _tabFurnitureBtn.clicked += () => OnTabFurnitureClicked?.Invoke();
+            if (_placeFurnitureBtn != null) _placeFurnitureBtn.clicked += () => {
+                if (_currentInspectedFurniture != null)
+                    OnFurniturePlaceRequested?.Invoke(_currentInspectedFurniture);
+            };
         }
 
         private void CloseApp()
@@ -67,7 +104,7 @@ namespace Blocks.Gameplay.UI.Laptop
             _filterScrollView?.Clear();
         }
 
-        public void RenderItems(List<ShopAppController.ShopItemModel> items, int currentRepLevel)
+        public void RenderItems(List<StockShopController.ShopItemModel> items, int currentRepLevel)
         {
             ClearShop();
             if (_shopContainer == null || _itemCardUxml == null) return;
@@ -75,6 +112,24 @@ namespace Blocks.Gameplay.UI.Laptop
             foreach (var item in items)
             {
                 CreateItemCard(item, currentRepLevel);
+            }
+        }
+
+        public void RenderFurnitureItems(List<SFurnitureItemDefinition> items)
+        {
+            ClearShop();
+            if (_shopContainer == null || _itemCardUxml == null) return;
+
+            foreach (var item in items)
+            {
+                ItemCardElement card = new ItemCardElement();
+                card.BindTemplate(_itemCardUxml);
+                _shopContainer.Add(card);
+
+                bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.baseCost;
+                card.SetData(item.displayName, (int)item.baseCost, item.uiSprite, canAfford);
+
+                card.OnBuyClicked += () => OnFurnitureCardClicked?.Invoke(item);
             }
         }
 
@@ -100,7 +155,7 @@ namespace Blocks.Gameplay.UI.Laptop
 
         /// <summary>Creates a single card from UXML and binds it to this shop instance.
         /// ItemCardElement owns its own UI elements (icon, name, price, button). Controller only supplies data and the buy callback.</summary>
-        private void CreateItemCard(ShopAppController.ShopItemModel item, int currentRepLevel)
+        private void CreateItemCard(StockShopController.ShopItemModel item, int currentRepLevel)
         {
             ItemCardElement card = new ItemCardElement();
             card.BindTemplate(_itemCardUxml);                 // CloneTree creates UI sub-tree within this element
@@ -111,15 +166,15 @@ namespace Blocks.Gameplay.UI.Laptop
 
             switch (item.State)
             {
-                case ShopAppController.AvailabilityState.Available:
+                case StockShopController.AvailabilityState.Available:
                     if (canAfford) card.OnBuyClicked += () => OnBuyRequested?.Invoke(item);
                     break;
 
-                case ShopAppController.AvailabilityState.Preview:
+                case StockShopController.AvailabilityState.Preview:
                     card.SetUnlockInfo($"unlocks at rep {currentRepLevel + 1}");
                     break;
 
-                case ShopAppController.AvailabilityState.Locked:
+                case StockShopController.AvailabilityState.Locked:
                     card.style.display = DisplayStyle.None;
                     return;
             }
@@ -139,8 +194,63 @@ namespace Blocks.Gameplay.UI.Laptop
 
         }
 
+        public void ShowInventorySidebar()
+        {
+            if (_economyContainer == null || _furnitureInspector == null) return;
+            
+            _economyContainer.style.display = DisplayStyle.Flex;
+            _furnitureInspector.style.display = DisplayStyle.None;
+            
+            if (_tabStockBtn != null)
+            {
+                _tabStockBtn.RemoveFromClassList("btn--secondary");
+                _tabStockBtn.AddToClassList("btn--primary");
+            }
+            if (_tabFurnitureBtn != null)
+            {
+                _tabFurnitureBtn.RemoveFromClassList("btn--primary");
+                _tabFurnitureBtn.AddToClassList("btn--secondary");
+            }
+        }
+
+        public void ShowFurnitureInspector(SFurnitureItemDefinition item, bool canAfford)
+        {
+            if (_economyContainer == null || _furnitureInspector == null) return;
+            
+            _economyContainer.style.display = DisplayStyle.None;
+            _furnitureInspector.style.display = DisplayStyle.Flex;
+            
+            if (_tabFurnitureBtn != null)
+            {
+                _tabFurnitureBtn.RemoveFromClassList("btn--secondary");
+                _tabFurnitureBtn.AddToClassList("btn--primary");
+            }
+            if (_tabStockBtn != null)
+            {
+                _tabStockBtn.RemoveFromClassList("btn--primary");
+                _tabStockBtn.AddToClassList("btn--secondary");
+            }
+
+            _currentInspectedFurniture = item;
+            _furnitureName.text = item.displayName;
+            _furnitureDesc.text = $"Placement: {item.placementConstraint}"; // Placeholder description
+            _furnitureCost.text = $"${item.baseCost:F2}";
+            _furnitureRep.text = ""; // Furniture doesn't have XP on it yet
+
+            _placeFurnitureBtn.SetEnabled(canAfford);
+
+            if (item.uiSprite != null)
+            {
+                _furniturePreviewContainer.style.backgroundImage = new StyleBackground(item.uiSprite);
+            }
+            else
+            {
+                _furniturePreviewContainer.style.backgroundImage = null;
+            }
+        }
+
         /// <summary>Renders the sidebar with current wallet balance and scrollable list of inventory items.</summary>
-        public void RenderSidebar(float balance, List<ShopAppController.InventoryDisplayRow> inventory)
+        public void RenderSidebar(float balance, List<StockShopController.InventoryDisplayRow> inventory)
         {
             if (_economyContainer == null) return;
             _economyContainer.Clear();

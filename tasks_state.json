@@ -246,6 +246,10 @@
                 {
                     "name": "Fixed customer queue dispatch logic and removed obsolete desk interaction state",
                     "status": "completed"
+                },
+                {
+                    "name": "Implemented lobby chair seating evaluation and reservation for waiting customers",
+                    "status": "completed"
                 }
             ]
         }

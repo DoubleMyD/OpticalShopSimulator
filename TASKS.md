@@ -65,6 +65,7 @@
   - [x] Enforced customer desk validation to require fully assembled glasses
   - [-] Configured desk station request delays and interaction audio cues
   - [x] Fixed customer queue dispatch logic and removed obsolete desk interaction state
+  - [x] Implemented lobby chair seating evaluation and reservation for waiting customers
 
 ## Phase 5 — Minigame Architecture
 - [-] **Snellen Eye Test** *(last: 2dba8b0)*

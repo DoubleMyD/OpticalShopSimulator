@@ -11,11 +11,11 @@ namespace Blocks.Gameplay.Stations.ShopApp
     /// Drag LaptopShopUIDocument from scene into _shopUIDocument field in Inspector.</summary>
     public class ShopPCStation : StationComponent
     {
-        [SerializeField] private ShopAppController _shopAppController;  // Reference to LaptopShopUIDocument (populated in Inspector)
+        [SerializeField] private LaptopNavigationController _shopAppController;  // Reference to LaptopNavigationController (populated in Inspector)
 
         protected override bool OnCanBeFocused(GameObject interactor)
         {
-            return base.OnCanBeFocused(interactor) && !_shopAppController.IsViewVisible;
+            return base.OnCanBeFocused(interactor) && (_shopAppController == null || !_shopAppController.IsAppVisible);
         }
 
         protected override bool OnCanInteract(GameObject interactor) => true;  // Always available to interact — no phase gating needed for shop access
@@ -28,7 +28,7 @@ namespace Blocks.Gameplay.Stations.ShopApp
                 return;
             }
 
-            _shopAppController.ShowShop();
+            _shopAppController.OpenApp();
         }
 
         public override void HandleCustomerRequest(CustomerRequest request)

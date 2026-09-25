@@ -16,16 +16,14 @@ namespace Blocks.Gameplay.UI.Laptop
     /// In MVP pattern this class IS the controller: owns model data, evaluates availability,
     /// pushes changes via event. View rendering is delegated to ItemCardElement — the controller
     /// creates cards and calls SetData(), never touches raw Q() selectors itself.
+    /// In MVP pattern this class IS the controller for optical stock.
     /// </summary>
-    public class ShopAppController : MonoBehaviour
+    public class StockShopController : MonoBehaviour
     {
         [SerializeField] private ShopAppView _view;               // Hosts the shop UI panel — queries elements from this root
         [SerializeField] private SItemCatalog _itemCatalog;            // Single source of truth for all purchasable items
 
-        [Header("Input Map Switching")]
-        [SerializeField] private GameEvent onSwitchToPlayerInputMap;
-        [SerializeField] private GameEvent onSwitchToUIInputMap;
-        // === Model Data ===
+
 
         private ReputationManager _repManager;                         // Cached during Start to avoid repeated static lookups
         private HashSet<UnlockType> _nextLevelUnlocks = new();        // Precomputed unlocks at rep+1 for Preview gating
@@ -71,7 +69,6 @@ namespace Blocks.Gameplay.UI.Laptop
 
             _view.OnBuyRequested += HandleBuyClicked;
             _view.OnFilterRequested += OnFilterChipped;
-            _view.OnCloseClicked += HandleCloseClicked;
 
             if (_repManager != null)
                 _repManager.OnLevelUp += OnRepLevelChanged;  // Subscribe for live availability updates on level-up
@@ -82,14 +79,15 @@ namespace Blocks.Gameplay.UI.Laptop
                 InventoryManager.Instance.OnShelfStockChanged += OnShelfStockChanged;
             }
 
-            _view.SetVisible(false);
+
         }
 
         private void OnDestroy()
         {
             if (_repManager != null)
                 _repManager.OnLevelUp -= OnRepLevelChanged;  // Prevent memory leak / stale subscriptions
-                
+
+
             if (InventoryManager.Instance != null)
             {
                 InventoryManager.Instance.OnMorningDeliveriesProcessed -= OnInventoryChanged;
@@ -101,11 +99,7 @@ namespace Blocks.Gameplay.UI.Laptop
         private void OnShelfStockChanged(string itemId, int qty) => EvaluateAndNotify();
 
 
-        /// <summary>Handle close button click — hide shop view.</summary>
-        private void HandleCloseClicked()
-        {
-            HideShop();
-        }
+
 
         /// <summary>Render full shop view from current model state. Replaces filter chips + cards — called on every OnItemsChanged event.</summary>
         private void RenderShop()
@@ -239,7 +233,7 @@ namespace Blocks.Gameplay.UI.Laptop
             var newItems = new List<ShopItemModel>();
             InventoryManager inv = InventoryManager.Instance;
 
-            foreach (SItemDefinition item in _itemCatalog.items)
+            foreach (SGlassesItemDefinition item in _itemCatalog.items)
             {
                 int owned = inv != null ? inv.GetBoxedQuantity(item.itemId) : 0;
                 // UnlockType.None means always purchasable (e.g. starter frames, basic lenses, accessories)
@@ -273,7 +267,7 @@ namespace Blocks.Gameplay.UI.Laptop
             currentRep < table.levels[table.levels.Length - 1].level;
 
         /// <summary>Factory — keeps ShopItemModel construction consistent across EvaluateAndNotify and future extensions.</summary>
-        private ShopItemModel CreateModel(SItemDefinition item, int owned, AvailabilityState state) =>
+        private ShopItemModel CreateModel(SGlassesItemDefinition item, int owned, AvailabilityState state) =>
             new() { ItemId = item.itemId, DisplayName = item.displayName, BaseCost = item.baseCost, Category = item.category, OwnedQuantity = owned, State = state };
 
         // === Buy Handler ===
@@ -285,19 +279,18 @@ namespace Blocks.Gameplay.UI.Laptop
             if (result) RenderShop();  // Re-render on success — reflects updated owned quantities and wallet balance
         }
 
-        // === Ordering ===
+        // === Visibility ===
 
         public void ShowShop()
         {
-            EvaluateAndNotify();  // Repopulate items — OnEnable fired at scene load when _repManager was null
-            _view.SetVisible(true);
-            onSwitchToUIInputMap.Raise();
+            EvaluateAndNotify();  
+            _view.ShowInventorySidebar();
         }
 
         public void HideShop()
         {
-            _view.SetVisible(false);
-            onSwitchToPlayerInputMap.Raise();
+            _view.ClearShop();
+            _view.ClearFilters();
         }
 
         /// <summary>Atomic purchase flow: deduct money → add to inventory. Rejects if either step fails — no partial mutation.</summary>

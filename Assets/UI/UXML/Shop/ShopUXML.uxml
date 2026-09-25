@@ -8,6 +8,10 @@
     <ui:VisualElement name="rootContainer" class="shop-root">
         <ui:VisualElement name="titleContainer" class="title-zone">
             <ui:Label name="title" text="Title"/>
+            <ui:VisualElement name="tabZone" class="tab-zone" style="flex-direction: row; margin-left: 20px;">
+                <ui:Button name="tabStockBtn" text="Optical Stock" class="btn btn--primary" />
+                <ui:Button name="tabFurnitureBtn" text="Furniture &amp; Decor" class="btn btn--secondary" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="contentBody" class="content-body">
             <ui:VisualElement name="catalogContainer" class="catalog-area">
@@ -27,6 +31,17 @@
             </ui:VisualElement>
             <ui:VisualElement name="sideBar" class="sidebar-zone">
                 <ui:VisualElement name="economyContainer" style="flex-grow: 1;"/>
+                <ui:VisualElement name="furnitureInspector" style="flex-grow: 1; display: none;">
+                    <ui:Label text="FURNITURE DETAILS" class="label-heading inv-section-header"/>
+                    <ui:VisualElement name="furniturePreviewContainer" style="height: 200px; background-color: rgba(0,0,0,0.2); margin-bottom: 10px;"/>
+                    <ui:Label name="furnitureName" text="Item Name" class="inv-row__name" style="font-size: 16px; margin-bottom: 5px; white-space: normal;"/>
+                    <ui:Label name="furnitureDesc" text="Description" class="label-caption" style="white-space: normal; margin-bottom: 15px;"/>
+                    <ui:VisualElement style="flex-direction: row; justify-content: space-between; margin-bottom: 20px;">
+                        <ui:Label name="furnitureCost" text="$0.00" class="inv-badge inv-badge--transit"/>
+                        <ui:Label name="furnitureRep" text="+0 XP" class="inv-badge inv-badge--shelf"/>
+                    </ui:VisualElement>
+                    <ui:Button name="placeFurnitureBtn" text="PLACE ITEM" class="btn btn--primary" style="margin-top: auto;"/>
+                </ui:VisualElement>
                 <ui:Button name="closeButton" text="Close" class="btn btn--secondary"/>
             </ui:VisualElement>
         </ui:VisualElement>
