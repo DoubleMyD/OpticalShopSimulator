@@ -69,9 +69,49 @@ namespace Blocks.Gameplay.Stations.LensCutter
 
         private GameObject m_finishedGlassesObj;
 
-        public bool HasFrame => !string.IsNullOrEmpty(m_loadedFrameItemId);
-        public bool HasLens => !string.IsNullOrEmpty(m_loadedLensItemId);
-        public bool HasTicket => m_loadedTicketData.HasValue;
+        public bool HasFrame
+        {
+            get
+            {
+                Transform expectedParent = frameSlotAnchor != null ? frameSlotAnchor : transform;
+                if (m_loadedFrameObj != null && m_loadedFrameObj.transform.parent != expectedParent)
+                {
+                    // The item was reparented to the player's hand, so clear the station's memory of it
+                    m_loadedFrameObj = null;
+                    m_loadedFrameItemId = null;
+                }
+                return m_loadedFrameObj != null;
+            }
+        }
+
+        public bool HasLens
+        {
+            get
+            {
+                Transform expectedParent = lensSlotAnchor != null ? lensSlotAnchor : transform;
+                if (m_loadedLensObj != null && m_loadedLensObj.transform.parent != expectedParent)
+                {
+                    m_loadedLensObj = null;
+                    m_loadedLensItemId = null;
+                }
+                return m_loadedLensObj != null;
+            }
+        }
+
+        public bool HasTicket
+        {
+            get
+            {
+                Transform expectedParent = ticketSlotAnchor != null ? ticketSlotAnchor : transform;
+                if (m_loadedTicketObj != null && m_loadedTicketObj.transform.parent != expectedParent)
+                {
+                    m_loadedTicketObj = null;
+                    m_loadedTicketData = null;
+                }
+                return m_loadedTicketObj != null;
+            }
+        }
+
         public bool HasFinishedProduct => m_finishedGlassesObj != null;
         public bool IsMachineReady => HasFrame && HasLens && HasTicket && !HasFinishedProduct && LensCutterSession.Active == null;
         public int MachineTier => machineTier;
@@ -207,6 +247,11 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 rb.isKinematic = true;
             }
 
+            if (frameObj.TryGetComponent<Collider>(out var col))
+            {
+                col.enabled = true;
+            }
+
             Debug.Log($"[LensCutterStation] Frame '{frameId}' inserted into cutter.");
         }
 
@@ -225,6 +270,11 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 rb.isKinematic = true;
             }
 
+            if (lensObj.TryGetComponent<Collider>(out var col))
+            {
+                col.enabled = true;
+            }
+
             Debug.Log($"[LensCutterStation] Lens '{lensId}' inserted into cutter.");
         }
 
@@ -241,6 +291,11 @@ namespace Blocks.Gameplay.Stations.LensCutter
             if (ticketObj.TryGetComponent<Rigidbody>(out var rb))
             {
                 rb.isKinematic = true;
+            }
+
+            if (ticketObj.TryGetComponent<Collider>(out var col))
+            {
+                col.enabled = true;
             }
 
             Debug.Log($"[LensCutterStation] Prescription ticket ({ticketData.MyopiaValue:F2}D, Perfect={ticketData.PerfectFit}) inserted into cutter.");
