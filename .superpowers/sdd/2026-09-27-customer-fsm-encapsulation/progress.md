@@ -15,5 +15,9 @@
 
 **Scan verdict:** clean with one ruling (keep SetAssignedStation as public FSM method). Proceeding to dispatch Task 1.
 
+## Task completions
+
+Task 1: complete (commits 9117adc, review clean)
+
 ---
 
