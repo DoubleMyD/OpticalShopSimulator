@@ -1,7 +1,6 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations.CustomerDesk;
-using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -24,16 +23,14 @@ namespace Blocks.Gameplay.Customers
             patience?.SetPosture(false);
             m_arrived = false;
 
-            // Wire to bowl completion and station completion as fallback paths.
-            var desk = m_fsm.AssignedStation as CustomerDeskStation;
-            if (desk != null)
-            {
-                desk.Bowl.OnNPCActiveChanged += OnNPCClear;
-            }
+            // Resolve the bowl from children of the assigned station — works without casting to CustomerDeskStation.
+            m_activeBowl = m_fsm.AssignedStation?.GetComponentInChildren<BowlComponent>();
 
-            m_activeBowl = desk?.Bowl;
             if (m_activeBowl != null)
+            {
+                m_activeBowl.OnNPCActiveChanged += OnNPCClear;
                 m_activeBowl.CompletePurchase += OnPurchaseCompleted;
+            }
         }
 
         public override void Update()
@@ -42,19 +39,10 @@ namespace Blocks.Gameplay.Customers
             {
                 visuals.SetWalking(true);
 
-                Vector3 walkTarget;
-                var desk = m_fsm.AssignedStation as CustomerDeskStation;
-                Debug.Log($"Tipo di AssignedStation: {m_fsm.AssignedStation.GetType()}");
-                if (desk != null)
-                {
-                    Debug.Log("[WaitingForGlassesState] desk is finded");
-                    walkTarget = desk.GetDeskWaitPoint().position;
-                }
-                else
-                {
-                    Debug.Log("[WaitingForGlassesState] desk not finded");
-                    walkTarget = Vector3.zero;
-                }
+                // Use the station's own approach point — no concrete cast needed.
+                Vector3 walkTarget = m_fsm.AssignedStation != null
+                    ? m_fsm.AssignedStation.GetApproachPoint().position
+                    : Vector3.zero;
 
                 navigator.MoveTo(walkTarget, Quaternion.identity);
                 m_arrived = true;
@@ -67,17 +55,16 @@ namespace Blocks.Gameplay.Customers
         {
             patience?.ResumeDecay();
 
-            var desk = m_fsm.AssignedStation as CustomerDeskStation;
-            if (desk != null && desk.Bowl != null)
-                desk.Bowl.OnNPCActiveChanged -= OnNPCClear;
-
             if (m_activeBowl != null)
+            {
+                m_activeBowl.OnNPCActiveChanged -= OnNPCClear;
                 m_activeBowl.CompletePurchase -= OnPurchaseCompleted;
+                m_activeBowl = null;
+            }
         }
 
         private void OnPurchaseCompleted()
         {
-            // Already transitioning — guard against double-transition.
             if (m_fsm.CurrentState is ExitSatisfiedState) return;
             patience?.PauseDecay();
             m_fsm.TransitionTo<ExitSatisfiedState>();
@@ -85,7 +72,6 @@ namespace Blocks.Gameplay.Customers
 
         private void OnNPCClear(GameObject npc)
         {
-            // NPC cleared from bowl — purchase finalized, customer departed.
             if (m_fsm.CurrentState is ExitSatisfiedState) return;
             patience?.PauseDecay();
             m_fsm.TransitionTo<ExitSatisfiedState>();

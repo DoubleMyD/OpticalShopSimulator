@@ -11,7 +11,7 @@ namespace Blocks.Gameplay.Stations.OfficeBed
     /// the player interacts with this bed to sleep. This triggers the daily auto-save and advances
     /// the simulation to the next day's Morning Phase (incrementing Day count and spawning morning deliveries).
     /// </summary>
-    public class OfficeBedStation : StationComponent
+    public class OfficeBedStation : InteractableStationComponent
     {
         [Header("Audio")]
         [SerializeField] private SoundDef sleepSoundDef;

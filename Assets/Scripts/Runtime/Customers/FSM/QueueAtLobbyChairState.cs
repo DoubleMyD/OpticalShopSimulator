@@ -1,36 +1,39 @@
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
-using Blocks.Gameplay.Stations.CustomerDesk;
+using Blocks.Gameplay.Stations.Queue;
 using UnityEngine;
 
+/// <summary>
+/// The NPC is sitting in a lobby chair waiting for the desk to become free.
+/// It holds an <see cref="SeatedQueueSlot"/> that was assigned by the queue.
+/// When <see cref="IQueueSlot.OnTurnReady"/> fires (wired in <see cref="CustomerStateMachine"/>),
+/// the NPC self-transitions to <see cref="NavigateToStationState"/>.
+///
+/// This state only handles navigating to the chair and sitting down.
+/// Queue position and desk dispatch are fully managed by <see cref="CustomerQueue"/>.
+/// </summary>
 public class QueueAtLobbyChairState : CustomerState
 {
-    private Blocks.Gameplay.Stations.LobbyChair.LobbyChairStation m_chair;
-    private CustomerDeskStation m_reservedDesk;
+    private SeatedQueueSlot m_seatedSlot;
     private bool m_isSitting = false;
-    private int m_myQueuePos = -1;
 
     public override void Enter()
     {
-        m_chair = m_fsm.AssignedStation as Blocks.Gameplay.Stations.LobbyChair.LobbyChairStation;
-        m_reservedDesk = m_fsm.ReservedDesk as CustomerDeskStation;
+        m_seatedSlot = m_fsm.ActiveQueueSlot as SeatedQueueSlot;
 
-        if (m_chair == null || m_reservedDesk == null)
+        if (m_seatedSlot == null || m_fsm.ReservedDesk == null)
         {
             m_fsm.TransitionTo<ExitAngryState>();
             return;
         }
 
-        // Lock their spot in the desk queue even though they are sitting
-        m_myQueuePos = m_reservedDesk.EnqueueNPC(customerObj);
-
+        m_isSitting = false;
         visuals?.SetWalking(true);
         patience?.PauseDecay();
 
-        Transform sitPoint = m_chair.GetApproachPoint();
-        navigator.MoveTo(sitPoint.position, sitPoint.rotation);
-
-        m_reservedDesk.OnStationAvailableForQueuedNPC += OnDeskAvailable;
+        Vector3 sitPos = m_seatedSlot.GetWaitPosition();
+        Transform approachPoint = m_seatedSlot.Chair?.GetApproachPoint();
+        navigator.MoveTo(sitPos, approachPoint != null ? approachPoint.rotation : Quaternion.identity);
     }
 
     public override void Update()
@@ -41,39 +44,26 @@ public class QueueAtLobbyChairState : CustomerState
             visuals?.SetWalking(false);
             visuals?.SetPose(StationPose.Sitting);
 
-            // Alert the chair that someone sat in it
-            m_chair.NotifyCustomerArrived(customerObj);
+            // Let the chair know it has a customer
+            m_seatedSlot.Chair?.NotifyCustomerArrived(customerObj);
 
-            patience?.SetPosture(true); // Slow down patience decay
+            patience?.SetPosture(true); // Seated = slower patience decay
             patience?.StartDecay();
-        }
-    }
-
-    private void OnDeskAvailable(GameObject npc)
-    {
-        // If the desk specifically called ME
-        if (npc == customerObj)
-        {
-            m_fsm.TransitionTo<NavigateToStationState>();
         }
     }
 
     public override void Exit()
     {
-        if (m_reservedDesk != null)
+        // If the NPC is leaving before the desk called them (e.g., angry),
+        // remove them from the logical queue and release the chair via the slot.
+        // If the desk dispatched them, the queue already released the slot — ReleaseQueueSlot is idempotent.
+        if (m_fsm.ActiveQueueSlot != null)
         {
-            m_reservedDesk.OnStationAvailableForQueuedNPC -= OnDeskAvailable;
-
-            // Remove them from the logical queue if they got angry and left
-            if (!m_fsm.IsDispatchedFromQueue)
-            {
-                m_reservedDesk.RemoveFromQueue(customerObj);
-            }
+            var queueStation = m_fsm.ReservedDesk as Blocks.Gameplay.Stations.IQueueableStation;
+            if (queueStation != null)
+                queueStation.LeaveQueue(customerObj);
         }
 
-        if (m_chair != null)
-        {
-            m_chair.ReleaseStation();
-        }
+        m_fsm.ReleaseQueueSlot();
     }
 }

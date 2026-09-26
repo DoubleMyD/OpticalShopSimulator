@@ -145,10 +145,13 @@ namespace Blocks.Editor
                 return sm.AssignedStation.GetWaitMinigamePoint();
             }
 
-            if ((type == "QueueAtDeskState" || type == "QueueState") && sm.QueuePoint != null)
+            if ((type == "QueueAtDeskState" || type == "QueueState") && sm.ActiveQueueSlot != null)
             {
                 label = "Queue Position";
-                return sm.QueuePoint;
+                Vector3 pos = sm.ActiveQueueSlot.GetWaitPosition();
+                // Return a dummy transform at the queue position; InspectorObjectField handles GameObject via Selection below
+                // For display purposes, use the queued NPC's transform as the destination
+                return null; // queue position is computed, not a single Transform object
             }
 
             if (type == "QueueAtDeskState")

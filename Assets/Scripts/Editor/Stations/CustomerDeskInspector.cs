@@ -18,8 +18,8 @@ namespace Blocks.Editor
             GUILayout.Space(4f);
             EditorGUILayout.LabelField("DESK QUEUE", EditorStyles.miniLabel);
 
-            var queue = desk.QueueComponent;
-            int queueCount = queue?.QueueCount ?? 0;
+            var queue = desk.Queue;
+            int queueCount = queue?.Count ?? 0;
             EditorGUI.BeginDisabledGroup(true);
             EditorGUILayout.Toggle($"Queue count ({queueCount})", true);
             GUI.enabled = true;

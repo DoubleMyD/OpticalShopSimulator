@@ -19,15 +19,7 @@ namespace Blocks.Gameplay.Stations.LobbyChair
         public override Transform GetWaitMinigamePoint() => sitPoint != null ? sitPoint : transform;
         public override StationPose WaitMinigamePose => StationPose.Sitting;
 
-        public override string InteractionPromptText => "Waiting Chair (Lobby)";
 
-        protected override bool OnCanBeFocused(GameObject interactor) => false;
-        protected override bool OnCanInteract(GameObject interactor) => false;
-
-        protected override void OnInteract(GameObject interactor)
-        {
-            // Player does not directly interact with waiting chairs; they are occupied by NPCs
-        }
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
@@ -35,10 +27,5 @@ namespace Blocks.Gameplay.Stations.LobbyChair
             Debug.Log($"[LobbyChairStation] Customer '{customer.name}' sat down in chair.");
         }
 
-        public override void ReleaseStation()
-        {
-            base.ReleaseStation();
-            m_currentCustomer = null;
-        }
     }
 }

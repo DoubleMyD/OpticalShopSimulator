@@ -16260,10 +16260,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79d1cc012288d434084fdd0a580ee85c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.LobbyChair.LobbyChairStation
-  triggerMode: 0
-  priority: 0
-  promptText: Interact
-  useProximityDetection: 0
   sitPoint: {fileID: 430103416}
 --- !u!1 &1752962915
 GameObject:

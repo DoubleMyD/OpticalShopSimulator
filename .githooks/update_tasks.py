@@ -6,7 +6,7 @@ import re
 import argparse
 import difflib
 
-MODELS =["qwen3.6:35b-a3b", "qwen3.8:27b-unsloth-q3-64k" ]
+MODELS =["qwen3.6:35b-a3b"]
 
 OLLAMA_MODEL = MODELS[0]
 

@@ -9,7 +9,7 @@ namespace Blocks.Gameplay.Stations.ShopApp
     /// <summary>Interactable PC that toggles the shop UI panel on/off.
     /// Extends StationComponent for auto-registration to StationRegistry and IInteractable implementation.
     /// Drag LaptopShopUIDocument from scene into _shopUIDocument field in Inspector.</summary>
-    public class ShopPCStation : StationComponent
+    public class ShopPCStation : InteractableStationComponent
     {
         [SerializeField] private LaptopNavigationController _shopAppController;  // Reference to LaptopNavigationController (populated in Inspector)
 

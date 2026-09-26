@@ -13,7 +13,7 @@ namespace Blocks.Gameplay.Stations.DoorSign
     /// sign flips it to "OPEN", triggering PhaseManager.TransitionToOpen() to begin store hours
     /// and activate customer traffic.
     /// </summary>
-    public class DoorSignStation : StationComponent
+    public class DoorSignStation : InteractableStationComponent
     {
         [Header("Visual References")]
         [Tooltip("The pivot transform of the sign that physically rotates/flips.")]

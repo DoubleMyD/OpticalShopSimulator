@@ -212,7 +212,7 @@ namespace Blocks.Gameplay.Customers
 
             if (!targetDesk.IsDeskBusy())
             {
-                targetDesk.ReserveForCustomer(customerObj);
+                targetDesk.TryReserve();
                 fsm.TransitionTo<NavigateToStationState>();
             }
             else

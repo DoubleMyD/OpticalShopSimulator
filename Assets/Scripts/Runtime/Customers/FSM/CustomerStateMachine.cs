@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Blocks.Gameplay.Stations;
-using Blocks.Gameplay.Stations.CustomerDesk;
+using Blocks.Gameplay.Stations.Queue;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -19,14 +19,13 @@ namespace Blocks.Gameplay.Customers
         public StationComponent AssignedStation { get; internal set; }
         public StationComponent ReservedDesk { get; private set; }
 
-        public Transform QueuePoint { get; private set; }
+        /// <summary>The slot this NPC currently occupies in a queue, if any.</summary>
+        public IQueueSlot ActiveQueueSlot { get; private set; }
+
         public bool HasRequest => m_requestHasValue;
         private CustomerRequest m_requestData;
         private bool m_requestHasValue;
-        internal bool IsDispatchedFromQueue { get; private set; }
         public bool HasCompletedEyeExam { get; set; }
-
-        internal void SetDispatchedFromQueue() => IsDispatchedFromQueue = true;
 
         public CustomerRequest Request => m_requestData;
 
@@ -49,7 +48,6 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-
         public void ReserveDesk(StationComponent desk)
         {
             ReservedDesk = desk;
@@ -60,13 +58,43 @@ namespace Blocks.Gameplay.Customers
             ReservedDesk = null;
         }
 
+        /// <summary>
+        /// Assigns a queue slot to this NPC. The slot's <see cref="IQueueSlot.OnTurnReady"/>
+        /// event is wired so that when the desk fires it, the NPC self-transitions to
+        /// <see cref="NavigateToStationState"/>.
+        /// </summary>
+        public void AssignQueueSlot(IQueueSlot slot)
+        {
+            ReleaseQueueSlot(); // clean up any previous subscription
+            ActiveQueueSlot = slot;
+            if (slot != null)
+                slot.OnTurnReady += OnQueueSlotTurnReady;
+        }
+
+        /// <summary>Detach from the slot without releasing it (e.g., on angry exit where queue handles cleanup).</summary>
+        public void ReleaseQueueSlot()
+        {
+            if (ActiveQueueSlot != null)
+            {
+                ActiveQueueSlot.OnTurnReady -= OnQueueSlotTurnReady;
+                ActiveQueueSlot = null;
+            }
+        }
+
+        private void OnQueueSlotTurnReady(StationComponent desk)
+        {
+            // Slot fires this; the NPC self-transitions. The desk never touched us.
+            AssignedStation = desk;
+            Patience?.ResetPatience();
+            Patience?.PauseDecay();
+            TransitionTo<NavigateToStationState>();
+        }
+
         public CustomerState CurrentState => currentState;
 
         public void InitializeForStation(StationComponent station, Transform queuePoint)
         {
-            IsDispatchedFromQueue = false;
             AssignedStation = station;
-            QueuePoint = queuePoint;
         }
 
         private CustomerState currentState;
@@ -91,16 +119,13 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new WaitingForGlassesState());
             RegisterState(new QueueAtLobbyChairState());
 
-            // Listen to patience depletion
-
             Patience.OnPatienceDepleted.AddListener(HandlePatienceDepleted);
         }
 
         public void Restart(StationComponent station, Transform queuePoint)
         {
-            IsDispatchedFromQueue = false;
+            ReleaseQueueSlot();
             AssignedStation = station;
-            QueuePoint = queuePoint;
 
             Patience.ResetPatience();
 
@@ -145,7 +170,6 @@ namespace Blocks.Gameplay.Customers
 
         private void HandlePatienceDepleted()
         {
-            // Instantly override current state, unless we are already exiting angry
             if (currentState != null && currentState.GetType() != typeof(ExitAngryState))
             {
                 TransitionTo<ExitAngryState>();
@@ -154,6 +178,7 @@ namespace Blocks.Gameplay.Customers
 
         private void OnDestroy()
         {
+            ReleaseQueueSlot();
             if (Patience != null)
             {
                 Patience.OnPatienceDepleted.RemoveListener(HandlePatienceDepleted);

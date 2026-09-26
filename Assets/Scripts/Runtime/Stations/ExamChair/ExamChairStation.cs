@@ -14,7 +14,7 @@ namespace Blocks.Gameplay.Stations
     /// IInteractable.Interact() -> OnInteract() for action. Override these two methods to customize.
     /// Locks player input during the Snellen Eye Test minigame.
     /// </summary>
-    public class ExamChairStation : StationComponent
+    public class ExamChairStation : InteractableStationComponent
     {
         #region Fields & Properties
 

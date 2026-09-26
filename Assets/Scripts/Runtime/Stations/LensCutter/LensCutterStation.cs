@@ -16,7 +16,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
     /// 3. Assembles the cut lenses and frame into a finished GlassesItem.
     /// 4. Player takes the finished GlassesItem and places it in the CustomerDeskStation bowl to fulfill customer orders.
     /// </summary>
-    public class LensCutterStation : StationComponent
+    public class LensCutterStation : InteractableStationComponent
     {
         [Header("Configuration")]
         [SerializeField] private LensCutterConfig config;

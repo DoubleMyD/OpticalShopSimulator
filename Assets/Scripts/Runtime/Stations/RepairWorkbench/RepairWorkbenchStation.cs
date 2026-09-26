@@ -11,7 +11,7 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
     /// Handles walk-in customer repairs, launches randomized micro-tasks (Loose Screw, Bent Frame, Broken Arm),
     /// and manages payout ($25 base fee) and reputation (+5 XP on success, -5 XP on failure).
     /// </summary>
-    public class RepairWorkbenchStation : StationComponent
+    public class RepairWorkbenchStation : InteractableStationComponent
     {
         [Header("Configuration")]
         [Tooltip("ScriptableObject containing task parameters, tolerances, and reward values.")]
