@@ -16,7 +16,7 @@ namespace Blocks.Gameplay.Customers
         public CustomerVisuals Visuals { get; private set; }
         public NPCDispatchHandler DispatchHandler { get; private set; }
 
-        public StationComponent AssignedStation { get; internal set; }
+        public StationComponent AssignedStation { get; private set; }
         public StationComponent ReservedDesk { get; private set; }
 
         /// <summary>The slot this NPC currently occupies in a queue, if any.</summary>
@@ -25,7 +25,14 @@ namespace Blocks.Gameplay.Customers
         public bool HasRequest => m_requestHasValue;
         private CustomerRequest m_requestData;
         private bool m_requestHasValue;
-        public bool HasCompletedEyeExam { get; set; }
+        private bool m_hasCompletedEyeExam;
+        public bool HasCompletedEyeExam => m_hasCompletedEyeExam;
+
+        internal void MarkEyeExamCompleted()
+        {
+            if (currentState is WaitMinigameEndState)
+                m_hasCompletedEyeExam = true;
+        }
 
         public CustomerRequest Request => m_requestData;
 
