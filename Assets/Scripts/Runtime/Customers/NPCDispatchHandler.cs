@@ -16,7 +16,7 @@ namespace Blocks.Gameplay.Customers
         void Awake() => m_fsm = GetComponent<CustomerStateMachine>();
 
         /// <summary>
-        /// Dispatches NPC to Exam Chair. 
+        /// Dispatches NPC to Exam Chair. Delegates all station management (reservation, exit/enter) to FSM.
         /// </summary>
         /// <param name="keepDeskReserved">If true, saves the current desk to ReservedDesk before moving.</param>
         public void DispatchToExamChair(bool keepDeskReserved)
@@ -31,43 +31,24 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            if (!examChair.TryReserve())
-            {
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            // CRITICAL FIX: Handle the desk correctly before moving!
-            if (keepDeskReserved)
-            {
-                // FrameSale: Save the desk so we can return to it later
-                m_fsm.ReserveDesk(m_fsm.AssignedStation);
-            }
-            else
-            {
-                // EyeExam: We are done with the desk. Let other customers use it!
-                m_fsm.ReleaseAssignedStation();
-            }
-
-            // Safely assign the chair
-            m_fsm.SetAssignedStation(examChair);
-            m_fsm.TransitionTo<NavigateToStationState>();
+            // FSM handles reservation + exit/enter sequencing (no double-reserve here)
+            m_fsm.DispatchToExamChair(examChair, keepDeskReserved);
         }
 
         public void DispatchToRepairBench()
         {
             if (m_fsm == null) return;
+
             var bench = FindRepairWorkbenchStation();
-            if (bench == null || !bench.TryReserve())
+            if (bench == null)
             {
+                Debug.LogWarning("[NPCDispatchHandler] No RepairWorkbenchStation available.");
                 m_fsm.TransitionTo<ExitAngryState>();
                 return;
             }
 
-            // Repair jobs don't need the desk anymore
-            m_fsm.ReleaseAssignedStation();
-            m_fsm.SetAssignedStation(bench);
-            m_fsm.TransitionTo<NavigateToStationState>();
+            // FSM handles reservation + exit/enter sequencing (no double-reserve here)
+            m_fsm.DispatchToRepairBench(bench);
         }
 
         /// <summary>Dispatches NPC back to the CustomerDeskStation after exam completion.
@@ -77,32 +58,8 @@ namespace Blocks.Gameplay.Customers
         {
             if (m_fsm == null) return;
 
-            // CRITICAL FIX: Check if we already have a reserved desk!
-            if (m_fsm.ReservedDesk != null)
-            {
-                // Release the exam chair
-                m_fsm.ReleaseAssignedStation();
-
-                // Return to our reserved desk
-                m_fsm.SetAssignedStation(m_fsm.ReservedDesk);
-                m_fsm.TransitionTo<WaitingForGlassesState>();
-                return;
-            }
-
-            // (Fallback logic if they somehow don't have a reserved desk)
-            var desk = StationRegistry.Instance != null
-                ? StationRegistry.Instance.FindClosestAvailableStation<CustomerDeskStation>(transform.position)
-                : FindAnyObjectByType<CustomerDeskStation>();
-
-            if (desk == null || !desk.TryReserve())
-            {
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            m_fsm.ReleaseAssignedStation();
-            m_fsm.SetAssignedStation(desk);
-            m_fsm.TransitionTo<QueueAtStationState>();
+            // FSM handles reserved desk check and fallback lookup internally
+            m_fsm.ReturnToDeskOrFallback(null, null);
         }
 
         /// <summary>Auto-dispatch NPC based on request type (called from BowlComponent ProcessCheckIn).</summary>

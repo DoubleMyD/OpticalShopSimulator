@@ -18,6 +18,10 @@
 ## Task completions
 
 Task 1: complete (commits 9117adc, review clean)
+Task 2: complete (commits ef0bf1a, review clean)
+
+**Spec compliance:** DispatchToStation ✓, DispatchToExamChair ✓, DispatchToRepairBench ✓, ReturnToDeskOrFallback ✓, CompleteStationInteraction ✓, Restart currentState cleanup ✓. No other files touched ✓.
+**Quality:** Types accessible via existing using directives (Blocks.Gameplay.Stations.CustomerDesk, RepairWorkbench). Nullable CustomerDeskStation? uses `?` which requires C# 8+ — standard in Unity 2021+. All dispatch methods follow Exit→mutate→TransitionTo pattern consistently. No issues.
 
 ---
 
