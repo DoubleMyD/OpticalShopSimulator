@@ -151,14 +151,16 @@ namespace Blocks.Gameplay.Customers
         {
             if (success)
             {
-                m_fsm.HasCompletedEyeExam = true;
+                // Use FSM-side validated method instead of direct property set
+                m_fsm.MarkEyeExamCompleted();
 
                 if (m_fsm.Request.Type == RequestType.FrameSale)
                 {
                     if (m_fsm.ReservedDesk != null)
                     {
-                        m_fsm.SetAssignedStation(m_fsm.ReservedDesk);
-                        m_fsm.TransitionTo<NavigateToStationState>();
+                        // Use FSM dispatch — handles exit/enter sequencing for reserved desk return
+                        m_fsm.ReturnToDeskOrFallback(null, null);
+                        return;
                     }
                     else
                     {

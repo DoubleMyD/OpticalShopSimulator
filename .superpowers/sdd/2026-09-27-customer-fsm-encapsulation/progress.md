@@ -19,6 +19,10 @@
 
 Task 1: complete (commits 9117adc, review clean)
 Task 2: complete (commits ef0bf1a, review clean)
+Task 3: complete (commits c822a6b, review clean)
+
+**Spec compliance:** DispatchToExamChair delegates to FSM ✓, DispatchToRepairBench delegates to FSM ✓, DispatchToCustomerDesk uses ReturnToDeskOrFallback(null, null) ✓. No double-reserve bug after fix (removed TryReserve from NPCDispatchHandler, FSM handles it).
+**Quality:** Net -39 lines. NPCDispatchHandler shrunk because station management moved to FSM. Clear separation of concerns: NPCDispatchHandler = find + dispatch, FSM = reserve + sequence states.
 
 **Spec compliance:** DispatchToStation ✓, DispatchToExamChair ✓, DispatchToRepairBench ✓, ReturnToDeskOrFallback ✓, CompleteStationInteraction ✓, Restart currentState cleanup ✓. No other files touched ✓.
 **Quality:** Types accessible via existing using directives (Blocks.Gameplay.Stations.CustomerDesk, RepairWorkbench). Nullable CustomerDeskStation? uses `?` which requires C# 8+ — standard in Unity 2021+. All dispatch methods follow Exit→mutate→TransitionTo pattern consistently. No issues.
