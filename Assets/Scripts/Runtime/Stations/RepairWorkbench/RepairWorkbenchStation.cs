@@ -173,14 +173,14 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
         {
             if (m_currentCustomer == null) return;
             var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
-            fsm?.TransitionTo<ExitSatisfiedState>();
+            fsm?.CompleteStationInteraction(success: true);
         }
 
         private void TransitionCustomerToAngry()
         {
             if (m_currentCustomer == null) return;
             var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
-            fsm?.TransitionTo<ExitAngryState>();
+            fsm?.CompleteStationInteraction(success: false);
         }
 
         #endregion
