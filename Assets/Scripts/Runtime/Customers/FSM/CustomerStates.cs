@@ -98,7 +98,7 @@ namespace Blocks.Gameplay.Customers
             {
                 patience.PauseDecay();
                 patience.ResetPatience();
-                m_fsm.TransitionTo<QueueState>();
+                m_fsm.TransitionTo<ExitSatisfiedState>();
             }
             else
             {

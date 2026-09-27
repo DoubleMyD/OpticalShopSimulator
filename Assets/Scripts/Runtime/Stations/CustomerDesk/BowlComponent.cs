@@ -285,6 +285,14 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             // WHY: FrameSale now requires assembled glasses only — raw item fallback removed.
             GlassesItem placedGlasses = FindPlacedGlasses();
+            if (placedGlasses == null)
+            {
+                Debug.LogWarning($"[BowlComponent.ProcessFrameSale] No GlassesItem found in bowl despite request completion. Items: [{string.Join(", ", m_collectedItems)}]");
+                m_processingPurchase = false;
+                m_purchaseInProgress = 0;
+                return false;
+            }
+
             float totalRevenue = CalculateAssembledGlassesRevenue(placedGlasses, out float xpMultiplier);
             float repXpGain = BASE_SALE_XP * xpMultiplier;
 
@@ -447,7 +455,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             SetActiveNPC(npcObj);
 
-            if (m_activeRequestData.Type == RequestType.RepairJob || m_activeRequestData.Type == RequestType.EyeExam)
+            if (m_activeRequestData.Type == RequestType.RepairJob ||
+                m_activeRequestData.Type == RequestType.EyeExam ||
+                m_activeRequestData.Type == RequestType.FrameSale)
             {
                 var fsm = npcObj.GetComponent<CustomerStateMachine>();
                 OnCheckInRequested?.Invoke(fsm, m_activeRequestData);

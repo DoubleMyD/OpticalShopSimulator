@@ -24,6 +24,8 @@ namespace Blocks.Gameplay.Customers
             dispatchHandler = sm.DispatchHandler;
         }
 
+        public CustomerStateMachine FSM => m_fsm;
+
         public virtual void Enter() { }
         public virtual void Update() { }
         public virtual void Exit() { }

@@ -137,8 +137,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             if (hadActiveNPC) PlayDepartureSound();
 
+            // Only drop the reservation if the queue is empty.
+            // If someone is queued, keep it reserved so the spawner ignores this desk during the delay.
             if (m_queue != null && m_queue.Count > 0)
+            {
+                IsReserved = true;
                 StartCoroutine(NotifyQueueAfterDelay(dispatch_delay));
+            }
+            else
+            {
+                IsReserved = false;
+            }
         }
 
         private IEnumerator NotifyQueueAfterDelay(float delay)
@@ -160,6 +169,15 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
+            // Guard: bowl has an active NPC. Bowl.IsBusy (not IsReserved) is the correct check —
+            // routing in CustomerManager already set IsReserved before navigation, so it's always true
+            // for legitimate arrivals; only a physical presence in the bowl means the desk is taken.
+            if (Bowl != null && Bowl.IsBusy)
+            {
+                Debug.LogWarning($"[CustomerDeskStation.NotifyCustomerArrived] Desk busy, ignoring customer '{customer.name}'.");
+                return;
+            }
+
             m_currentCustomer = customer;
             IsReserved = true;
 

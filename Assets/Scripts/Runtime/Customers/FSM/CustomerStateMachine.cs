@@ -95,8 +95,18 @@ namespace Blocks.Gameplay.Customers
         {
             if (currentState != null) currentState.Exit();
 
-            if (!keepCurrentStation)
+            // Always release queue slot so NPC doesn't zombie-persist in m_queue
+            ReleaseQueueSlot();
+
+            if (keepCurrentStation)
+            {
+                // ADD THIS: Actually reserve the desk before leaving it
+                ReserveDesk(AssignedStation);
+            }
+            else
+            {
                 ReleaseAssignedStation();
+            }
 
             AssignedStation = target;
             TransitionTo<NavigateToStationState>();
@@ -174,6 +184,8 @@ namespace Blocks.Gameplay.Customers
 
         private void OnQueueSlotTurnReady(StationComponent desk)
         {
+            ClearReservedDesk();
+            desk.TryReserve();
             // Slot fires this; the NPC self-transitions. The desk never touched us.
             AssignedStation = desk;
             Patience?.ResetPatience();
@@ -226,6 +238,8 @@ namespace Blocks.Gameplay.Customers
             AssignedStation = station;
 
             Patience.ResetPatience();
+
+            m_hasCompletedEyeExam = false;
 
             var animator = GetComponent<Animator>();
             if (animator != null)
