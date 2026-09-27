@@ -166,7 +166,10 @@ namespace Blocks.Gameplay.Customers
             ReleaseAssignedStation();
             ReleaseQueueSlot();
 
-            TransitionTo(success ? typeof(ExitSatisfiedState) : typeof(ExitAngryState));
+            if (success)
+                TransitionTo<ExitSatisfiedState>();
+            else
+                TransitionTo<ExitAngryState>();
         }
 
         private void OnQueueSlotTurnReady(StationComponent desk)

@@ -48,7 +48,7 @@ namespace Blocks.Gameplay.Customers
             }
 
             // FSM handles reservation + exit/enter sequencing (no double-reserve here)
-            m_fsm.DispatchToRepairBench(bench);
+            m_fsm.DispatchToRepairBench((RepairWorkbenchStation)bench);
         }
 
         /// <summary>Dispatches NPC back to the CustomerDeskStation after exam completion.
