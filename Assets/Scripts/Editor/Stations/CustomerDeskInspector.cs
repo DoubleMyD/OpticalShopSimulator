@@ -58,65 +58,72 @@ namespace Blocks.Editor
                 }
             }
 
-            // Bowl section
+            // Desk / Transaction / Bowl section
             GUILayout.Space(6f);
-            EditorGUILayout.LabelField("BOWL", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField("DESK STATUS", EditorStyles.miniLabel);
 
+            var transactionManager = desk.GetComponent<DeskTransactionManager>();
             var bowl = desk.Bowl;
+
+            EditorGUI.BeginDisabledGroup(true);
+            EditorGUILayout.Toggle("Busy", desk.IsDeskBusy);
             if (bowl != null)
             {
+                EditorGUILayout.Toggle("Bowl Full", bowl.IsFull);
+            }
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+
+            if (transactionManager != null && transactionManager.HasActiveRequest)
+            {
+                var activeRequest = transactionManager.ActiveRequest;
+
+                GUILayout.Space(2f);
+                EditorGUILayout.LabelField("ACTIVE REQUEST", EditorStyles.miniLabel);
+                string reqType = activeRequest.Type.ToString().Replace("Job", "").Replace("Purchase", "");
                 EditorGUI.BeginDisabledGroup(true);
-                EditorGUILayout.Toggle("Busy", bowl.IsBusy);
-                EditorGUILayout.Toggle("Full", bowl.IsFull);
+                EditorGUILayout.SelectableLabel(reqType, EditorStyles.miniLabel);
                 GUI.enabled = true;
                 EditorGUI.EndDisabledGroup();
 
-                if (bowl.HasActiveRequest)
-                {
-                    GUILayout.Space(2f);
-                    EditorGUILayout.LabelField("ACTIVE REQUEST", EditorStyles.miniLabel);
-                    string reqType = bowl.ActiveRequest.Type.ToString().Replace("Job", "").Replace("Purchase", "");
-                    EditorGUI.BeginDisabledGroup(true);
-                    EditorGUILayout.SelectableLabel(reqType, EditorStyles.miniLabel);
-                    GUI.enabled = true;
-                    EditorGUI.EndDisabledGroup();
+                // Stock check
+                var stockColor = activeRequest.HasAllStock ? new Color(0.3f, 0.75f, 0.4f) : new Color(0.8f, 0.2f, 0.25f);
+                GUILayout.Space(2f);
+                var dotRect = EditorGUILayout.GetControlRect(false, 12f);
+                EditorGUI.DrawRect(new Rect(dotRect.xMin + 8f, dotRect.yMax - 6f, 8f, 8f), stockColor);
+                EditorGUI.LabelField(new Rect(dotRect.xMin + 20f, dotRect.yMin, 200f, 12f),
+                    activeRequest.HasAllStock ? "All stock available" : "Missing items", EditorStyles.miniLabel);
 
-                    // Stock check
-                    var stockColor = bowl.ActiveRequest.HasAllStock ? new Color(0.3f, 0.75f, 0.4f) : new Color(0.8f, 0.2f, 0.25f);
-                    GUILayout.Space(2f);
-                    var dotRect = EditorGUILayout.GetControlRect(false, 12f);
-                    EditorGUI.DrawRect(new Rect(dotRect.xMin + 8f, dotRect.yMax - 6f, 8f, 8f), stockColor);
-                    EditorGUI.LabelField(new Rect(dotRect.xMin + 20f, dotRect.yMin, 200f, 12f),
-                        bowl.ActiveRequest.HasAllStock ? "All stock available" : "Missing items", EditorStyles.miniLabel);
+                // Flow path step indicator
+                GameObject activeNPC = desk.CurrentCustomer;
+                CustomerStateMachine customerFSM = null;
+                if (activeNPC != null)
+                    customerFSM = activeNPC.GetComponent<CustomerStateMachine>();
+                if (customerFSM != null && customerFSM.CurrentState != null)
+                    DrawFlowPathSection(activeRequest.Type, customerFSM.CurrentState);
+                else
+                    DrawFlowPathStaticSteps(activeRequest.Type);
 
-                    // Flow path step indicator
-                    GameObject activeNPC = bowl.GetActiveNPC();
-                    CustomerStateMachine customerFSM = null;
-                    if (activeNPC != null)
-                        customerFSM = activeNPC.GetComponent<CustomerStateMachine>();
-                    if (customerFSM != null && customerFSM.CurrentState != null)
-                        DrawFlowPathSection(bowl.ActiveRequest.Type, customerFSM.CurrentState);
-                    else
-                        DrawFlowPathStaticSteps(bowl.ActiveRequest.Type);
-
-                    // Collected items progress
-                    GUILayout.Space(4f);
-                    EditorGUILayout.LabelField("ITEMS COLLECTED", EditorStyles.miniLabel);
-                    int collected = bowl.CollectedCount;
-                    float collectPct = collected > 0 ? Mathf.Clamp01(collected / 2f) : 0f; // FrameSale = 2 items max
-                    var colBarRect = EditorGUILayout.GetControlRect(false, BarHeight);
-                    EditorGUI.DrawRect(new Rect(colBarRect.x, colBarRect.y, colBarRect.width, BarHeight), new(0.2f, 0.2f, 0.2f));
-                    EditorGUI.DrawRect(new Rect(colBarRect.x, colBarRect.y, colBarRect.width * collectPct, BarHeight), stockColor);
-                    var pctStyle = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 9 };
-                    EditorGUILayout.LabelField($"Items: {collected}", pctStyle);
-                }
-
-                if (!bowl.HasActiveRequest && !bowl.IsBusy)
-                {
-                    EditorGUILayout.HelpBox("Bowl idle — no active request", MessageType.Info);
-                }
+                // Collected items progress
+                GUILayout.Space(4f);
+                EditorGUILayout.LabelField("ITEMS COLLECTED", EditorStyles.miniLabel);
+                int collected = bowl != null ? bowl.CollectedItems.Count : 0;
+                float collectPct = collected > 0 ? Mathf.Clamp01(collected / 2f) : 0f; // FrameSale = 2 items max
+                var colBarRect = EditorGUILayout.GetControlRect(false, BarHeight);
+                EditorGUI.DrawRect(new Rect(colBarRect.x, colBarRect.y, colBarRect.width, BarHeight), new(0.2f, 0.2f, 0.2f));
+                EditorGUI.DrawRect(new Rect(colBarRect.x, colBarRect.y, colBarRect.width * collectPct, BarHeight), stockColor);
+                var pctStyle = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 9 };
+                EditorGUILayout.LabelField($"Items: {collected}", pctStyle);
             }
             else
+            {
+                if (transactionManager == null || !transactionManager.HasActiveRequest)
+                {
+                    EditorGUILayout.HelpBox("Desk idle — no active request", MessageType.Info);
+                }
+            }
+
+            if (bowl == null)
             {
                 EditorGUILayout.HelpBox("No bowl component on this desk", MessageType.Warning);
             }

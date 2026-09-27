@@ -13,7 +13,7 @@ namespace Blocks.Gameplay.Customers
     public class WaitingForGlassesState : CustomerState
     {
         private bool m_arrived;
-        private BowlComponent m_activeBowl;
+        private CustomerDeskStation m_deskStation;
 
         public override void Enter()
         {
@@ -23,14 +23,8 @@ namespace Blocks.Gameplay.Customers
             patience?.SetPosture(false);
             m_arrived = false;
 
-            // Resolve the bowl from children of the assigned station — works without casting to CustomerDeskStation.
-            m_activeBowl = m_fsm.AssignedStation?.GetComponentInChildren<BowlComponent>();
-
-            if (m_activeBowl != null)
-            {
-                m_activeBowl.OnNPCActiveChanged += OnNPCClear;
-                m_activeBowl.CompletePurchase += OnPurchaseCompleted;
-            }
+            m_deskStation = m_fsm.AssignedStation as CustomerDeskStation;
+            m_deskStation.OnInteractionFinished += HandleInteractionFinished;
         }
 
         public override void Update()
@@ -55,26 +49,23 @@ namespace Blocks.Gameplay.Customers
         {
             patience?.ResumeDecay();
 
-            if (m_activeBowl != null)
+            if (m_deskStation != null)
             {
-                m_activeBowl.OnNPCActiveChanged -= OnNPCClear;
-                m_activeBowl.CompletePurchase -= OnPurchaseCompleted;
-                m_activeBowl = null;
+                m_deskStation.OnInteractionFinished -= HandleInteractionFinished;
+                m_deskStation = null;
             }
         }
 
-        private void OnPurchaseCompleted()
+        private void HandleInteractionFinished(bool success)
         {
             if (m_fsm.CurrentState is ExitSatisfiedState) return;
-            patience?.PauseDecay();
-            m_fsm.TransitionTo<ExitSatisfiedState>();
-        }
 
-        private void OnNPCClear(GameObject npc)
-        {
-            if (m_fsm.CurrentState is ExitSatisfiedState) return;
-            patience?.PauseDecay();
-            m_fsm.TransitionTo<ExitSatisfiedState>();
+
+            if (success)
+            {
+                patience?.PauseDecay();
+                m_fsm.TransitionTo<ExitSatisfiedState>();
+            }
         }
     }
 }

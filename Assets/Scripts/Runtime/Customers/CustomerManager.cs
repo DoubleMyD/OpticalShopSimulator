@@ -116,7 +116,7 @@ namespace Blocks.Gameplay.Customers
             var desks = StationRegistry.Instance.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList();
             if (desks.Count == 0) return null;
 
-            return desks.FirstOrDefault(d => !d.IsDeskBusy()) ?? desks[0];
+            return desks.FirstOrDefault(d => !d.IsDeskBusy) ?? desks[0];
         }
 
         private GameObject InstantiateCustomer(out bool isFromPool)
@@ -210,7 +210,7 @@ namespace Blocks.Gameplay.Customers
             var fsm = customerObj.GetComponent<CustomerStateMachine>();
             if (fsm == null) return;
 
-            if (!targetDesk.IsDeskBusy())
+            if (!targetDesk.IsDeskBusy)
             {
                 targetDesk.TryReserve();
                 fsm.TransitionTo<NavigateToStationState>();

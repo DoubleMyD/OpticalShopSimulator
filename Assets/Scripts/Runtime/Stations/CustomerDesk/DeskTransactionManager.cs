@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using Blocks.Gameplay.Core;
+using Blocks.Gameplay.Customers;
+using Blocks.Gameplay.Inventory;
+using Blocks.Gameplay.Stations.LensCutter;
+using Blocks.Gameplay.Stations.Placement;
+using UnityEngine;
+
+namespace Blocks.Gameplay.Stations.CustomerDesk
+{
+    public class DeskTransactionManager : MonoBehaviour
+    {
+        [Header("Testing")]
+        [SerializeField] private bool allowFreePlacementForTesting = false;
+
+        private const string ASSEMBLED_GLASSES_ID = "glasses_assembled";
+        private const float PERFECT_FIT_MULTIPLIER = 1.5f;
+        private const float BASE_SALE_XP = 10f;
+
+        private BowlComponent m_bowl;
+        private CustomerRequestFilter m_requestFilter = new();
+        private CustomerRequest m_activeRequestData;
+
+        private bool m_hasActiveRequest;
+        private bool m_processingPurchase;
+        public bool HasActiveRequest => m_hasActiveRequest;
+
+        public CustomerRequest ActiveRequest => m_activeRequestData;
+
+        public event System.Action OnPurchaseReady;
+        public event System.Action<CustomerRequest> OnRequestActiveChanged;
+
+        public void Initialize(BowlComponent bowl)
+        {
+            m_bowl = bowl;
+            m_bowl.OnItemCollectionChanged += HandleItemChanged;
+
+            if (allowFreePlacementForTesting)
+                m_bowl.Receptacle.SetFilter(new OpenPlacementFilter());
+            else
+                m_bowl.Receptacle.SetFilter(m_requestFilter);
+        }
+
+        public void SetActiveRequest(CustomerRequest request)
+        {
+            if (m_processingPurchase) return;
+
+            m_activeRequestData = request;
+            m_hasActiveRequest = true;
+            OnRequestActiveChanged?.Invoke(m_activeRequestData);
+
+            if (!allowFreePlacementForTesting)
+            {
+                m_requestFilter.SetActiveRequest(request);
+                m_bowl.Receptacle.SetFilter(m_requestFilter);
+            }
+
+            SyncFilterWithExistingBowlItems();
+            CheckCompletion();
+        }
+
+        public void ClearRequest()
+        {
+            m_hasActiveRequest = false;
+            m_activeRequestData = default;
+            m_requestFilter.ClearRequest();
+        }
+
+        private void HandleItemChanged(string itemId, bool added)
+        {
+            if (!allowFreePlacementForTesting)
+            {
+                if (added) m_requestFilter.MarkItemCollected(itemId);
+                else m_requestFilter.UnmarkItemCollected(itemId);
+            }
+            CheckCompletion();
+        }
+
+        private void SyncFilterWithExistingBowlItems()
+        {
+            foreach (var kvp in m_bowl.CollectedItems)
+            {
+                if (!allowFreePlacementForTesting)
+                {
+                    for (int i = 0; i < kvp.Value; i++) m_requestFilter.MarkItemCollected(kvp.Key);
+                }
+            }
+        }
+
+        private void CheckCompletion()
+        {
+            if (!m_hasActiveRequest || m_processingPurchase) return;
+
+            bool complete = m_activeRequestData.Type switch
+            {
+                RequestType.FrameSale => HasCompleteFrameSaleItems(),
+                RequestType.AccessoryPurchase => m_bowl.CollectedItems.ContainsKey(m_activeRequestData.AccessoryItemId),
+                _ => false
+            };
+
+            if (complete) OnPurchaseReady?.Invoke();
+        }
+
+        private bool HasCompleteFrameSaleItems()
+        {
+            string expectedId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
+            if (!m_bowl.CollectedItems.ContainsKey(expectedId) && !m_bowl.CollectedItems.ContainsKey(ASSEMBLED_GLASSES_ID))
+                return false;
+
+            var glasses = FindPlacedGlasses();
+            if (glasses != null && Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequestData.TargetPrescriptionValue) > 0.1f)
+                return false;
+
+            return true;
+        }
+
+        private GlassesItem FindPlacedGlasses()
+        {
+            foreach (var slot in m_bowl.Receptacle.Slots)
+            {
+                if (slot.IsOccupied && slot.PlacedObject != null)
+                {
+                    var glasses = slot.PlacedObject.GetComponentInChildren<GlassesItem>();
+                    if (glasses != null) return glasses;
+                }
+            }
+            return null;
+        }
+
+        public bool ProcessAutoComplete()
+        {
+            if (m_processingPurchase || !m_hasActiveRequest) return false;
+
+            m_processingPurchase = true;
+
+            bool handled = m_activeRequestData.Type switch
+            {
+                RequestType.FrameSale => ProcessFrameSale(),
+                RequestType.AccessoryPurchase => ProcessAccessoryPurchase(),
+                _ => false
+            };
+
+            if (handled) FinalizeSuccessfulPurchase();
+            m_processingPurchase = false;
+            return handled;
+        }
+
+        private bool ProcessFrameSale()
+        {
+            GlassesItem placedGlasses = FindPlacedGlasses();
+            if (placedGlasses == null) return false;
+
+            float revenue = placedGlasses.Data.CalculatedRetailPrice;
+            float xpMult = placedGlasses.Data.IsPerfectFit ? PERFECT_FIT_MULTIPLIER : 1.0f;
+
+            if (revenue <= 0f && EconomyManager.Instance != null)
+            {
+                float framePrice = EconomyManager.Instance.GetSalePrice(m_activeRequestData.FrameItemId);
+                float lensPrice = EconomyManager.Instance.GetSalePrice(m_activeRequestData.LensItemId);
+                revenue = (framePrice + lensPrice) * xpMult;
+            }
+
+            ProcessEconomyTransaction(revenue, m_activeRequestData.FrameItemId, BASE_SALE_XP * xpMult);
+            return true;
+        }
+
+        private bool ProcessAccessoryPurchase()
+        {
+            if (InventoryManager.Instance != null) InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.AccessoryItemId);
+            float price = EconomyManager.Instance?.GetSalePrice(m_activeRequestData.AccessoryItemId) ?? 0f;
+
+            ProcessEconomyTransaction(price, m_activeRequestData.AccessoryItemId, BASE_SALE_XP);
+            return true;
+        }
+
+        private void ProcessEconomyTransaction(float amount, string itemId, float xpGain)
+        {
+            if (EconomyManager.Instance == null) return;
+            var category = EconomyManager.Instance.GetCatalogEntry(itemId)?.category ?? ItemCategory.Other;
+            EconomyManager.Instance.AddMoney(amount, category, itemId);
+            EconomyManager.Instance.AddReputationXP(xpGain);
+        }
+
+        private void FinalizeSuccessfulPurchase()
+        {
+            var consumeCounts = GetRequiredConsumptionCounts();
+
+            foreach (var slot in m_bowl.Receptacle.Slots)
+            {
+                if (!slot.IsOccupied || string.IsNullOrEmpty(slot.ItemId)) continue;
+                string id = slot.ItemId;
+
+                if (consumeCounts.TryGetValue(id, out int needed) && needed > 0)
+                {
+                    m_bowl.DestroyItemInSlot(slot);
+                    consumeCounts[id]--;
+                    continue;
+                }
+
+                if (m_activeRequestData.Type == RequestType.FrameSale && (id == ASSEMBLED_GLASSES_ID || id.StartsWith("glasses_")))
+                {
+                    m_bowl.DestroyItemInSlot(slot);
+                }
+            }
+            m_bowl.ResyncCollectedItems();
+        }
+
+        private Dictionary<string, int> GetRequiredConsumptionCounts()
+        {
+            var counts = new Dictionary<string, int>();
+            if (m_activeRequestData.Type == RequestType.FrameSale)
+            {
+                string assembledId = $"glasses_{m_activeRequestData.FrameItemId}_{m_activeRequestData.LensItemId}";
+                counts[m_bowl.CollectedItems.ContainsKey(assembledId) ? assembledId : ASSEMBLED_GLASSES_ID] = 1;
+            }
+            else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
+            {
+                counts[m_activeRequestData.AccessoryItemId] = 1;
+            }
+            return counts;
+        }
+    }
+}

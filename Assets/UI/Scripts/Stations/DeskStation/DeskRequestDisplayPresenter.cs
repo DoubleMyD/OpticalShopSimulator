@@ -9,82 +9,89 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
     public class DeskRequestDisplayPresenter : MonoBehaviour
     {
         private DeskRequestDisplayView m_view;
+        private CustomerDeskStation m_deskStation;
         private BowlComponent m_bowl;
+        private DeskTransactionManager m_transactionManager;
 
         private void Awake()
         {
             m_view = GetComponent<DeskRequestDisplayView>();
-            // BowlComponent lives on the desk station hierarchy (parent or sibling),
-            // not necessarily on this exact GameObject — search parent chain.
-            m_bowl = GetComponentInParent<BowlComponent>(includeInactive: true);
-            if (m_bowl == null)
-                m_bowl = GetComponentInChildren<BowlComponent>(includeInactive: true);
+            m_deskStation = GetComponent<CustomerDeskStation>();
+
+            m_transactionManager = m_deskStation.GetComponent<DeskTransactionManager>();
+            m_bowl = m_deskStation.GetComponentInChildren<BowlComponent>();
         }
 
         private void OnEnable()
         {
             m_view.ActionButtonClicked += OnActionButtonClicked;
 
-            if (m_bowl != null)
-            {
-                m_bowl.CompletePurchase += OnBowlCompletePurchase;
-                m_bowl.OnNPCActiveChanged += OnBowlNPCChanged;
-                m_bowl.BowlItemAdded += OnBowlItemAdded;
-            }
+            m_bowl.OnItemCollectionChanged += HandleItemCollectionChanged;
+            m_transactionManager.OnPurchaseReady += OnPurchaseReady;
+            m_transactionManager.OnRequestActiveChanged += HandleRequestActiveChanged;
         }
 
         private void OnDisable()
         {
             m_view.ActionButtonClicked -= OnActionButtonClicked;
 
-            if (m_bowl != null)
-            {
-                m_bowl.CompletePurchase -= OnBowlCompletePurchase;
-                m_bowl.OnNPCActiveChanged -= OnBowlNPCChanged;
-                m_bowl.BowlItemAdded -= OnBowlItemAdded;
-            }
+            m_bowl.OnItemCollectionChanged -= HandleItemCollectionChanged;
+            m_transactionManager.OnPurchaseReady -= OnPurchaseReady;
+            m_transactionManager.OnRequestActiveChanged -= HandleRequestActiveChanged;
         }
 
         #region Station & Interaction Handlers
 
-        private void OnBowlNPCChanged(GameObject npc)
+        private void OnPurchaseReady()
         {
-            if (m_bowl == null || m_bowl.IsBusy)
-            {
-                RenderRequest(m_bowl.ActiveRequest);
-            }
+            m_transactionManager?.ProcessAutoComplete();
+        }
+
+        private void HandleRequestActiveChanged(CustomerRequest request)
+        {
+            if (!request.IsEmpty && m_deskStation.IsDeskBusy)
+                RenderRequest(request);
             else
-            {
                 m_view.Hide();
+        }
+
+        private void HandleItemCollectionChanged(string itemId, bool added)
+        {
+            if (m_deskStation != null && m_deskStation.IsDeskBusy)
+            {
+                RenderRequest(m_transactionManager.HasActiveRequest
+                    ? m_transactionManager.ActiveRequest
+                    : GetActiveRequest());
             }
         }
 
-        private void OnBowlCompletePurchase()
+        private CustomerRequest GetActiveRequest()
         {
-            m_bowl?.ProcessAutoComplete();
-        }
-
-        private void OnBowlItemAdded(string itemId)
-        {
-            if (m_bowl != null && m_bowl.IsBusy)
-                RenderRequest(m_bowl.ActiveRequest);
+            var activeNPC = m_deskStation.CurrentCustomer;
+            if (activeNPC != null)
+            {
+                var fsm = activeNPC.GetComponent<CustomerStateMachine>();
+                if (fsm != null) return fsm.Request;
+            }
+            return default; //Returns a struct with type = RequestType.none (IsEmpty == true)
         }
 
         private void OnActionButtonClicked()
         {
-            var npc = m_bowl?.GetActiveNPC();
+            var npc = m_deskStation?.CurrentCustomer;
+            if (npc == null) return;
 
             var handler = npc.GetComponent<NPCDispatchHandler>();
+            var fsm = npc.GetComponent<CustomerStateMachine>();
+            if (fsm == null || handler == null) return;
 
-            var req = m_bowl.ActiveRequest;
+            var req = fsm.Request;
             switch (req.Type)
             {
                 case RequestType.EyeExam:
-                    // EyeExam only: release the desk
                     handler.DispatchToExamChair(false);
                     break;
                 case RequestType.FrameSale:
-                    // FrameSale: reserve the desk so they can come back
                     handler.DispatchToExamChair(true);
                     break;
                 case RequestType.RepairJob:
@@ -99,12 +106,14 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void RenderRequest(CustomerRequest request)
         {
+            Debug.Log($"[REQUEST] Rendering request: {request.Type}");
             m_view.Show();
 
             bool needsExam = false;
-            if (request.Type == RequestType.FrameSale && m_bowl != null)
+            var activeNPC = m_deskStation?.CurrentCustomer;
+            if (request.Type == RequestType.FrameSale && activeNPC != null)
             {
-                var fsm = m_bowl.GetActiveNPC()?.GetComponent<CustomerStateMachine>();
+                var fsm = activeNPC.GetComponent<CustomerStateMachine>();
                 if (fsm != null && !fsm.HasCompletedEyeExam)
                 {
                     needsExam = true;
@@ -121,7 +130,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             };
             m_view.SetTypeLabel(typeString);
 
-            int collected = m_bowl != null ? m_bowl.CollectedCount : 0;
+            int collected = m_bowl != null ? m_bowl.CollectedItems.Count : 0;
             int total = request.Type switch
             {
                 RequestType.FrameSale => 2,
@@ -147,11 +156,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             switch (request.Type)
             {
                 case RequestType.FrameSale:
-                    m_view.AddItemToView(request.FrameItemId, m_bowl != null && m_bowl.HasCollectedItem(request.FrameItemId));
-                    m_view.AddItemToView(request.LensItemId, m_bowl != null && m_bowl.HasCollectedItem(request.LensItemId));
+                    m_view.AddItemToView(request.FrameItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.FrameItemId));
+                    m_view.AddItemToView(request.LensItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.LensItemId));
                     break;
                 case RequestType.AccessoryPurchase:
-                    m_view.AddItemToView(request.AccessoryItemId, m_bowl != null && m_bowl.HasCollectedItem(request.AccessoryItemId));
+                    m_view.AddItemToView(request.AccessoryItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.AccessoryItemId));
                     break;
             }
 

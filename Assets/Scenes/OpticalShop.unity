@@ -17209,6 +17209,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5113403946093835550, guid: 3750ffd78952c004fb598f6036dc80d4, type: 3}
   m_PrefabInstance: {fileID: 2004769628}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2014841571 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8305713904455527988, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2053403683
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18064,6 +18069,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: transactionManager
+      value: 
+      objectReference: {fileID: 5779204280776775930}
     - target: {fileID: 8305713904455527988, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_Name
       value: DeskStation
@@ -18071,19 +18080,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8305713904455527988, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      insertIndex: 2
+      addedObject: {fileID: 5779204280776775930}
   m_SourcePrefab: {fileID: 100100000, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
 --- !u!114 &5779204280776775926 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
   m_PrefabInstance: {fileID: 5779204280776775922}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2014841571}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e79eff3c9d536e349b4c97154e6149de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation
+--- !u!114 &5779204280776775930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2014841571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 044efde5d1333594b8f7dc483a030dfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskTransactionManager
+  allowFreePlacementForTesting: 0
 --- !u!1001 &7464679842830940995
 PrefabInstance:
   m_ObjectHideFlags: 0

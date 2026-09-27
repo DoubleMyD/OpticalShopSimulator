@@ -4,10 +4,11 @@ namespace Blocks.Gameplay.Customers
 {
     public enum RequestType
     {
-        EyeExam,
-        FrameSale,
-        RepairJob,
-        AccessoryPurchase
+        None = 0,
+        EyeExam = 1,
+        FrameSale = 2,
+        RepairJob = 3,
+        AccessoryPurchase = 4
     }
 
     [System.Serializable]
@@ -28,6 +29,7 @@ namespace Blocks.Gameplay.Customers
         // Derived fields (computed at generation):
         public float ExpectedRevenue;
         public bool HasAllStock;
+        public bool IsEmpty => Type == RequestType.None;
 
         public static CustomerRequest CreateEyeExam(float targetPrescription)
         {
