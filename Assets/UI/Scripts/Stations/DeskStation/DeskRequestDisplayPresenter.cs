@@ -45,6 +45,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private void OnPurchaseReady()
         {
             m_transactionManager?.ProcessAutoComplete();
+            m_view.Hide();
         }
 
         private void HandleRequestActiveChanged(CustomerRequest request)
@@ -90,12 +91,15 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 case RequestType.EyeExam:
                     handler.DispatchToExamChair(false);
+                    m_view.Hide();
                     break;
                 case RequestType.FrameSale:
                     handler.DispatchToExamChair(true);
+                    m_view.SetActionButton("", false);
                     break;
                 case RequestType.RepairJob:
                     handler.DispatchToRepairBench();
+                    m_view.Hide();
                     break;
             }
         }
