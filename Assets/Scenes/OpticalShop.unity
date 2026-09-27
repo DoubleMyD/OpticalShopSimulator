@@ -3621,7 +3621,7 @@ MonoBehaviour:
   - {fileID: 1694992500}
   departurePoint: {fileID: 1976220501}
   defaultCustomerPatience: 100
-  patienceDecayRate: 2
+  patienceDecayRate: 0.05
   allowedTypes: 01000000030000000000000002000000
 --- !u!1 &1027586973
 GameObject:

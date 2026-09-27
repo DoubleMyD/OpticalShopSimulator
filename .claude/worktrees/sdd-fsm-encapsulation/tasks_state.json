@@ -1,0 +1,349 @@
+{
+    "Phase 1 — Foundation": {
+        "Core Framework & Infrastructure": {
+            "status": "completed",
+            "last_commit": null,
+            "subtasks": [
+                {
+                    "name": "Restored Kenney Future SDF font asset data to fix gameHudView binding",
+                    "status": "completed"
+                },
+                {
+                    "name": "Resolved double spending bug in economy manager",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented custom inspector description attribute and drawer",
+                    "status": "completed"
+                }
+            ]
+        }
+    },
+    "Phase 2 — Player Foundation": {
+        "FPS Controller & Interaction System": {
+            "status": "in_progress",
+            "last_commit": null,
+            "subtasks": [
+                {
+                    "name": "Decouple CPlayerController from addon framework and implement standalone PlayerAddonHost lifecycle management",
+                    "status": "todo"
+                },
+                {
+                    "name": "Refactor IInteractable interface and decouple focusedBy logic",
+                    "status": "todo"
+                },
+                {
+                    "name": "Implemented configurable hold position and rotation offsets for pickable objects",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated SDF font asset to fix HUD and prompt text rendering",
+                    "status": "completed"
+                },
+                {
+                    "name": "Replaced Image with Label for cursor pointer in gameHUDView",
+                    "status": "completed"
+                },
+                {
+                    "name": "Refactored inline styles to USS classes and created UIConstants",
+                    "status": "completed"
+                },
+                {
+                    "name": "Extracted addon lifecycle management into a dedicated PlayerAddonHost component",
+                    "status": "completed"
+                },
+                {
+                    "name": "Decoupled focusedBy from canInteract in IInteractable interface",
+                    "status": "completed"
+                },
+                {
+                    "name": "Refactored CInputHandler to implement Unity Input System interfaces for action maps",
+                    "status": "completed"
+                },
+                {
+                    "name": "Specified hover-triggered UI panels and bowl drop-zone interaction logic",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Implemented desk station UI request display system with data generation logic and debugging tools",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented custom crosshair-based UI event injection system",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented drop input action and zero-force release logic in pickup addon",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed context-sensitive prompt text refresh while visible",
+                    "status": "completed"
+                }
+            ]
+        },
+        "Inventory & Stock System": {
+            "status": "completed",
+            "last_commit": "158a7f8",
+            "subtasks": [
+                {
+                    "name": "Implement DeliveryBox prefab and interaction logic for boxed delivery spawn mechanics",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented shelf slot preview material and assigned preview assets to catalog items",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added prefabricated delivery box with pickup interaction and IK animation rig",
+                    "status": "completed"
+                },
+                {
+                    "name": "Configured required unlock thresholds for catalog items and updated reputation gates",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed missing itemCard and filterChip creation in shop UI",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated item card dimensions and shop UI layout styles",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed inventory item state label rendering in shop sidebar",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added debug button to force immediate delivery box spawning in editor window",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added placeholder prefabs for catalog accessory items with ItemDataProxy components",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated preview references and added interaction prompts for catalog item prefabs",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated shelf slot preview prefab to support non-consuming item removal",
+                    "status": "completed"
+                },
+                {
+                    "name": "Removed duplicated slots anchor in ShelfInteractable",
+                    "status": "completed"
+                }
+            ]
+        }
+    },
+    "Phase 3 — Shop Flow & Management": {
+        "Shop Phase Manager": {
+            "status": "completed",
+            "last_commit": "c0d8673",
+            "subtasks": [
+                {
+                    "name": "Created shop UI layout and integrated Kenney Future font",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added clock prefab with dedicated hand pivots to signal phase duration",
+                    "status": "completed"
+                }
+            ]
+        },
+        "Furniture Placement System": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        }
+    },
+    "Phase 4 — Customer & AI Engine": {
+        "Customer AI & Patience Engine": {
+            "status": "completed",
+            "last_commit": "a5a3d20",
+            "subtasks": [
+                {
+                    "name": "Fixed NPC customer UI billboard visibility and orientation",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed NPC customer state logic and associated UI elements",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed runtime application of NPC patience bar style and color",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented reputation-weighted customer request generation and station routing",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented CustomerRequest struct and weighted random generator",
+                    "status": "completed"
+                },
+                {
+                    "name": "Documented NPC dispatch and request fulfillment architecture for the customer desk station",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Documented customer desk station implementation plan with bowl component and NPC dispatch architecture",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Implemented desk busy checks and bowl request wiring for customer spawning",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented DeskStation prefab with NPC dispatch handler and customer request UI",
+                    "status": "completed"
+                },
+                {
+                    "name": "Documented inspector-driven request type filtering design",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Fixed request data visibility for queued NPCs by binding UI to bowl state",
+                    "status": "completed"
+                },
+                {
+                    "name": "Refactored desk station queue positioning algorithm and implemented dynamic NPC line alignment",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed customer NPC patience decay to trigger only after reaching queue slots or desk stations",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed NPC queue turn order logic for desk stations",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed station registry registration by adjusting NPCDispatchHandler components on prefabs",
+                    "status": "completed"
+                },
+                {
+                    "name": "Fixed desk request display for second customer and corrected despawn positions in state exit methods",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added desk station audio definitions and shelf prefab for customer item placement feedback",
+                    "status": "completed"
+                },
+                {
+                    "name": "Refactored customer spawning and initialization pipeline into modular methods",
+                    "status": "completed"
+                },
+                {
+                    "name": "Enforced customer desk validation to require fully assembled glasses",
+                    "status": "completed"
+                },
+                {
+                    "name": "Configured desk station request delays and interaction audio cues",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Fixed customer queue dispatch logic and removed obsolete desk interaction state",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented lobby chair seating evaluation and reservation for waiting customers",
+                    "status": "completed"
+                }
+            ]
+        }
+    },
+    "Phase 5 — Minigame Architecture": {
+        "Snellen Eye Test": {
+            "status": "in_progress",
+            "last_commit": "2dba8b0",
+            "subtasks": [
+                {
+                    "name": "Refactored inline styles to USS classes and created UIConstants",
+                    "status": "completed"
+                },
+                {
+                    "name": "Integrated patience bar visibility toggling and removed tolerance ring from the Snellen test UI",
+                    "status": "completed"
+                },
+                {
+                    "name": "Adjusted blur shader parameter for Snellen chart material",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Added customer seated validation to exam chair focus condition",
+                    "status": "completed"
+                },
+                {
+                    "name": "Integrated target prescription data from requests into the exam chair station",
+                    "status": "completed"
+                },
+                {
+                    "name": "Updated ExamChairStation to use requested prescription",
+                    "status": "completed"
+                },
+                {
+                    "name": "Implemented exam result rewards and customer state transitions",
+                    "status": "completed"
+                },
+                {
+                    "name": "Added PrescriptionTicket prefab with pickup interaction",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Fixed prescription value validation in customer acceptance flow",
+                    "status": "completed"
+                }
+            ]
+        },
+        "Lens Cutter Machine": {
+            "status": "in_progress",
+            "last_commit": null,
+            "subtasks": [
+                {
+                    "name": "Added GlassesItem inventory prefab",
+                    "status": "in_progress"
+                },
+                {
+                    "name": "Added minigame cancel and secondary input bindings and lens cutter audio definitions",
+                    "status": "completed"
+                }
+            ]
+        },
+        "Repair Bench": {
+            "status": "in_progress",
+            "last_commit": null,
+            "subtasks": [
+                {
+                    "name": "Added routing for RepairJob requests to StationComponent",
+                    "status": "completed"
+                }
+            ]
+        }
+    },
+    "Phase 6 — Management & UI Hub": {
+        "Laptop Hub & Pricing Tab": {
+            "status": "in_progress",
+            "last_commit": "3b9490e",
+            "subtasks": [
+                {
+                    "name": "Implemented laptop shop UI with category filters and dynamic item cards",
+                    "status": "completed"
+                }
+            ]
+        }
+    },
+    "Phase 7 — Meta-Game & Expansion": {
+        "Sabotage & Rival Systems": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        },
+        "Exterior Zone & Bomb System": {
+            "status": "todo",
+            "last_commit": null,
+            "subtasks": []
+        }
+    }
+}
