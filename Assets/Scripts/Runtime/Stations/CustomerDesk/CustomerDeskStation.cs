@@ -66,6 +66,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_wasSatisfied = true;
                 CompleteInteraction(true);
+                ReleaseStation();
             }
         }
 
@@ -95,7 +96,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_wasSatisfied = false;
 
             var fsm = customer.GetComponent<CustomerStateMachine>();
-            if (fsm != null) transactionManager.SetActiveRequest(fsm.Request);
+            if (fsm != null)
+                transactionManager.SetActiveRequest(fsm.Request);
         }
 
         public override void ReleaseStation()

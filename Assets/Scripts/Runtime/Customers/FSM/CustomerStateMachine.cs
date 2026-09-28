@@ -276,7 +276,7 @@ namespace Blocks.Gameplay.Customers
             }
             else
             {
-                Debug.LogError($"[CustomerStateMachine] State {type} is not registered.");
+                Debug.LogError($"[CustomerStateMachine] TransitionTo<{typeof(T).Name}>: state NOT registered.");
             }
         }
 

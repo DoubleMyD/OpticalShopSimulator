@@ -23,6 +23,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private bool m_hasActiveRequest;
         private bool m_processingPurchase;
+        private bool m_purchaseProcessed;
+        private bool m_purchaseReadyFired; // deduplicates OnPurchaseReady per-transaction
         public bool HasActiveRequest => m_hasActiveRequest;
 
         public CustomerRequest ActiveRequest => m_activeRequestData;
@@ -45,6 +47,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (m_processingPurchase) return;
 
+            // Reset for new customer/transaction
+            m_purchaseProcessed = false;
+            m_purchaseReadyFired = false;
             m_activeRequestData = request;
             m_hasActiveRequest = true;
             OnRequestActiveChanged?.Invoke(m_activeRequestData);
@@ -64,6 +69,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_hasActiveRequest = false;
             m_activeRequestData = default;
             m_requestFilter.ClearRequest();
+            m_purchaseReadyFired = false;
+            // NOTE: m_purchaseProcessed is intentionally preserved so AutoCompleteAfterDelay
+            // can still fire CompleteInteraction(true) even after the request clears.
         }
 
         private void HandleItemChanged(string itemId, bool added)
@@ -98,7 +106,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 _ => false
             };
 
-            if (complete) OnPurchaseReady?.Invoke();
+            if (complete && !m_purchaseReadyFired)
+            {
+                m_purchaseReadyFired = true;
+                OnPurchaseReady?.Invoke();
+            }
         }
 
         private bool HasCompleteFrameSaleItems()
@@ -120,7 +132,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 if (slot.IsOccupied && slot.PlacedObject != null)
                 {
-                    var glasses = slot.PlacedObject.GetComponentInChildren<GlassesItem>();
+                    var glasses = slot.PlacedObject.GetComponent<GlassesItem>();
+                    if (glasses == null)
+                        glasses = slot.PlacedObject.GetComponentInChildren<GlassesItem>();
+
                     if (glasses != null) return glasses;
                 }
             }
@@ -129,7 +144,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public bool ProcessAutoComplete()
         {
-            if (m_processingPurchase || !m_hasActiveRequest) return false;
+            // Guard: block if another process is running or no customer at desk.
+            if (m_processingPurchase || !m_hasActiveRequest) return m_purchaseProcessed;
 
             m_processingPurchase = true;
 
@@ -142,6 +158,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             if (handled) FinalizeSuccessfulPurchase();
             m_processingPurchase = false;
+
             return handled;
         }
 

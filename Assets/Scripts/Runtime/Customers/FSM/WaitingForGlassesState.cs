@@ -24,7 +24,9 @@ namespace Blocks.Gameplay.Customers
             m_arrived = false;
 
             m_deskStation = m_fsm.AssignedStation as CustomerDeskStation;
-            m_deskStation.OnInteractionFinished += HandleInteractionFinished;
+            if (m_deskStation != null) {
+                m_deskStation.OnInteractionFinished += HandleInteractionFinished;
+            }
         }
 
         public override void Update()
@@ -59,7 +61,6 @@ namespace Blocks.Gameplay.Customers
         private void HandleInteractionFinished(bool success)
         {
             if (m_fsm.CurrentState is ExitSatisfiedState) return;
-
 
             if (success)
             {

@@ -44,7 +44,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnPurchaseReady()
         {
-            m_transactionManager?.ProcessAutoComplete();
+            bool success = m_transactionManager?.ProcessAutoComplete() == true;
+            if (success)
+            {
+                m_deskStation?.CompleteInteraction(true);
+            }
             m_view.Hide();
         }
 

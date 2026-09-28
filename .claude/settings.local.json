@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Skill(unity-cli)"
+      "Skill(unity-cli)",
+      "Bash(unity-mcp-cli run-tool *)"
     ]
   },
   "enableAllProjectMcpServers": true
