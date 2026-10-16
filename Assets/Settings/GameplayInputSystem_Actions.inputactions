@@ -989,6 +989,15 @@
                     "initialStateCheck": true
                 },
                 {
+                    "name": "MinigameScrollWheel",
+                    "type": "PassThrough",
+                    "id": "753e59c5-ae2d-4099-877f-10df0be29111",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Cancel",
                     "type": "Button",
                     "id": "691a297a-6b49-4ee7-a2aa-b696c6fa26db",
@@ -1047,6 +1056,17 @@
                     "processors": "",
                     "groups": "Touch",
                     "action": "Point",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5b2d7de1-7d31-41d2-a317-211b0d1f7e1c",
+                    "path": "<Mouse>/scroll",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "MinigameScrollWheel",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

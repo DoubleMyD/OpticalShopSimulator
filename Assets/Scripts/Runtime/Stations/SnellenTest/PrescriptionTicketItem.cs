@@ -3,7 +3,7 @@ using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.Placement;
 using UnityEngine;
 
-namespace Blocks.Gameplay.Stations.ExamChair
+namespace Blocks.Gameplay.Stations.SnellenTest
 {
     /// <summary>
     /// Pickable physical GameObject representing a generated Prescription Ticket.
@@ -31,9 +31,20 @@ namespace Blocks.Gameplay.Stations.ExamChair
             }
             proxy.SetRuntimeId(ITEM_ID);
 
-            gameObject.name = $"PrescriptionTicket_{ticket.MyopiaValue:F2}{(ticket.PerfectFit ? "_Perfect" : "")}";
+            gameObject.name = $"PrescriptionTicket_OD_{ticket.MeasuredOD.Sphere:F2}_OS_{ticket.MeasuredOS.Sphere:F2}{(ticket.PerfectFit ? "_Perfect" : "")}";
         }
 
-        public override string InteractionPromptText => $"Pick Up Prescription Ticket ({ticketData.MyopiaValue:F1}D{(ticketData.PerfectFit ? " Perfect" : "")})";
+        public override string InteractionPromptText
+        {
+            get
+            {
+                string grade = ticketData.PerfectFit ? " ★ Perfect" : "";
+                if (Mathf.Abs(ticketData.MeasuredOD.Cylinder) > 0.01f || Mathf.Abs(ticketData.MeasuredOS.Cylinder) > 0.01f)
+                {
+                    return $"Pick Up Prescription Ticket (OD {ticketData.MeasuredOD.Sphere:+0.00;-0.00;0.00} D / OS {ticketData.MeasuredOS.Sphere:+0.00;-0.00;0.00} D{grade})";
+                }
+                return $"Pick Up Prescription Ticket ({ticketData.MeasuredOD.Sphere:+0.00;-0.00;0.00} D{grade})";
+            }
+        }
     }
 }

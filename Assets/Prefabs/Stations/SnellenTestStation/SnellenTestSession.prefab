@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &496517454093068251
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6394097737135379854}
+  - component: {fileID: 2319482834121121787}
+  - component: {fileID: 995343114987812443}
+  - component: {fileID: 4450561867400809012}
+  - component: {fileID: 1046132095914330449}
+  m_Layer: 0
+  m_Name: SnellenTestSession
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6394097737135379854
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496517454093068251}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.84427, y: 1.05955, z: -8.71638}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2319482834121121787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496517454093068251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9929edfe77f5284bb8424516d30cbf6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.EyeTestSession
+  onConfirmValue: {fileID: 11400000, guid: 0382eb0aa0c4ceb4d8e5cff5ca179587, type: 2}
+  onCancelMinigame: {fileID: 11400000, guid: b4eeb0e4c01e19c48ae58a633f0b1ee3, type: 2}
+  _stepRunner: {fileID: 995343114987812443}
+  _feedbackDirector: {fileID: 4450561867400809012}
+  _wheelInput: {fileID: 1046132095914330449}
+--- !u!114 &995343114987812443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496517454093068251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269e89d4c777f434dbfd88446bd024cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChair.ExamStepRunner
+--- !u!114 &4450561867400809012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496517454093068251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db845b5c24c02de46971c87d0ec7288d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChair.CustomerFeedbackDirector
+--- !u!114 &1046132095914330449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496517454093068251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b7d50515c2948a6bd0067e553a57db8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.SnellenTest.WheelDetentInput
+  onConfirmValue: {fileID: 11400000, guid: 0382eb0aa0c4ceb4d8e5cff5ca179587, type: 2}
+  onCancelMinigame: {fileID: 11400000, guid: b4eeb0e4c01e19c48ae58a633f0b1ee3, type: 2}
+  onPlayerScrollWheelInput: {fileID: 11400000, guid: c590506e94ac64e4aab50f1b2bb3b2c9, type: 2}
+  SCROLL_SENSITIVITY_THRESHOLD: 0.5

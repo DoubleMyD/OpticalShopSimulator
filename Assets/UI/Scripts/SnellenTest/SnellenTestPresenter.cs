@@ -1,3 +1,4 @@
+using Blocks.Gameplay.Core;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -6,10 +7,10 @@ namespace Blocks.Gameplay.Stations
     /// MVP Presenter: Subscribes to EyeTestSession events and View actions.
     /// Drives the EyeTestView component based on game state and user interaction.
     /// </summary>
-    public class EyeTestPresenter : MonoBehaviour
+    public class SnellenTestPresenter : MonoBehaviour
     {
         [Header("Presenter State")]
-        [SerializeField] private EyeTestView view;
+        [SerializeField] private SnellenTestView view;
 
         [Header("Debug")]
         [SerializeField] private bool debugForceShowUI = false;
@@ -20,7 +21,7 @@ namespace Blocks.Gameplay.Stations
 
         private void Awake()
         {
-            view = GetComponent<EyeTestView>();
+            view = GetComponent<SnellenTestView>();
 
             if (view == null)
                 Debug.LogError("[EyeTestPresenter] No EyeTestView found on this GameObject.", gameObject);
@@ -41,8 +42,11 @@ namespace Blocks.Gameplay.Stations
         private void OnEnable()
         {
             // Subscribe to Domain / Game Logic events
-            EyeTestSession.OnValueChanged += OnSessionValueChanged;
-            EyeTestSession.OnTicketGenerated += OnTicketReceived;
+            SnellenTestSession.OnValueChanged += OnSessionValueChanged;
+            SnellenTestSession.OnStepChanged += OnSessionStepChanged;
+            SnellenTestSession.OnTicketGenerated += OnTicketReceived;
+            SnellenTestSession.OnSessionCancelled += OnSessionEnded;
+            SnellenTestSession.OnSessionAborted += OnSessionEnded;
 
             // Subscribe to View interaction events
             if (view != null)
@@ -55,8 +59,11 @@ namespace Blocks.Gameplay.Stations
         private void OnDisable()
         {
             // Unsubscribe to avoid memory leaks
-            EyeTestSession.OnValueChanged -= OnSessionValueChanged;
-            EyeTestSession.OnTicketGenerated -= OnTicketReceived;
+            SnellenTestSession.OnValueChanged -= OnSessionValueChanged;
+            SnellenTestSession.OnStepChanged -= OnSessionStepChanged;
+            SnellenTestSession.OnTicketGenerated -= OnTicketReceived;
+            SnellenTestSession.OnSessionCancelled -= OnSessionEnded;
+            SnellenTestSession.OnSessionAborted -= OnSessionEnded;
 
             if (view != null)
             {
@@ -69,7 +76,7 @@ namespace Blocks.Gameplay.Stations
 
         #region Domain / Event Handlers
 
-        private void OnSessionValueChanged(float currentValue)
+        private void OnSessionStepChanged(ExamStepInfo step)
         {
             if (view == null) return;
 
@@ -79,49 +86,50 @@ namespace Blocks.Gameplay.Stations
                 m_IsPanelVisible = true;
             }
 
-            // Update View text
-            view.SetLensValueText($"{currentValue:F1} D");
-
-            // Evaluate business logic for tolerance ring state
-            var session = EyeTestSession.Active;
-            if (session != null && session.Data != null)
+            string valStr = step.Phase switch
             {
-                float distance = Mathf.Abs(currentValue - session.Data.TargetPrescriptionValue);
-                float tolerance = GetToleranceForCurrentLevel();
-                string statusClass = DetermineRingStatusClass(distance, tolerance);
+                ExamPhase.OD_Axis or ExamPhase.OS_Axis => $"{step.CurrentValue:F0}°",
+                ExamPhase.OD_Cylinder or ExamPhase.OS_Cylinder => $"{step.CurrentValue:+0.00;-0.00;0.00} D CYL",
+                _ => $"{step.CurrentValue:+0.00;-0.00;0.00} D SPH"
+            };
 
-                view.SetRingState(statusClass);
+            view.SetLensValueText($"{step.StepLabel}\n{valStr}");
+
+            float distance = Mathf.Abs(step.CurrentValue - step.TargetValue);
+            string statusClass = DetermineRingStatusClass(distance, step.Tolerance);
+            view.SetRingState(statusClass);
+        }
+
+        private void OnSessionValueChanged(float currentValue)
+        {
+            if (view == null) return;
+
+            var session = SnellenTestSession.Active;
+            if (session != null)
+            {
+                OnSessionStepChanged(session.CurrentStep);
             }
         }
 
         private void OnTicketReceived(PrescriptionTicket ticket) => HidePanel();
 
+        private void OnSessionEnded() => HidePanel();
+
         private void OnConfirmClicked()
         {
-            var active = EyeTestSession.Active;
+            var active = SnellenTestSession.Active;
             if (active == null) return;
 
-            var dial = FindAnyObjectByType<PhoropterDial>();
-            if (dial == null || dial.gameObject.GetComponent<DiopterHandler>() == null)
-            {
-                Debug.LogWarning("[EyeTestPresenter] No DiopterHandler found to read value from.", this);
-                return;
-            }
-
-            var currentDiopter = dial.gameObject.GetComponent<DiopterHandler>().CurrentDiopter;
-            active.Complete(currentDiopter);
-            active.End();
-
-            HidePanel();
+            active.Complete();
         }
 
         private void OnStopClicked()
         {
-            if (EyeTestSession.Active != null)
+            if (SnellenTestSession.Active != null)
             {
-                EyeTestSession.Active.Cancel();
-                HidePanel();
+                SnellenTestSession.Active.Cancel();
             }
+            HidePanel();
         }
 
         #endregion

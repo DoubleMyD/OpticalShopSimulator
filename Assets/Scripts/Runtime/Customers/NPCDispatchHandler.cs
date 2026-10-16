@@ -89,13 +89,13 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-        private ExamChairStation FindExamChairStation()
+        private SnellenTestStation FindExamChairStation()
         {
             if (StationRegistry.Instance == null)
                 Debug.LogWarning("[NPCDispatchHandler] No StationRegistry available.");
 
             // Automatically picks the closest chair that is NOT currently reserved
-            return StationRegistry.Instance.FindClosestAvailableStation<ExamChairStation>(transform.position);
+            return StationRegistry.Instance.FindClosestAvailableStation<SnellenTestStation>(transform.position);
         }
 
         private StationComponent FindRepairWorkbenchStation()

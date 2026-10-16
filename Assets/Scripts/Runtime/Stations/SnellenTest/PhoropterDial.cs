@@ -64,7 +64,7 @@ namespace Blocks.Gameplay.Stations
 
         private void OnDiopterUpdated(float value)
         {
-            EyeTestSession.Active?.UpdateCurrentValue(value);
+            SnellenTestSession.Active?.UpdateCurrentValue(value);
         }
 
         private void HandleDragEnded()

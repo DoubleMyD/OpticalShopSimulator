@@ -1,18 +1,18 @@
 using Blocks.Gameplay.Stations;
-using Blocks.Gameplay.Stations.ExamChair;
+using Blocks.Gameplay.Stations.SnellenTest;
 using UnityEditor;
 using UnityEngine;
 
 namespace Blocks.Editor
 {
-    [CustomEditor(typeof(ExamChairStation))]
+    [CustomEditor(typeof(SnellenTestStation))]
     public class ExamChairInspector : StationInspector
     {
         private const float BarHeight = 8f;
 
         protected override void DrawStationSpecificDetails(StationComponent station, GameObject npc)
         {
-            var session = EyeTestSession.Active;
+            var session = SnellenTestSession.Active;
 
             GUILayout.Space(4f);
             EditorGUILayout.LabelField("EYE TEST", EditorStyles.miniLabel);

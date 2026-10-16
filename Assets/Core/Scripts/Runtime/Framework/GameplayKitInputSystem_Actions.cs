@@ -1077,6 +1077,15 @@ namespace Blocks.Gameplay.Core
                     ""initialStateCheck"": true
                 },
                 {
+                    ""name"": ""MinigameScrollWheel"",
+                    ""type"": ""PassThrough"",
+                    ""id"": ""753e59c5-ae2d-4099-877f-10df0be29111"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Cancel"",
                     ""type"": ""Button"",
                     ""id"": ""691a297a-6b49-4ee7-a2aa-b696c6fa26db"",
@@ -1135,6 +1144,17 @@ namespace Blocks.Gameplay.Core
                     ""processors"": """",
                     ""groups"": ""Touch"",
                     ""action"": ""Point"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""5b2d7de1-7d31-41d2-a317-211b0d1f7e1c"",
+                    ""path"": ""<Mouse>/scroll"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""MinigameScrollWheel"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1277,6 +1297,7 @@ namespace Blocks.Gameplay.Core
             // Minigame
             m_Minigame = asset.FindActionMap("Minigame", throwIfNotFound: true);
             m_Minigame_Point = m_Minigame.FindAction("Point", throwIfNotFound: true);
+            m_Minigame_MinigameScrollWheel = m_Minigame.FindAction("MinigameScrollWheel", throwIfNotFound: true);
             m_Minigame_Cancel = m_Minigame.FindAction("Cancel", throwIfNotFound: true);
             m_Minigame_PrimaryAction = m_Minigame.FindAction("PrimaryAction", throwIfNotFound: true);
             m_Minigame_SecondaryAction = m_Minigame.FindAction("SecondaryAction", throwIfNotFound: true);
@@ -1775,6 +1796,7 @@ namespace Blocks.Gameplay.Core
         private readonly InputActionMap m_Minigame;
         private List<IMinigameActions> m_MinigameActionsCallbackInterfaces = new List<IMinigameActions>();
         private readonly InputAction m_Minigame_Point;
+        private readonly InputAction m_Minigame_MinigameScrollWheel;
         private readonly InputAction m_Minigame_Cancel;
         private readonly InputAction m_Minigame_PrimaryAction;
         private readonly InputAction m_Minigame_SecondaryAction;
@@ -1793,6 +1815,10 @@ namespace Blocks.Gameplay.Core
             /// Provides access to the underlying input action "Minigame/Point".
             /// </summary>
             public InputAction @Point => m_Wrapper.m_Minigame_Point;
+            /// <summary>
+            /// Provides access to the underlying input action "Minigame/MinigameScrollWheel".
+            /// </summary>
+            public InputAction @MinigameScrollWheel => m_Wrapper.m_Minigame_MinigameScrollWheel;
             /// <summary>
             /// Provides access to the underlying input action "Minigame/Cancel".
             /// </summary>
@@ -1834,6 +1860,9 @@ namespace Blocks.Gameplay.Core
                 @Point.started += instance.OnPoint;
                 @Point.performed += instance.OnPoint;
                 @Point.canceled += instance.OnPoint;
+                @MinigameScrollWheel.started += instance.OnMinigameScrollWheel;
+                @MinigameScrollWheel.performed += instance.OnMinigameScrollWheel;
+                @MinigameScrollWheel.canceled += instance.OnMinigameScrollWheel;
                 @Cancel.started += instance.OnCancel;
                 @Cancel.performed += instance.OnCancel;
                 @Cancel.canceled += instance.OnCancel;
@@ -1857,6 +1886,9 @@ namespace Blocks.Gameplay.Core
                 @Point.started -= instance.OnPoint;
                 @Point.performed -= instance.OnPoint;
                 @Point.canceled -= instance.OnPoint;
+                @MinigameScrollWheel.started -= instance.OnMinigameScrollWheel;
+                @MinigameScrollWheel.performed -= instance.OnMinigameScrollWheel;
+                @MinigameScrollWheel.canceled -= instance.OnMinigameScrollWheel;
                 @Cancel.started -= instance.OnCancel;
                 @Cancel.performed -= instance.OnCancel;
                 @Cancel.canceled -= instance.OnCancel;
@@ -2148,6 +2180,13 @@ namespace Blocks.Gameplay.Core
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnPoint(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "MinigameScrollWheel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMinigameScrollWheel(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Cancel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

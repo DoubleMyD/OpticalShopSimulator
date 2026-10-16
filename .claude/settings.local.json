@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Skill(unity-cli)",
-      "Bash(unity-mcp-cli run-tool *)"
+      "Bash(unity-mcp-cli run-tool *)",
+      "mcp__ide__getDiagnostics"
     ]
   },
   "enableAllProjectMcpServers": true

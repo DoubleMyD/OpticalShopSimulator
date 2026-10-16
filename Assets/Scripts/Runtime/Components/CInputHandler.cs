@@ -16,6 +16,8 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     [SerializeField] private Vector2Event onDragPerformed;
     [Tooltip("Event to raise when the drag end action is released.")]
     [SerializeField] private GameEvent onDragEnd;
+    [Tooltip("Raised when the scroll wheel input is performed.")]
+    [SerializeField] private Vector2Event onMinigameScrollWheelInput;
     [SerializeField] private GameEvent onMinigameSecondaryActionPressed;
     [SerializeField] private GameEvent onMinigameSecondaryActionReleased;
     [SerializeField] private GameEvent onMinigameCancelPressed;
@@ -223,6 +225,11 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     {
         if (context.started) onMinigameSecondaryActionPressed?.Raise();
         else if (context.canceled) onMinigameSecondaryActionReleased?.Raise();
+    }
+
+    void GameplayInputSystem_Actions.IMinigameActions.OnMinigameScrollWheel(InputAction.CallbackContext context)
+    {
+        onMinigameScrollWheelInput?.Raise(context.ReadValue<Vector2>());
     }
 
     void GameplayInputSystem_Actions.IMinigameActions.OnCancel(InputAction.CallbackContext context)

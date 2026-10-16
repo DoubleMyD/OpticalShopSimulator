@@ -305,7 +305,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
         {
             ticketData = default;
             if (obj == null) return false;
-            var ticketComponent = obj.GetComponentInChildren<ExamChair.PrescriptionTicketItem>();
+            var ticketComponent = obj.GetComponentInChildren<SnellenTest.PrescriptionTicketItem>();
             if (ticketComponent != null)
             {
                 ticketData = ticketComponent.Data;

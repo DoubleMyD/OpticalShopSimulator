@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Stations
 {
-    public class EyeTestView : MonoBehaviour
+    public class SnellenTestView : MonoBehaviour
     {
         [SerializeField] private UIDocument m_uidocument;
 

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 16c0e478c5c6649418ca1ad6bf5bf0ae, type: 3}
-  m_Name: EyeTestConfig
+  m_Name: SnellenTestConfig
   m_EditorClassIdentifier: Assembly-CSharp::EyeTestConfig
   onSwitchToMinigameInputMap: {fileID: 11400000, guid: 43918b2fb39a8334ab26fda6a1b51b3a, type: 2}
   onSwitchToPlayerInputMap: {fileID: 11400000, guid: b7e943e6d58236e4c8d953d523b6d634, type: 2}
@@ -40,3 +40,30 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   phoropterTeleportDuration: 1
+  sphereStep: 0.5
+  minSphere: -12
+  maxSphere: 8
+  cylinderStep: 0.25
+  minCylinder: -4
+  maxCylinder: 0
+  axisStep: 5
+  minAxis: 0
+  maxAxis: 180
+  patienceCostPerClick: 1
+  cancelPatiencePercentage: 0.1
+  dialogueDebounceSeconds: 0.25
+  soundDef_detentClick: {fileID: 11400000, guid: b41fcebec0903324ba29ba5ff9366c45, type: 2}
+  soundDef_stepConfirm: {fileID: 11400000, guid: 8e0c8c9d8c6d21d458143236340e2092, type: 2}
+  soundDef_examComplete: {fileID: 11400000, guid: 34ead11628f3d8745ba36452d57c1c20, type: 2}
+  soundDef_examCancel: {fileID: 11400000, guid: 37135d026bfdd414bac271acf17d253f, type: 2}
+  soundDef_patientAngry: {fileID: 11400000, guid: 6c16ead2d3fe9644d953c0185fa007fa, type: 2}
+  rep1_2_SphereTolerance: 1.5
+  rep1_2_PerfectTolerance: 0.25
+  rep3_4_SphereTolerance: 0.75
+  rep3_4_CylinderTolerance: 0.5
+  rep3_4_AxisTolerance: 15
+  rep3_4_PerfectTolerance: 0.25
+  rep5_6_SphereTolerance: 0.5
+  rep5_6_CylinderTolerance: 0.25
+  rep5_6_AxisTolerance: 10
+  rep5_6_PerfectTolerance: 0

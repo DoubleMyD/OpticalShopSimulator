@@ -867,7 +867,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.SnellenChartBlur
   _renderer: {fileID: 292853439}
-  shaderPropertyName: _BlurAmount
+  blurPropertyName: _BlurAmount
+  astigmatismPowerName: _AstigmatismPower
+  astigmatismAngleName: _AstigmatismAngle
   startBlurAmount: 0
 --- !u!65 &292853438
 BoxCollider:
@@ -956,14 +958,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 292853435}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c953776fdc8252e41bf56fb73ebed4ef, type: 3}
+  m_Script: {fileID: 11500000, guid: 58cf8d984fd02854b9719b22d2ff6c0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.ExamChairStation
   triggerMode: 0
   priority: 0
-  promptText: Start Snellen Test
+  promptText: Interact
   useProximityDetection: 0
-  eyeTestConfig: {fileID: 11400000, guid: 8c0c016e9d5dd2a41a595c84b32edbfd, type: 2}
+  snellenTestSessionPrefab: {fileID: 496517454093068251, guid: bf8400035f604aa469a32270b22b126d, type: 3}
+  snellenTestConfig: {fileID: 11400000, guid: 8c0c016e9d5dd2a41a595c84b32edbfd, type: 2}
   playerMinigamePosition: {fileID: 992029961}
   phoropterTargetPosition: {fileID: 1431250866}
   phoropterTransform: {fileID: 1459959189}
@@ -3617,7 +3620,7 @@ MonoBehaviour:
   maxConcurrentCustomers: 6
   availableStations:
   - {fileID: 5779204280776775926}
-  - {fileID: 292853441}
+  - {fileID: 0}
   - {fileID: 1694992500}
   departurePoint: {fileID: 1976220501}
   defaultCustomerPatience: 100
@@ -16626,7 +16629,7 @@ GameObject:
   - component: {fileID: 1851327857}
   - component: {fileID: 1851327860}
   m_Layer: 0
-  m_Name: EyetestUIDocument
+  m_Name: SnellentestUIDocument
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18165,6 +18168,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6283798645968892546, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      propertyPath: onMinigameScrollWheelInput
+      value: 
+      objectReference: {fileID: 11400000, guid: c590506e94ac64e4aab50f1b2bb3b2c9, type: 2}
     - target: {fileID: 7054355985983896809, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       propertyPath: topClamp
       value: 60

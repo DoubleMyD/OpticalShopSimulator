@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
-using Blocks.Gameplay.Stations.ExamChair;
 using Blocks.Gameplay.Stations.LensCutter;
+using Blocks.Gameplay.Stations.SnellenTest;
 using UnityEditor;
 using UnityEngine;
 
@@ -207,11 +207,11 @@ namespace Blocks.Editor
             switch (req.Type)
             {
                 case RequestType.EyeExam:
-                    DrawRequestDetail($"Target prescription: {req.TargetPrescriptionValue:F1} D");
+                    DrawEyeExamRequest(req);
                     break;
                 case RequestType.FrameSale:
                     DrawComponents(req.FrameItemId, req.LensItemId);
-                    DrawPrescriptionInfo(sm, req.TargetPrescriptionValue);
+                    DrawFrameSalePrescription(sm, req);
                     break;
                 case RequestType.RepairJob:
                     DrawRequestDetail("No materials needed — service only");
@@ -252,6 +252,102 @@ namespace Blocks.Editor
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();
             GUILayout.EndHorizontal();
+        }
+
+        private void DrawEyeExamRequest(CustomerRequest req)
+        {
+            GUILayout.Space(1f);
+
+            // Target right eye (OD)
+            EditorGUILayout.LabelField("  Target OD", EditorStyles.miniLabel);
+            DrawMeasurementDetail(req.TargetOD, "OD target");
+
+            // Target left eye (OS)
+            EditorGUILayout.LabelField("  Target OS", EditorStyles.miniLabel);
+            DrawMeasurementDetail(req.TargetOS, "OS target");
+
+            if (req.RequiresAstigmatism)
+            {
+                var astColor = new Color(0.85f, 0.6f, 0.15f);
+                EditorGUILayout.HelpBox("  Astigmatism test required (CYL + AXIS)", MessageType.Warning);
+            }
+
+            // Exam results if station is occupied
+            DrawExamResults(req);
+        }
+
+        private void DrawMeasurementDetail(EyeMeasurement m, string label)
+        {
+            EditorGUI.BeginDisabledGroup(true);
+            EditorGUILayout.SelectableLabel(
+                $"{m.Sphere:+0.00;-0.00;0.00} / CYL {m.Cylinder:+0.00;-0.00;+0.00} / AXIS {m.Axis:0}°",
+                EditorStyles.miniLabel);
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+        }
+
+        private void DrawExamResults(CustomerRequest req)
+        {
+            var station = ((CustomerStateMachine)target).AssignedStation;
+            if (station is not SnellenTestStation ecs) return;
+
+            var examData = ecs.GetCurrentExamData();
+            if (examData == null) return;
+
+            GUILayout.Space(2f);
+            EditorGUILayout.LabelField("  EXAM RESULTS", EditorStyles.miniLabel);
+
+            // Measured OD
+            DrawMeasuredRow("OD", examData.MeasuredOD, examData.TargetOD, req.RequiresAstigmatism);
+
+            // Measured OS
+            DrawMeasuredRow("OS", examData.MeasuredOS, examData.TargetOS, req.RequiresAstigmatism);
+        }
+
+        private void DrawMeasuredRow(string eye, EyeMeasurement measured, EyeMeasurement target, bool hasAstigmatism)
+        {
+            string status = "—";
+            Color statusColor = Color.gray;
+
+            // Sphere pass/fail — use tolerance from economy manager (approximate for inspector display)
+            float sphereTol = GetInspectorSphereTolerance();
+            if (Mathf.Abs(measured.Sphere - target.Sphere) <= sphereTol)
+            {
+                status = "PASS";
+                bool perfect = Mathf.Abs(measured.Sphere - target.Sphere) <= 0.25f;
+                status = perfect ? "PERFECT" : "PASS";
+                statusColor = perfect ? new Color(0.3f, 0.8f, 0.4f) : new Color(0.3f, 0.65f, 0.85f);
+            }
+            else
+            {
+                status = "MISSED";
+                statusColor = new Color(0.85f, 0.3f, 0.25f);
+            }
+
+            // Cylinder pass/fail if astigmatism was tested
+            if (hasAstigmatism)
+            {
+                float cylTol = 0.5f;
+                if (Mathf.Abs(measured.Cylinder - target.Cylinder) <= cylTol)
+                    status += "/CYL PASS";
+                else
+                    status += "/CYL MISSED";
+            }
+
+            EditorGUI.BeginDisabledGroup(true);
+            EditorGUILayout.SelectableLabel(
+                $"{eye} Measured: {measured.Sphere:+0.00;-0.00;0.00}  Target: {target.Sphere:+0.00;-0.00;0.00}  [{status}]",
+                EditorStyles.miniLabel);
+            GUI.enabled = true;
+            EditorGUI.EndDisabledGroup();
+        }
+
+        private float GetInspectorSphereTolerance()
+        {
+            var econ = EconomyManager.Instance;
+            if (econ == null) return 1.5f; // rep 1-2 default
+            int rep = econ.ReputationLevel;
+            return rep >= 5 ? 0.5f : rep >= 3 ? 0.75f : 1.5f;
         }
 
         private void DrawRequestDetail(string text)
@@ -332,7 +428,7 @@ namespace Blocks.Editor
             if (state == "WaitMinigameEndState")
             {
                 var station = sm.AssignedStation;
-                if (station is ExamChairStation)
+                if (station is SnellenTestStation)
                     return Array.FindIndex(steps, s => s == "ExamChair");
                 if (station != null)
                     return Array.FindIndex(steps, s => s == "RepairBench");
@@ -344,7 +440,7 @@ namespace Blocks.Editor
             {
                 var station = sm.AssignedStation;
                 int idx;
-                if (station is ExamChairStation)
+                if (station is SnellenTestStation)
                     idx = Array.FindIndex(steps, s => s == "ExamChair");
                 else if (station != null && !(station is CustomerDeskStation))
                     idx = Array.FindIndex(steps, s => s == "RepairBench");
@@ -359,7 +455,7 @@ namespace Blocks.Editor
             {
                 var station = sm.AssignedStation;
                 int idx;
-                if (station is ExamChairStation)
+                if (station is SnellenTestStation)
                     idx = Array.FindIndex(steps, s => s == "ExamChair");
                 else
                     idx = Array.FindIndex(steps, s => s == "RepairBench");
@@ -475,6 +571,27 @@ namespace Blocks.Editor
                 statusLabel = $"Needed — {targetValue:+0.0;-0.0} D (not yet evaluated)";
 
             DrawRequestDetail(statusLabel);
+        }
+
+        private void DrawFrameSalePrescription(CustomerStateMachine sm, CustomerRequest req)
+        {
+            // Target prescription (always available)
+            GUILayout.Space(1f);
+            EditorGUILayout.LabelField("  Target OD", EditorStyles.miniLabel);
+            DrawMeasurementDetail(req.TargetOD, "OD target");
+
+            EditorGUILayout.LabelField("  Target OS", EditorStyles.miniLabel);
+            DrawMeasurementDetail(req.TargetOS, "OS target");
+
+            // Measured results (available after exam completes)
+            if (req.MeasuredOD.Sphere != 0f || req.MeasuredOD.Cylinder != 0f || req.MeasuredOS.Sphere != 0f || req.MeasuredOS.Cylinder != 0f)
+            {
+                GUILayout.Space(2f);
+                EditorGUILayout.LabelField("  MEASURED", EditorStyles.miniLabel);
+
+                DrawMeasuredRow("OD", req.MeasuredOD, req.TargetOD, req.RequiresAstigmatism);
+                DrawMeasuredRow("OS", req.MeasuredOS, req.TargetOS, req.RequiresAstigmatism);
+            }
         }
 
         private void DrawLensCutterStatus()

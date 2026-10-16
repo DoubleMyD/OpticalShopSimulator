@@ -36,7 +36,7 @@ namespace Blocks.Gameplay.Stations
         {
             // Why both checks: isEnabled gates manual toggling (e.g. during transitions);
             // EyeTestSession.Active gates on mini-game session state set by ExamChairStation.
-            if (!isEnabled || EyeTestSession.Active == null)
+            if (!isEnabled || SnellenTestSession.Active == null)
             {
                 _canDrag = false;
                 return;

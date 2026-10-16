@@ -1,6 +1,6 @@
 # 🕶️ Optical Shop Simulator — Master Gameplay Design Document
 
-**Version:** 1.0 (Final Master Specification)  
+**Version:** 1.1 (Rev: Snellen Eye Test redesign — see §7 and decision log D8, D11–D15)  
 **Engine:** Unity 3D — First Person  
 **Scope:** 6-Month Solo Development (MVP Scoped)  
 **Status:** Approved for Production  
@@ -129,7 +129,7 @@ During the Night Phase, players can access the Free-Form Furniture Placement mod
 
 ## 6. Customer AI & Patience Engine
 
-Customers spawn at the storefront entrance during the Open Shop Phase and evaluate available seating. If chairs are available, the customer enters a seated waiting state with standard patience decay. If no chairs are free, the customer stands in an aisle node, doubling their patience decay rate. When called, the customer queues at the service counter and locks into station interaction, which pauses their patience timer. Successful service completion awards revenue and Reputation XP before the customer exits. If patience reaches 0% at any point, the customer leaves angry, deducting Reputation XP.
+Customers spawn at the storefront entrance during the Open Shop Phase and evaluate available seating. If chairs are available, the customer enters a seated waiting state with standard patience decay. If no chairs are free, the customer stands in an aisle node, doubling their patience decay rate. When called, the customer queues at the service counter and locks into station interaction; their patience keeps draining in real time during minigames (see §7 Snellen Eye Test and decision D8). Successful service completion awards revenue and Reputation XP before the customer exits. If patience reaches 0% at any point, the customer leaves angry, deducting Reputation XP.
 
 ### Dynamic Patience Decay Formula
 
@@ -148,6 +148,7 @@ Where:
 ## 7. Minigame Architecture
 
 ### Snellen Eye Test
+* **Design Intent:** A short multi-step procedure in which every action is an informed decision under pressure — listen, scroll in detents, lock it before their attention runs out. The session never starts in focus, and direction must always be knowable from feedback.
 * **Station:** Exam Chair & Phoropter.
 * **Mechanism:** The player looks through the phoropter eyepieces. Scrolling the mouse wheel adjusts the lens focal distance ($F_{	ext{current}}$, float $0.00$ to $10.00$).
 * **Visual & Audio Feedback:** A custom HLSL Depth-of-Field shader blurs or sharpens the Snellen wall chart texture in real-time based on $|F_{	ext{current}} - F_{	ext{target}}|$. The customer provides audio cues ("Extremely blurry...", "Getting clearer...", "Perfect!").
@@ -395,6 +396,11 @@ The Exterior Zone is a self-contained 3D urban commercial street accessible via 
 | **D5** | Repair Failures | Zero Payment / Unrepaired Return | Material Destruction | Maintains operational consequences while respecting player time investment. |
 | **D6** | Pricing Access | Integrated Laptop Hub Tab | Individual Shelf Tag Placement | Centralizes economic tuning into a streamlined management interface. |
 | **D7** | Data Persistence | Night-Phase Sleep Auto-Save | Continuous Checkpoints / Manual Saves | Preserves operational stakes per in-game day. |
-| **D8** | Exam Cancellation | 10% Patience Penalty, Customer Remains Seated | Immediate Angry Walkout | Gives player flexibility to multitask without harsh punitiveness. |
+| **D8** | Exam Stakes & Cancellation | Cancel costs 10% of remaining patience and the customer remains seated; during the exam, patience drains in real time (no pause) plus a fixed cost per wheel detent | Patience Paused During Minigame / Immediate Angry Walkout on cancel | Keeps cancellation flexible while making fumbling costly — the test must be won by skill under pressure. |
 | **D9** | Cutter Background Execution | Asynchronous Cutting with Dynamic Smoke Particle Feedback | Locked-in Modal Minigame | Enables true multitasking, environmental spatial awareness, and optical lab atmosphere. |
 | **D10** | Prescription Transfer | Physical `PrescriptionTicketItem` Token Passing | Virtual HUD Clipboard Sync | Enhances physical tactile fantasy and aligns with GDD item-handling philosophy. |
+| **D11** | Exam Structure | Two-step exam, OD then OS; each eye locked explicitly with `[E]`, no undo after locking | Single-Dial One-Shot Measurement / Auto-Advance on Perfect Focus | A multi-step procedure feels like a real clinical exam; each lock is a committed decision that raises the stakes. |
+| **D12** | Eye Test Input | Mouse wheel in 0.25 D detents with live diopter readout; dial span −12 … +8 D (replaces drag and the old 0.00–10.00 float) | Continuous Drag / Free-Float Slider | Discrete audible steps match real phoropter clicks and quarter-diopter prescriptions, preventing accidental micro-adjustments. |
+| **D13** | In-Test Stakes | Shared patience-based attention budget: patience drains in real time during the exam plus a fixed cost per wheel detent | No In-Test Stakes (Free Fumbling) / Separate Focus Meter | Reuses the existing patience system to create time pressure without inventing new mechanics. |
+| **D14** | Precision Model | Quarter-diopter grid: targets quantized to 0.25 D; Perfect Fit = exact match on both eyes | Analog ±0.02 Window / Code's ±0.1 Tolerance | Makes "perfect" a well-defined skill goal reachable by detent input rather than floating-point luck. |
+| **D15** | Prescription Ticket Data | Ticket records the player-measured OD/OS values, not the hidden target | Record Hidden Answer | Exam outcomes actually shape downstream lens cutting — sloppy exams have real consequences in crafting. |

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81430bf306c76b54b97aded219b3b97c, type: 3}
   m_Name: LensCutterConfig
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.LensCutter.LensCutterConfig
-  normalCuttingRate: 15
+  normalCuttingRate: 50
   dampedCuttingRate: 5
   tier1CoolingRate: 12
   tier2CoolingRate: 21

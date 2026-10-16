@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Blocks.Gameplay.Stations;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -49,7 +50,7 @@ namespace Blocks.Gameplay.Customers
                     switch ((RequestType)i)
                     {
                         case RequestType.EyeExam:
-                            return GenerateEyeExam();
+                            return GenerateEyeExam(reputationLevel);
                         case RequestType.FrameSale:
                             return GenerateFrameSale(reputationLevel);
                         case RequestType.RepairJob:
@@ -61,7 +62,7 @@ namespace Blocks.Gameplay.Customers
             }
 
             // Fallback
-            return GenerateEyeExam();
+            return GenerateEyeExam(reputationLevel);
         }
 
         public static CustomerRequest Generate(int reputationLevel, IEnumerable<RequestType> allowList)
@@ -95,7 +96,7 @@ namespace Blocks.Gameplay.Customers
                     switch ((RequestType)i)
                     {
                         case RequestType.EyeExam:
-                            return GenerateEyeExam();
+                            return GenerateEyeExam(reputationLevel);
                         case RequestType.FrameSale:
                             return GenerateFrameSale(reputationLevel);
                         case RequestType.RepairJob:
@@ -109,19 +110,19 @@ namespace Blocks.Gameplay.Customers
             var fallback = allowed.First();
             return fallback switch
             {
-                RequestType.EyeExam => GenerateEyeExam(),
+                RequestType.EyeExam => GenerateEyeExam(reputationLevel),
                 RequestType.FrameSale => GenerateFrameSale(reputationLevel),
                 RequestType.RepairJob => CustomerRequest.CreateRepairJob(),
                 RequestType.AccessoryPurchase => GenerateAccessoryPurchase(),
-                _ => GenerateEyeExam()
+                _ => GenerateEyeExam(reputationLevel)
             };
         }
 
-        private static CustomerRequest GenerateEyeExam()
+        private static CustomerRequest GenerateEyeExam(int reputationLevel = 1)
         {
-            float target = UnityEngine.Random.Range(-5f, 5f);
-            var request = CustomerRequest.CreateEyeExam(target);
-            request.ExpectedRevenue = EstimateFrameSaleRevenue(1);
+            var (od, os, hasAstig) = RollPrescription(reputationLevel);
+            var request = CustomerRequest.CreateEyeExam(od, os, hasAstig);
+            request.ExpectedRevenue = EstimateFrameSaleRevenue(reputationLevel);
             return request;
         }
 
@@ -132,12 +133,49 @@ namespace Blocks.Gameplay.Customers
             if (string.IsNullOrEmpty(frameId) || string.IsNullOrEmpty(lensId))
             {
                 Debug.LogWarning("[CustomerRequestGenerator] No frame or lens items found in catalog. Check SItemCatalog entries and their ItemCategory.");
-                return GenerateEyeExam();
+                return GenerateEyeExam(reputationLevel);
             }
-            float target = UnityEngine.Random.Range(-5f, 5f);
-            var request = CustomerRequest.CreateFrameSale(frameId, lensId, target);
+            var (od, os, hasAstig) = RollPrescription(reputationLevel);
+            var request = CustomerRequest.CreateFrameSale(frameId, lensId, od, os, hasAstig);
             request.ExpectedRevenue = EstimateSalePrice(frameId) + EstimateSalePrice(lensId);
             return request;
+        }
+
+        /// <summary>
+        /// Rolls a full clinical prescription (OD + OS) appropriate for the given rep level.
+        /// Rep 1-2: Sphere only. Rep 3+: Sphere + Cylinder + Axis astigmatism.
+        /// Sphere values are quantised to 0.50 D steps; Cylinder to 0.25 D; Axis to 5 deg.
+        /// </summary>
+        private static (EyeMeasurement od, EyeMeasurement os, bool hasAstigmatism) RollPrescription(int reputationLevel)
+        {
+            // Quantised sphere in 0.50 D steps
+            float odSphere = Mathf.Round(UnityEngine.Random.Range(-6.0f, 4.0f) * 2f) / 2f;
+            if (Mathf.Approximately(odSphere, 0f)) odSphere = -1.50f;
+
+            // OS sphere is slightly different (±0.50 D offset)
+            float osDphere = Mathf.Round((odSphere + UnityEngine.Random.Range(-1.0f, 1.0f)) * 2f) / 2f;
+            if (Mathf.Approximately(osDphere, 0f)) osDphere = odSphere + 0.50f;
+
+            bool hasAstigmatism = reputationLevel >= 3;
+
+            if (!hasAstigmatism)
+            {
+                return (new EyeMeasurement(odSphere), new EyeMeasurement(osDphere), false);
+            }
+
+            // Cylinder: negative, 0.25 D steps, range -0.50 to -2.50
+            float odCyl = -Mathf.Round(UnityEngine.Random.Range(0.5f, 2.5f) * 4f) / 4f;
+            float osCyl = -Mathf.Round(UnityEngine.Random.Range(0.5f, 2.5f) * 4f) / 4f;
+
+            // Axis: 5 deg steps, range 10–170
+            float odAxis = Mathf.Round(UnityEngine.Random.Range(10f, 170f) / 5f) * 5f;
+            float osAxis = Mathf.Clamp(Mathf.Round((odAxis + UnityEngine.Random.Range(-20f, 20f)) / 5f) * 5f, 0f, 180f);
+
+            return (
+                new EyeMeasurement(odSphere, odCyl, odAxis),
+                new EyeMeasurement(osDphere, osCyl, osAxis),
+                true
+            );
         }
 
         private static CustomerRequest GenerateAccessoryPurchase()

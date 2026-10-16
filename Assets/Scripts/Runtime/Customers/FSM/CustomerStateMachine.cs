@@ -113,7 +113,7 @@ namespace Blocks.Gameplay.Customers
         }
 
         /// <summary>Dispatch customer to an exam chair with optional desk reservation. Replaces NPCDispatchHandler.DispatchToExamChair logic.</summary>
-        public void DispatchToExamChair(ExamChairStation examChair, bool keepDeskReserved)
+        public void DispatchToExamChair(SnellenTestStation examChair, bool keepDeskReserved)
         {
             if (currentState == null || examChair == null) return;
 
