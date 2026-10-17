@@ -200,6 +200,9 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
 
         public override void ReleaseStation()
         {
+            // Cancel any mid-flight session (e.g., NPC stormed out during a task)
+            if (RepairWorkbenchSession.Active != null)
+                RepairWorkbenchSession.Active.CancelSession();
             base.ReleaseStation();
             m_currentCustomer = null;
         }

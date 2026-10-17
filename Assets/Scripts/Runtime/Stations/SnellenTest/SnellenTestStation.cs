@@ -108,6 +108,8 @@ namespace Blocks.Gameplay.Stations
         {
             base.ReleaseStation();
             isCustomerSeated = false;
+            currentExamData = null;
+            UnbindSessionEvents(); // idempotent: also safe if already unbound
         }
 
         #region Dynamic Prompt & Focus Logic
@@ -340,7 +342,8 @@ namespace Blocks.Gameplay.Stations
             UnbindSessionEvents();
             CompleteExam(false);
             CompleteInteraction(false);
-            ReleaseStation();
+            // NOTE: do NOT call ReleaseStation here — ExitAngryState needs IsOccupiedBy to return true
+            // so it can properly clear station state. Session destruction + event unbind handled above.
 
             Debug.LogWarning("[ExamChairStation] Customer ran out of patience during the eye exam and stormed out!");
         }

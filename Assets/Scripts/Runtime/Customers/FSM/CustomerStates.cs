@@ -345,6 +345,13 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             base.Enter();
+            // Release reserved desk so it accepts a new customer (matching ExitSatisfiedState behavior)
+            if (m_fsm.ReservedDesk != null)
+            {
+                m_fsm.ReservedDesk.ReleaseStation();
+                m_fsm.ClearReservedDesk();
+            }
+
             m_fsm.ReleaseQueueSlot();
             m_fsm.ReleaseAssignedStation();
 
