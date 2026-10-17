@@ -30,7 +30,7 @@ namespace Blocks.Gameplay.Customers
         private bool m_hasCompletedEyeExam;
         public bool HasCompletedEyeExam => m_hasCompletedEyeExam;
 
-        internal void MarkEyeExamCompleted()
+        internal void MarkSnellenTestCompleted()
         {
             if (currentState is WaitMinigameEndState)
                 m_hasCompletedEyeExam = true;

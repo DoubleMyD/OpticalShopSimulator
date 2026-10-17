@@ -80,7 +80,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (m_activeNPC != npcObj) return;
 
             var fsm = npcObj.GetComponent<CustomerStateMachine>();
-            if (fsm != null && (fsm.Request.Type == RequestType.RepairJob || fsm.Request.Type == RequestType.EyeExam || fsm.Request.Type == RequestType.FrameSale))
+            if (fsm != null && (fsm.Request.Type == RequestType.RepairJob || fsm.Request.Type == RequestType.SnellenTest || fsm.Request.Type == RequestType.FrameSale))
             {
                 npcObj.GetComponent<NPCDispatchHandler>()?.AutoDispatch();
             }

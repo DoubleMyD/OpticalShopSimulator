@@ -73,7 +73,7 @@ namespace Blocks.Gameplay.Customers
                     DispatchToRepairBench();
                     break;
 
-                case RequestType.EyeExam:
+                case RequestType.SnellenTest:
                     // Only wants an exam. They don't need the desk anymore!
                     DispatchToExamChair(keepDeskReserved: false);
                     break;

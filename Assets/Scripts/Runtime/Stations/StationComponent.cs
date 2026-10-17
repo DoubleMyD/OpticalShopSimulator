@@ -22,6 +22,9 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public abstract class StationComponent : MonoBehaviour
     {
+        [SerializeField] protected StationType _type;
+        public StationType Type => _type;
+
         protected GameObject m_currentCustomer;
         public GameObject CurrentCustomer => m_currentCustomer;
 

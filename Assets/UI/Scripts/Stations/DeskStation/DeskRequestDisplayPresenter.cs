@@ -93,7 +93,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             var req = fsm.Request;
             switch (req.Type)
             {
-                case RequestType.EyeExam:
+                case RequestType.SnellenTest:
                     handler.DispatchToExamChair(false);
                     m_view.Hide();
                     break;
@@ -130,7 +130,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             string typeString = request.Type switch
             {
-                RequestType.EyeExam => "Eye Exam",
+                RequestType.SnellenTest => "Eye Exam",
                 RequestType.FrameSale => "Frame + Lenses",
                 RequestType.RepairJob => "Repair Job",
                 RequestType.AccessoryPurchase => "Accessory",
@@ -153,7 +153,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             string detailText = request.Type switch
             {
-                RequestType.EyeExam => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
+                RequestType.SnellenTest => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
                 RequestType.RepairJob => $"Repair Fee: {request.ExpectedRevenue:C}",
                 RequestType.FrameSale => needsExam ? "Requires Eye Exam First" : CheckStockLive(request),
                 _ => CheckStockLive(request)
@@ -172,7 +172,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     break;
             }
 
-            if (request.Type == RequestType.EyeExam || needsExam)
+            if (request.Type == RequestType.SnellenTest || needsExam)
             {
                 m_view.SetActionButton("Go to Exam Chair", true);
             }

@@ -152,7 +152,7 @@ namespace Blocks.Gameplay.Customers
             if (success)
             {
                 // Use FSM-side validated method instead of direct property set
-                m_fsm.MarkEyeExamCompleted();
+                m_fsm.MarkSnellenTestCompleted();
 
                 if (m_fsm.Request.Type == RequestType.FrameSale)
                 {
@@ -167,7 +167,7 @@ namespace Blocks.Gameplay.Customers
                         m_fsm.TransitionTo<QueueState>();
                     }
                 }
-                else if (m_fsm.Request.Type == RequestType.EyeExam)
+                else if (m_fsm.Request.Type == RequestType.SnellenTest)
                 {
                     m_fsm.TransitionTo<ExitSatisfiedState>();
                 }

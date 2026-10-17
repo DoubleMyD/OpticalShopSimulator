@@ -98,7 +98,7 @@ namespace Blocks.Gameplay.Customers.UI
 
             string serviceText = req.Type switch
             {
-                RequestType.EyeExam => "Eye Exam",
+                RequestType.SnellenTest => "Eye Exam",
                 RequestType.FrameSale => "Frame + Lenses",
                 RequestType.RepairJob => "Repair Job",
                 RequestType.AccessoryPurchase => "Accessory",
@@ -107,7 +107,7 @@ namespace Blocks.Gameplay.Customers.UI
 
             string detailText = req.Type switch
             {
-                RequestType.EyeExam => $"Target: {-req.TargetPrescriptionValue:F1}D",
+                RequestType.SnellenTest => $"Target: {-req.TargetPrescriptionValue:F1}D",
                 RequestType.FrameSale when req.HasAllStock => $"{req.ExpectedRevenue:C} — Stock OK",
                 RequestType.FrameSale => "Check shelves",
                 RequestType.RepairJob => $"+{req.ExpectedRevenue:C}",

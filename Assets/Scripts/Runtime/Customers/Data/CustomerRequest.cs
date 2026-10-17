@@ -6,7 +6,7 @@ namespace Blocks.Gameplay.Customers
     public enum RequestType
     {
         None = 0,
-        EyeExam = 1,
+        SnellenTest = 1,
         FrameSale = 2,
         RepairJob = 3,
         AccessoryPurchase = 4
@@ -52,7 +52,7 @@ namespace Blocks.Gameplay.Customers
         {
             return new CustomerRequest
             {
-                Type = RequestType.EyeExam,
+                Type = RequestType.SnellenTest,
                 TargetOD = targetOD,
                 TargetOS = targetOS,
                 RequiresAstigmatism = requiresAstigmatism,

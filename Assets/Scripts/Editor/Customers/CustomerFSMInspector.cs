@@ -206,7 +206,7 @@ namespace Blocks.Editor
 
             switch (req.Type)
             {
-                case RequestType.EyeExam:
+                case RequestType.SnellenTest:
                     DrawEyeExamRequest(req);
                     break;
                 case RequestType.FrameSale:
@@ -393,7 +393,7 @@ namespace Blocks.Editor
 
         private string[] GetRequestSteps(RequestType type) => type switch
         {
-            RequestType.EyeExam => new[] { "Desk", "ExamChair", "ExitSatisfied" },
+            RequestType.SnellenTest => new[] { "Desk", "ExamChair", "ExitSatisfied" },
             RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "ExitSatisfied" },
             RequestType.RepairJob => new[] { "Desk", "RepairBench", "BackToDesk", "ExitSatisfied" },
             RequestType.AccessoryPurchase => new[] { "Desk", "ExitSatisfied" },
@@ -477,7 +477,7 @@ namespace Blocks.Editor
 
         private Color GetFlowColor(RequestType type) => type switch
         {
-            RequestType.EyeExam => new(0.4f, 0.75f, 0.85f),
+            RequestType.SnellenTest => new(0.4f, 0.75f, 0.85f),
             RequestType.FrameSale => new(0.85f, 0.6f, 0.2f),
             RequestType.RepairJob => new(0.6f, 0.4f, 0.85f),
             RequestType.AccessoryPurchase => StateGreen,

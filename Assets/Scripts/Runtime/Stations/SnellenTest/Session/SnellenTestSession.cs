@@ -66,7 +66,7 @@ namespace Blocks.Gameplay.Stations
         public bool IsActive => _isActive;
 
         // ── Sub-components ────────────────────────────────────────────────────
-        [SerializeField] private ExamStepRunner _stepRunner;
+        [SerializeField] private SnellenTestStepRunner _stepRunner;
         [SerializeField] private CustomerFeedbackDirector _feedbackDirector;
         [SerializeField] private WheelDetentInput _wheelInput;
 
@@ -164,7 +164,18 @@ namespace Blocks.Gameplay.Stations
         /// <summary>Forces confirmation of the current step (UI / legacy callers).</summary>
         public void Complete()
         {
-            _stepRunner?.ConfirmCurrentStep();
+            if (_stepRunner == null)
+            {
+                Debug.LogError("[SnellenTestSession.Complete] _stepRunner is null — prefab field likely not wired in Unity Inspector.", this);
+                return;
+            }
+            if (Active == null)
+            {
+                Debug.LogWarning("[SnellenTestSession.Complete] Active session is null — Confirm button has no target.", this);
+                return;
+            }
+
+            _stepRunner.ConfirmCurrentStep();
             onConfirmValue.Raise();
         }
 

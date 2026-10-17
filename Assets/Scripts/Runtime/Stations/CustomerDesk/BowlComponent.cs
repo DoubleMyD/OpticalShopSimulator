@@ -98,7 +98,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public string InteractionPromptText => IsFull ? fullPromptText : promptText;
         public bool UseProximityDetection => useProximityDetection;
 
-        public bool CanBeFocused(GameObject interactor) => true;
+        public bool CanBeFocused(GameObject interactor)
+        {
+            var pickup = interactor.GetComponent<PickupAddon>();
+            GameObject heldObj = (pickup?.HeldItem as MonoBehaviour)?.gameObject;
+            return heldObj != null;
+        }
+
         public bool CanInteract(GameObject interactor) => true;
 
         public void Interact(GameObject interactor)

@@ -11,7 +11,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
     /// and raises events that EyeTestSession relays to external subscribers.
     /// </summary>
     /// <remarks>Design ref: Snellen_Eye_Test_Redesign.md §3.2 "ExamStepRunner"</remarks>
-    public class ExamStepRunner : MonoBehaviour
+    public class SnellenTestStepRunner : MonoBehaviour
     {
         // ── Events ────────────────────────────────────────────────────────────
         /// <summary>Fired whenever the current dial value changes.</summary>

@@ -87,7 +87,7 @@ namespace Blocks.Editor
                 GUI.enabled = true;
                 EditorGUI.EndDisabledGroup();
 
-                if (activeRequest.Type == RequestType.EyeExam)
+                if (activeRequest.Type == RequestType.SnellenTest)
                     DrawEyeExamDetail(desk, activeRequest);
                 else if (activeRequest.Type == RequestType.FrameSale)
                     DrawFrameSalePrescription(activeRequest);
@@ -139,7 +139,7 @@ namespace Blocks.Editor
 
         private static string[] GetRequestSteps(RequestType type) => type switch
         {
-            RequestType.EyeExam => new[] { "Desk", "ExamChair", "ExitSatisfied" },
+            RequestType.SnellenTest => new[] { "Desk", "ExamChair", "ExitSatisfied" },
             RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "ExitSatisfied" },
             RequestType.RepairJob => new[] { "Desk", "RepairBench", "BackToDesk", "ExitSatisfied" },
             RequestType.AccessoryPurchase => new[] { "Desk", "ExitSatisfied" },
@@ -233,7 +233,7 @@ namespace Blocks.Editor
 
         private static Color GetFlowColor(RequestType type) => type switch
         {
-            RequestType.EyeExam => new(0.4f, 0.75f, 0.85f),
+            RequestType.SnellenTest => new(0.4f, 0.75f, 0.85f),
             RequestType.FrameSale => new(0.85f, 0.6f, 0.2f),
             RequestType.RepairJob => new(0.6f, 0.4f, 0.85f),
             RequestType.AccessoryPurchase => StateGreen,

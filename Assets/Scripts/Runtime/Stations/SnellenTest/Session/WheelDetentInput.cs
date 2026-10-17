@@ -27,7 +27,12 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         private bool _isActive;
 
         private float _scrollAccumulator = 0f;
+
+        [Header("Configuration")]
         [SerializeField] private float SCROLL_SENSITIVITY_THRESHOLD = 0.5f;
+        [SerializeField] private float detentClickVolume = 0.5f;
+        [SerializeField] private float stepConfirmVolume = 0.9f;
+        [SerializeField] private float examCancelVolume = 0.8f;
 
         public void Initialize(SnellenTestConfig config, CustomerPatience patience)
         {
@@ -117,13 +122,14 @@ namespace Blocks.Gameplay.Stations.SnellenTest
                 _proceduralClick = AudioClip.Create("ProceduralDetentTick", samples, 1, sampleRate, false);
                 _proceduralClick.SetData(data, 0);
             }
+            _config.soundDef_detentClick.clips[0] = _proceduralClick;
             _config.soundDef_detentClick.basePitchInCents = direction > 0 ? 105 : 95;
-            CoreDirector.RequestAudio(_config.soundDef_detentClick).Play(0.5f);
+            CoreDirector.RequestAudio(_config.soundDef_detentClick).Play(detentClickVolume);
         }
 
         private void OnConfirmValue()
         {
-            CoreDirector.RequestAudio(_config.soundDef_stepConfirm).Play(0.9f);
+            CoreDirector.RequestAudio(_config.soundDef_stepConfirm).Play(stepConfirmVolume);
 
             OnConfirmPressed?.Invoke();
             return;
@@ -133,7 +139,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         {
             if (_config != null && _config.soundDef_examCancel != null)
             {
-                CoreDirector.RequestAudio(_config.soundDef_examCancel).Play(0.8f);
+                CoreDirector.RequestAudio(_config.soundDef_examCancel).Play(examCancelVolume);
             }
             OnCancelPressed?.Invoke();
         }

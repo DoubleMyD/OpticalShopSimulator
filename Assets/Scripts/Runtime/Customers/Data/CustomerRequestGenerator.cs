@@ -49,7 +49,7 @@ namespace Blocks.Gameplay.Customers
                 {
                     switch ((RequestType)i)
                     {
-                        case RequestType.EyeExam:
+                        case RequestType.SnellenTest:
                             return GenerateEyeExam(reputationLevel);
                         case RequestType.FrameSale:
                             return GenerateFrameSale(reputationLevel);
@@ -95,7 +95,7 @@ namespace Blocks.Gameplay.Customers
                 {
                     switch ((RequestType)i)
                     {
-                        case RequestType.EyeExam:
+                        case RequestType.SnellenTest:
                             return GenerateEyeExam(reputationLevel);
                         case RequestType.FrameSale:
                             return GenerateFrameSale(reputationLevel);
@@ -110,7 +110,7 @@ namespace Blocks.Gameplay.Customers
             var fallback = allowed.First();
             return fallback switch
             {
-                RequestType.EyeExam => GenerateEyeExam(reputationLevel),
+                RequestType.SnellenTest => GenerateEyeExam(reputationLevel),
                 RequestType.FrameSale => GenerateFrameSale(reputationLevel),
                 RequestType.RepairJob => CustomerRequest.CreateRepairJob(),
                 RequestType.AccessoryPurchase => GenerateAccessoryPurchase(),

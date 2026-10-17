@@ -17,6 +17,7 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class SnellenTestStation : InteractableStationComponent
     {
+
         #region Fields & Properties
 
         [Header("Session Configuration")]
@@ -397,7 +398,7 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public override void HandleCustomerRequest(CustomerRequest request)
         {
-            if (request.Type != RequestType.EyeExam) return;
+            if (request.Type != RequestType.SnellenTest) return;
         }
 
         #endregion
