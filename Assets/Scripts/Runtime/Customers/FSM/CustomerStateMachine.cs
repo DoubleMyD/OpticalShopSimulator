@@ -4,6 +4,7 @@ using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.Queue;
 using Blocks.Gameplay.Stations.RepairWorkbench;
+using Blocks.Gameplay.Stations.SnellenTest;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -21,6 +22,9 @@ namespace Blocks.Gameplay.Customers
         public StationComponent AssignedStation { get; private set; }
         public StationComponent ReservedDesk { get; private set; }
 
+        /// <summary>The NPC that was last dispatched to the reserved desk (used to restore transaction state on return).</summary>
+        internal GameObject LastDispatchedNPC { get; private set; }
+
         /// <summary>The slot this NPC currently occupies in a queue, if any.</summary>
         public IQueueSlot ActiveQueueSlot { get; private set; }
 
@@ -32,7 +36,7 @@ namespace Blocks.Gameplay.Customers
 
         internal void MarkSnellenTestCompleted()
         {
-            if (currentState is WaitMinigameEndState)
+            if (currentState is WaitMinigameEndState || currentState is SnellenTestMinigameState)
                 m_hasCompletedEyeExam = true;
         }
 
@@ -124,6 +128,9 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
+            // Track which NPC is dispatched so we can restore desk state on return
+            LastDispatchedNPC = gameObject;
+
             DispatchToStation(examChair, keepDeskReserved);
         }
 
@@ -150,10 +157,27 @@ namespace Blocks.Gameplay.Customers
             currentState.Exit();
             ReleaseAssignedStation();
 
-            if (ReservedDesk != null)
+            StationComponent reserved = ReservedDesk;
+            ReservedDesk = null;
+
+            if (reserved != null)
             {
-                AssignedStation = ReservedDesk;
-                ReservedDesk = null;
+                AssignedStation = reserved;
+
+                // Restore active request on the desk — ReleaseStation() cleared it when NPC left for exam.
+                // Presenter needs SetActiveRequest() to re-render measured prescription values.
+                var lastNPC = LastDispatchedNPC;
+                if (lastNPC != null)
+                {
+                    var fsm2 = lastNPC.GetComponent<CustomerStateMachine>();
+                    if (fsm2?.HasRequest == true)
+                    {
+                        var desk = reserved as CustomerDeskStation;
+                        if (desk != null)
+                            desk.GetComponent<DeskTransactionManager>()?.SetActiveRequest(fsm2.Request);
+                    }
+                }
+
                 TransitionTo<WaitingForGlassesState>();
             }
             else if (fallbackDesk != null && fallbackDesk.TryReserve())
@@ -221,6 +245,7 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new QueueAtStationState());
             RegisterState(new WaitingForGlassesState());
             RegisterState(new QueueAtLobbyChairState());
+            RegisterState(new SnellenTestMinigameState());
 
             Patience.OnPatienceDepleted.AddListener(HandlePatienceDepleted);
         }

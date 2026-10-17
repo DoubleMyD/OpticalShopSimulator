@@ -89,7 +89,24 @@ namespace Blocks.Gameplay.Customers
         {
             subscribedStation.HandleCustomerRequest(m_fsm.Request);
             patience.PauseDecay();
-            m_fsm.TransitionTo<WaitMinigameEndState>();
+
+            Debug.Log("[WaitAtStationState] OnMinigameStarted with station type: " + subscribedStation.Type.ToString());
+
+            switch (subscribedStation.Type)
+            {
+                case StationType.SnellenTest:
+                    m_fsm.TransitionTo<SnellenTestMinigameState>();
+                    break;
+                // case StationType.CustomerDesk:
+                //     m_fsm.TransitionTo<CustomerDeskWaitState>();
+                //     break;
+                // case StationType.RepairWorkbench:
+                //     m_fsm.TransitionTo<RepairWorkbenchWaitState>();
+                //     break;
+                default:
+                    m_fsm.TransitionTo<WaitMinigameEndState>();
+                    break;
+            }
         }
 
         private void OnBowlCompleted(bool wasSuccessful)

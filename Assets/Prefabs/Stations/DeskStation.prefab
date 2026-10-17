@@ -499,8 +499,6 @@ MonoBehaviour:
   promptText: Drop Item
   fullPromptText: Bowl Full
   useProximityDetection: 0
-  allowFreePlacementForTesting: 1
-  bowlCenter: {fileID: 1001244844715790787}
   correctItemSound: {fileID: 11400000, guid: d7c63334fcd0acc429fccd00d4c656f5, type: 2}
   wrongItemSound: {fileID: 11400000, guid: 1098ab285f10a73458b7564e59da3f97, type: 2}
   soundSource: {fileID: 8733613001041267600}
@@ -589,6 +587,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3402600363609354333}
   - component: {fileID: 4046248426728059735}
+  - component: {fileID: 9003007707321825198}
   - component: {fileID: 482338699828709148}
   - component: {fileID: 8168566183479891869}
   m_Layer: 0
@@ -628,6 +627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e79eff3c9d536e349b4c97154e6149de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation
+  _type: 2
   triggerMode: 0
   priority: 0
   promptText: Interact
@@ -636,11 +636,25 @@ MonoBehaviour:
   autocomplete_delay: 1
   m_queue: {fileID: 4646333016972207928}
   bowlField: {fileID: 6155783428136685541}
+  transactionManager: {fileID: 9003007707321825198}
   deskWaitPoint: {fileID: 8820919507520054402}
+  soundSource: {fileID: 3402600363609354333}
   customerArrivesSound: {fileID: 11400000, guid: 30bb3aa93cc39994da21991866275dcd, type: 2}
   customerDepartsSatisfiedSound: {fileID: 11400000, guid: 960ff2f4b711a9a45a9e124869ed89b9, type: 2}
   customerDepartsUnsatisfiedSound: {fileID: 11400000, guid: 66ae46ecf7593844886ef87bac09cd10, type: 2}
-  soundSource: {fileID: 3402600363609354333}
+--- !u!114 &9003007707321825198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8305713904455527988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 044efde5d1333594b8f7dc483a030dfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskTransactionManager
+  allowFreePlacementForTesting: 0
 --- !u!114 &482338699828709148
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -91,4 +91,7 @@ MonoBehaviour:
   onConfirmValue: {fileID: 11400000, guid: 0382eb0aa0c4ceb4d8e5cff5ca179587, type: 2}
   onCancelMinigame: {fileID: 11400000, guid: b4eeb0e4c01e19c48ae58a633f0b1ee3, type: 2}
   onPlayerScrollWheelInput: {fileID: 11400000, guid: c590506e94ac64e4aab50f1b2bb3b2c9, type: 2}
-  SCROLL_SENSITIVITY_THRESHOLD: 0.5
+  SCROLL_SENSITIVITY_THRESHOLD: 1
+  detentClickVolume: 0.1
+  stepConfirmVolume: 0.9
+  examCancelVolume: 0.8

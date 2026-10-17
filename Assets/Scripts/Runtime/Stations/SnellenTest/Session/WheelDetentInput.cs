@@ -63,7 +63,6 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
         private void ProcessScrollInput(Vector2 value)
         {
-            Debug.Log("[WheelDetentInput] WheelScrolled " + value.y);
             float rawScroll = value.y;
             if (Mathf.Abs(rawScroll) < 0.01f) return;
 
@@ -87,12 +86,11 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             // 1. Play mechanical click sound (config clip or procedural fallback)
             if (_config.soundDef_detentClick != null)
             {
-                CoreDirector.RequestAudio(_config.soundDef_detentClick).Play();
-                Debug.Log("[WheelDetentInput] TriggerDetent " + direction);
+                //CoreDirector.RequestAudio(_config.soundDef_detentClick).Play(detentClickVolume);
+                PlayProceduralDetentClick(direction);
             }
             else
             {
-                Debug.Log("[WheelDetentInput] Procedural Detent Click");
                 PlayProceduralDetentClick(direction);
             }
 
@@ -122,7 +120,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
                 _proceduralClick = AudioClip.Create("ProceduralDetentTick", samples, 1, sampleRate, false);
                 _proceduralClick.SetData(data, 0);
             }
-            _config.soundDef_detentClick.clips[0] = _proceduralClick;
+            //_config.soundDef_detentClick.clips[0] = _proceduralClick;
             _config.soundDef_detentClick.basePitchInCents = direction > 0 ? 105 : 95;
             CoreDirector.RequestAudio(_config.soundDef_detentClick).Play(detentClickVolume);
         }

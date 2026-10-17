@@ -155,7 +155,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 RequestType.SnellenTest => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
                 RequestType.RepairJob => $"Repair Fee: {request.ExpectedRevenue:C}",
-                RequestType.FrameSale => needsExam ? "Requires Eye Exam First" : CheckStockLive(request),
+                RequestType.FrameSale => needsExam ? "Requires Eye Exam First" : ShowMeasuredPrescription(request) ?? CheckStockLive(request),
                 _ => CheckStockLive(request)
             };
             m_view.SetPrimaryDetailLabel(detailText);
@@ -198,6 +198,21 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 _ => true
             };
             return hasStock ? "All Items Available" : "Check Stock Shelves";
+        }
+
+        private string ShowMeasuredPrescription(CustomerRequest request)
+        {
+            if (request.MeasuredOD.Sphere == 0f && request.MeasuredOD.Cylinder == 0f && request.MeasuredOS.Sphere == 0f && request.MeasuredOS.Cylinder == 0f)
+                return null;
+
+            bool hasAstigmatism = Mathf.Abs(request.MeasuredOD.Cylinder) > 0.01f || Mathf.Abs(request.MeasuredOS.Cylinder) > 0.01f;
+            if (hasAstigmatism)
+            {
+                string FormatAxis(float axis) => $"{(int)((axis + 5f) % 180):F0}°";
+                return $"OD:{request.MeasuredOD.Sphere:+0.00;-0.00;0.00}/{request.MeasuredOD.Cylinder:+0.00;-0.00;0.00}@{FormatAxis(request.MeasuredOD.Axis)} — OS {request.MeasuredOS.Sphere:+0.00;-0.00;0.00}/{request.MeasuredOS.Cylinder:+0.00;-0.00;0.00}@{FormatAxis(request.MeasuredOS.Axis)}";
+            }
+
+            return $"OD:{request.MeasuredOD.Sphere:+0.00;-0.00;0.00} D — OS:{request.MeasuredOS.Sphere:+0.00;-0.00;0.00} D";
         }
 
         #endregion

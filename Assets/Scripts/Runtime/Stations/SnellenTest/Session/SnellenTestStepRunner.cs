@@ -68,6 +68,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         {
             if (!_isActive) return;
 
+            Debug.Log($"[SnellenTestStepRunner] current step increment is {_currentStep.StepIncrement}");
             float newVal = Mathf.Clamp(
                 _currentStep.CurrentValue + notchDelta * _currentStep.StepIncrement,
                 _currentStep.MinValue,

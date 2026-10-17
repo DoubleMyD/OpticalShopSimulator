@@ -17,7 +17,6 @@ namespace Blocks.Gameplay.Stations
     /// </summary>
     public class SnellenTestStation : InteractableStationComponent
     {
-
         #region Fields & Properties
 
         [Header("Session Configuration")]

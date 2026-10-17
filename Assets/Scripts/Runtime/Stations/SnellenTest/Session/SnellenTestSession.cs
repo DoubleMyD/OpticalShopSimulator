@@ -175,7 +175,9 @@ namespace Blocks.Gameplay.Stations
                 return;
             }
 
+            var before = _stepRunner.CurrentStep.CurrentValue;
             _stepRunner.ConfirmCurrentStep();
+            Debug.Log("[SnellenTestSession.Complete] Step committed: " + before.ToString("F2") + " / target=" + _stepRunner.CurrentStep.TargetValue.ToString("F2") + " dist=" + Mathf.Abs(before - _stepRunner.CurrentStep.TargetValue).ToString("F2") + " tolerance=" + _stepRunner.CurrentStep.Tolerance.ToString("F2"));
             onConfirmValue.Raise();
         }
 
