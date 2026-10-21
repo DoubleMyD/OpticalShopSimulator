@@ -220,23 +220,26 @@ namespace Blocks.Gameplay.Stations.Placement
                     string expectedGlassesId = $"glasses_{m_activeRequest.FrameItemId}_{m_activeRequest.LensItemId}";
                     if (itemId == expectedGlassesId || itemId == "glasses_assembled")
                     {
-                        var glasses = itemObj?.GetComponent<Blocks.Gameplay.Stations.LensCutter.GlassesItem>();
+                        var glasses = itemObj?.GetComponent<Blocks.Gameplay.Stations.LensCutter.GlassesItem>()
+                            ?? itemObj?.GetComponentInChildren<Blocks.Gameplay.Stations.LensCutter.GlassesItem>()
+                            ?? itemObj?.GetComponentInParent<Blocks.Gameplay.Stations.LensCutter.GlassesItem>();
+
                         if (glasses != null)
                         {
                             // ponytail: 0.1D matches ExamChairData.IsPerfectFit precision threshold
-                            if (Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequest.TargetPrescriptionValue) > 0.1f)
+                            float expectedPrescription = m_activeRequest.ExpectedPrescriptionValue;
+                            if (Mathf.Abs(glasses.Data.PrescriptionValue - expectedPrescription) > 0.1f)
                             {
-                                rejectionReason = $"Prescription mismatch. Expected {m_activeRequest.TargetPrescriptionValue:F2}D but glasses are {glasses.Data.PrescriptionValue:F2}D.";
+                                rejectionReason = $"Prescription mismatch. Expected {expectedPrescription:F2}D but glasses are {glasses.Data.PrescriptionValue:F2}D.";
                                 return false;
                             }
                         }
-                    else
-                    {
-                        // ponytail: guard — if runtime ID is a known glasses ID but component lookup failed, reject
-                        rejectionReason = "Assembled glasses object missing GlassesItem component.";
-                        return false;
-                    }
-
+                        else
+                        {
+                            // ponytail: guard — if runtime ID is a known glasses ID but component lookup failed, reject
+                            rejectionReason = "Assembled glasses object missing GlassesItem component.";
+                            return false;
+                        }
 
                         rejectionReason = string.Empty;
                         return true;

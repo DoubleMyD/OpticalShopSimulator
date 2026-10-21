@@ -37,6 +37,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private GameObject m_activeNPC;
         private bool m_wasSatisfied;
         private Coroutine m_completionCoroutine;
+        private Coroutine m_dispatchCoroutine;
 
         public CustomerQueue Queue => m_queue;
         public IQueueSlot JoinQueue(GameObject npc) => m_queue?.Enqueue(npc);
@@ -53,6 +54,12 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             bowlField.OnPlayerCheckInInteraction += HandlePlayerCheckIn;
         }
 
+        private void OnDestroy()
+        {
+            if (m_completionCoroutine != null) StopCoroutine(m_completionCoroutine);
+            if (m_dispatchCoroutine != null) StopCoroutine(m_dispatchCoroutine);
+        }
+
         private void HandlePurchaseReady()
         {
             if (m_completionCoroutine != null) StopCoroutine(m_completionCoroutine);
@@ -66,7 +73,12 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_wasSatisfied = true;
                 CompleteInteraction(true);
-                ReleaseStation();
+                // CompleteInteraction notifies the customer state machine (e.g. ExitSatisfiedState),
+                // which releases the station. Only call ReleaseStation if the customer hasn't done so.
+                if (m_activeNPC != null)
+                {
+                    ReleaseStation();
+                }
             }
         }
 
@@ -88,7 +100,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
-            if (m_activeNPC != null) return;
+            if (m_activeNPC != null && m_activeNPC != customer) return;
+
+            if (m_dispatchCoroutine != null)
+            {
+                StopCoroutine(m_dispatchCoroutine);
+                m_dispatchCoroutine = null;
+            }
 
             m_currentCustomer = customer;
             m_activeNPC = customer;
@@ -102,6 +120,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public override void ReleaseStation()
         {
+            // Idempotency guard: prevent duplicate release calls from launching multiple queue dispatchers
+            if (m_activeNPC == null && m_currentCustomer == null) return;
+
             bool hadActiveNPC = m_activeNPC != null;
             Transform departedTransform = hadActiveNPC ? m_activeNPC.transform : null;
 
@@ -115,10 +136,16 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 CoreDirector.RequestAudio(sound).AttachedTo(departedTransform).Play();
             }
 
+            if (m_dispatchCoroutine != null)
+            {
+                StopCoroutine(m_dispatchCoroutine);
+                m_dispatchCoroutine = null;
+            }
+
             if (m_queue != null && m_queue.Count > 0)
             {
                 IsReserved = true;
-                StartCoroutine(NotifyQueueAfterDelay(dispatch_delay));
+                m_dispatchCoroutine = StartCoroutine(NotifyQueueAfterDelay(dispatch_delay));
             }
             else
             {
@@ -129,6 +156,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private IEnumerator NotifyQueueAfterDelay(float delay)
         {
             yield return new WaitForSeconds(delay);
+            m_dispatchCoroutine = null;
             CoreDirector.RequestAudio(customerArrivesSound).WithPosition(soundSource.position).Play();
             m_queue.NotifyDeskFree(this);
         }

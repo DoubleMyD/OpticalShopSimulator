@@ -18,7 +18,6 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         public event Action OnConfirmPressed;
         public event Action OnCancelPressed;
 
-        [SerializeField] private GameEvent onConfirmValue;
         [SerializeField] private GameEvent onCancelMinigame;
         [SerializeField] private Vector2Event onPlayerScrollWheelInput;
 
@@ -46,13 +45,11 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         {
             if (active)
             {
-                onConfirmValue.RegisterListener(OnConfirmValue);
                 onCancelMinigame.RegisterListener(OnCancelMinigame);
                 onPlayerScrollWheelInput.RegisterListener(ProcessScrollInput);
             }
             else
             {
-                onConfirmValue.UnregisterListener(OnConfirmValue);
                 onCancelMinigame.UnregisterListener(OnCancelMinigame);
                 onPlayerScrollWheelInput.UnregisterListener(ProcessScrollInput);
             }

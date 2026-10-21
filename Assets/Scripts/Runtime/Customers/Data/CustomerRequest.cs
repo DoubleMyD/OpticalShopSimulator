@@ -33,6 +33,13 @@ namespace Blocks.Gameplay.Customers
             set => TargetOD.Sphere = value;
         }
 
+        public bool HasMeasuredPrescription =>
+            MeasuredOD.Sphere != 0f || MeasuredOD.Cylinder != 0f ||
+            MeasuredOS.Sphere != 0f || MeasuredOS.Cylinder != 0f;
+
+        public float ExpectedPrescriptionValue =>
+            HasMeasuredPrescription ? MeasuredOD.Sphere : TargetPrescriptionValue;
+
         // For AccessoryPurchase:
         public string AccessoryItemId;
 

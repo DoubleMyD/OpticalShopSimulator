@@ -239,8 +239,12 @@ namespace Blocks.Gameplay.Customers
         {
             if (m_fsm.ReservedDesk != null)
             {
-                m_fsm.ReservedDesk.ReleaseStation();
+                var reserved = m_fsm.ReservedDesk;
                 m_fsm.ClearReservedDesk();
+                if (reserved != m_fsm.AssignedStation)
+                {
+                    reserved.ReleaseStation();
+                }
             }
 
             if (m_fsm.AssignedStation != null)
@@ -348,8 +352,12 @@ namespace Blocks.Gameplay.Customers
             // Release reserved desk so it accepts a new customer (matching ExitSatisfiedState behavior)
             if (m_fsm.ReservedDesk != null)
             {
-                m_fsm.ReservedDesk.ReleaseStation();
+                var reserved = m_fsm.ReservedDesk;
                 m_fsm.ClearReservedDesk();
+                if (reserved != m_fsm.AssignedStation)
+                {
+                    reserved.ReleaseStation();
+                }
             }
 
             m_fsm.ReleaseQueueSlot();

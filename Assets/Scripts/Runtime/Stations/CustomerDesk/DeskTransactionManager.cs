@@ -4,6 +4,7 @@ using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.LensCutter;
 using Blocks.Gameplay.Stations.Placement;
+using Blocks.Gameplay.Stations.SnellenTest;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -101,8 +102,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             bool complete = m_activeRequestData.Type switch
             {
-                RequestType.FrameSale => HasCompleteFrameSaleItems(),
+                RequestType.FrameSale         => HasCompleteFrameSaleItems(),
                 RequestType.AccessoryPurchase => m_bowl.CollectedItems.ContainsKey(m_activeRequestData.AccessoryItemId),
+                RequestType.SnellenTest       => m_bowl.CollectedItems.ContainsKey(PrescriptionTicketItem.ITEM_ID),
                 _ => false
             };
 
@@ -120,7 +122,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 return false;
 
             var glasses = FindPlacedGlasses();
-            if (glasses != null && Mathf.Abs(glasses.Data.PrescriptionValue - m_activeRequestData.TargetPrescriptionValue) > 0.1f)
+            float expectedPrescription = m_activeRequestData.ExpectedPrescriptionValue;
+            if (glasses != null && Mathf.Abs(glasses.Data.PrescriptionValue - expectedPrescription) > 0.1f)
                 return false;
 
             return true;
@@ -151,8 +154,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             bool handled = m_activeRequestData.Type switch
             {
-                RequestType.FrameSale => ProcessFrameSale(),
+                RequestType.FrameSale         => ProcessFrameSale(),
                 RequestType.AccessoryPurchase => ProcessAccessoryPurchase(),
+                RequestType.SnellenTest       => ProcessPrescriptionTicket(),
                 _ => false
             };
 
@@ -187,6 +191,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             float price = EconomyManager.Instance?.GetSalePrice(m_activeRequestData.AccessoryItemId) ?? 0f;
 
             ProcessEconomyTransaction(price, m_activeRequestData.AccessoryItemId, BASE_SALE_XP);
+            return true;
+        }
+
+        /// <summary>
+        /// Handles the customer picking up their prescription at the desk after the Snellen test.
+        /// Revenue was already paid out at the exam chair station; here we just destroy the ticket
+        /// so the NPC can depart satisfied.
+        /// </summary>
+        private bool ProcessPrescriptionTicket()
+        {
+            // No additional economy transaction — exam chair already awarded money/XP.
             return true;
         }
 
@@ -233,6 +248,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             else if (m_activeRequestData.Type == RequestType.AccessoryPurchase)
             {
                 counts[m_activeRequestData.AccessoryItemId] = 1;
+            }
+            else if (m_activeRequestData.Type == RequestType.SnellenTest)
+            {
+                counts[PrescriptionTicketItem.ITEM_ID] = 1;
             }
             return counts;
         }

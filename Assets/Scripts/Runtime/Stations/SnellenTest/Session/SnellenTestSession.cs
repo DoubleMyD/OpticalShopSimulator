@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Stations;
@@ -48,7 +48,6 @@ namespace Blocks.Gameplay.Stations
         public static SnellenTestSession Active { get; private set; }
 
         [Header("Game Events")]
-        [SerializeField] private GameEvent onConfirmValue;
         [SerializeField] private GameEvent onCancelMinigame;
 
         // ── Static events (subscribed to by SnellenChartBlur, UI overlays, etc.) ──
@@ -178,7 +177,6 @@ namespace Blocks.Gameplay.Stations
             var before = _stepRunner.CurrentStep.CurrentValue;
             _stepRunner.ConfirmCurrentStep();
             Debug.Log("[SnellenTestSession.Complete] Step committed: " + before.ToString("F2") + " / target=" + _stepRunner.CurrentStep.TargetValue.ToString("F2") + " dist=" + Mathf.Abs(before - _stepRunner.CurrentStep.TargetValue).ToString("F2") + " tolerance=" + _stepRunner.CurrentStep.Tolerance.ToString("F2"));
-            onConfirmValue.Raise();
         }
 
         /// <summary>Sets the current dial value directly (PhoropterDial drag, etc.).</summary>

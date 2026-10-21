@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
 using UnityEngine;
@@ -33,11 +33,10 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
         private readonly List<ExamStepInfo> _stepQueue = new();
         private int _currentStepIndex;
+        private int _confirmedStepCount;
         private ExamStepInfo _currentStep;
 
         private bool _isActive;
-        private bool _allStepsPassed;
-        private bool _allStepsPerfect;
 
         private CustomerFeedbackDirector _feedbackDirector;
 
@@ -55,8 +54,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             BuildStepQueue();
 
             _currentStepIndex = 0;
-            _allStepsPassed = true;
-            _allStepsPerfect = true;
+            _confirmedStepCount = 0;
             _isActive = true;
 
             ActivateCurrentStep();
@@ -68,7 +66,6 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         {
             if (!_isActive) return;
 
-            Debug.Log($"[SnellenTestStepRunner] current step increment is {_currentStep.StepIncrement}");
             float newVal = Mathf.Clamp(
                 _currentStep.CurrentValue + notchDelta * _currentStep.StepIncrement,
                 _currentStep.MinValue,
@@ -88,17 +85,20 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             if (!_isActive) return;
 
             CommitMeasurement();
-
-            float dist = Mathf.Abs(_currentStep.CurrentValue - _currentStep.TargetValue);
-            if (dist > _currentStep.Tolerance) _allStepsPassed = false;
-            if (dist > _currentStep.PerfectTolerance) _allStepsPerfect = false;
-
+            _confirmedStepCount++;
             _currentStepIndex++;
 
-            if (_currentStepIndex < _stepQueue.Count)
+            if (_confirmedStepCount < _stepQueue.Count)
                 ActivateCurrentStep();
             else
-                FinalizeSession();
+                FinalizeSession(); // Only fires after ALL steps confirmed — prevents premature completion when OD passes tolerance trivially at rep 1 (tolerance = 1.50f, target = -1.5f → distance = 1.5 = tolerance)
+        }
+
+        /// <summary>Explicitly completes all remaining steps (called by UI or manual completion).</summary>
+        public void CompleteAllSteps()
+        {
+            if (!_isActive) return;
+            FinalizeSession();
         }
 
         // ── Internal step management ──────────────────────────────────────────
@@ -224,7 +224,19 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         private void FinalizeSession()
         {
             _isActive = false;
-            PrescriptionTicket ticket = _data.GenerateTicket(_allStepsPerfect, _allStepsPassed);
+
+            bool allPassed = true;
+            bool allPerfect = true;
+
+            for (int i = 0; i < _stepQueue.Count; i++)
+            {
+                var step = _stepQueue[i];
+                float dist = Mathf.Abs(step.CurrentValue - step.TargetValue);
+                if (dist > step.Tolerance) allPassed = false;
+                if (dist > step.PerfectTolerance) allPerfect = false;
+            }
+
+            PrescriptionTicket ticket = _data.GenerateTicket(allPerfect, allPassed);
             OnAllStepsComplete?.Invoke(ticket);
         }
     }

@@ -44,11 +44,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnPurchaseReady()
         {
-            bool success = m_transactionManager?.ProcessAutoComplete() == true;
-            if (success)
-            {
-                m_deskStation?.CompleteInteraction(true);
-            }
             m_view.Hide();
         }
 
@@ -138,13 +133,27 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             };
             m_view.SetTypeLabel(typeString);
 
-            int collected = m_bowl != null ? m_bowl.CollectedItems.Count : 0;
             int total = request.Type switch
             {
-                RequestType.FrameSale => 2,
+                RequestType.FrameSale => 1,
                 RequestType.AccessoryPurchase => 1,
                 _ => 0
             };
+
+            int collected = 0;
+            if (m_bowl != null)
+            {
+                if (request.Type == RequestType.FrameSale)
+                {
+                    string expectedGlassesId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
+                    bool hasGlasses = m_bowl.CollectedItems.ContainsKey(expectedGlassesId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled");
+                    collected = hasGlasses ? 1 : 0;
+                }
+                else
+                {
+                    collected = m_bowl.CollectedItems.Count;
+                }
+            }
 
             if (total > 0)
                 m_view.SetStatusBadge($"{collected}/{total}", true);
@@ -164,8 +173,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             switch (request.Type)
             {
                 case RequestType.FrameSale:
-                    m_view.AddItemToView(request.FrameItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.FrameItemId));
-                    m_view.AddItemToView(request.LensItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.LensItemId));
+                    string assembledId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
+                    bool hasGlassesItem = m_bowl != null && (m_bowl.CollectedItems.ContainsKey(assembledId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled"));
+                    m_view.AddItemToView(assembledId, hasGlassesItem);
                     break;
                 case RequestType.AccessoryPurchase:
                     m_view.AddItemToView(request.AccessoryItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.AccessoryItemId));

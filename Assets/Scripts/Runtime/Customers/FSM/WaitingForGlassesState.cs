@@ -25,6 +25,7 @@ namespace Blocks.Gameplay.Customers
 
             m_deskStation = m_fsm.AssignedStation as CustomerDeskStation;
             if (m_deskStation != null) {
+                m_deskStation.NotifyCustomerArrived(m_fsm.gameObject);
                 m_deskStation.OnInteractionFinished += HandleInteractionFinished;
             }
         }
