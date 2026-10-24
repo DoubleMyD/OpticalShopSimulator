@@ -20,6 +20,39 @@ namespace Blocks.Gameplay.Stations
     /// The class automatically implements IInteractable through inheritance - no extra code needed.
     /// Auto-registers to StationRegistry on awake.
     /// </summary>
+    public enum StationLifecycleState
+    {
+        Available = 0,
+        Reserved = 1,
+        Occupied = 2,
+        InService = 3,
+        Completed = 4
+    }
+
+    public readonly struct StationLifecycleEventArgs
+    {
+        public readonly StationLifecycleState PreviousState;
+        public readonly StationLifecycleState NewState;
+        public readonly GameObject Customer;
+        public readonly bool Success;
+
+        public StationLifecycleEventArgs(StationLifecycleState previousState, StationLifecycleState newState, GameObject customer, bool success = false)
+        {
+            PreviousState = previousState;
+            NewState = newState;
+            Customer = customer;
+            Success = success;
+        }
+    }
+
+    /// <summary>
+    /// Abstract base class for all station prefabs. Implements IInteractable contract via template
+    /// methods so derived classes only override OnCanInteract() and OnInteract().
+    ///
+    /// Manages the station lifecycle state machine (Available -> Reserved -> Occupied -> InService -> Completed)
+    /// and dispatches both unified OnLifecycleChanged events and backwards-compatible legacy events.
+    /// Auto-registers to StationRegistry on awake/start.
+    /// </summary>
     public abstract class StationComponent : MonoBehaviour
     {
         [SerializeField] protected StationType _type;
@@ -28,11 +61,20 @@ namespace Blocks.Gameplay.Stations
         protected GameObject m_currentCustomer;
         public GameObject CurrentCustomer => m_currentCustomer;
 
+        protected CustomerStateMachine m_currentCustomerFSM;
+        public CustomerStateMachine CurrentCustomerStateMachine => m_currentCustomerFSM;
+
+        public bool HasCustomer => m_currentCustomer != null;
+        public bool HasActiveRequest => m_currentCustomerFSM != null && m_currentCustomerFSM.HasRequest;
+        public CustomerRequest ActiveRequest => HasActiveRequest ? m_currentCustomerFSM.Request : default;
+
+        public StationLifecycleState LifecycleState { get; protected set; } = StationLifecycleState.Available;
+        public event System.Action<StationLifecycleEventArgs> OnLifecycleChanged;
+
         public virtual bool IsOccupiedBy(GameObject customer)
         {
-            return m_currentCustomer == customer;
+            return customer != null && m_currentCustomer == customer;
         }
-
 
         #region Unity lifecycle
 
@@ -40,8 +82,6 @@ namespace Blocks.Gameplay.Stations
         {
             StationRegistry.Instance?.Register(this);
         }
-
-
 
         private void OnDestroy()
         {
@@ -52,39 +92,83 @@ namespace Blocks.Gameplay.Stations
 
         #region Customer API
 
-
-        public bool IsReserved { get; protected set; }
+        public bool IsReserved
+        {
+            get => LifecycleState != StationLifecycleState.Available;
+            protected set
+            {
+                if (value)
+                {
+                    if (LifecycleState == StationLifecycleState.Available)
+                    {
+                        SetLifecycleState(StationLifecycleState.Reserved, m_currentCustomer);
+                    }
+                }
+                else
+                {
+                    if (LifecycleState != StationLifecycleState.Available)
+                    {
+                        SetLifecycleState(StationLifecycleState.Available, null);
+                    }
+                }
+            }
+        }
 
         public virtual bool TryReserve()
         {
-            if (IsReserved) return false;
-            IsReserved = true;
+            return TryReserve(null);
+        }
+
+        public virtual bool TryReserve(GameObject customer)
+        {
+            if (LifecycleState != StationLifecycleState.Available) return false;
+            SetLifecycleState(StationLifecycleState.Reserved, customer);
             return true;
         }
 
         public virtual void ReleaseStation()
         {
-            IsReserved = false;
-            m_currentCustomer = null;
+            SetLifecycleState(StationLifecycleState.Available, null);
         }
+
+        public virtual void NotifyCustomerArrived(GameObject customer)
+        {
+            SetLifecycleState(StationLifecycleState.Occupied, customer);
+        }
+
+        public virtual void HandleCustomerRequest(CustomerRequest request) { }
 
         public virtual Transform GetApproachPoint() => transform;
         public virtual StationPose WaitPose => StationPose.Standing;
         public virtual Transform GetWaitMinigamePoint() => transform;
         public virtual StationPose WaitMinigamePose => StationPose.Sitting;
-        public virtual void NotifyCustomerArrived(GameObject customer) { }
-
-        public virtual void HandleCustomerRequest(CustomerRequest request) { }
 
         public event System.Action<bool> OnInteractionFinished;
         /// <summary>Fired when a minigame/session begins (distinct from completion). Used to transition NPC FSM between states.</summary>
         public event System.Action OnMinigameStarted;
         /// <summary>Subclasses invoke this to fire OnMinigameStarted (derived classes cannot directly invoke base events).</summary>
-        protected void FireMinigameStarted() => OnMinigameStarted?.Invoke();
+        protected void FireMinigameStarted()
+        {
+            SetLifecycleState(StationLifecycleState.InService, m_currentCustomer);
+            OnMinigameStarted?.Invoke();
+        }
 
         public void CompleteInteraction(bool success)
         {
+            SetLifecycleState(StationLifecycleState.Completed, m_currentCustomer, success);
             OnInteractionFinished?.Invoke(success);
+        }
+
+        protected void SetLifecycleState(StationLifecycleState newState, GameObject customer, bool success = false)
+        {
+            if (LifecycleState == newState && m_currentCustomer == customer) return;
+
+            var previousState = LifecycleState;
+            LifecycleState = newState;
+            m_currentCustomer = customer;
+            m_currentCustomerFSM = customer != null ? customer.GetComponent<CustomerStateMachine>() : null;
+
+            OnLifecycleChanged?.Invoke(new StationLifecycleEventArgs(previousState, newState, customer, success));
         }
 
         #endregion

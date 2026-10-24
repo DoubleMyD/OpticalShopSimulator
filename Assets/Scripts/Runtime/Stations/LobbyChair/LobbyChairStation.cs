@@ -23,7 +23,7 @@ namespace Blocks.Gameplay.Stations.LobbyChair
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
-            m_currentCustomer = customer;
+            base.NotifyCustomerArrived(customer);
             Debug.Log($"[LobbyChairStation] Customer '{customer.name}' sat down in chair.");
         }
 

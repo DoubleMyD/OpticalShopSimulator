@@ -160,14 +160,12 @@ namespace Blocks.Gameplay.Stations
             }
 
             // Keep patience bar visible for live attention feedback
-            var patienceBar = m_currentCustomer?.GetComponentInChildren<PatienceBarController>();
-            patienceBar?.ShowPatienceBar();
-
-            var customerPatience = m_currentCustomer?.GetComponent<CustomerPatience>();
-            if (customerPatience != null)
+            var fsm = CurrentCustomerStateMachine;
+            var customerPatience = fsm?.Patience;
+            if (fsm != null)
             {
-                // Live Attention: Unpause decay during the exam
-                customerPatience.ResumeDecay();
+                fsm.GetComponentInChildren<PatienceBarController>()?.ShowPatienceBar();
+                customerPatience?.ResumeDecay();
             }
 
             // Read full prescription from the customer's request (generated at spawn time).
@@ -179,16 +177,12 @@ namespace Blocks.Gameplay.Stations
             bool requiresAstigmatism = false;
 
             bool hasRequest = false;
-            if (m_currentCustomer != null)
+            if (fsm != null && fsm.HasRequest)
             {
-                var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
-                if (fsm != null && fsm.HasRequest)
-                {
-                    targetOD = fsm.Request.TargetOD;
-                    targetOS = fsm.Request.TargetOS;
-                    requiresAstigmatism = fsm.Request.RequiresAstigmatism;
-                    hasRequest = true;
-                }
+                targetOD = fsm.Request.TargetOD;
+                targetOS = fsm.Request.TargetOS;
+                requiresAstigmatism = fsm.Request.RequiresAstigmatism;
+                hasRequest = true;
             }
 
             if (!hasRequest)
@@ -267,16 +261,13 @@ namespace Blocks.Gameplay.Stations
             }
 
             // Write measured results into the customer's request so inspectors can display it after station release
-            if (m_currentCustomer != null)
+            var fsmTicket = CurrentCustomerStateMachine;
+            if (fsmTicket?.HasRequest == true && fsmTicket.Request.Type == RequestType.FrameSale)
             {
-                var fsm = m_currentCustomer.GetComponent<CustomerStateMachine>();
-                if (fsm?.HasRequest == true && fsm.Request.Type == RequestType.FrameSale)
-                {
-                    var req = fsm.Request;
-                    req.MeasuredOD = ticket.MeasuredOD;
-                    req.MeasuredOS = ticket.MeasuredOS;
-                    fsm.SetRequest(req);
-                }
+                var req = fsmTicket.Request;
+                req.MeasuredOD = ticket.MeasuredOD;
+                req.MeasuredOS = ticket.MeasuredOS;
+                fsmTicket.SetRequest(req);
             }
 
             ExamResultType resultType = ticket.PerfectFit ? ExamResultType.Perfect : ExamResultType.Success;
@@ -390,7 +381,7 @@ namespace Blocks.Gameplay.Stations
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
-            m_currentCustomer = customer;
+            base.NotifyCustomerArrived(customer);
             SetCustomerSeated(true);
         }
 

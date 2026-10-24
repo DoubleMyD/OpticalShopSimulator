@@ -1,5 +1,6 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
+using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using UnityEngine;
 
@@ -10,12 +11,11 @@ namespace Blocks.Gameplay.Customers
     /// GDD Section 7: customer completes full cycle (exam -> lens cutter -> bowl checkout) before departing.
     /// Prevents re-enqueueing and freezes patience during the crafting gap.
     /// </summary>
-    public class WaitingForGlassesState : CustomerState
+    public class WaitingForGlassesState : StationCustomerState
     {
         private bool m_arrived;
-        private CustomerDeskStation m_deskStation;
 
-        public override void Enter()
+        protected override void OnStationBound(StationComponent station)
         {
             patience?.PauseDecay();
             visuals?.SetWalking(false);
@@ -23,11 +23,7 @@ namespace Blocks.Gameplay.Customers
             patience?.SetPosture(false);
             m_arrived = false;
 
-            m_deskStation = m_fsm.AssignedStation as CustomerDeskStation;
-            if (m_deskStation != null) {
-                m_deskStation.NotifyCustomerArrived(m_fsm.gameObject);
-                m_deskStation.OnInteractionFinished += HandleInteractionFinished;
-            }
+            station.NotifyCustomerArrived(customerObj);
         }
 
         public override void Update()
@@ -36,9 +32,8 @@ namespace Blocks.Gameplay.Customers
             {
                 visuals.SetWalking(true);
 
-                // Use the station's own approach point — no concrete cast needed.
-                Vector3 walkTarget = m_fsm.AssignedStation != null
-                    ? m_fsm.AssignedStation.GetApproachPoint().position
+                Vector3 walkTarget = SubscribedStation != null
+                    ? SubscribedStation.GetApproachPoint().position
                     : Vector3.zero;
 
                 navigator.MoveTo(walkTarget, Quaternion.identity);
@@ -48,18 +43,12 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-        public override void Exit()
+        protected override void OnStationUnbound(StationComponent station)
         {
             patience?.ResumeDecay();
-
-            if (m_deskStation != null)
-            {
-                m_deskStation.OnInteractionFinished -= HandleInteractionFinished;
-                m_deskStation = null;
-            }
         }
 
-        private void HandleInteractionFinished(bool success)
+        protected override void OnInteractionFinished(bool success)
         {
             if (m_fsm.CurrentState is ExitSatisfiedState) return;
 

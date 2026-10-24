@@ -22,9 +22,6 @@ namespace Blocks.Gameplay.Customers
         public StationComponent AssignedStation { get; private set; }
         public StationComponent ReservedDesk { get; private set; }
 
-        /// <summary>The NPC that was last dispatched to the reserved desk (used to restore transaction state on return).</summary>
-        internal GameObject LastDispatchedNPC { get; private set; }
-
         /// <summary>The slot this NPC currently occupies in a queue, if any.</summary>
         public IQueueSlot ActiveQueueSlot { get; private set; }
 
@@ -59,6 +56,24 @@ namespace Blocks.Gameplay.Customers
                 AssignedStation = null;
                 Debug.Log("AssignedStation released");
             }
+        }
+
+        /// <summary>
+        /// Releases any reserved desk as well as the active assigned station safely and idempotently.
+        /// </summary>
+        public void ReleaseAllStationReservations()
+        {
+            if (ReservedDesk != null)
+            {
+                var reserved = ReservedDesk;
+                ClearReservedDesk();
+                if (reserved != AssignedStation && reserved.IsOccupiedBy(gameObject))
+                {
+                    reserved.ReleaseStation();
+                }
+            }
+
+            ReleaseAssignedStation();
         }
 
         public void ReserveDesk(StationComponent desk)
@@ -128,9 +143,6 @@ namespace Blocks.Gameplay.Customers
                 return;
             }
 
-            // Track which NPC is dispatched so we can restore desk state on return
-            LastDispatchedNPC = gameObject;
-
             DispatchToStation(examChair, keepDeskReserved);
         }
 
@@ -150,7 +162,7 @@ namespace Blocks.Gameplay.Customers
         }
 
         /// <summary>Return to reserved desk (FrameSale flow) or fallback desk. Cleans up exam chair.</summary>
-        public void ReturnToDeskOrFallback(CustomerDeskStation? fallbackDesk, Transform? queuePoint)
+        public void ReturnToDeskOrFallback(CustomerDeskStation fallbackDesk, Transform queuePoint)
         {
             if (currentState == null) return;
 
@@ -166,16 +178,10 @@ namespace Blocks.Gameplay.Customers
 
                 // Restore active request on the desk — ReleaseStation() cleared it when NPC left for exam.
                 // Presenter needs SetActiveRequest() to re-render measured prescription values.
-                var lastNPC = LastDispatchedNPC;
-                if (lastNPC != null)
+                if (HasRequest)
                 {
-                    var fsm2 = lastNPC.GetComponent<CustomerStateMachine>();
-                    if (fsm2?.HasRequest == true)
-                    {
-                        var desk = reserved as CustomerDeskStation;
-                        if (desk != null)
-                            desk.GetComponent<DeskTransactionManager>()?.SetActiveRequest(fsm2.Request);
-                    }
+                    var desk = reserved as CustomerDeskStation;
+                    desk?.GetComponent<DeskTransactionManager>()?.SetActiveRequest(Request);
                 }
 
                 TransitionTo<WaitingForGlassesState>();

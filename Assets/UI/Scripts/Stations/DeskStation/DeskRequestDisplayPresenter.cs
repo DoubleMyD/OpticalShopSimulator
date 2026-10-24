@@ -67,39 +67,22 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private CustomerRequest GetActiveRequest()
         {
-            var activeNPC = m_deskStation.CurrentCustomer;
-            if (activeNPC != null)
-            {
-                var fsm = activeNPC.GetComponent<CustomerStateMachine>();
-                if (fsm != null) return fsm.Request;
-            }
-            return default; //Returns a struct with type = RequestType.none (IsEmpty == true)
+            return m_deskStation != null ? m_deskStation.ActiveRequest : default;
         }
 
         private void OnActionButtonClicked()
         {
-            var npc = m_deskStation?.CurrentCustomer;
-            if (npc == null) return;
+            var fsm = m_deskStation?.CurrentCustomerStateMachine;
+            if (fsm?.DispatchHandler == null) return;
 
-            var handler = npc.GetComponent<NPCDispatchHandler>();
-            var fsm = npc.GetComponent<CustomerStateMachine>();
-            if (fsm == null || handler == null) return;
-
-            var req = fsm.Request;
-            switch (req.Type)
+            fsm.DispatchHandler.AutoDispatch();
+            if (fsm.Request.Type == RequestType.FrameSale)
             {
-                case RequestType.SnellenTest:
-                    handler.DispatchToExamChair(false);
-                    m_view.Hide();
-                    break;
-                case RequestType.FrameSale:
-                    handler.DispatchToExamChair(true);
-                    m_view.SetActionButton("", false);
-                    break;
-                case RequestType.RepairJob:
-                    handler.DispatchToRepairBench();
-                    m_view.Hide();
-                    break;
+                m_view.SetActionButton("", false);
+            }
+            else
+            {
+                m_view.Hide();
             }
         }
 
@@ -113,14 +96,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_view.Show();
 
             bool needsExam = false;
-            var activeNPC = m_deskStation?.CurrentCustomer;
-            if (request.Type == RequestType.FrameSale && activeNPC != null)
+            var fsm = m_deskStation?.CurrentCustomerStateMachine;
+            if (request.Type == RequestType.FrameSale && fsm != null && !fsm.HasCompletedEyeExam)
             {
-                var fsm = activeNPC.GetComponent<CustomerStateMachine>();
-                if (fsm != null && !fsm.HasCompletedEyeExam)
-                {
-                    needsExam = true;
-                }
+                needsExam = true;
             }
 
             string typeString = request.Type switch

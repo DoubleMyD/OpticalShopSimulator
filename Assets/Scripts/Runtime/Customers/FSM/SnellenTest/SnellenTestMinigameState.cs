@@ -5,41 +5,34 @@ using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
-    public class SnellenTestMinigameState : CustomerState
+    public class SnellenTestMinigameState : StationCustomerState
     {
         private bool arrived = false;
-        private SnellenTestStation subscribedStation;
         private const float CHAIR_SLIDE_DURATION = 1f;
 
-        public override void Enter()
+        protected override void OnNoStationAssigned()
         {
-            subscribedStation = m_fsm.AssignedStation as SnellenTestStation;
-
-            if (subscribedStation == null)
-            {
-                Debug.LogError("[SnellenTestMinigameState] No assigned station, going to exit");
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            Transform targetPoint = m_fsm.AssignedStation.GetWaitMinigamePoint();
-            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(m_fsm.AssignedStation.WaitMinigamePose));
-            subscribedStation.OnInteractionFinished += OnInteractionFinished;
+            Debug.LogError("[SnellenTestMinigameState] No assigned station, going to exit");
+            base.OnNoStationAssigned();
         }
 
-        public override void Exit()
+        protected override void OnStationBound(StationComponent station)
+        {
+            arrived = false;
+            Transform targetPoint = station.GetWaitMinigamePoint();
+            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(station.WaitMinigamePose));
+        }
+
+        protected override void OnStationUnbound(StationComponent station)
         {
             patience.ResumeDecay();
-            if (subscribedStation == null) return;
-            subscribedStation.OnInteractionFinished -= OnInteractionFinished;
-            subscribedStation = null;
         }
 
         public override void Update()
         {
-            if (navigator.HasReachedDestination() && !arrived)
+            if (navigator.HasReachedDestination() && !arrived && SubscribedStation != null)
             {
-                visuals.SetPose(m_fsm.AssignedStation.WaitMinigamePose);
+                visuals.SetPose(SubscribedStation.WaitMinigamePose);
                 arrived = true;
             }
             if (patience.IsDepleted)
@@ -48,7 +41,7 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
-        private void OnInteractionFinished(bool success)
+        protected override void OnInteractionFinished(bool success)
         {
             Debug.Log("[SnellenTestMinigameState.OnInteractionFinished] success=" + success + " requestType=" + m_fsm.Request.Type + " ReservedDesk=" + (m_fsm.ReservedDesk != null));
             Debug.Log("[SnellenTestMinigameState] MeasuredOD.Sphere=" + m_fsm.Request.MeasuredOD.Sphere + " MeasuredOD.Cylinder=" + m_fsm.Request.MeasuredOD.Cylinder + " Axis=" + m_fsm.Request.MeasuredOD.Axis);

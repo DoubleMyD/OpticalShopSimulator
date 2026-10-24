@@ -34,7 +34,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] private SoundDef customerDepartsSatisfiedSound;
         [SerializeField] private SoundDef customerDepartsUnsatisfiedSound;
 
-        private GameObject m_activeNPC;
+        private GameObject m_activeNPC => m_currentCustomer;
         private bool m_wasSatisfied;
         private Coroutine m_completionCoroutine;
         private Coroutine m_dispatchCoroutine;
@@ -42,7 +42,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         public CustomerQueue Queue => m_queue;
         public IQueueSlot JoinQueue(GameObject npc) => m_queue?.Enqueue(npc);
         public void LeaveQueue(GameObject npc) => m_queue?.Remove(npc);
-        public bool IsDeskBusy => m_activeNPC != null || IsReserved;
+        public bool IsDeskBusy => m_currentCustomer != null || IsReserved;
 
         private void Awake()
         {
@@ -69,13 +69,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private IEnumerator AutoCompleteAfterDelay(float delay)
         {
             yield return new WaitForSeconds(delay);
-            if (m_activeNPC != null && transactionManager.ProcessAutoComplete())
+            if (m_currentCustomer != null && transactionManager.ProcessAutoComplete())
             {
                 m_wasSatisfied = true;
                 CompleteInteraction(true);
                 // CompleteInteraction notifies the customer state machine (e.g. ExitSatisfiedState),
                 // which releases the station. Only call ReleaseStation if the customer hasn't done so.
-                if (m_activeNPC != null)
+                if (m_currentCustomer != null)
                 {
                     ReleaseStation();
                 }
@@ -84,23 +84,19 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void HandlePlayerCheckIn(GameObject interactor)
         {
-            if (m_activeNPC != null) ProcessCheckIn(m_activeNPC);
+            if (m_currentCustomer != null) ProcessCheckIn(m_currentCustomer);
         }
 
         public void ProcessCheckIn(GameObject npcObj)
         {
-            if (m_activeNPC != npcObj) return;
+            if (m_currentCustomer != npcObj) return;
 
-            var fsm = npcObj.GetComponent<CustomerStateMachine>();
-            if (fsm != null && (fsm.Request.Type == RequestType.RepairJob || fsm.Request.Type == RequestType.SnellenTest || fsm.Request.Type == RequestType.FrameSale))
-            {
-                npcObj.GetComponent<NPCDispatchHandler>()?.AutoDispatch();
-            }
+            m_currentCustomerFSM?.DispatchHandler?.AutoDispatch();
         }
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
-            if (m_activeNPC != null && m_activeNPC != customer) return;
+            if (m_currentCustomer != null && m_currentCustomer != customer) return;
 
             if (m_dispatchCoroutine != null)
             {
@@ -108,29 +104,24 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 m_dispatchCoroutine = null;
             }
 
-            m_currentCustomer = customer;
-            m_activeNPC = customer;
-            IsReserved = true;
+            base.NotifyCustomerArrived(customer);
             m_wasSatisfied = false;
 
-            var fsm = customer.GetComponent<CustomerStateMachine>();
-            if (fsm != null)
-                transactionManager.SetActiveRequest(fsm.Request);
+            if (m_currentCustomerFSM != null && m_currentCustomerFSM.HasRequest)
+                transactionManager.SetActiveRequest(m_currentCustomerFSM.Request);
         }
 
         public override void ReleaseStation()
         {
             // Idempotency guard: prevent duplicate release calls from launching multiple queue dispatchers
-            if (m_activeNPC == null && m_currentCustomer == null) return;
+            if (m_currentCustomer == null && !IsReserved) return;
 
-            bool hadActiveNPC = m_activeNPC != null;
-            Transform departedTransform = hadActiveNPC ? m_activeNPC.transform : null;
+            bool hadCustomer = m_currentCustomer != null;
+            Transform departedTransform = hadCustomer ? m_currentCustomer.transform : null;
 
             transactionManager.ClearRequest();
-            m_currentCustomer = null;
-            m_activeNPC = null;
 
-            if (hadActiveNPC)
+            if (hadCustomer)
             {
                 var sound = m_wasSatisfied ? customerDepartsSatisfiedSound : customerDepartsUnsatisfiedSound;
                 CoreDirector.RequestAudio(sound).AttachedTo(departedTransform).Play();
@@ -142,14 +133,12 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 m_dispatchCoroutine = null;
             }
 
+            base.ReleaseStation();
+
             if (m_queue != null && m_queue.Count > 0)
             {
                 IsReserved = true;
                 m_dispatchCoroutine = StartCoroutine(NotifyQueueAfterDelay(dispatch_delay));
-            }
-            else
-            {
-                IsReserved = false;
             }
         }
 
@@ -162,10 +151,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         }
 
         protected override void OnInteract(GameObject interactor) => bowlField.Interact(interactor);
-        protected override bool OnCanBeFocused(GameObject interactor) => m_activeNPC != null;
-        protected override bool OnCanInteract(GameObject interactor) => m_activeNPC != null;
-        public override string InteractionPromptText => m_activeNPC == null ? "Waiting for Customer" : "Check Items";
-        public override bool IsOccupiedBy(GameObject customer) => base.IsOccupiedBy(customer) || m_activeNPC == customer;
+        protected override bool OnCanBeFocused(GameObject interactor) => m_currentCustomer != null;
+        protected override bool OnCanInteract(GameObject interactor) => m_currentCustomer != null;
+        public override string InteractionPromptText => m_currentCustomer == null ? "Waiting for Customer" : "Check Items";
+        public override bool IsOccupiedBy(GameObject customer) => base.IsOccupiedBy(customer);
 
 
         public override Transform GetApproachPoint() => deskWaitPoint != null ? deskWaitPoint : transform;

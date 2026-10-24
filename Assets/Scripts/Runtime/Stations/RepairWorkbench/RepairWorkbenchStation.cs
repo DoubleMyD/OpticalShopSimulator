@@ -194,7 +194,7 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
-            m_currentCustomer = customer;
+            base.NotifyCustomerArrived(customer);
             Debug.Log($"[RepairWorkbenchStation] Customer '{customer.name}' arrived at repair bench.");
         }
 

@@ -51,65 +51,38 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
-    public class WaitAtStationState : CustomerState
+    public class WaitAtStationState : StationCustomerState
     {
-        private StationComponent subscribedStation;
-
-        public override void Enter()
+        protected override void OnStationBound(StationComponent station)
         {
             patience?.StartDecay();
-            subscribedStation = m_fsm.AssignedStation;
+            visuals?.SetPose(station.WaitPose);
 
-            if (subscribedStation == null)
-            {
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            visuals?.SetPose(m_fsm.AssignedStation.WaitPose);
-
-            bool isSeated = m_fsm.AssignedStation.WaitPose == StationPose.Sitting;
+            bool isSeated = station.WaitPose == StationPose.Sitting;
             patience?.SetPosture(isSeated);
 
-            subscribedStation.OnMinigameStarted += OnMinigameStarted;
-            subscribedStation.OnInteractionFinished += OnBowlCompleted;
-
-            m_fsm.AssignedStation.NotifyCustomerArrived(customerObj);
+            station.NotifyCustomerArrived(customerObj);
         }
 
-        public override void Exit()
+        protected override void OnMinigameStarted()
         {
-            if (subscribedStation == null) return;
-            subscribedStation.OnMinigameStarted -= OnMinigameStarted;
-            subscribedStation.OnInteractionFinished -= OnBowlCompleted;
-            subscribedStation = null;
-        }
-
-        private void OnMinigameStarted()
-        {
-            subscribedStation.HandleCustomerRequest(m_fsm.Request);
+            SubscribedStation.HandleCustomerRequest(m_fsm.Request);
             patience.PauseDecay();
 
-            Debug.Log("[WaitAtStationState] OnMinigameStarted with station type: " + subscribedStation.Type.ToString());
+            Debug.Log("[WaitAtStationState] OnMinigameStarted with station type: " + SubscribedStation.Type.ToString());
 
-            switch (subscribedStation.Type)
+            switch (SubscribedStation.Type)
             {
                 case StationType.SnellenTest:
                     m_fsm.TransitionTo<SnellenTestMinigameState>();
                     break;
-                // case StationType.CustomerDesk:
-                //     m_fsm.TransitionTo<CustomerDeskWaitState>();
-                //     break;
-                // case StationType.RepairWorkbench:
-                //     m_fsm.TransitionTo<RepairWorkbenchWaitState>();
-                //     break;
                 default:
                     m_fsm.TransitionTo<WaitMinigameEndState>();
                     break;
             }
         }
 
-        private void OnBowlCompleted(bool wasSuccessful)
+        protected override void OnInteractionFinished(bool wasSuccessful)
         {
             if (wasSuccessful)
             {
@@ -124,47 +97,40 @@ namespace Blocks.Gameplay.Customers
         }
     }
 
-    public class WaitMinigameEndState : CustomerState
+    public class WaitMinigameEndState : StationCustomerState
     {
         private bool arrived = false;
-        private StationComponent subscribedStation;
         private const float CHAIR_SLIDE_DURATION = 1f;
 
-        public override void Enter()
-        {
-            patience.PauseDecay();
-            subscribedStation = m_fsm.AssignedStation;
-
-            if (subscribedStation == null)
-            {
-                patience.ResumeDecay();
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            Transform targetPoint = m_fsm.AssignedStation.GetWaitMinigamePoint();
-            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(m_fsm.AssignedStation.WaitMinigamePose));
-            subscribedStation.OnInteractionFinished += OnInteractionFinished;
-        }
-
-        public override void Exit()
+        protected override void OnNoStationAssigned()
         {
             patience.ResumeDecay();
-            if (subscribedStation == null) return;
-            subscribedStation.OnInteractionFinished -= OnInteractionFinished;
-            subscribedStation = null;
+            base.OnNoStationAssigned();
+        }
+
+        protected override void OnStationBound(StationComponent station)
+        {
+            patience.PauseDecay();
+            arrived = false;
+            Transform targetPoint = station.GetWaitMinigamePoint();
+            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(station.WaitMinigamePose));
+        }
+
+        protected override void OnStationUnbound(StationComponent station)
+        {
+            patience.ResumeDecay();
         }
 
         public override void Update()
         {
-            if (navigator.HasReachedDestination() && !arrived)
+            if (navigator.HasReachedDestination() && !arrived && SubscribedStation != null)
             {
-                visuals.SetPose(m_fsm.AssignedStation.WaitMinigamePose);
+                visuals.SetPose(SubscribedStation.WaitMinigamePose);
                 arrived = true;
             }
         }
 
-        private void OnInteractionFinished(bool success)
+        protected override void OnInteractionFinished(bool success)
         {
             if (success)
             {
@@ -237,21 +203,7 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            if (m_fsm.ReservedDesk != null)
-            {
-                var reserved = m_fsm.ReservedDesk;
-                m_fsm.ClearReservedDesk();
-                if (reserved != m_fsm.AssignedStation)
-                {
-                    reserved.ReleaseStation();
-                }
-            }
-
-            if (m_fsm.AssignedStation != null)
-            {
-                m_fsm.AssignedStation.ReleaseStation();
-                m_fsm.SetAssignedStation(null);
-            }
+            m_fsm.ReleaseAllStationReservations();
 
             if (visuals != null)
             {
@@ -349,19 +301,8 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             base.Enter();
-            // Release reserved desk so it accepts a new customer (matching ExitSatisfiedState behavior)
-            if (m_fsm.ReservedDesk != null)
-            {
-                var reserved = m_fsm.ReservedDesk;
-                m_fsm.ClearReservedDesk();
-                if (reserved != m_fsm.AssignedStation)
-                {
-                    reserved.ReleaseStation();
-                }
-            }
-
             m_fsm.ReleaseQueueSlot();
-            m_fsm.ReleaseAssignedStation();
+            m_fsm.ReleaseAllStationReservations();
 
             if (visuals != null)
             {
