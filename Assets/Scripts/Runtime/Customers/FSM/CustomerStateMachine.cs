@@ -9,229 +9,36 @@ using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
+    /// <summary>
+    /// Executes the Customer Finite State Machine and acts as the runtime entrypoint/facade
+    /// implementing ICustomerController. Business logic and station dispatch workflows
+    /// are delegated to CustomerWorkflowController according to Clean Architecture principles.
+    /// </summary>
     [RequireComponent(typeof(CustomerNavigator))]
     [RequireComponent(typeof(CustomerPatience))]
     [RequireComponent(typeof(Animator))]
-    public class CustomerStateMachine : MonoBehaviour
+    [RequireComponent(typeof(CustomerWorkflowController))]
+    public class CustomerStateMachine : MonoBehaviour, ICustomerController
     {
         public CustomerNavigator Navigator { get; private set; }
         public CustomerPatience Patience { get; private set; }
         public CustomerVisuals Visuals { get; private set; }
         public NPCDispatchHandler DispatchHandler { get; private set; }
+        public CustomerWorkflowController Workflow { get; private set; }
 
-        public StationComponent AssignedStation { get; private set; }
-        public StationComponent ReservedDesk { get; private set; }
+        public StationComponent AssignedStation => Workflow != null ? Workflow.AssignedStation : null;
+        public StationComponent ReservedDesk => Workflow != null ? Workflow.ReservedDesk : null;
+        public IQueueSlot ActiveQueueSlot => Workflow != null ? Workflow.ActiveQueueSlot : null;
 
-        /// <summary>The slot this NPC currently occupies in a queue, if any.</summary>
-        public IQueueSlot ActiveQueueSlot { get; private set; }
-
-        public bool HasRequest => m_requestHasValue;
-        private CustomerRequest m_requestData;
-        private bool m_requestHasValue;
-        private bool m_hasCompletedEyeExam;
-        public bool HasCompletedEyeExam => m_hasCompletedEyeExam;
-
-        internal void MarkSnellenTestCompleted()
-        {
-            if (currentState is WaitMinigameEndState || currentState is SnellenTestMinigameState)
-                m_hasCompletedEyeExam = true;
-        }
-
-        public CustomerRequest Request => m_requestData;
-
-        public void SetRequest(CustomerRequest request)
-        {
-            m_requestData = request;
-            m_requestHasValue = true;
-        }
-
-        public void SetAssignedStation(StationComponent station) => AssignedStation = station;
-
-        public void ReleaseAssignedStation()
-        {
-            if (AssignedStation != null)
-            {
-                if (AssignedStation.IsOccupiedBy(gameObject))
-                    AssignedStation.ReleaseStation();
-                AssignedStation = null;
-                Debug.Log("AssignedStation released");
-            }
-        }
-
-        /// <summary>
-        /// Releases any reserved desk as well as the active assigned station safely and idempotently.
-        /// </summary>
-        public void ReleaseAllStationReservations()
-        {
-            if (ReservedDesk != null)
-            {
-                var reserved = ReservedDesk;
-                ClearReservedDesk();
-                if (reserved != AssignedStation && reserved.IsOccupiedBy(gameObject))
-                {
-                    reserved.ReleaseStation();
-                }
-            }
-
-            ReleaseAssignedStation();
-        }
-
-        public void ReserveDesk(StationComponent desk)
-        {
-            ReservedDesk = desk;
-        }
-
-        public void ClearReservedDesk()
-        {
-            ReservedDesk = null;
-        }
-
-        /// <summary>
-        /// Assigns a queue slot to this NPC. The slot's <see cref="IQueueSlot.OnTurnReady"/>
-        /// event is wired so that when the desk fires it, the NPC self-transitions to
-        /// <see cref="NavigateToStationState"/>.
-        /// </summary>
-        public void AssignQueueSlot(IQueueSlot slot)
-        {
-            ReleaseQueueSlot(); // clean up any previous subscription
-            ActiveQueueSlot = slot;
-            if (slot != null)
-                slot.OnTurnReady += OnQueueSlotTurnReady;
-        }
-
-        /// <summary>Detach from the slot without releasing it (e.g., on angry exit where queue handles cleanup).</summary>
-        public void ReleaseQueueSlot()
-        {
-            if (ActiveQueueSlot != null)
-            {
-                ActiveQueueSlot.OnTurnReady -= OnQueueSlotTurnReady;
-                ActiveQueueSlot = null;
-            }
-        }
-
-        /// <summary>Atomically: exit current state → set station reference → navigate. Fires Exit() on old state before mutating fields.</summary>
-        public void DispatchToStation(StationComponent target, bool keepCurrentStation)
-        {
-            if (currentState != null) currentState.Exit();
-
-            // Always release queue slot so NPC doesn't zombie-persist in m_queue
-            ReleaseQueueSlot();
-
-            if (keepCurrentStation)
-            {
-                // ADD THIS: Actually reserve the desk before leaving it
-                ReserveDesk(AssignedStation);
-            }
-            else
-            {
-                ReleaseAssignedStation();
-            }
-
-            AssignedStation = target;
-            TransitionTo<NavigateToStationState>();
-        }
-
-        /// <summary>Dispatch customer to an exam chair with optional desk reservation. Replaces NPCDispatchHandler.DispatchToExamChair logic.</summary>
-        public void DispatchToExamChair(SnellenTestStation examChair, bool keepDeskReserved)
-        {
-            if (currentState == null || examChair == null) return;
-
-            if (!examChair.TryReserve())
-            {
-                currentState?.Exit();
-                TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            DispatchToStation(examChair, keepDeskReserved);
-        }
-
-        /// <summary>Dispatch to repair bench. Replaces NPCDispatchHandler.DispatchToRepairBench.</summary>
-        public void DispatchToRepairBench(RepairWorkbenchStation bench)
-        {
-            if (currentState == null || bench == null) return;
-
-            if (!bench.TryReserve())
-            {
-                currentState?.Exit();
-                TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            DispatchToStation(bench, keepCurrentStation: false);
-        }
-
-        /// <summary>Return to reserved desk (FrameSale flow) or fallback desk. Cleans up exam chair.</summary>
-        public void ReturnToDeskOrFallback(CustomerDeskStation fallbackDesk, Transform queuePoint)
-        {
-            if (currentState == null) return;
-
-            currentState.Exit();
-            ReleaseAssignedStation();
-
-            StationComponent reserved = ReservedDesk;
-            ReservedDesk = null;
-
-            if (reserved != null)
-            {
-                AssignedStation = reserved;
-
-                // Restore active request on the desk — ReleaseStation() cleared it when NPC left for exam.
-                // Presenter needs SetActiveRequest() to re-render measured prescription values.
-                if (HasRequest)
-                {
-                    var desk = reserved as CustomerDeskStation;
-                    desk?.GetComponent<DeskTransactionManager>()?.SetActiveRequest(Request);
-                }
-
-                TransitionTo<WaitingForGlassesState>();
-            }
-            else if (fallbackDesk != null && fallbackDesk.TryReserve())
-            {
-                AssignedStation = fallbackDesk;
-                TransitionTo<QueueAtStationState>();
-            }
-            else
-            {
-                TransitionTo<ExitAngryState>();
-            }
-        }
-
-        /// <summary>Complete a station interaction: release station, cleanup, transition to exit state.</summary>
-        public void CompleteStationInteraction(bool success)
-        {
-            if (currentState == null) return;
-
-            currentState.Exit();
-            ReleaseAssignedStation();
-            ReleaseQueueSlot();
-
-            if (success)
-                TransitionTo<ExitSatisfiedState>();
-            else
-                TransitionTo<ExitAngryState>();
-        }
-
-        private void OnQueueSlotTurnReady(StationComponent desk)
-        {
-            ClearReservedDesk();
-            desk.TryReserve();
-            // Slot fires this; the NPC self-transitions. The desk never touched us.
-            AssignedStation = desk;
-            Patience?.ResetPatience();
-            Patience?.PauseDecay();
-            TransitionTo<NavigateToStationState>();
-        }
+        public bool HasRequest => Workflow != null && Workflow.HasRequest;
+        public CustomerRequest Request => Workflow != null ? Workflow.Request : default;
+        public bool HasCompletedEyeExam => Workflow != null && Workflow.HasCompletedEyeExam;
+        public CustomerLifecycleStage LifecycleStage => Workflow != null ? Workflow.LifecycleStage : CustomerLifecycleStage.Spawned;
 
         public CustomerState CurrentState => currentState;
 
-        public void InitializeForStation(StationComponent station, Transform queuePoint)
-        {
-            AssignedStation = station;
-        }
-
         private CustomerState currentState;
-        private Dictionary<Type, CustomerState> states = new Dictionary<Type, CustomerState>();
+        private readonly Dictionary<Type, CustomerState> states = new Dictionary<Type, CustomerState>();
 
         private void Awake()
         {
@@ -239,62 +46,40 @@ namespace Blocks.Gameplay.Customers
             Patience = GetComponent<CustomerPatience>();
             Visuals = GetComponent<CustomerVisuals>();
             DispatchHandler = GetComponent<NPCDispatchHandler>();
+            Workflow = GetComponent<CustomerWorkflowController>();
+            if (Workflow == null) Workflow = gameObject.AddComponent<CustomerWorkflowController>();
+
+            Workflow.Initialize(this, Navigator, Patience, Visuals);
 
             // Register all states
             RegisterState(new SpawnState());
             RegisterState(new NavigateToStationState());
             RegisterState(new WaitAtStationState());
+            RegisterState(new JoinQueueState());
             RegisterState(new QueueState());
+            RegisterState(new SeatedQueueState());
+            RegisterState(new QueueAtLobbyChairState());
+            RegisterState(new StandingQueueState());
+            RegisterState(new QueueAtStationState());
+            RegisterState(new SnellenTestMinigameState());
+            RegisterState(new RepairWorkbenchMinigameState());
+            RegisterState(new WaitMinigameEndState());
+            RegisterState(new WaitingForGlassesState());
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitAngryState());
-            RegisterState(new WaitMinigameEndState());
-            RegisterState(new QueueAtStationState());
-            RegisterState(new WaitingForGlassesState());
-            RegisterState(new QueueAtLobbyChairState());
-            RegisterState(new SnellenTestMinigameState());
 
-            Patience.OnPatienceDepleted.AddListener(HandlePatienceDepleted);
-        }
-
-        public void Restart(StationComponent station, Transform queuePoint)
-        {
-            // Reset state to prevent desync between logic and visuals (Finding #7 from spec)
-            if (currentState != null)
+            if (Patience != null)
             {
-                currentState.Exit();
-                currentState = null;
+                Patience.OnPatienceDepleted.AddListener(HandlePatienceDepleted);
             }
-
-            ReleaseQueueSlot();
-            AssignedStation = station;
-
-            Patience.ResetPatience();
-
-            m_hasCompletedEyeExam = false;
-
-            var animator = GetComponent<Animator>();
-            if (animator != null)
-            {
-                animator.Rebind();
-                animator.Update(0f);
-            }
-
-            if (Visuals != null)
-            {
-                Visuals.SetWalking(false);
-            }
-        }
-
-        private void RegisterState(CustomerState state)
-        {
-            state.Initialize(this);
-            states.Add(state.GetType(), state);
         }
 
         private void Update()
         {
             currentState?.Update();
         }
+
+        #region State Management
 
         public void TransitionTo<T>() where T : CustomerState
         {
@@ -311,17 +96,96 @@ namespace Blocks.Gameplay.Customers
             }
         }
 
+        private void RegisterState(CustomerState state)
+        {
+            state.Initialize(this);
+            states.Add(state.GetType(), state);
+        }
+
+        #endregion
+
+        #region ICustomerController & Workflow Delegation
+
+        public void SetRequest(CustomerRequest request) => Workflow.SetRequest(request);
+
+        public void MarkSnellenTestCompleted()
+        {
+            if (currentState is WaitMinigameEndState || currentState is SnellenTestMinigameState)
+                Workflow.MarkSnellenTestCompleted();
+        }
+
+        public void SetAssignedStation(StationComponent station) => Workflow.SetAssignedStation(station);
+
+        public void ReleaseAssignedStation() => Workflow.ReleaseAssignedStation();
+
+        public void ReleaseAllStationReservations() => Workflow.ReleaseAllStationReservations();
+
+        public void ReserveDesk(StationComponent desk) => Workflow.ReserveDesk(desk);
+
+        public void ClearReservedDesk() => Workflow.ClearReservedDesk();
+
+        public void AssignQueueSlot(IQueueSlot slot) => Workflow.AssignQueueSlot(slot);
+
+        public void ReleaseQueueSlot() => Workflow.ReleaseQueueSlot();
+
+        public void DispatchToStation(StationComponent target, bool keepCurrentStation)
+            => Workflow.DispatchToStation(target, keepCurrentStation);
+
+        public void DispatchToExamChair(SnellenTestStation examChair, bool keepDeskReserved)
+            => Workflow.DispatchToExamChair(examChair, keepDeskReserved);
+
+        public void DispatchToRepairBench(RepairWorkbenchStation bench)
+            => Workflow.DispatchToRepairBench(bench);
+
+        public void ReturnToDeskOrFallback(CustomerDeskStation fallbackDesk = null, Transform queuePoint = null)
+            => Workflow.ReturnToDeskOrFallback(fallbackDesk, queuePoint);
+
+        public void CompleteStationInteraction(bool success)
+            => Workflow.CompleteStationInteraction(success);
+
+        public void AbandonDueToPatience()
+            => Workflow.HandlePatienceDepleted();
+
+        public void InitializeForStation(StationComponent station, Transform queuePoint)
+        {
+            Workflow.SetAssignedStation(station);
+        }
+
+        public void Restart(StationComponent station, Transform queuePoint)
+        {
+            if (currentState != null)
+            {
+                currentState.Exit();
+                currentState = null;
+            }
+
+            Workflow.ResetCustomer();
+            Workflow.SetAssignedStation(station);
+
+            Patience?.ResetPatience();
+
+            var animator = GetComponent<Animator>();
+            if (animator != null)
+            {
+                animator.Rebind();
+                animator.Update(0f);
+            }
+
+            if (Visuals != null)
+            {
+                Visuals.SetWalking(false);
+            }
+        }
+
+        #endregion
+
         private void HandlePatienceDepleted()
         {
-            if (currentState != null && currentState.GetType() != typeof(ExitAngryState))
-            {
-                TransitionTo<ExitAngryState>();
-            }
+            Workflow.HandlePatienceDepleted();
         }
 
         private void OnDestroy()
         {
-            ReleaseQueueSlot();
             if (Patience != null)
             {
                 Patience.OnPatienceDepleted.RemoveListener(HandlePatienceDepleted);

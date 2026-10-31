@@ -14,7 +14,7 @@ namespace Blocks.Gameplay.Customers
     /// - M_graffiti = 1.5 if exterior wall has uncleaned rival graffiti, 1.0 if clean.
     /// - M_bouncer = 1.0 (Bouncers suppress customer spawn volume rather than speed).
     /// </summary>
-    public class CustomerPatience : MonoBehaviour
+    public class CustomerPatience : MonoBehaviour, ICustomerPatience
     {
         [Header("Patience Settings (GDD Section 6)")]
         [Tooltip("Base customer patience pool (100 units per GDD Section 6).")]
@@ -38,24 +38,32 @@ namespace Blocks.Gameplay.Customers
         }
 
         [Header("Events")]
-        public UnityEvent OnPatienceDepleted;
-        public System.Action<PatienceData> OnPatienceChanged;
+        [SerializeField] private UnityEvent onPatienceDepleted = new UnityEvent();
+        public UnityEvent OnPatienceDepleted => onPatienceDepleted;
+        public event System.Action<PatienceData> OnPatienceChanged;
 
         public float CurrentPatience { get; private set; }
         public bool IsDepleted => CurrentPatience <= 0f;
         public bool IsPaused => isPaused;
         public float MaxPatience => maxPatience;
 
-        // Dynamic Multipliers (GDD Section 6)
-        private float m_postureMultiplier = 2.0f;   // Defaults to 2.0 (Standing in aisle/queue)
-        private float m_graffitiMultiplier = 1.0f;  // 1.5x if store facade has uncleaned graffiti
-        private float m_bouncerMultiplier = 1.0f;   // 1.0x baseline
-        private float m_customMultiplier = 1.0f;    // General override modifier
+        // Dynamic State (GDD Section 6)
+        private bool m_isSeated = false;
+        private bool m_hasGraffiti = false;
+        private float m_bouncerMultiplier = 1.0f;
+        private bool m_closingAccelerated = false;
+        private float m_customMultiplier = 1.0f;
 
         /// <summary>
         /// Real-time composite decay rate (units/sec) calculated via GDD Section 6 formula.
         /// </summary>
-        public float EffectiveDecayRate => baseDecayRate * m_postureMultiplier * m_graffitiMultiplier * m_bouncerMultiplier * m_customMultiplier;
+        public float EffectiveDecayRate => PatienceDecayCalculator.CalculateDecayRate(
+            baseDecayRate,
+            m_isSeated,
+            m_hasGraffiti,
+            m_bouncerMultiplier,
+            m_closingAccelerated,
+            m_customMultiplier);
 
         private bool isPaused = false;
         private float m_LastEventProgress = -1f;
@@ -112,7 +120,7 @@ namespace Blocks.Gameplay.Customers
         /// </summary>
         public void SetPosture(bool isSeated)
         {
-            m_postureMultiplier = isSeated ? 1.0f : 2.0f;
+            m_isSeated = isSeated;
         }
 
         /// <summary>
@@ -120,7 +128,7 @@ namespace Blocks.Gameplay.Customers
         /// </summary>
         public void SetGraffitiPenalty(bool hasGraffiti)
         {
-            m_graffitiMultiplier = hasGraffiti ? 1.5f : 1.0f;
+            m_hasGraffiti = hasGraffiti;
         }
 
         /// <summary>
@@ -129,6 +137,14 @@ namespace Blocks.Gameplay.Customers
         public void SetBouncerMultiplier(float multiplier)
         {
             m_bouncerMultiplier = Mathf.Max(0.1f, multiplier);
+        }
+
+        /// <summary>
+        /// Enables or disables accelerated closing-time decay (2x base rate per GDD Section 6).
+        /// </summary>
+        public void SetClosingAccelerated(bool isAccelerated)
+        {
+            m_closingAccelerated = isAccelerated;
         }
 
         /// <summary>

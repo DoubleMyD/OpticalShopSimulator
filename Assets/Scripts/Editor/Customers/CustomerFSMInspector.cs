@@ -139,13 +139,13 @@ namespace Blocks.Editor
                 return sm.AssignedStation.GetApproachPoint();
             }
 
-            if (type == "WaitMinigameEndState" && sm.AssignedStation != null)
+            if ((type == "WaitMinigameEndState" || type == "RepairWorkbenchMinigameState" || type == "SnellenTestMinigameState") && sm.AssignedStation != null)
             {
                 label = "Minigame Chair";
                 return sm.AssignedStation.GetWaitMinigamePoint();
             }
 
-            if ((type == "QueueAtDeskState" || type == "QueueState") && sm.ActiveQueueSlot != null)
+            if ((type == "QueueAtDeskState" || type == "QueueState" || type == "JoinQueueState" || type == "StandingQueueState" || type == "SeatedQueueState" || type == "QueueAtLobbyChairState" || type == "QueueAtStationState") && sm.ActiveQueueSlot != null)
             {
                 label = "Queue Position";
                 Vector3 pos = sm.ActiveQueueSlot.GetWaitPosition();
@@ -424,8 +424,8 @@ namespace Blocks.Editor
                 return 0; // Desk
             }
 
-            // WaitMinigameEndState → exam chair or repair bench in progress
-            if (state == "WaitMinigameEndState")
+            // WaitMinigameEndState / RepairWorkbenchMinigameState / SnellenTestMinigameState → exam chair or repair bench in progress
+            if (state == "WaitMinigameEndState" || state == "RepairWorkbenchMinigameState" || state == "SnellenTestMinigameState")
             {
                 var station = sm.AssignedStation;
                 if (station is SnellenTestStation)

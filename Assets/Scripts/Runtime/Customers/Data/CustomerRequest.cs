@@ -20,6 +20,10 @@ namespace Blocks.Gameplay.Customers
         // For FrameSale:
         public string FrameItemId;
         public string LensItemId;
+        public bool IsFashionFrame; // GDD D22: skips Snellen eye test, goes directly to desk crafting/checkout
+
+        /// <summary>Returns true if this request requires an eye exam (Snellen test) before fulfillment.</summary>
+        public bool RequiresExam => Type == RequestType.SnellenTest || (Type == RequestType.FrameSale && !IsFashionFrame);
 
         // For EyeExam / FrameSale — full clinical prescription:
         public EyeMeasurement TargetOD;
@@ -83,6 +87,19 @@ namespace Blocks.Gameplay.Customers
                 TargetOD = targetOD,
                 TargetOS = targetOS,
                 RequiresAstigmatism = requiresAstigmatism,
+                ExpectedRevenue = 0f,
+                HasAllStock = true
+            };
+        }
+
+        public static CustomerRequest CreateFashionFrameSale(string frameId, string lensId)
+        {
+            return new CustomerRequest
+            {
+                Type = RequestType.FrameSale,
+                FrameItemId = frameId,
+                LensItemId = lensId,
+                IsFashionFrame = true,
                 ExpectedRevenue = 0f,
                 HasAllStock = true
             };

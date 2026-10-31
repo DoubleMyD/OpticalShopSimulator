@@ -9,7 +9,7 @@ namespace Blocks.Gameplay.Customers
     /// Wrapper for NavMeshAgent to simplify pathfinding logic for the Customer FSM.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class CustomerNavigator : MonoBehaviour
+    public class CustomerNavigator : MonoBehaviour, ICustomerNavigator
     {
         private NavMeshAgent agent;
         private Coroutine moveCoroutine;

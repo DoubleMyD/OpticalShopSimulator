@@ -170,6 +170,8 @@ namespace Blocks.Editor
                     }
                     return 0;
                 case "WaitMinigameEndState":
+                case "RepairWorkbenchMinigameState":
+                case "SnellenTestMinigameState":
                     var fsm = currentState.FSM;
                     if (fsm == null) return 0;
                     var station = fsm.AssignedStation;

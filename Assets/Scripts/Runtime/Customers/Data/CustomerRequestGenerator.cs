@@ -135,6 +135,15 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogWarning("[CustomerRequestGenerator] No frame or lens items found in catalog. Check SItemCatalog entries and their ItemCategory.");
                 return GenerateEyeExam(reputationLevel);
             }
+            // GDD Decision D22: Fashion frame customers skip Snellen exam
+            bool isFashionFrame = reputationLevel >= 2 && UnityEngine.Random.value < 0.25f;
+            if (isFashionFrame)
+            {
+                var fashionReq = CustomerRequest.CreateFashionFrameSale(frameId, lensId);
+                fashionReq.ExpectedRevenue = EstimateSalePrice(frameId) + EstimateSalePrice(lensId);
+                return fashionReq;
+            }
+
             var (od, os, hasAstig) = RollPrescription(reputationLevel);
             var request = CustomerRequest.CreateFrameSale(frameId, lensId, od, os, hasAstig);
             request.ExpectedRevenue = EstimateSalePrice(frameId) + EstimateSalePrice(lensId);

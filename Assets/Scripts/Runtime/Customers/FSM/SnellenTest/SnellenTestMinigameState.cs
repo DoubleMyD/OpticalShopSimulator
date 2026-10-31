@@ -1,73 +1,87 @@
-using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Stations;
-using Blocks.Gameplay.Stations.SnellenTest;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
-    public class SnellenTestMinigameState : StationCustomerState
+    /// <summary>
+    /// Abstract base state for any station minigame interaction (Snellen Eye Test, Repair Workbench, etc.).
+    /// Encapsulates smooth movement into the station chair/slot, visual pose alignment,
+    /// attention budget / patience monitoring, and clean interaction termination.
+    /// </summary>
+    public abstract class BaseMinigameCustomerState : StationCustomerState
     {
-        private bool arrived = false;
-        private const float CHAIR_SLIDE_DURATION = 1f;
+        protected bool m_hasArrived;
+        protected virtual float TransitionDuration => 1f;
 
         protected override void OnNoStationAssigned()
         {
-            Debug.LogError("[SnellenTestMinigameState] No assigned station, going to exit");
+            Debug.LogError($"[{GetType().Name}] No assigned station, transitioning to angry exit.");
             base.OnNoStationAssigned();
         }
 
         protected override void OnStationBound(StationComponent station)
         {
-            arrived = false;
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.InMinigame);
+            m_hasArrived = false;
+
             Transform targetPoint = station.GetWaitMinigamePoint();
-            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(station.WaitMinigamePose));
+            if (targetPoint != null && navigator != null)
+            {
+                navigator.SmoothMoveToTarget(targetPoint, TransitionDuration, () =>
+                {
+                    visuals?.SetPose(station.WaitMinigamePose);
+                });
+            }
+            else
+            {
+                visuals?.SetPose(station.WaitMinigamePose);
+                m_hasArrived = true;
+            }
         }
 
         protected override void OnStationUnbound(StationComponent station)
         {
-            patience.ResumeDecay();
+            patience?.ResumeDecay();
         }
 
         public override void Update()
         {
-            if (navigator.HasReachedDestination() && !arrived && SubscribedStation != null)
+            if (!m_hasArrived && navigator != null && navigator.HasReachedDestination() && SubscribedStation != null)
             {
-                visuals.SetPose(SubscribedStation.WaitMinigamePose);
-                arrived = true;
+                visuals?.SetPose(SubscribedStation.WaitMinigamePose);
+                m_hasArrived = true;
             }
-            if (patience.IsDepleted)
+
+            // GDD Section 6, 7 & Decision D8/D13: Patience / attention drains in real time during minigames
+            if (patience != null && patience.IsDepleted)
             {
-                m_fsm.TransitionTo<ExitAngryState>();
+                workflow?.HandlePatienceDepleted();
             }
         }
+    }
 
+    /// <summary>
+    /// Active state while customer is undergoing the Snellen Eye Test in the exam chair.
+    /// Handles chair slide animation, attention budget (patience drain in real time per GDD D8/D13),
+    /// and routing back to desk (FrameSale) or departure (SnellenTest).
+    /// </summary>
+    public class SnellenTestMinigameState : BaseMinigameCustomerState
+    {
         protected override void OnInteractionFinished(bool success)
         {
-            Debug.Log("[SnellenTestMinigameState.OnInteractionFinished] success=" + success + " requestType=" + m_fsm.Request.Type + " ReservedDesk=" + (m_fsm.ReservedDesk != null));
-            Debug.Log("[SnellenTestMinigameState] MeasuredOD.Sphere=" + m_fsm.Request.MeasuredOD.Sphere + " MeasuredOD.Cylinder=" + m_fsm.Request.MeasuredOD.Cylinder + " Axis=" + m_fsm.Request.MeasuredOD.Axis);
-            Debug.Log("[SnellenTestMinigameState] MeasuredOS.Sphere=" + m_fsm.Request.MeasuredOS.Sphere + " MeasuredOS.Cylinder=" + m_fsm.Request.MeasuredOS.Cylinder + " Axis=" + m_fsm.Request.MeasuredOS.Axis);
-            Debug.Log("[SnellenTestMinigameState] TargetOD.Sphere=" + m_fsm.Request.TargetOD.Sphere + " TargetOD.Cylinder=" + m_fsm.Request.TargetOD.Cylinder + " Axis=" + m_fsm.Request.TargetOD.Axis);
-            Debug.Log("[SnellenTestMinigameState] TargetOS.Sphere=" + m_fsm.Request.TargetOS.Sphere + " TargetOS.Cylinder=" + m_fsm.Request.TargetOS.Cylinder + " Axis=" + m_fsm.Request.TargetOS.Axis);
-
             if (success)
             {
-                // Use FSM-side validated method instead of direct property set
-                m_fsm.MarkSnellenTestCompleted();
-                Debug.Log("[SnellenTestMinigameState] Marked eye exam complete. MeasuredOD=" + m_fsm.Request.MeasuredOD.Sphere + " MeasuredOS=" + m_fsm.Request.MeasuredOS.Sphere);
+                workflow?.MarkSnellenTestCompleted();
 
                 if (m_fsm.Request.Type == RequestType.FrameSale)
                 {
                     if (m_fsm.ReservedDesk != null)
                     {
-                        Debug.Log("[SnellenTestMinigameState] Returning to reserved desk");
-                        // Use FSM dispatch — handles exit/enter sequencing for reserved desk return
-                        m_fsm.ReturnToDeskOrFallback(null, null);
-                        return;
+                        workflow?.ReturnToDeskOrFallback(null, null);
                     }
                     else
                     {
-                        Debug.Log("[SnellenTestMinigameState] No reserved desk, going to queue");
-                        m_fsm.TransitionTo<QueueState>();
+                        m_fsm.TransitionTo<JoinQueueState>();
                     }
                 }
                 else if (m_fsm.Request.Type == RequestType.SnellenTest)
@@ -77,9 +91,39 @@ namespace Blocks.Gameplay.Customers
             }
             else
             {
-                patience.ResumeDecay();
+                patience?.ResumeDecay();
                 m_fsm.TransitionTo<WaitAtStationState>();
             }
         }
     }
+
+    /// <summary>
+    /// Active state while customer is at the Repair Workbench.
+    /// GDD Section 7 & Decision D21:
+    /// - One attempt per visit.
+    /// - Failure: leaves unrepaired, $0 payment, -5 XP.
+    /// - Success: $25 fee, +5 XP, leaves satisfied.
+    /// - Attention/patience drains in real time during repair minigame.
+    /// </summary>
+    public class RepairWorkbenchMinigameState : BaseMinigameCustomerState
+    {
+        protected override void OnInteractionFinished(bool success)
+        {
+            if (success)
+            {
+                workflow?.CompleteStationInteraction(true);
+            }
+            else
+            {
+                // Failed repair: 1 attempt limit (D21) -> leaves unrepaired (-5 XP)
+                workflow?.CompleteStationInteraction(false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Backward-compatible alias for existing inspectors and callers referencing WaitMinigameEndState.
+    /// </summary>
+    public class WaitMinigameEndState : RepairWorkbenchMinigameState { }
 }
+

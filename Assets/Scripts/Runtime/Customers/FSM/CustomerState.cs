@@ -9,6 +9,7 @@ namespace Blocks.Gameplay.Customers
     public abstract class CustomerState
     {
         protected CustomerStateMachine m_fsm;
+        protected CustomerWorkflowController workflow;
         protected GameObject customerObj;
         protected CustomerNavigator navigator;
         protected CustomerPatience patience;
@@ -18,6 +19,7 @@ namespace Blocks.Gameplay.Customers
         public virtual void Initialize(CustomerStateMachine sm)
         {
             m_fsm = sm;
+            workflow = sm.Workflow;
             customerObj = sm.gameObject;
             navigator = sm.Navigator;
             patience = sm.Patience;
@@ -26,6 +28,7 @@ namespace Blocks.Gameplay.Customers
         }
 
         public CustomerStateMachine FSM => m_fsm;
+        public CustomerWorkflowController Workflow => workflow;
 
         public virtual void Enter() { }
         public virtual void Update() { }

@@ -35,6 +35,15 @@ namespace Blocks.Gameplay.Customers
         [Tooltip("Base decay rate D_base (2.0 units/sec per GDD Section 6).")]
         [SerializeField] private float patienceDecayRate = 2.0f;
 
+        [Header("Sabotage / External Multipliers (GDD Section 8)")]
+        [Tooltip("True if rival bouncer is stationed outside suppressing spawn volume by 50%")]
+        [SerializeField] private bool hasActiveBouncer = false;
+        public bool HasActiveBouncer
+        {
+            get => hasActiveBouncer;
+            set => hasActiveBouncer = value;
+        }
+
         [Header("Debug Settings")]
         [SerializeField] private List<RequestType> allowedTypes = new List<RequestType>();
 
@@ -88,6 +97,13 @@ namespace Blocks.Gameplay.Customers
             {
                 float repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1f;
                 float interval = baseSpawnInterval / Mathf.Max(1f, repLevel * 0.5f);
+
+                // GDD Section 8: Rival Bouncer reduces customer spawn volume by 50%
+                if (hasActiveBouncer)
+                {
+                    interval *= 2.0f;
+                }
+
                 yield return new WaitForSeconds(interval);
 
                 if (m_activeCount < maxConcurrentCustomers) SpawnCustomer();

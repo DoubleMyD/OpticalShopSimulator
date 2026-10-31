@@ -1,9 +1,6 @@
-using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
-using Blocks.Gameplay.Stations.CustomerDesk;
-using Blocks.Gameplay.Stations.Queue;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -12,6 +9,7 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.Spawned);
             visuals?.SetWalking(false);
             patience?.PauseDecay();
 
@@ -26,13 +24,14 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.NavigatingToStation);
             visuals?.SetWalking(true);
-            patience.PauseDecay();
+            patience?.PauseDecay();
 
             if (m_fsm.AssignedStation != null)
             {
                 Transform approachPoint = m_fsm.AssignedStation.GetApproachPoint();
-                navigator.MoveTo(approachPoint.position, approachPoint.rotation);
+                navigator?.MoveTo(approachPoint.position, approachPoint.rotation);
             }
             else
             {
@@ -42,10 +41,10 @@ namespace Blocks.Gameplay.Customers
 
         public override void Update()
         {
-            if (navigator.HasReachedDestination())
+            if (navigator != null && navigator.HasReachedDestination())
             {
-                visuals.SetWalking(false);
-                patience.ResumeDecay();
+                visuals?.SetWalking(false);
+                patience?.ResumeDecay();
                 m_fsm.TransitionTo<WaitAtStationState>();
             }
         }
@@ -55,6 +54,7 @@ namespace Blocks.Gameplay.Customers
     {
         protected override void OnStationBound(StationComponent station)
         {
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.AtStation);
             patience?.StartDecay();
             visuals?.SetPose(station.WaitPose);
 
@@ -67,9 +67,7 @@ namespace Blocks.Gameplay.Customers
         protected override void OnMinigameStarted()
         {
             SubscribedStation.HandleCustomerRequest(m_fsm.Request);
-            patience.PauseDecay();
-
-            Debug.Log("[WaitAtStationState] OnMinigameStarted with station type: " + SubscribedStation.Type.ToString());
+            patience?.PauseDecay();
 
             switch (SubscribedStation.Type)
             {
@@ -77,7 +75,7 @@ namespace Blocks.Gameplay.Customers
                     m_fsm.TransitionTo<SnellenTestMinigameState>();
                     break;
                 default:
-                    m_fsm.TransitionTo<WaitMinigameEndState>();
+                    m_fsm.TransitionTo<RepairWorkbenchMinigameState>();
                     break;
             }
         }
@@ -86,115 +84,13 @@ namespace Blocks.Gameplay.Customers
         {
             if (wasSuccessful)
             {
-                patience.PauseDecay();
-                patience.ResetPatience();
+                patience?.PauseDecay();
+                patience?.ResetPatience();
                 m_fsm.TransitionTo<ExitSatisfiedState>();
             }
             else
             {
                 m_fsm.TransitionTo<ExitAngryState>();
-            }
-        }
-    }
-
-    public class WaitMinigameEndState : StationCustomerState
-    {
-        private bool arrived = false;
-        private const float CHAIR_SLIDE_DURATION = 1f;
-
-        protected override void OnNoStationAssigned()
-        {
-            patience.ResumeDecay();
-            base.OnNoStationAssigned();
-        }
-
-        protected override void OnStationBound(StationComponent station)
-        {
-            patience.PauseDecay();
-            arrived = false;
-            Transform targetPoint = station.GetWaitMinigamePoint();
-            navigator.SmoothMoveToTarget(targetPoint, CHAIR_SLIDE_DURATION, () => visuals?.SetPose(station.WaitMinigamePose));
-        }
-
-        protected override void OnStationUnbound(StationComponent station)
-        {
-            patience.ResumeDecay();
-        }
-
-        public override void Update()
-        {
-            if (navigator.HasReachedDestination() && !arrived && SubscribedStation != null)
-            {
-                visuals.SetPose(SubscribedStation.WaitMinigamePose);
-                arrived = true;
-            }
-        }
-
-        protected override void OnInteractionFinished(bool success)
-        {
-            if (success)
-            {
-                // Use FSM-side validated method instead of direct property set
-                m_fsm.MarkSnellenTestCompleted();
-
-                if (m_fsm.Request.Type == RequestType.FrameSale)
-                {
-                    if (m_fsm.ReservedDesk != null)
-                    {
-                        // Use FSM dispatch — handles exit/enter sequencing for reserved desk return
-                        m_fsm.ReturnToDeskOrFallback(null, null);
-                        return;
-                    }
-                    else
-                    {
-                        m_fsm.TransitionTo<QueueState>();
-                    }
-                }
-                else if (m_fsm.Request.Type == RequestType.SnellenTest)
-                {
-                    m_fsm.TransitionTo<ExitSatisfiedState>();
-                }
-            }
-            else
-            {
-                patience.ResumeDecay();
-                m_fsm.TransitionTo<WaitAtStationState>();
-            }
-        }
-    }
-
-    public class QueueState : CustomerState
-    {
-        public override void Enter()
-        {
-            // The currently assigned station must be a queueable desk
-            var queueableDesk = m_fsm.AssignedStation as IQueueableStation;
-            if (queueableDesk == null)
-            {
-                m_fsm.TransitionTo<ExitSatisfiedState>();
-                return;
-            }
-
-            // Request a slot — the queue will pick seated or standing automatically
-            var slot = queueableDesk.JoinQueue(customerObj);
-            if (slot == null)
-            {
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            // If it's a seated slot, use the dedicated lobby chair state
-            if (slot is SeatedQueueSlot seatedSlot)
-            {
-                // Reserve desk so the NPC can return after sitting
-                m_fsm.ReserveDesk(m_fsm.AssignedStation);
-                m_fsm.AssignQueueSlot(slot);
-                m_fsm.TransitionTo<QueueAtLobbyChairState>();
-            }
-            else
-            {
-                m_fsm.AssignQueueSlot(slot);
-                m_fsm.TransitionTo<QueueAtStationState>();
             }
         }
     }
@@ -203,106 +99,41 @@ namespace Blocks.Gameplay.Customers
     {
         public override void Enter()
         {
-            m_fsm.ReleaseAllStationReservations();
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.DepartingSatisfied);
+            workflow?.ReleaseAllStationReservations();
 
             if (visuals != null)
             {
                 visuals.SetWalking(true);
                 visuals.PlayHappyReaction();
             }
-            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position);
+
+            Transform despawn = CustomerManager.Instance != null ? CustomerManager.Instance.DespawnPoint : null;
+            if (despawn != null)
+            {
+                navigator?.MoveTo(despawn.position);
+            }
         }
 
         public override void Update()
         {
-            if (!navigator.HasReachedDestination()) return;
+            if (navigator != null && !navigator.HasReachedDestination()) return;
 
             if (CustomerManager.Instance != null) CustomerManager.Instance.ReturnToPool(customerObj);
             else GameObject.Destroy(customerObj);
         }
     }
 
-    /// <summary>
-    /// Waits in a standing physical queue line behind the desk.
-    /// Uses <see cref="IQueueSlot.OnTurnReady"/> (wired via <see cref="CustomerStateMachine.AssignQueueSlot"/>)
-    /// to self-transition when the desk is free — no direct dependency on the desk or queue internals.
-    /// </summary>
-    public class QueueAtStationState : CustomerState
-    {
-        private IQueueableStation m_queueStation;
-        private IQueueSlot m_slot;
-        private float m_navStartTime;
-        private const float NAV_TIMEOUT = 2.5f;
-        private bool m_hasReachedQueueSlot;
-
-        public override void Enter()
-        {
-            m_queueStation = m_fsm.AssignedStation as IQueueableStation;
-            m_slot = m_fsm.ActiveQueueSlot;
-
-            if (m_queueStation == null || m_slot == null)
-            {
-                m_fsm.TransitionTo<ExitAngryState>();
-                return;
-            }
-
-            patience?.PauseDecay();
-            m_hasReachedQueueSlot = false;
-            m_navStartTime = Time.time;
-
-            WalkToSlotPosition();
-        }
-
-        private void WalkToSlotPosition()
-        {
-            Vector3 pos = m_slot.GetWaitPosition();
-            if (pos == Vector3.zero) return;
-
-            visuals?.SetWalking(true);
-            navigator.MoveTo(pos, m_fsm.AssignedStation.transform.rotation);
-        }
-
-        public override void Exit()
-        {
-            // If we are leaving the queue without being dispatched (e.g., angry exit),
-            // tell the queue to remove us and release our slot.
-            if (m_queueStation != null)
-                m_queueStation.LeaveQueue(customerObj);
-
-            // Detach from the slot event (slot may already be released, but detach is safe)
-            m_fsm.ReleaseQueueSlot();
-        }
-
-        public override void Update()
-        {
-            if (m_slot == null) return;
-
-            if (!m_hasReachedQueueSlot &&
-                (navigator.HasReachedDestination() || Time.time - m_navStartTime > NAV_TIMEOUT))
-            {
-                MarkSlotReached();
-            }
-        }
-
-        private void MarkSlotReached()
-        {
-            m_hasReachedQueueSlot = true;
-            visuals?.SetWalking(false);
-            visuals?.SetPose(StationPose.Standing);
-            patience?.SetPosture(false);
-            patience?.StartDecay();
-        }
-    }
-
     public class ExitAngryState : CustomerState
     {
-        private const float ANGRY_EXIT_XP_PENALTY = -5f;
+        private const float ANGRY_EXIT_XP_PENALTY = -15f; // GDD Section 3 & 6 (-15 XP on angry walkout)
 
         public override void Enter()
         {
             base.Enter();
-            m_fsm.ReleaseQueueSlot();
-            m_fsm.ReleaseAllStationReservations();
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.DepartingAngry);
+            workflow?.ReleaseQueueSlot();
+            workflow?.ReleaseAllStationReservations();
 
             if (visuals != null)
             {
@@ -311,12 +142,17 @@ namespace Blocks.Gameplay.Customers
             }
 
             EconomyManager.Instance?.AddReputationXP(ANGRY_EXIT_XP_PENALTY);
-            navigator.MoveTo(CustomerManager.Instance.DespawnPoint.position);
+
+            Transform despawn = CustomerManager.Instance != null ? CustomerManager.Instance.DespawnPoint : null;
+            if (despawn != null)
+            {
+                navigator?.MoveTo(despawn.position);
+            }
         }
 
         public override void Update()
         {
-            if (!navigator.HasReachedDestination()) return;
+            if (navigator != null && !navigator.HasReachedDestination()) return;
 
             if (CustomerManager.Instance != null) CustomerManager.Instance.ReturnToPool(customerObj);
             else GameObject.Destroy(customerObj);

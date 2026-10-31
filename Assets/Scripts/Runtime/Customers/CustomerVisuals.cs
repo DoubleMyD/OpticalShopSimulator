@@ -12,7 +12,7 @@ namespace Blocks.Gameplay.Customers
     /// All animator parameters and clip names live in CustomerAnimations.
     /// </summary>
     [RequireComponent(typeof(Animator))]
-    public class CustomerVisuals : MonoBehaviour
+    public class CustomerVisuals : MonoBehaviour, ICustomerVisuals
     {
         [Header("Palette Randomization")]
         [SerializeField] private Material[] paletteMaterials;
