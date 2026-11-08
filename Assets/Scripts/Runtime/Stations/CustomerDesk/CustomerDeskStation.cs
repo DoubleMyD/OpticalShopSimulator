@@ -84,7 +84,17 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void HandlePlayerCheckIn(GameObject interactor)
         {
-            if (m_currentCustomer != null) ProcessCheckIn(m_currentCustomer);
+            if (m_currentCustomer != null)
+            {
+                var dialoguePresenter = GetComponent<Blocks.Gameplay.Customers.Dialogue.CustomerDialoguePresenter>();
+                if (dialoguePresenter != null)
+                {
+                    dialoguePresenter.OpenDialogue();
+                    return;
+                }
+
+                ProcessCheckIn(m_currentCustomer);
+            }
         }
 
         public void ProcessCheckIn(GameObject npcObj)
@@ -153,7 +163,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         protected override void OnInteract(GameObject interactor) => bowlField.Interact(interactor);
         protected override bool OnCanBeFocused(GameObject interactor) => m_currentCustomer != null;
         protected override bool OnCanInteract(GameObject interactor) => m_currentCustomer != null;
-        public override string InteractionPromptText => m_currentCustomer == null ? "Waiting for Customer" : "Check Items";
+        public override string InteractionPromptText => m_currentCustomer == null ? "Waiting for Customer" : "Speak with Customer";
         public override bool IsOccupiedBy(GameObject customer) => base.IsOccupiedBy(customer);
 
 

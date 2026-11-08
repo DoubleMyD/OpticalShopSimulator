@@ -1,0 +1,96 @@
+@import url("../_variables.uss");
+
+/* --- ROOT DIALOGUE CARD --- */
+.dialogue-card-root {
+    background-color: rgba(18, 24, 38, 0.95);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    min-width: 320px;
+    max-width: 440px;
+    border-width: 2px;
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+.dialogue-card-root:hover {
+    border-color: rgba(56, 189, 248, 0.8);
+}
+
+/* --- HEADER CONTAINER --- */
+.dialogue-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.15);
+    padding-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+.dialogue-speaker-name {
+    font-size: var(--font-size-md);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+}
+
+.dialogue-keyword-pill {
+    font-size: var(--font-size-xs);
+    background-color: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.6);
+    border-width: 1px;
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    color: #38BDF8;
+    -unity-font-style: var(--font-style-bold);
+}
+
+/* --- SPEECH CONTAINER --- */
+.dialogue-speech-container {
+    margin-bottom: var(--spacing-md);
+    min-height: 48px;
+    justify-content: center;
+}
+
+.dialogue-speech-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+/* --- CHOICES CONTAINER --- */
+.dialogue-choices-container {
+    flex-direction: column;
+    gap: 6px;
+    margin-top: var(--spacing-xs);
+}
+
+/* --- CHOICE BUTTON STYLES --- */
+.dialogue-choice-button {
+    min-height: 34px;
+    background-color: rgba(30, 41, 59, 0.9);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    padding: 6px 10px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dialogue-choice-button:hover {
+    background-color: rgba(56, 189, 248, 0.25);
+    border-color: #38BDF8;
+}
+
+.dialogue-choice-button:active {
+    background-color: rgba(56, 189, 248, 0.4);
+}
+
+.dialogue-choice-button:disabled {
+    background-color: rgba(15, 23, 42, 0.5);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.35);
+}
+
