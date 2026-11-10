@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Optical Shop Simulator Runtime Architecture",
+    "output": ".archify/architecture-optical-shop-architecture-20261110-003500/optical-shop-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/DoubleMyD/OpticalShopSimulator.git",
+      "provider": "github",
+      "revision": "afe6902429d2e9d4764b4c84e72ed6f6a02a2311"
+    }
+  },
+  "components": [
+    {
+      "id": "phase_mgr",
+      "type": "backend",
+      "label": "Phase Manager",
+      "sublabel": "Day-Cycle Macro FSM",
+      "pos": [50, 50],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Stations/PhaseManager.cs",
+          "line": 30,
+          "end_line": 60,
+          "label": "Phase Loop & Timers"
+        }
+      ]
+    },
+    {
+      "id": "customer_mgr",
+      "type": "backend",
+      "label": "Customer Manager",
+      "sublabel": "Spawner & Pool Director",
+      "pos": [50, 200],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Customers/CustomerManager.cs",
+          "line": 14,
+          "end_line": 56,
+          "label": "Customer Spawner & Routing"
+        }
+      ]
+    },
+    {
+      "id": "unity_engine",
+      "type": "cloud",
+      "label": "Unity Engine",
+      "sublabel": "NavMesh, PhysX & Audio",
+      "pos": [50, 350],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Components/CoreDirector.cs",
+          "line": 10,
+          "end_line": 35,
+          "label": "Engine Director & Audio"
+        }
+      ]
+    },
+    {
+      "id": "customer_fsm",
+      "type": "backend",
+      "label": "Customer FSM",
+      "sublabel": "Navigation, Patience & AI",
+      "pos": [300, 200],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Customers/FSM/CustomerStateMachine.cs",
+          "line": 21,
+          "end_line": 45,
+          "label": "Customer Controller & FSM"
+        }
+      ]
+    },
+    {
+      "id": "station_registry",
+      "type": "database",
+      "label": "Station Registry",
+      "sublabel": "Directory & Discovery",
+      "pos": [550, 50],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Stations/StationRegistry.cs",
+          "line": 11,
+          "end_line": 48,
+          "label": "Central Station Registry"
+        }
+      ]
+    },
+    {
+      "id": "desk_station",
+      "type": "backend",
+      "label": "Customer Desk",
+      "sublabel": "Intake & Queue Slot",
+      "pos": [550, 200],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Stations/CustomerDesk/CustomerDeskStation.cs",
+          "line": 10,
+          "end_line": 56,
+          "label": "Desk Station Controller"
+        }
+      ]
+    },
+    {
+      "id": "player",
+      "type": "external",
+      "label": "Player Controller",
+      "sublabel": "InteractionAddon / Raycast",
+      "pos": [550, 350],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Framework/Addons/InteractionAddon.cs",
+          "line": 11,
+          "end_line": 61,
+          "label": "Player Interaction System"
+        }
+      ]
+    },
+    {
+      "id": "exam_stations",
+      "type": "backend",
+      "label": "Exam Stations",
+      "sublabel": "Snellen & Lens Cutter",
+      "pos": [800, 200],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Stations/SnellenTest/SnellenTestStation.cs",
+          "line": 17,
+          "end_line": 46,
+          "label": "Exam Station & Minigames"
+        }
+      ]
+    },
+    {
+      "id": "transaction_mgr",
+      "type": "backend",
+      "label": "Transaction Mgr",
+      "sublabel": "Order Verification",
+      "pos": [800, 350],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Stations/CustomerDesk/DeskTransactionManager.cs",
+          "line": 12,
+          "end_line": 57,
+          "label": "Transaction & Receptacle"
+        }
+      ]
+    },
+    {
+      "id": "inventory_mgr",
+      "type": "database",
+      "label": "Inventory Manager",
+      "sublabel": "Stock & Deliveries",
+      "pos": [1050, 200],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Inventory/InventoryManager.cs",
+          "line": 9,
+          "end_line": 39,
+          "label": "Stock & Delivery Store"
+        }
+      ]
+    },
+    {
+      "id": "economy_mgr",
+      "type": "database",
+      "label": "Economy Manager",
+      "sublabel": "Wallet & Reputation",
+      "pos": [1050, 350],
+      "size": [130, 60],
+      "sources": [
+        {
+          "path": "Assets/Scripts/Runtime/Economy/Core/EconomyManager.cs",
+          "line": 5,
+          "end_line": 42,
+          "label": "Wallet & Rep Progression"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Day-Cycle & Customer Dispatch",
+      "wraps": ["phase_mgr", "customer_mgr", "customer_fsm"]
+    },
+    {
+      "kind": "region",
+      "label": "Store Station Directory & Desk",
+      "wraps": ["station_registry", "desk_station"]
+    },
+    {
+      "kind": "region",
+      "label": "Examination & Order Fulfillment",
+      "wraps": ["exam_stations", "transaction_mgr"]
+    },
+    {
+      "kind": "region",
+      "label": "Commerce & Inventory Management",
+      "wraps": ["inventory_mgr", "economy_mgr"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "phase-open-trigger",
+      "from": "phase_mgr",
+      "to": "customer_mgr",
+      "label": "open phase"
+    },
+    {
+      "id": "cust-dispatch",
+      "from": "customer_mgr",
+      "to": "customer_fsm",
+      "label": "1. dispatch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cust-queue",
+      "from": "customer_fsm",
+      "to": "desk_station",
+      "label": "2. join queue",
+      "variant": "emphasis"
+    },
+    {
+      "id": "player-interact",
+      "from": "player",
+      "to": "desk_station",
+      "label": "3. check-in",
+      "variant": "emphasis"
+    },
+    {
+      "id": "desk-exam",
+      "from": "desk_station",
+      "to": "exam_stations",
+      "label": "4. start exam",
+      "variant": "emphasis"
+    },
+    {
+      "id": "exam-deposit",
+      "from": "exam_stations",
+      "to": "transaction_mgr",
+      "label": "5. deposit ticket",
+      "variant": "emphasis"
+    },
+    {
+      "id": "tx-credit",
+      "from": "transaction_mgr",
+      "to": "economy_mgr",
+      "label": "6. credit sale",
+      "variant": "emphasis"
+    },
+    {
+      "id": "registry-lookup",
+      "from": "station_registry",
+      "to": "desk_station",
+      "label": "lookup desk"
+    },
+    {
+      "id": "engine-navmesh",
+      "from": "unity_engine",
+      "to": "customer_mgr",
+      "label": "navmesh / audio",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Primary Request Lifecycle",
+      "items": [
+        "1. CustomerManager instantiates pooled NPC, assigns CustomerRequest (Glasses, Exam, Accessory) & routes to available desk",
+        "2. CustomerStateMachine steers NPC along NavMesh to desk queue; patience decays at base rate (2.0/s) with visual mood shifts",
+        "3. Player interacts with desk via InteractionAddon; CustomerDeskStation / CustomerDialoguePresenter opens dialogue & check-in",
+        "4. Player guides NPC through SnellenTestStation / LensCutterStation minigames to produce prescription tickets or assembled glasses",
+        "5. Player places completed item into BowlComponent receptacle; DeskTransactionManager verifies criteria and auto-completes",
+        "6. DeskTransactionManager credits wallet revenue, awards reputation XP (with perfect-fit 1.5x multiplier), and releases station"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Macro Day-Cycle Orchestration",
+      "items": [
+        "PhaseManager coordinates Morning (prep/stocking), Open (timed customer rush ~10m), and Night (accounting/save) loop",
+        "Open phase triggers CustomerManager.SpawnRoutine(); customer spawn rate scales dynamically with shop reputation level",
+        "DoorSignStation concludes Morning upon manual flip; sleeping in OfficeBedStation saves state and advances day index"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Station & Receptacle Architecture",
+      "items": [
+        "StationRegistry maintains singleton registry of all active StationComponent instances for instant spatial discovery",
+        "All physical stations derive from InteractableStationComponent, implementing IInteractable with distance & priority checks",
+        "BowlComponent provides physics-filtered drop slot receptacle with CustomerRequestFilter enforcing recipe matching"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Economy & Progression System",
+      "items": [
+        "EconomyManager unifies WalletManager (currency balance & ledger), PricingManager (catalog pricing), and ReputationManager",
+        "Reputation levels govern customer spawn frequency, unlockable catalog tiers, and customer request difficulty",
+        "Rival bouncers (sabotage mechanic) dynamically reduce spawn volume by 50% via HasActiveBouncer flag"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "External Dependencies & Platform",
+      "items": [
+        "Unity 6 Engine: PhysX raycasting (InteractionAddon), NavMeshAgent pathfinding, and AudioMixer routing (CoreDirector)",
+        "ScriptableObject Event Bus (GameEvent<T>): decoupled publisher-subscriber channels for audio, timers, and UI updates",
+        "InventoryManager manages in-transit orders, boxed delivery packages, and stocked shelf preview slots"
+      ]
+    }
+  ]
+}

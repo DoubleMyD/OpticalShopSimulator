@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "24e8bebd-4785-4a45-86d5-2fae4ef1b2dc",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-architecture-20261110-003500\\candidate.json",
+  "output": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-architecture-20261110-003500\\optical-shop-architecture.html",
+  "specification": {
+    "sha256": "9bbf870a143c0e1ce5b3510a633c04f0f74fc868cce003f58a373512018c2951",
+    "bytes": 9874
+  },
+  "artifact": {
+    "sha256": "423c68b774b22cd1f4fe4bfa346bd1de830d14033c277bb39092d3ebb1858f7d",
+    "bytes": 857210
+  }
+}
