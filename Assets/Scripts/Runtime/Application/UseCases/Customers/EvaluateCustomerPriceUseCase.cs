@@ -1,0 +1,69 @@
+using System;
+using OpticalShop.Application.Ports;
+using OpticalShop.Domain.Common;
+using OpticalShop.Domain.Customers;
+using OpticalShop.Domain.Economy;
+
+namespace OpticalShop.Application.UseCases.Customers
+{
+    public class EvaluateCustomerPriceUseCase
+    {
+        private readonly ICustomerRepository _customerRepository;
+        private readonly IPricingRepository _pricingRepository;
+        private readonly IReputationRepository _reputationRepository;
+        private readonly IDomainEventBus _eventBus;
+
+        public EvaluateCustomerPriceUseCase(
+            ICustomerRepository customerRepository,
+            IPricingRepository pricingRepository,
+            IReputationRepository reputationRepository,
+            IDomainEventBus eventBus)
+        {
+            _customerRepository = customerRepository;
+            _pricingRepository = pricingRepository;
+            _reputationRepository = reputationRepository;
+            _eventBus = eventBus;
+        }
+
+        public Result<PriceSensitivityCategory> Execute(Guid customerId)
+        {
+            var customer = _customerRepository.GetCustomerById(customerId);
+            if (customer == null)
+                return Result<PriceSensitivityCategory>.Failure($"Customer '{customerId}' not found.");
+
+            var pricing = _pricingRepository.GetPricingMatrix();
+            var reputation = _reputationRepository.GetReputationEngine();
+
+            decimal framePrice = 0m;
+            decimal lensPrice = 0m;
+            decimal accPrice = 0m;
+
+            if (!string.IsNullOrEmpty(customer.OrderRequest.FrameItemId))
+                framePrice = pricing?.GetPrice(customer.OrderRequest.FrameItemId) ?? 0m;
+
+            if (!string.IsNullOrEmpty(customer.OrderRequest.LensItemId))
+                lensPrice = pricing?.GetPrice(customer.OrderRequest.LensItemId) ?? 0m;
+
+            if (!string.IsNullOrEmpty(customer.OrderRequest.ImpulseAccessoryId))
+                accPrice = pricing?.GetPrice(customer.OrderRequest.ImpulseAccessoryId) ?? 0m;
+
+            var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, accPrice);
+
+            // If over budget, record high price rejection penalty (-5 XP) per GDD Section 3 & 6
+            if (sensitivity == PriceSensitivityCategory.OverBudget)
+            {
+                reputation?.RecordPriceRejection();
+                _reputationRepository?.SaveReputationEngine(reputation);
+            }
+
+            foreach (var ev in customer.DomainEvents)
+            {
+                _eventBus?.Publish(ev);
+            }
+            customer.ClearDomainEvents();
+
+            return Result<PriceSensitivityCategory>.Success(sensitivity);
+        }
+    }
+}
+

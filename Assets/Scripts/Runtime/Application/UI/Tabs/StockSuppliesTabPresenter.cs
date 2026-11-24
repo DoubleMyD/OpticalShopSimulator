@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using OpticalShop.Application.Ports;
+using OpticalShop.Domain.Economy;
+
+namespace OpticalShop.Application.UI.Tabs
+{
+    public class StockSuppliesTabPresenter
+    {
+        private readonly IStockSuppliesTabView _view;
+        private readonly IWalletRepository _walletRepository;
+        private readonly IReputationRepository _reputationRepository;
+        private readonly Dictionary<string, int> _cartQuantities = new Dictionary<string, int>();
+
+        public StockSuppliesTabPresenter(
+            IStockSuppliesTabView view,
+            IWalletRepository walletRepository,
+            IReputationRepository reputationRepository)
+        {
+            _view = view ?? throw new ArgumentNullException(nameof(view));
+            _walletRepository = walletRepository;
+            _reputationRepository = reputationRepository;
+        }
+
+        public void Initialize()
+        {
+            _cartQuantities.Clear();
+            RefreshView();
+        }
+
+        public void SetItemQuantity(string productId, int quantity)
+        {
+            _cartQuantities[productId] = Math.Max(0, quantity);
+            RecalculateOrderSummary();
+        }
+
+        public void RefreshView()
+        {
+            var rep = _reputationRepository.GetReputationEngine();
+            var items = new List<StockCatalogItemViewModel>();
+
+            foreach (var prod in CatalogRegistry.AllItems.Values)
+            {
+                _cartQuantities.TryGetValue(prod.Id, out int qty);
+                items.Add(new StockCatalogItemViewModel
+                {
+                    ProductId = prod.Id,
+                    DisplayName = prod.DisplayName,
+                    Category = prod.Category.ToString(),
+                    UnitCost = prod.BaseCost,
+                    IsUnlocked = UnlockMatrix.IsStockUnlocked(prod.Id, rep.CurrentLevel),
+                    CurrentShelfStock = 0, // Provided by physical inventory counter adapter
+                    OrderQuantity = qty
+                });
+            }
+
+            _view.RenderCatalog(items);
+            RecalculateOrderSummary();
+        }
+
+        public void SubmitOrder()
+        {
+            var wallet = _walletRepository.GetWallet();
+            decimal totalCost = CalculateTotalOrderCost();
+
+            if (totalCost <= 0m)
+            {
+                _view.ShowFeedback("Il carrello è vuoto. Seleziona almeno un articolo.", isError: true);
+                return;
+            }
+
+            if (wallet.Balance <= 0m)
+            {
+                // Emergency credit procurement at 1.2x markup (GDD Section 3)
+                var creditRes = wallet.ProcureOnCredit(totalCost, "Fornitura stock d'emergenza");
+                if (creditRes.IsFailure)
+                {
+                    _view.ShowFeedback(creditRes.Error, isError: true);
+                    return;
+                }
+
+                _walletRepository.SaveWallet(wallet);
+                _cartQuantities.Clear();
+                RefreshView();
+                _view.ShowFeedback($"Ordine completato a credito (+20% ricarico: ${(totalCost * 1.20m):F2}). Consegna al mattino.", isError: false);
+            }
+            else
+            {
+                if (!wallet.CanAfford(totalCost))
+                {
+                    _view.ShowFeedback($"Fondi insufficienti. Totale: ${totalCost:F2}, Cassa: ${wallet.Balance:F2}.", isError: true);
+                    return;
+                }
+
+                var debitRes = wallet.Debit(totalCost, TransactionType.StockProcurement, "Approvvigionamento stock laptop");
+                if (debitRes.IsFailure)
+                {
+                    _view.ShowFeedback(debitRes.Error, isError: true);
+                    return;
+                }
+
+                _walletRepository.SaveWallet(wallet);
+                _cartQuantities.Clear();
+                RefreshView();
+                _view.ShowFeedback($"Ordine inviato con successo! Pagati ${totalCost:F2}. Scatoloni in arrivo domani mattina.", isError: false);
+            }
+        }
+
+        private decimal CalculateTotalOrderCost()
+        {
+            decimal total = 0m;
+            foreach (var kvp in _cartQuantities)
+            {
+                if (kvp.Value > 0 && CatalogRegistry.TryGetItem(kvp.Key, out var item))
+                {
+                    total += item.BaseCost * kvp.Value;
+                }
+            }
+            return total;
+        }
+
+        private void RecalculateOrderSummary()
+        {
+            var wallet = _walletRepository.GetWallet();
+            decimal total = CalculateTotalOrderCost();
+            bool canAfford = wallet.CanAfford(total);
+            bool isEmergency = wallet.Balance <= 0m && total > 0m;
+
+            _view.SetOrderSummary(total, canAfford || isEmergency, isEmergency);
+        }
+    }
+}

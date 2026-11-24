@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpticalShop.Application.UI
+{
+    public class FpsHudViewModel
+    {
+        public int ReputationLevel { get; set; }
+        public string LevelTitle { get; set; }
+        public int CurrentXP { get; set; }
+        public int NextLevelXP { get; set; }
+        public float NormalizedXPProgress { get; set; }
+        public string PhaseText { get; set; }
+        public string ClockText { get; set; }
+        public decimal CashBalance { get; set; }
+        public string ObjectiveText { get; set; }
+        public string InteractionPromptText { get; set; }
+        public bool IsInteractionPromptVisible { get; set; }
+        public bool IsGraceWindowWarningActive { get; set; }
+        public bool HasGraffitiWarningActive { get; set; }
+        public bool HasBouncerWarningActive { get; set; }
+    }
+
+    public class PriceMatrixItemViewModel
+    {
+        public string ProductId { get; set; }
+        public string DisplayName { get; set; }
+        public string Category { get; set; }
+        public decimal BaseCost { get; set; }
+        public decimal SuggestedRetail { get; set; }
+        public decimal CurrentRetail { get; set; }
+        public decimal ProfitMarginAmount { get; set; }
+        public float ProfitMarginPercentage { get; set; }
+        public string SensitivityFeedback { get; set; }
+        public string SensitivityBadgeColor { get; set; }
+        public bool IsUnlocked { get; set; }
+    }
+
+    public class StockCatalogItemViewModel
+    {
+        public string ProductId { get; set; }
+        public string DisplayName { get; set; }
+        public string Category { get; set; }
+        public decimal UnitCost { get; set; }
+        public bool IsUnlocked { get; set; }
+        public int CurrentShelfStock { get; set; }
+        public int OrderQuantity { get; set; }
+    }
+
+    public class FinancialReportViewModel
+    {
+        public int InGameDay { get; set; }
+        public decimal GrossRevenue { get; set; }
+        public decimal TargetGrossRevenue { get; set; }
+        public decimal ProcurementExpenses { get; set; }
+        public decimal SabotageAndBribesExpenses { get; set; }
+        public decimal NetProfit { get; set; }
+        public int CompletedSalesCount { get; set; }
+        public int AngryWalkoutsCount { get; set; }
+        public List<TransactionRowViewModel> RecentTransactions { get; set; } = new List<TransactionRowViewModel>();
+    }
+
+    public class TransactionRowViewModel
+    {
+        public string TimeText { get; set; }
+        public string Description { get; set; }
+        public decimal Amount { get; set; }
+        public bool IsIncome { get; set; }
+    }
+
+    public class RivalIntelViewModel
+    {
+        public string RivalName { get; set; }
+        public float VitalityPercentage { get; set; }
+        public string VitalityStateName { get; set; }
+        public string StateDescription { get; set; }
+        public bool IsAcquired { get; set; }
+        public bool HasActiveBouncer { get; set; }
+        public decimal ShadyContactBouncerFee { get; set; }
+        public List<SabotageCardViewModel> AvailableOperations { get; set; } = new List<SabotageCardViewModel>();
+    }
+
+    public class SabotageCardViewModel
+    {
+        public string OperationType { get; set; }
+        public string Title { get; set; }
+        public decimal Cost { get; set; }
+        public float VitalityDamage { get; set; }
+        public float CatchRate { get; set; }
+        public int RequiredLevel { get; set; }
+        public bool IsUnlocked { get; set; }
+        public bool CanAfford { get; set; }
+        public string RiskTier { get; set; }
+    }
+
+    public class ShopUpgradeCardViewModel
+    {
+        public string UpgradeId { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public decimal Cost { get; set; }
+        public int RequiredLevel { get; set; }
+        public bool IsUnlocked { get; set; }
+        public bool IsPurchased { get; set; }
+        public bool CanAfford { get; set; }
+    }
+}

@@ -1,0 +1,178 @@
+using System;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Events;
+using OpticalShop.Adapters.Persistence;
+using OpticalShop.Adapters.Repositories;
+using OpticalShop.Adapters.Services;
+using OpticalShop.Application.Ports;
+using OpticalShop.Application.UseCases.Customers;
+using OpticalShop.Application.UseCases.DayCycle;
+using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Application.UseCases.Persistence;
+using OpticalShop.Application.UseCases.Rival;
+using OpticalShop.Application.UseCases.Stations;
+using UnityEngine;
+
+namespace OpticalShop.Adapters.Composition
+{
+    /// <summary>
+    /// Scene-level Composition Root per Uncle Bob Clean Architecture.
+    /// Wires pure C# domain aggregates, repositories, ports, and application use cases
+    /// into the Unity lifecycle without static God singletons.
+    /// Attached to the Core_Director or equivalent manager GameObject.
+    /// </summary>
+    public class GameCompositionRoot : MonoBehaviour
+    {
+        public static GameCompositionRoot Instance { get; private set; }
+
+        [Header("Audio Configuration")]
+        [SerializeField] private AudioSource _audioSource;
+        [SerializeField] private AudioCueDatabase _audioCueDatabase;
+
+        [Header("Event Bus Debugging")]
+        [SerializeField] private bool _logDomainEvents = false;
+
+        // Repositories
+        public IDayCycleRepository DayCycleRepository { get; private set; }
+        public IWalletRepository WalletRepository { get; private set; }
+        public IReputationRepository ReputationRepository { get; private set; }
+        public IPricingRepository PricingRepository { get; private set; }
+        public IRivalShopRepository RivalRepository { get; private set; }
+        public ICustomerRepository CustomerRepository { get; private set; }
+
+        // Ports
+        public UnityDomainEventBus EventBus { get; private set; }
+        public IAudioPort AudioPort { get; private set; }
+        public ISaveStoragePort SaveStoragePort { get; private set; }
+        public IJsonSerializerPort JsonSerializerPort { get; private set; }
+        public IRandomProvider RandomProvider { get; private set; }
+        public IWorkbenchSafetyService WorkbenchSafetyService { get; private set; }
+
+        // Day Cycle Use Cases
+        public OpenShopUseCase OpenShopUseCase { get; private set; }
+        public TickOperationalClockUseCase TickClockUseCase { get; private set; }
+        public AdvanceDayUseCase AdvanceDayUseCase { get; private set; }
+
+        // Economy Use Cases
+        public ProcessSaleTransactionUseCase ProcessSaleUseCase { get; private set; }
+        public UpdateProductPriceUseCase UpdatePriceUseCase { get; private set; }
+        public GetEconomicStatusUseCase GetEconomicStatusUseCase { get; private set; }
+
+        // Rival & Sabotage Use Cases
+        public ExecuteNightSabotageUseCase SabotageUseCase { get; private set; }
+        public DismissBouncerUseCase DismissBouncerUseCase { get; private set; }
+        public CleanGraffitiUseCase CleanGraffitiUseCase { get; private set; }
+        public ProcessOvernightRivalTurnUseCase OvernightRivalTurnUseCase { get; private set; }
+
+        // Persistence Use Cases
+        public SaveGameUseCase SaveGameUseCase { get; private set; }
+        public LoadGameUseCase LoadGameUseCase { get; private set; }
+
+        // Customer Use Cases
+        public EvaluateCustomerPriceUseCase EvaluatePriceUseCase { get; private set; }
+        public SpawnCustomerUseCase SpawnCustomerUseCase { get; private set; }
+        public TickCustomerPatienceUseCase TickPatienceUseCase { get; private set; }
+        public TransitionCustomerStateUseCase TransitionCustomerUseCase { get; private set; }
+
+        // Station Use Cases
+        public ExecuteRepairMinigameUseCase RepairMinigameUseCase { get; private set; }
+        public FinalizeCashRegisterCheckoutUseCase CheckoutUseCase { get; private set; }
+        public ProcessLensCutProgressUseCase LensCutUseCase { get; private set; }
+
+        public bool IsInitialized { get; private set; }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            InitializeCompositionRoot();
+        }
+
+        private void InitializeCompositionRoot()
+        {
+            // 1. Ports & Adapters
+            EventBus = new UnityDomainEventBus(_logDomainEvents);
+            var audioAdapter = new UnityAudioAdapter(_audioSource != null ? _audioSource : GetComponent<AudioSource>());
+            if (_audioCueDatabase != null)
+            {
+                _audioCueDatabase.PopulateAdapter(audioAdapter);
+            }
+            AudioPort = audioAdapter;
+            SaveStoragePort = new LocalLowSaveStorageAdapter();
+            JsonSerializerPort = new JsonSerializerAdapter();
+            RandomProvider = new DefaultRandomProvider();
+            WorkbenchSafetyService = new WorkbenchSafetyAdapter();
+
+            // 2. Repositories
+            DayCycleRepository = new InMemoryDayCycleRepository();
+            WalletRepository = new InMemoryWalletRepository();
+            ReputationRepository = new InMemoryReputationRepository();
+            PricingRepository = new InMemoryPricingRepository();
+            RivalRepository = new InMemoryRivalShopRepository();
+            CustomerRepository = new InMemoryCustomerRepository();
+
+            // 3. Day Cycle Use Cases
+            OpenShopUseCase = new OpenShopUseCase(DayCycleRepository, EventBus, AudioPort);
+            TickClockUseCase = new TickOperationalClockUseCase(DayCycleRepository, EventBus);
+            AdvanceDayUseCase = new AdvanceDayUseCase(DayCycleRepository, EventBus);
+
+            // 4. Economy Use Cases
+            ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort);
+            UpdatePriceUseCase = new UpdateProductPriceUseCase(PricingRepository, EventBus);
+            GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository);
+
+            // 5. Rival & Sabotage Use Cases
+            SabotageUseCase = new ExecuteNightSabotageUseCase(RivalRepository, WalletRepository, ReputationRepository, RandomProvider, EventBus, AudioPort);
+            DismissBouncerUseCase = new DismissBouncerUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
+            CleanGraffitiUseCase = new CleanGraffitiUseCase(RivalRepository, EventBus, AudioPort);
+            OvernightRivalTurnUseCase = new ProcessOvernightRivalTurnUseCase(RivalRepository, RandomProvider, EventBus);
+
+            // 6. Persistence Use Cases
+            SaveGameUseCase = new SaveGameUseCase(
+                DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
+                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus
+            );
+            LoadGameUseCase = new LoadGameUseCase(
+                DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
+                SaveStoragePort, JsonSerializerPort, EventBus
+            );
+
+            // 7. Customer Use Cases
+            EvaluatePriceUseCase = new EvaluateCustomerPriceUseCase(CustomerRepository, PricingRepository, ReputationRepository, EventBus);
+            SpawnCustomerUseCase = new SpawnCustomerUseCase(CustomerRepository, ReputationRepository, DayCycleRepository, EventBus);
+            TickPatienceUseCase = new TickCustomerPatienceUseCase(CustomerRepository, ReputationRepository, EventBus);
+            TransitionCustomerUseCase = new TransitionCustomerStateUseCase(CustomerRepository, EventBus);
+
+            // 8. Station Use Cases
+            RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort);
+            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort);
+            LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
+
+            IsInitialized = true;
+            Debug.Log("[GameCompositionRoot] Clean Architecture Core successfully initialized.");
+        }
+
+        private void Update()
+        {
+            if (!IsInitialized) return;
+
+            // Automatically ticks the 480s operational timer & 60s closing grace period during Open Phase (GDD Section 2)
+            int activeCustomers = CustomerRepository?.ActiveCount ?? 0;
+            TickClockUseCase.Execute(Time.deltaTime, activeCustomers);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+            EventBus?.Clear();
+        }
+    }
+}

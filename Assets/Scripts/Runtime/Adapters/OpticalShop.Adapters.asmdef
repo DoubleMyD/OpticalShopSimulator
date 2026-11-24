@@ -1,0 +1,17 @@
+{
+    "name": "OpticalShop.Adapters",
+    "rootNamespace": "OpticalShop.Adapters",
+    "references": [
+        "OpticalShop.Domain",
+        "OpticalShop.Application"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
