@@ -62,6 +62,7 @@ namespace OpticalShop.Domain.Customers
         public int AxisOS { get; }
         public bool IsMeasured { get; }
         public bool IsPerfectFit { get; }
+        public bool IsSloppyFit { get; }
 
         public Prescription(
             float sphereOD,
@@ -71,7 +72,8 @@ namespace OpticalShop.Domain.Customers
             int axisOD = 0,
             int axisOS = 0,
             bool isMeasured = false,
-            bool isPerfectFit = false)
+            bool isPerfectFit = false,
+            bool isSloppyFit = false)
         {
             SphereOD = sphereOD;
             SphereOS = sphereOS;
@@ -81,6 +83,7 @@ namespace OpticalShop.Domain.Customers
             AxisOS = axisOS;
             IsMeasured = isMeasured;
             IsPerfectFit = isPerfectFit;
+            IsSloppyFit = isSloppyFit;
         }
 
         protected override IEnumerable<object> GetEqualityComponents()
@@ -93,6 +96,7 @@ namespace OpticalShop.Domain.Customers
             yield return AxisOS;
             yield return IsMeasured;
             yield return IsPerfectFit;
+            yield return IsSloppyFit;
         }
     }
 }

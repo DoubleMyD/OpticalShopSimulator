@@ -15,6 +15,27 @@ namespace OpticalShop.Adapters.Stations
         [Header("Phoropter & Trial Frame Visuals")]
         [SerializeField] private Transform _axisDialTransform;
 
+        [Header("Audio")]
+        [SerializeField] private AudioSource _stationAudio;
+
+        [Header("Prescription Ticket")]
+        [SerializeField] private GameObject _prescriptionTicketPrefab;
+
+        public AudioSource StationAudio => _stationAudio;
+        public Prescription LatestPrescription { get; private set; }
+
+        private void Awake() => OnSessionCompleted += HandleSessionCompleted;
+        private void OnDestroy() => OnSessionCompleted -= HandleSessionCompleted;
+
+        private void HandleSessionCompleted(MinigameOutcome outcome)
+        {
+            if (_prescriptionTicketPrefab != null && LatestPrescription != null)
+            {
+                var ticket = Instantiate(_prescriptionTicketPrefab, transform);
+                ticket.name = "PrescriptionTicket";
+            }
+        }
+
         public void InitializeExam(Prescription targetPrescription, int shopRepLevel)
         {
             var session = new SnellenExamSession(targetPrescription, shopRepLevel);
@@ -52,8 +73,14 @@ namespace OpticalShop.Adapters.Stations
             var res = ActiveSession.AdvancePhase();
             if (res.IsSuccess && ActiveSession.CurrentPhase == ExamPhase.Completed)
             {
-                var prescription = ActiveSession.FinalizePrescription();
-                var outcome = MinigameOutcome.Success(0m, 10, prescription.IsPerfectFit, "Esame della vista completato.");
+                LatestPrescription = ActiveSession.FinalizePrescription();
+                decimal tip = LatestPrescription.IsSloppyFit ? 0m : 10m; // GDD D18: waive tip on sloppy fit
+                string msg = LatestPrescription.IsPerfectFit
+                    ? "Esame perfetto."
+                    : LatestPrescription.IsSloppyFit
+                        ? "Esame completato (fit tollerabile)."
+                        : "Esame della vista completato.";
+                var outcome = MinigameOutcome.Success(0m, 10, LatestPrescription.IsPerfectFit, msg);
                 CompleteSession(outcome);
             }
         }

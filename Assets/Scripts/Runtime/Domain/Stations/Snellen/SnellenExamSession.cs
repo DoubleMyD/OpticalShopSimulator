@@ -132,17 +132,34 @@ namespace OpticalShop.Domain.Stations.Snellen
             float deltaSphereOS = Math.Abs(TargetPrescription.SphereOS - SelectedSphereOS);
             bool spherePerfect = deltaSphereOD <= 0.25f && deltaSphereOS <= 0.25f;
 
-            bool astigmatismPerfect = true;
+            bool cylPerfect = true, axisPerfect = true;
             if (IsAstigmatismRequired)
             {
-                bool cylPerfect = Math.Abs(TargetPrescription.CylinderOD - SelectedCylinderOD) <= 0.25f &&
-                                  Math.Abs(TargetPrescription.CylinderOS - SelectedCylinderOS) <= 0.25f;
-                bool axisPerfect = Math.Abs(TargetPrescription.AxisOD - SelectedAxisOD) <= 5 &&
-                                   Math.Abs(TargetPrescription.AxisOS - SelectedAxisOS) <= 5;
-                astigmatismPerfect = cylPerfect && axisPerfect;
+                bool cylOk = Math.Abs(TargetPrescription.CylinderOD - SelectedCylinderOD) <= 0.25f &&
+                             Math.Abs(TargetPrescription.CylinderOS - SelectedCylinderOS) <= 0.25f;
+                axisPerfect = Math.Abs(TargetPrescription.AxisOD - SelectedAxisOD) <= 5 &&
+                              Math.Abs(TargetPrescription.AxisOS - SelectedAxisOS) <= 5;
+                cylPerfect = cylOk;
             }
 
-            bool isPerfectFit = spherePerfect && astigmatismPerfect;
+            bool isPerfectFit = spherePerfect && cylPerfect && axisPerfect;
+
+            // Sloppy tolerance: within one detent step but not perfect
+            const float SPH_SLOP = 0.5f;
+            const float CYL_SLOP = 0.5f;
+            const int AXIS_SLOP = 10;
+            bool sphereSloppy = deltaSphereOD <= SPH_SLOP && deltaSphereOS <= SPH_SLOP;
+            bool cylSloppy = true;
+            if (IsAstigmatismRequired)
+            {
+                bool cylOk = Math.Abs(TargetPrescription.CylinderOD - SelectedCylinderOD) <= CYL_SLOP &&
+                             Math.Abs(TargetPrescription.CylinderOS - SelectedCylinderOS) <= CYL_SLOP;
+                bool axisOk = Math.Abs(TargetPrescription.AxisOD - SelectedAxisOD) <= AXIS_SLOP &&
+                              Math.Abs(TargetPrescription.AxisOS - SelectedAxisOS) <= AXIS_SLOP;
+                cylSloppy = cylOk && axisOk;
+            }
+
+            bool isSloppyFit = !isPerfectFit && (sphereSloppy && cylSloppy);
 
             return new Prescription(
                 SelectedSphereOD,
@@ -152,7 +169,8 @@ namespace OpticalShop.Domain.Stations.Snellen
                 SelectedAxisOD,
                 SelectedAxisOS,
                 isMeasured: true,
-                isPerfectFit: isPerfectFit);
+                isPerfectFit: isPerfectFit,
+                isSloppyFit: isSloppyFit);
         }
 
         public Result TerminateSession()
