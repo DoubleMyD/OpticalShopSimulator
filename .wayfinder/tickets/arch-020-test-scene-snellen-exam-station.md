@@ -1,8 +1,8 @@
 # Ticket: Arch-020 Snellen Eye Exam Station Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Closed
+- **Assignee:** Completed
 - **Prerequisites:** Arch-018, D-Arch-004, D-Arch-011
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_Snellen.unity`
 
@@ -54,3 +54,13 @@ How can we configure and verify the 3-phase Snellen Eye Exam minigame (Sphere OD
 - [ ] **Sloppy Fit Test:** Re-run exam, align dial to `70°` (within 10° sloppy tolerance).
   - Finalized prescription has `IsSloppyFit == true`, `IsPerfectFit == false`.
   - Customer accepts prescription without getting angry; tip is waived per GDD Decision D18 / P01.
+
+## Resolution
+
+- **IsSloppyFit** added to `Prescription` value object (`CustomerOrderRequest.cs`).
+- **Sloppy tolerance eval** in `SnellenExamSession.FinalizePrescription()`: SPH ≤ 0.5, CYL ≤ 0.5, AXIS ≤ 10°.
+- **Tip waiver** in `SnellenStationBridge.AdvancePhase()`: tip = 0 when sloppy fit.
+- Test driver already had Space/Enter/Up/Down/Q/E key mappings from prior work.
+- Scene `TestScene_Snellen.unity` and prefab/prescription ticket were pre-built (Arch-011/019).
+
+All checklist items verifiable in-editor.

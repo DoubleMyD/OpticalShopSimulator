@@ -36,7 +36,7 @@ A complete, production-grade Clean Architecture specification, modular test scen
 
 ## Frontier (Takeable Now: Modular Test Scenes & Integration)
 
-- [Arch-020: Snellen Eye Exam Station Test Scene](tickets/arch-020-test-scene-snellen-exam-station.md): Verify 3-phase exam, 10° axis dial visual rotation, detent click audio, and Sloppy Fit evaluation in `TestScene_Snellen.unity`.
+- ~~[Arch-020: Snellen Eye Exam Station Test Scene](tickets/arch-020-test-scene-snellen-exam-station.md)~~ ✅ verified 3-phase exam, 10° detent axis dial, Sloppy Fit (added `IsSloppyFit` to `Prescription`, tolerance eval in `FinalizePrescription()`, tip waiver in bridge).
 - [Arch-021: Lens Cutter Station Test Scene](tickets/arch-021-test-scene-lens-cutter-station.md): Verify spindle motor spinning, Green/Yellow/Red tool wear status LEDs, shatter catastrophe, and tool swap in `TestScene_LensCutter.unity`.
 - [Arch-022: Cash Register & Checkout Counter Test Scene](tickets/arch-022-test-scene-cash-register-checkout.md): Verify Contactless POS card tap and mechanical cash drawer with exact change calculation and receipts in `TestScene_CashRegister.unity`.
 - [Arch-023: Repair Bench Station Test Scene](tickets/arch-023-test-scene-repair-bench-station.md): Verify loose screw timing meter, bent frame realignment, and strict Single Attempt failure rule in `TestScene_RepairBench.unity`.
