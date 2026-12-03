@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Optical Shop Simulator — Clean Architecture Framework",
+    "subtitle": "GDD v3.0 · Unity 6 · Ports & Adapters · Domain-Driven Design",
+    "output": ".archify/architecture-optical-shop-20261125-001400/optical-shop-framework.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    {
+      "id": "player",
+      "type": "external",
+      "label": "Player",
+      "sublabel": "FPS Perspective",
+      "icon": "person",
+      "pos": [40, 350],
+      "size": [110, 60]
+    },
+    {
+      "id": "composition_root",
+      "type": "backend",
+      "label": "GameCompositionRoot",
+      "sublabel": "Scene-level DI wiring",
+      "tag": "D-Arch-009",
+      "pos": [210, 350],
+      "size": [160, 60]
+    },
+    {
+      "id": "event_bus",
+      "type": "messagebus",
+      "label": "Domain Event Bus",
+      "sublabel": "pub/sub domain events",
+      "tag": "decoupled",
+      "pos": [210, 160],
+      "size": [160, 60]
+    },
+    {
+      "id": "day_cycle",
+      "type": "backend",
+      "label": "DayCycle Aggregate",
+      "sublabel": "480s open · 60s grace · phases",
+      "tag": "D-Arch-002",
+      "pos": [450, 60],
+      "size": [170, 60]
+    },
+    {
+      "id": "customer_aggregate",
+      "type": "backend",
+      "label": "Customer Aggregate",
+      "sublabel": "7-state FSM · Archetypes · Patience",
+      "tag": "D-Arch-003",
+      "pos": [450, 180],
+      "size": [170, 60]
+    },
+    {
+      "id": "station_sessions",
+      "type": "backend",
+      "label": "IStationSession",
+      "sublabel": "Snellen · LensCutter · Repair · Checkout",
+      "tag": "D-Arch-004",
+      "pos": [450, 300],
+      "size": [170, 60]
+    },
+    {
+      "id": "economy",
+      "type": "backend",
+      "label": "Economy Engine",
+      "sublabel": "Wallet · PricingMatrix · Reputation",
+      "tag": "D-Arch-005",
+      "pos": [450, 420],
+      "size": [170, 60]
+    },
+    {
+      "id": "rival_sabotage",
+      "type": "backend",
+      "label": "Rival & Sabotage",
+      "sublabel": "RivalShop · 4 sabotage ops",
+      "tag": "D-Arch-006",
+      "pos": [450, 540],
+      "size": [170, 60]
+    },
+    {
+      "id": "unlock_matrix",
+      "type": "backend",
+      "label": "UnlockMatrix",
+      "sublabel": "6 rep levels · stock / testina gates",
+      "tag": "D-Arch-005",
+      "pos": [450, 648],
+      "size": [170, 60]
+    },
+    {
+      "id": "ports",
+      "type": "security",
+      "label": "Ports (Interfaces)",
+      "sublabel": "IStoragePort · IAudioPort · INavPort",
+      "tag": "D-Arch-001",
+      "pos": [720, 300],
+      "size": [160, 60]
+    },
+    {
+      "id": "animation_adapter",
+      "type": "frontend",
+      "label": "Animation Adapter",
+      "sublabel": "CustomerAnimationAdapter",
+      "tag": "D-Arch-016",
+      "pos": [960, 60],
+      "size": [160, 60]
+    },
+    {
+      "id": "unity_adapters",
+      "type": "frontend",
+      "label": "Unity Adapters",
+      "sublabel": "MonoBehaviours · NavMesh · URP",
+      "tag": "D-Arch-009",
+      "pos": [960, 180],
+      "size": [160, 60]
+    },
+    {
+      "id": "ui_views",
+      "type": "frontend",
+      "label": "UI Toolkit Views",
+      "sublabel": "UXML/USS · FPS HUD · Laptop Hub",
+      "tag": "D-Arch-008/010",
+      "pos": [960, 300],
+      "size": [160, 60]
+    },
+    {
+      "id": "station_bridges",
+      "type": "frontend",
+      "label": "Station Bridges",
+      "sublabel": "3D MonoBehaviour → IStationSession",
+      "tag": "D-Arch-011",
+      "pos": [960, 420],
+      "size": [160, 60]
+    },
+    {
+      "id": "audio_adapter",
+      "type": "frontend",
+      "label": "Audio Adapter",
+      "sublabel": "AudioCueDatabase · 17 SoundDefs",
+      "tag": "D-Arch-015",
+      "pos": [960, 540],
+      "size": [160, 60]
+    },
+    {
+      "id": "persistence",
+      "type": "database",
+      "label": "Persistence Port",
+      "sublabel": "GameStateSaveData · .tmp atomic write",
+      "tag": "D-Arch-007",
+      "pos": [720, 540],
+      "size": [160, 60]
+    },
+    {
+      "id": "save_file",
+      "type": "database",
+      "label": "JSON Save File",
+      "sublabel": "save_slot_01.json · %APPDATA%",
+      "tag": "D-Arch-007",
+      "pos": [960, 648],
+      "size": [160, 60]
+    },
+    {
+      "id": "test_harness",
+      "type": "cloud",
+      "label": "Domain Test Harness",
+      "sublabel": "Headless pure C# · 100% invariants",
+      "tag": "D-Arch-014",
+      "pos": [210, 540],
+      "size": [160, 60]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Pure C# Domain Layer (zero UnityEngine deps)",
+      "wraps": ["day_cycle", "customer_aggregate", "station_sessions", "economy", "rival_sabotage", "unlock_matrix"],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "Unity Adapter Layer (MonoBehaviour / UI Toolkit / AudioMixer / NavMesh)",
+      "wraps": ["unity_adapters", "ui_views", "station_bridges", "audio_adapter", "animation_adapter"],
+      "pad": 18
+    },
+    {
+      "kind": "security-group",
+      "label": "Ports & Adapters Boundary",
+      "wraps": ["ports", "persistence"]
+    }
+  ],
+  "connections": [
+    { "id": "player-to-root", "from": "player", "to": "composition_root", "label": "scene input / lifecycle", "variant": "emphasis" },
+    { "id": "root-to-bus", "from": "composition_root", "to": "event_bus", "label": "wires event bus", "fromSide": "top", "toSide": "bottom" },
+    { "id": "root-to-day", "from": "composition_root", "to": "day_cycle", "label": "boots aggregates" },
+    { "id": "root-to-ports", "from": "composition_root", "to": "ports", "label": "injects ports" },
+    { "id": "bus-to-customer", "from": "event_bus", "to": "customer_aggregate", "label": "PhaseChanged", "variant": "dashed", "labelAt": [330, 155] },
+    { "id": "bus-to-stations", "from": "event_bus", "to": "station_sessions", "label": "SessionOpened", "variant": "dashed" },
+    { "id": "bus-to-economy", "from": "event_bus", "to": "economy", "label": "SaleCompleted", "variant": "dashed" },
+    { "id": "day-to-customer", "from": "day_cycle", "to": "customer_aggregate", "label": "gates spawn" },
+    { "id": "customer-to-stations", "from": "customer_aggregate", "to": "station_sessions", "label": "enters service" },
+    { "id": "stations-to-economy", "from": "station_sessions", "to": "economy", "label": "completes sale/XP" },
+    { "id": "economy-to-rival", "from": "economy", "to": "rival_sabotage", "label": "wallet debit" },
+    { "id": "economy-to-unlock", "from": "economy", "to": "unlock_matrix", "label": "rep level gates" },
+    { "id": "domain-to-ports", "from": "station_sessions", "to": "ports", "label": "calls IPort" },
+    { "id": "economy-to-ports", "from": "economy", "to": "ports", "label": "read/write state", "fromSide": "right", "toSide": "bottom" },
+    { "id": "ports-to-adapters", "from": "ports", "to": "unity_adapters", "label": "IAudioPort / INavPort", "variant": "emphasis" },
+    { "id": "ports-to-ui", "from": "ports", "to": "ui_views", "label": "MVP presenter" },
+    { "id": "ports-to-bridges", "from": "ports", "to": "station_bridges", "label": "bridge IStationSession", "labelDy": 14 },
+    { "id": "ports-to-audio", "from": "ports", "to": "audio_adapter", "label": "plays SoundCueId", "fromSide": "bottom", "toSide": "left", "labelDy": -12 },
+    { "id": "adapters-to-anim", "from": "unity_adapters", "to": "animation_adapter", "label": "FSM → Animator" },
+    { "id": "ports-to-persistence", "from": "ports", "to": "persistence", "label": "IStoragePort", "variant": "security" },
+    { "id": "persistence-to-file", "from": "persistence", "to": "save_file", "label": ".tmp atomic swap" },
+    { "id": "harness-to-domain", "from": "test_harness", "to": "station_sessions", "label": "headless domain tests", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Clean Architecture Layers",
+      "items": [
+        "Domain: pure C# aggregates — zero UnityEngine imports",
+        "Use Cases: orchestrate domain via event bus and ports",
+        "Ports: IStoragePort, IAudioPort, INavPort, IPresenterPort",
+        "Adapters: MonoBehaviours, UI Toolkit, AudioMixer, NavMesh"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Domain Aggregates (D-Arch-001..006)",
+      "items": [
+        "DayCycle: 480s open timer, 60s grace, Morning/Night phases",
+        "Customer: 7-state FSM + pre-service price-sensitivity gate",
+        "IStationSession: Snellen 3-phase, LensCutter wear/shatter, Repair bench, Cash register dual-channel",
+        "Economy: Wallet (bankruptcy guard), PricingMatrix, ReputationEngine Lv1–6",
+        "RivalShop: 100%→0% vitality, 4 sabotage ops + overnight attacks"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Unity Adapter Layer (D-Arch-009..017)",
+      "items": [
+        "GameCompositionRoot wires all ports at scene startup",
+        "CustomerAnimationAdapter translates FSM state → Animator params",
+        "UI Toolkit MVP: UXML/USS views for FPS HUD + all 5 Laptop Hub tabs",
+        "Station MonoBehaviour bridges connect 3D scene objects to pure C# sessions",
+        "AudioCueDatabase: 17 SoundDef ScriptableObjects → AudioMixer channels"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Persistence & Safety (D-Arch-007)",
+      "items": [
+        "Atomic JSON write via .tmp swap prevents corruption",
+        "Lens Cutter slots cleared on bed-sleep save",
+        "GameStateSaveData DTO covers all subsystems",
+        "Save path: %APPDATA%/LocalLow/[Studio]/OpticalShopSimulator/save_slot_01.json"
+      ]
+    }
+  ]
+}

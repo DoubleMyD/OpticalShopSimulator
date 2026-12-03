@@ -3,7 +3,8 @@
     "rootNamespace": "OpticalShop.Adapters",
     "references": [
         "OpticalShop.Domain",
-        "OpticalShop.Application"
+        "OpticalShop.Application",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

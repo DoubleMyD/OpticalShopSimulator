@@ -6,17 +6,37 @@
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
     <Style src="project://database/Assets/UI/Styles/Components/tooltip.uss?fileID=7433441132597879392&amp;guid=e89dc86958bd61d4e8cb560a543e1748&amp;type=3#tooltip"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
-    <ui:VisualElement picking-mode="Ignore" class="hud-root">
-        <ui:VisualElement name="repZone" picking-mode="Ignore" class="zone-left">
-            <ui:Label name="repLevelLabel" text="Rep Level 1" picking-mode="Ignore" class="label-heading label--large"/>
-            <ui:ProgressBar name="repProgressBar" value="31.5" picking-mode="Ignore"/>
+    <ui:VisualElement picking-mode="Ignore" class="hud-root" style="flex-grow: 1; justify-content: space-between; padding: 20px;">
+        <ui:VisualElement picking-mode="Ignore" style="flex-direction: row; justify-content: space-between; align-items: flex-start; flex-grow: 1; flex-shrink: 1;">
+            <ui:VisualElement picking-mode="Ignore" style="align-items: center;">
+                <ui:VisualElement picking-mode="Ignore" style="background-color: rgba(15, 23, 42, 0.85); padding: 10px 22px; border-radius: 8px; margin-bottom: 8px;">
+                    <ui:Label name="lbl-phase-clock" text="MATTINA (PREPARAZIONE)" picking-mode="Ignore" style="color: rgb(56, 189, 248); font-size: 18px; -unity-font-style: bold;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="grace-warning-banner" picking-mode="Ignore" style="display: none; background-color: rgba(220, 38, 38, 0.9); padding: 8px 18px; border-radius: 6px; margin-bottom: 6px;">
+                    <ui:Label name="lbl-grace-timer" text="TEMPO DI GRAZIA CHIUSURA: 60s" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 15px; -unity-font-style: bold;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="graffiti-alert" picking-mode="Ignore" style="display: none; background-color: rgba(234, 88, 12, 0.9); padding: 6px 14px; border-radius: 6px; margin-bottom: 4px;">
+                    <ui:Label text="ALLERTA: Graffiti presenti sulla vetrina!" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 13px; -unity-font-style: bold;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="bouncer-alert" picking-mode="Ignore" style="display: none; background-color: rgba(185, 28, 28, 0.9); padding: 6px 14px; border-radius: 6px;">
+                    <ui:Label text="ALLERTA: Buttafuori rivale all&apos;ingresso!" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 13px; -unity-font-style: bold;"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="repZone" picking-mode="Ignore" class="zone-left" style="background-color: rgba(15, 23, 42, 0.78); padding: 12px 16px; border-radius: 8px; min-width: 280px; width: auto; top: 72px; left: 1px; align-items: stretch; position: absolute;">
+                <ui:Label name="lbl-rep-level" text="REP LIV. 1 - APPRENDISTA" picking-mode="Ignore" class="label-heading label--large" style="color: rgb(248, 250, 252); font-size: 16px; -unity-font-style: bold; margin-bottom: 4px;"/>
+                <ui:ProgressBar name="pb-rep-xp" value="0" title="0/100 XP" picking-mode="Ignore" style="margin-bottom: 6px; height: auto;"/>
+                <ui:Label name="lbl-objective" text="OBIETTIVO: Prepara il negozio e apri la saracinesca" picking-mode="Ignore" style="color: rgb(148, 163, 184); font-size: 13px;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="moneyZone" picking-mode="Ignore" class="zone-right" style="background-color: rgba(15, 23, 42, 0.78); padding: 12px 18px; border-radius: 8px;">
+                <ui:Label name="lbl-cash-balance" text="CASSA: $0.00" picking-mode="Ignore" class="label-label label--success label--large" style="color: rgb(74, 222, 128); font-size: 20px; -unity-font-style: bold;"/>
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="moneyZone" picking-mode="Ignore" class="zone-right">
-            <ui:Label name="moneyLabel" text="$0.00" picking-mode="Ignore" class="label-label label--success label--large"/>
+        <ui:VisualElement name="cursorZone" picking-mode="Ignore" class="zone-center" style="align-items: center; justify-content: center;">
+            <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(255, 255, 255)" picking-mode="Ignore" class="cursor-pointer" style="width: 8px; height: 8px; margin-bottom: 12px;"/>
+            <ui:VisualElement name="prompt-container" picking-mode="Ignore" style="display: none; background-color: rgba(15, 23, 42, 0.85); padding: 8px 16px; border-radius: 6px;">
+                <ui:Label name="lbl-prompt" text="Premi [E] per interagire" picking-mode="Ignore" class="label-caption cursor-prompt-box" style="color: rgb(248, 250, 252); font-size: 14px;"/>
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="cursorZone" picking-mode="Ignore" class="zone-center">
-            <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(0, 0, 0)" picking-mode="Ignore" class="cursor-pointer"/>
-            <ui:Label name="cursorPrompt" text="llllllllllllllllllllllllllllllllllllllllllllllll" picking-mode="Ignore" class="label-caption cursor-prompt-box"/>
-        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" style="height: 20px;"/>
     </ui:VisualElement>
 </ui:UXML>

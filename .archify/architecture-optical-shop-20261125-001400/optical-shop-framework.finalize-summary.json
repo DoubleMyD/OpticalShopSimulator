@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\candidate.json",
+    "sha256": "add0335af39d4ef577ec62669056a819e218d5a201647207cfc1e1199495d36a",
+    "bytes": 9650
+  },
+  "artifact": {
+    "path": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+    "sha256": "e6bcaa6a2923d5a47372e1e4a7a0b0faba8a7057c0bb64437514881811f953c0",
+    "bytes": 882595
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.finalize.json",
+    "summaryReceipt": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.finalize-summary.json",
+    "browserCheckReceipt": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.1",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.1",
+    "severity": "normal",
+    "summary": "Polishes automatic Architecture layout, spine labels, crossing reduction, and Classic styling, and deduplicates cited Explainer files.",
+    "checkedAt": "2026-11-24T23:15:48.658Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.1. A previous check at 2026-11-24T23:15:48.658Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.1. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:b92b4d55446966fd74e5338a45d6de9a7a1b194420cd5eb14d2cdc39f1053b80"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4921,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 8,
+      "routesOverSuggestedBends": 6
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "root-to-day",
+            "from": "composition_root",
+            "to": "day_cycle",
+            "label": "boots aggregates",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "bus-to-customer",
+            "from": "event_bus",
+            "to": "customer_aggregate",
+            "label": "PhaseChanged",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "point": [
+            440,
+            210
+          ]
+        },
+        {
+          "left": {
+            "id": "root-to-day",
+            "from": "composition_root",
+            "to": "day_cycle",
+            "label": "boots aggregates",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "bus-to-stations",
+            "from": "event_bus",
+            "to": "station_sessions",
+            "label": "SessionOpened",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "point": [
+            440,
+            316
+          ]
+        },
+        {
+          "left": {
+            "id": "root-to-day",
+            "from": "composition_root",
+            "to": "day_cycle",
+            "label": "boots aggregates",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "bus-to-economy",
+            "from": "event_bus",
+            "to": "economy",
+            "label": "SaleCompleted",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            426,
+            366
+          ]
+        },
+        {
+          "left": {
+            "id": "root-to-day",
+            "from": "composition_root",
+            "to": "day_cycle",
+            "label": "boots aggregates",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "harness-to-domain",
+            "from": "test_harness",
+            "to": "station_sessions",
+            "label": "headless domain tests",
+            "collectionIndex": 21,
+            "artifactIndex": 22
+          },
+          "point": [
+            410,
+            366
+          ]
+        },
+        {
+          "left": {
+            "id": "root-to-ports",
+            "from": "composition_root",
+            "to": "ports",
+            "label": "injects ports",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "bus-to-economy",
+            "from": "event_bus",
+            "to": "economy",
+            "label": "SaleCompleted",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            426,
+            402
+          ]
+        },
+        {
+          "left": {
+            "id": "root-to-ports",
+            "from": "composition_root",
+            "to": "ports",
+            "label": "injects ports",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "stations-to-economy",
+            "from": "station_sessions",
+            "to": "economy",
+            "label": "completes sale/XP",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "point": [
+            542,
+            402
+          ]
+        },
+        {
+          "left": {
+            "id": "root-to-ports",
+            "from": "composition_root",
+            "to": "ports",
+            "label": "injects ports",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "right": {
+            "id": "harness-to-domain",
+            "from": "test_harness",
+            "to": "station_sessions",
+            "label": "headless domain tests",
+            "collectionIndex": 21,
+            "artifactIndex": 22
+          },
+          "point": [
+            410,
+            380.15384615384613
+          ]
+        },
+        {
+          "left": {
+            "id": "bus-to-economy",
+            "from": "event_bus",
+            "to": "economy",
+            "label": "SaleCompleted",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "harness-to-domain",
+            "from": "test_harness",
+            "to": "station_sessions",
+            "label": "headless domain tests",
+            "collectionIndex": 21,
+            "artifactIndex": 22
+          },
+          "point": [
+            410,
+            347
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "player-to-root",
+            "from": "player",
+            "to": "composition_root",
+            "label": "scene input / lifecycle",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 1.331
+        },
+        {
+          "relationship": {
+            "id": "root-to-day",
+            "from": "composition_root",
+            "to": "day_cycle",
+            "label": "boots aggregates",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "root-to-ports",
+            "from": "composition_root",
+            "to": "ports",
+            "label": "injects ports",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 4,
+          "stretch": 1.112
+        },
+        {
+          "relationship": {
+            "id": "bus-to-economy",
+            "from": "event_bus",
+            "to": "economy",
+            "label": "SaleCompleted",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "ports-to-bridges",
+            "from": "ports",
+            "to": "station_bridges",
+            "label": "bridge IStationSession",
+            "collectionIndex": 16,
+            "artifactIndex": 17
+          },
+          "bends": 4,
+          "stretch": 1.226
+        },
+        {
+          "relationship": {
+            "id": "ports-to-audio",
+            "from": "ports",
+            "to": "audio_adapter",
+            "label": "plays SoundCueId",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "ports has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of ports.",
+      "composition_root → day_cycle crosses event_bus → customer_aggregate: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "composition_root → day_cycle crosses event_bus → station_sessions: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "composition_root → day_cycle crosses event_bus → economy: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "composition_root → day_cycle crosses test_harness → station_sessions: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "composition_root → ports crosses event_bus → economy: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "composition_root → ports crosses station_sessions → economy: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "composition_root → ports crosses test_harness → station_sessions: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -2,14 +2,14 @@
 
 ## Destination
 
-A complete, production-grade Clean Architecture specification, module decomposition, and migration roadmap bridging GDD v3.0 into high-cohesion, low-coupling C# domain models, use cases, and Unity adapters—eliminating legacy technical debt.
+A complete, production-grade Clean Architecture specification, modular test scene suite, and unified production game loop in `OpticalShop.unity`, verifying all GDD v3.0 core gameplay, station minigames, audio matrix, UI Toolkit presenters, and physical interactions.
 
 ## Notes
 
 - **Architecture Patterns:** Clean Architecture (Uncle Bob), Hexagonal Architecture (Ports & Adapters), Domain-Driven Design (DDD).
 - **Core Principle:** Strict separation of pure C# domain logic (zero UnityEngine dependencies) from Unity presentation/lifecycle adapters (MonoBehaviours, NavMesh, URP, AudioMixer).
+- **Modular Test Strategy:** Every modular subsystem is proven and verified in its own dedicated Unity test scene (`Assets/Scenes/TestScenes/`) with minimal visual clutter and direct debug test harnesses before final integration into `OpticalShop.unity`.
 - **Primary Source of Truth:** `Documents/master_gdd_merged_v3_0.md`.
-- **Legacy Context:** `assets/scripts/Runtime` (contains obsolete God singletons, tightly coupled FSMs, and missing GDD v3.0 systems).
 - **Skills to consult:** `architecture-patterns`, `wayfinder`.
 
 ## Decisions so far
@@ -31,14 +31,23 @@ A complete, production-grade Clean Architecture specification, module decomposit
 - [D-Arch-015: Audio Matrix & SoundDef System](tickets/arch-015-audio-matrix-and-sounddef-system.md): ScriptableObject audio database (`AudioCueDatabase`) mapping `SoundCueId` to clips with volume and pitch modulation, routing all 17 GDD Section 15 cues through Unity AudioMixer channels.
 - [D-Arch-016: Visual Animation Blend Trees & Station Mechanics](tickets/arch-016-visual-animation-blend-trees-and-station-mechanics.md): Reactive `CustomerAnimationAdapter` translating domain FSM states and patience into Animator parameters (`IsWalking`, `IsSitting`, `HappyReaction`, `AngryReaction`, `IsAgitated`) and station mechanical feedback.
 - [D-Arch-017: Scene Composition Root & Playmode Integration](tickets/arch-017-scene-composition-and-e2e-playtest-verification.md): Scene binding workflow wiring `GameCompositionRoot`, `UIDocument` views, station bridges, and physical stock spawner in `OpticalShop.unity`.
+- [D-Arch-018: Audio Cue Database & Audio Test Scene](tickets/arch-018-test-scene-audio-cue-database.md): Created and populated `AudioCueDatabase.asset` with all 17 GDD Section 15 cues, and established live-verified `TestScene_Audio.unity` with AudioMixer SFX routing and `AudioTestRunner`.
+- [D-Arch-019: Day Cycle & Macro Loop Test Scene](tickets/arch-019-test-scene-day-cycle-macro-loop.md): Verified full Morning -> Open (480s) -> Closing Grace (60s) -> Night -> Bed Atomic Save & Day 2 transition in `TestScene_DayCycle.unity` with `FpsHudViewAdapter`.
 
-## Frontier (Takeable Now)
+## Frontier (Takeable Now: Modular Test Scenes & Integration)
 
-- Live scene smoke test and editor playmode profile validation in `OpticalShop.unity`.
+- [Arch-020: Snellen Eye Exam Station Test Scene](tickets/arch-020-test-scene-snellen-exam-station.md): Verify 3-phase exam, 10° axis dial visual rotation, detent click audio, and Sloppy Fit evaluation in `TestScene_Snellen.unity`.
+- [Arch-021: Lens Cutter Station Test Scene](tickets/arch-021-test-scene-lens-cutter-station.md): Verify spindle motor spinning, Green/Yellow/Red tool wear status LEDs, shatter catastrophe, and tool swap in `TestScene_LensCutter.unity`.
+- [Arch-022: Cash Register & Checkout Counter Test Scene](tickets/arch-022-test-scene-cash-register-checkout.md): Verify Contactless POS card tap and mechanical cash drawer with exact change calculation and receipts in `TestScene_CashRegister.unity`.
+- [Arch-023: Repair Bench Station Test Scene](tickets/arch-023-test-scene-repair-bench-station.md): Verify loose screw timing meter, bent frame realignment, and strict Single Attempt failure rule in `TestScene_RepairBench.unity`.
+- [Arch-024: Customer NPC & Animation State Machine Test Scene](tickets/arch-024-test-scene-customer-npc-animations.md): Verify NavMesh locomotion, Front Desk price sensitivity gate, waiting chair seating, agitation foot-tapping, and delight reactions in `TestScene_Customers.unity`.
+- [Arch-025: Physical Stock & Shelf Slot Grid Snapping Test Scene](tickets/arch-025-test-scene-physical-stock-shelf-snapping.md): Verify morning sidewalk delivery box spawn, unboxing, and magnetic shelf slot hologram snapping in `TestScene_PhysicalStock.unity`.
+- [Arch-026: Laptop Hub UI Toolkit Test Scene](tickets/arch-026-test-scene-laptop-hub-ui-toolkit.md): Verify all 5 management tabs (Pricing Matrix, Restock Orders, Financials, Rival Sabotage, Shop Upgrades) in `TestScene_LaptopHub.unity`.
+- [Arch-027: Master Scene OpticalShop Integration & E2E Loop](tickets/arch-027-master-scene-opticalshop-integration.md): Assemble all verified modular station prefabs, bridges, and presenters into `OpticalShop.unity` for full seamless day-loop playtesting.
 
 ## Not yet specified
 
-*(All major architectural subsystems, adapters, audio matrices, and animation bridges from GDD v3.0 are fully specified and decoupled)*
+*(All major architectural subsystems, adapters, audio matrices, station bridges, and modular test scenes are now fully specified)*
 
 ## Out of scope
 

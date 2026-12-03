@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2bb6ace3be504441a3ace369c61405b, type: 3}
+  m_Name: AudioCueDatabase
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Audio.AudioCueDatabase
+  _entries:
+  - cueId: 7
+    clip: {fileID: 8300000, guid: 29734f3b7e5847c47be40b802d986f8b, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0.05
+  - cueId: 0
+    clip: {fileID: 8300000, guid: f787556c761a77946896dd2492257ffd, type: 3}
+    defaultVolume: 0.9
+    pitchVariation: 0.05
+  - cueId: 1
+    clip: {fileID: 8300000, guid: d37b68e40ca1c5446bd625241fb24cc4, type: 3}
+    defaultVolume: 0.8
+    pitchVariation: 0.05
+  - cueId: 2
+    clip: {fileID: 8300000, guid: 1374a61232a09c942a3155b9549041b7, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+  - cueId: 3
+    clip: {fileID: 8300000, guid: 67c8b33e424ccdc4486edf538ab91c5a, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+  - cueId: 4
+    clip: {fileID: 8300000, guid: 15adbd900529c354b9de2e76546bb48b, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+  - cueId: 5
+    clip: {fileID: 8300000, guid: 15adbd900529c354b9de2e76546bb48b, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0.05
+  - cueId: 6
+    clip: {fileID: 8300000, guid: 60f218280de4fe240934d7e6dbff5e3b, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0.1
+  - cueId: 8
+    clip: {fileID: 8300000, guid: d37b68e40ca1c5446bd625241fb24cc4, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+  - cueId: 9
+    clip: {fileID: 8300000, guid: 85016e0f2b01da248b9663dd49a161b0, type: 3}
+    defaultVolume: 0.9
+    pitchVariation: 0.05
+  - cueId: 10
+    clip: {fileID: 8300000, guid: 60f218280de4fe240934d7e6dbff5e3b, type: 3}
+    defaultVolume: 0.9
+    pitchVariation: 0.05
+  - cueId: 11
+    clip: {fileID: 8300000, guid: d37b68e40ca1c5446bd625241fb24cc4, type: 3}
+    defaultVolume: 0.8
+    pitchVariation: 0
+  - cueId: 12
+    clip: {fileID: 8300000, guid: 29734f3b7e5847c47be40b802d986f8b, type: 3}
+    defaultVolume: 0.8
+    pitchVariation: 0.05
+  - cueId: 13
+    clip: {fileID: 8300000, guid: ff697d3070687ce4583faa0561a145a2, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+  - cueId: 14
+    clip: {fileID: 8300000, guid: d37b68e40ca1c5446bd625241fb24cc4, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+  - cueId: 15
+    clip: {fileID: 8300000, guid: 41b5cec4921c603458c1f5f425ea5cad, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0.05
+  - cueId: 16
+    clip: {fileID: 8300000, guid: 15adbd900529c354b9de2e76546bb48b, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0

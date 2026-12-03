@@ -25,6 +25,22 @@ namespace OpticalShop.Adapters.Audio
 
         public IReadOnlyList<SoundCueEntry> Entries => _entries;
 
+        public void SetEntries(List<SoundCueEntry> entries)
+        {
+            _entries = entries ?? new List<SoundCueEntry>();
+        }
+
+        public void AddEntry(SoundCueId cueId, AudioClip clip, float defaultVolume = 1f, float pitchVariation = 0f)
+        {
+            _entries.Add(new SoundCueEntry
+            {
+                cueId = cueId,
+                clip = clip,
+                defaultVolume = Mathf.Clamp01(defaultVolume),
+                pitchVariation = Mathf.Clamp(pitchVariation, 0f, 0.5f)
+            });
+        }
+
         public void PopulateAdapter(UnityAudioAdapter adapter)
         {
             if (adapter == null) return;

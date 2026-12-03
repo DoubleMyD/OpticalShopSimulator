@@ -1,0 +1,1249 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-24T23:17:27.188Z",
+  "specification": {
+    "path": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\candidate.json",
+    "sha256": "add0335af39d4ef577ec62669056a819e218d5a201647207cfc1e1199495d36a",
+    "bytes": 9650
+  },
+  "artifact": {
+    "path": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+    "sha256": "e6bcaa6a2923d5a47372e1e4a7a0b0faba8a7057c0bb64437514881811f953c0",
+    "bytes": 882595
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\dagos\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\candidate.json",
+        "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "add0335af39d4ef577ec62669056a819e218d5a201647207cfc1e1199495d36a",
+          "bytes": 9650
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1488,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\dagos\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\candidate.json",
+        "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "f95323a0-705c-42f9-ac9a-23c57c7f2090",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\candidate.json",
+        "output": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+        "specification": {
+          "sha256": "add0335af39d4ef577ec62669056a819e218d5a201647207cfc1e1199495d36a",
+          "bytes": 9650
+        },
+        "artifact": {
+          "sha256": "e6bcaa6a2923d5a47372e1e4a7a0b0faba8a7057c0bb64437514881811f953c0",
+          "bytes": 882595
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 345,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\dagos\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+        "artifact": {
+          "sha256": "e6bcaa6a2923d5a47372e1e4a7a0b0faba8a7057c0bb64437514881811f953c0",
+          "bytes": 882595
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 8,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 5,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.7,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 6,
+            "maxStretch": 1.331,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 20,
+            "minInteriorSegmentPx": 20,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [
+              {
+                "left": {
+                  "id": "root-to-day",
+                  "from": "composition_root",
+                  "to": "day_cycle",
+                  "label": "boots aggregates",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "bus-to-customer",
+                  "from": "event_bus",
+                  "to": "customer_aggregate",
+                  "label": "PhaseChanged",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "point": [
+                  440,
+                  210
+                ]
+              },
+              {
+                "left": {
+                  "id": "root-to-day",
+                  "from": "composition_root",
+                  "to": "day_cycle",
+                  "label": "boots aggregates",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "bus-to-stations",
+                  "from": "event_bus",
+                  "to": "station_sessions",
+                  "label": "SessionOpened",
+                  "collectionIndex": 5,
+                  "artifactIndex": 6
+                },
+                "point": [
+                  440,
+                  316
+                ]
+              },
+              {
+                "left": {
+                  "id": "root-to-day",
+                  "from": "composition_root",
+                  "to": "day_cycle",
+                  "label": "boots aggregates",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "bus-to-economy",
+                  "from": "event_bus",
+                  "to": "economy",
+                  "label": "SaleCompleted",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "point": [
+                  426,
+                  366
+                ]
+              },
+              {
+                "left": {
+                  "id": "root-to-day",
+                  "from": "composition_root",
+                  "to": "day_cycle",
+                  "label": "boots aggregates",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "harness-to-domain",
+                  "from": "test_harness",
+                  "to": "station_sessions",
+                  "label": "headless domain tests",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  410,
+                  366
+                ]
+              },
+              {
+                "left": {
+                  "id": "root-to-ports",
+                  "from": "composition_root",
+                  "to": "ports",
+                  "label": "injects ports",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "right": {
+                  "id": "bus-to-economy",
+                  "from": "event_bus",
+                  "to": "economy",
+                  "label": "SaleCompleted",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "point": [
+                  426,
+                  402
+                ]
+              },
+              {
+                "left": {
+                  "id": "root-to-ports",
+                  "from": "composition_root",
+                  "to": "ports",
+                  "label": "injects ports",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "right": {
+                  "id": "stations-to-economy",
+                  "from": "station_sessions",
+                  "to": "economy",
+                  "label": "completes sale/XP",
+                  "collectionIndex": 9,
+                  "artifactIndex": 10
+                },
+                "point": [
+                  542,
+                  402
+                ]
+              },
+              {
+                "left": {
+                  "id": "root-to-ports",
+                  "from": "composition_root",
+                  "to": "ports",
+                  "label": "injects ports",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "right": {
+                  "id": "harness-to-domain",
+                  "from": "test_harness",
+                  "to": "station_sessions",
+                  "label": "headless domain tests",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  410,
+                  380.15384615384613
+                ]
+              },
+              {
+                "left": {
+                  "id": "bus-to-economy",
+                  "from": "event_bus",
+                  "to": "economy",
+                  "label": "SaleCompleted",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "right": {
+                  "id": "harness-to-domain",
+                  "from": "test_harness",
+                  "to": "station_sessions",
+                  "label": "headless domain tests",
+                  "collectionIndex": 21,
+                  "artifactIndex": 22
+                },
+                "point": [
+                  410,
+                  347
+                ]
+              }
+            ],
+            "crowdedSides": [
+              {
+                "node": "ports",
+                "label": "Ports (Interfaces)",
+                "side": "right",
+                "relationships": 4,
+                "sidePx": 60,
+                "neededPx": 74
+              }
+            ],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "player-to-root",
+                  "from": "player",
+                  "to": "composition_root",
+                  "label": "scene input / lifecycle",
+                  "collectionIndex": 0,
+                  "artifactIndex": 1
+                },
+                "bends": 3,
+                "stretch": 1.331
+              },
+              {
+                "relationship": {
+                  "id": "root-to-day",
+                  "from": "composition_root",
+                  "to": "day_cycle",
+                  "label": "boots aggregates",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "bends": 3,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "root-to-ports",
+                  "from": "composition_root",
+                  "to": "ports",
+                  "label": "injects ports",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "bends": 4,
+                "stretch": 1.112
+              },
+              {
+                "relationship": {
+                  "id": "bus-to-economy",
+                  "from": "event_bus",
+                  "to": "economy",
+                  "label": "SaleCompleted",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "bends": 3,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "ports-to-bridges",
+                  "from": "ports",
+                  "to": "station_bridges",
+                  "label": "bridge IStationSession",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "bends": 4,
+                "stretch": 1.226
+              },
+              {
+                "relationship": {
+                  "id": "ports-to-audio",
+                  "from": "ports",
+                  "to": "audio_adapter",
+                  "label": "plays SoundCueId",
+                  "collectionIndex": 17,
+                  "artifactIndex": 18
+                },
+                "bends": 3,
+                "stretch": 1
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 36,
+            "emptyTopRatio": 0.045,
+            "occupiedTop": 36,
+            "viewBoxTop": 0,
+            "canvasHeight": 796,
+            "typicalNodeHeight": 60,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1263,
+            "actualBudgetPx": 1263,
+            "actualReaderWidth": 1293,
+            "desiredReaderWidth": 1293,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "station_sessions"
+            },
+            "minimumSourceTextPx": 6.7,
+            "minimumProjectedTextPx": 6.7,
+            "semanticTextCount": 61
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "f95323a0-705c-42f9-ac9a-23c57c7f2090"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2348,
+      "command": [
+        "C:\\nvm4w\\nodejs\\node.exe",
+        "C:\\Users\\dagos\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "f95323a0-705c-42f9-ac9a-23c57c7f2090",
+        "artifact": {
+          "path": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.html",
+          "sha256": "e6bcaa6a2923d5a47372e1e4a7a0b0faba8a7057c0bb64437514881811f953c0",
+          "bytes": 882595
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 964,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1293,
+              "diagramWidth": 1263,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 78,
+                "diagramChromePx": 78,
+                "svgPx": 796,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1030,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1293,
+              "diagramWidth": 1263,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 796,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1354,
+              "diagramWidth": 1324,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 834,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1726,
+              "diagramWidth": 1676,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 94,
+                "diagramChromePx": 94,
+                "svgPx": 1056,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 964,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1293,
+              "diagramWidth": 1263,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 78,
+                "diagramChromePx": 78,
+                "svgPx": 796,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1030,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1293,
+              "diagramWidth": 1263,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 796,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1354,
+              "diagramWidth": 1324,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 834,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1726,
+              "diagramWidth": 1676,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 94,
+                "diagramChromePx": 94,
+                "svgPx": 1056,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 964,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1293,
+              "diagramWidth": 1263,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 78,
+                "diagramChromePx": 78,
+                "svgPx": 796,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1030,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1293,
+              "diagramWidth": 1263,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 796,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1080,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1354,
+              "diagramWidth": 1324,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 86,
+                "diagramChromePx": 84,
+                "svgPx": 834,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1726,
+              "diagramWidth": 1676,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 94,
+                "diagramChromePx": 94,
+                "svgPx": 1056,
+                "cardsPx": 0,
+                "viewBoxHeight": 796
+              },
+              "viewBoxWidth": 1263,
+              "minimumProjectedNodeTextPx": 6.7,
+              "minimumProjectedNonEdgeTextPx": 6.7,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Snellen · LensCutter · Repair · Checkout",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "station_sessions"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "optical-shop-framework.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.finalize.json",
+    "summaryReceipt": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.finalize-summary.json",
+    "browserCheckReceipt": "D:\\OpticalShop_Simulator\\OpticalShopSimulator\\.archify\\architecture-optical-shop-20261125-001400\\optical-shop-framework.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-11-24T23:17:32.110Z",
+  "durationMs": 4921,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.1",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.1",
+    "severity": "normal",
+    "summary": "Polishes automatic Architecture layout, spine labels, crossing reduction, and Classic styling, and deduplicates cited Explainer files.",
+    "checkedAt": "2026-11-24T23:15:48.658Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.1. A previous check at 2026-11-24T23:15:48.658Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.1. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:b92b4d55446966fd74e5338a45d6de9a7a1b194420cd5eb14d2cdc39f1053b80"
+  }
+}
