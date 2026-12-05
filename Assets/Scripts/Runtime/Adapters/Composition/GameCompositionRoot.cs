@@ -151,7 +151,7 @@ namespace OpticalShop.Adapters.Composition
 
             // 8. Station Use Cases
             RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort);
-            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort);
+            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus);
             LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
 
             IsInitialized = true;

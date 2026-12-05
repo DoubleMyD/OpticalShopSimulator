@@ -10,6 +10,29 @@ namespace OpticalShop.Domain.Stations.CashRegister
     }
 
     /// <summary>
+    /// Domain event fired when a checkout session successfully completes (sale + tip collected).
+    /// Pure C# domain event per GDD Section 7.4 verification criteria.
+    /// </summary>
+    public class SaleCompletedDomainEvent : IDomainEvent
+    {
+        public Guid CustomerId { get; }
+        public decimal SaleAmount { get; }
+        public decimal TipAmount { get; }
+        public decimal TotalCollected { get; }
+        public PaymentChannel Channel { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public SaleCompletedDomainEvent(Guid customerId, decimal saleAmount, decimal tipAmount, decimal totalCollected, PaymentChannel channel)
+        {
+            CustomerId = customerId;
+            SaleAmount = saleAmount;
+            TipAmount = tipAmount;
+            TotalCollected = totalCollected;
+            Channel = channel;
+        }
+    }
+
+    /// <summary>
     /// Checkout Counter & Cash Register minigame session matching GDD Section 7.4 & Decision D6.
     /// Pure C# domain model.
     /// </summary>
@@ -81,6 +104,9 @@ namespace OpticalShop.Domain.Stations.CashRegister
 
         public Result PrintReceipt()
         {
+            if (Channel == PaymentChannel.Cash && IsDrawerOpen && Math.Abs(AssembledChange - ChangeDue) > 0.01m)
+                return Result.Failure("Resto non corrisponde all'importo dovuto.");
+
             if (!CanPrintReceipt)
                 return Result.Failure($"Cannot print receipt. Assembled change: ${AssembledChange:F2}, Change due: ${ChangeDue:F2}.");
 

@@ -5,6 +5,7 @@ using OpticalShop.Domain.Common;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.Economy;
 using OpticalShop.Domain.Stations.CashRegister;
+using OpticalShop.Domain.Stations;
 
 namespace OpticalShop.Application.UseCases.Stations
 {
@@ -13,15 +14,18 @@ namespace OpticalShop.Application.UseCases.Stations
         private readonly ProcessSaleTransactionUseCase _processSaleUseCase;
         private readonly ICustomerRepository _customerRepository;
         private readonly IAudioPort _audioPort;
+        private readonly IDomainEventBus _eventBus;
 
         public FinalizeCashRegisterCheckoutUseCase(
             ProcessSaleTransactionUseCase processSaleUseCase,
             ICustomerRepository customerRepository,
-            IAudioPort audioPort = null)
+            IAudioPort audioPort = null,
+            IDomainEventBus eventBus = null)
         {
             _processSaleUseCase = processSaleUseCase;
             _customerRepository = customerRepository;
             _audioPort = audioPort;
+            _eventBus = eventBus;
         }
 
         public Result<ProcessSaleTransactionResult> Execute(
@@ -58,6 +62,13 @@ namespace OpticalShop.Application.UseCases.Stations
 
             // Transition customer to ExitSatisfied
             customer?.TransitionTo(CustomerStateId.ExitSatisfied);
+
+            _eventBus?.Publish(new SaleCompletedDomainEvent(
+                customerId,
+                session.TotalSaleAmount,
+                session.TipAmount,
+                saleResult.Value.TotalCollected,
+                session.Channel));
 
             return saleResult;
         }

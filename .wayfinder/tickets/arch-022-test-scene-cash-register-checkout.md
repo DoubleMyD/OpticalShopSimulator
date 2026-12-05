@@ -1,8 +1,8 @@
 # Ticket: Arch-022 Cash Register & Checkout Counter Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Done
+- **Assignee:** Claude
 - **Prerequisites:** Arch-018, D-Arch-004, D-Arch-005, D-Arch-011
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_CashRegister.unity`
 
