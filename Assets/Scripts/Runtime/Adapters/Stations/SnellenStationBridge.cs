@@ -8,7 +8,7 @@ namespace OpticalShop.Adapters.Stations
     /// <summary>
     /// Unity bridge for the Snellen Eye Exam station (GDD Section 5 & Decision D4).
     /// Orchestrates 3-phase sequence: Sphere OD/OS, Astigmatic dial Cylinder, and Axis alignment.
-    /// Enforces the Sloppy Fit rule (customer accepts with waived tip if within sloppy tolerance).
+    /// Enforces the Sloppy Fit Rule (D4): sloppy fit is accepted; the Perfect Fit bonus is waived downstream via IsPerfectFit.
     /// </summary>
     public class SnellenStationBridge : StationBridgeBase<SnellenExamSession>
     {
@@ -74,7 +74,8 @@ namespace OpticalShop.Adapters.Stations
             if (res.IsSuccess && ActiveSession.CurrentPhase == ExamPhase.Completed)
             {
                 LatestPrescription = ActiveSession.FinalizePrescription();
-                decimal tip = LatestPrescription.IsSloppyFit ? 0m : 10m; // GDD D18: waive tip on sloppy fit
+                // D4 Forgiving Fit Rule: the +50% Perfect Fit bonus is waived downstream
+                // (DeskTransactionManager PERFECT_FIT_MULTIPLIER / ReputationEngine, keyed on IsPerfectFit).
                 string msg = LatestPrescription.IsPerfectFit
                     ? "Esame perfetto."
                     : LatestPrescription.IsSloppyFit

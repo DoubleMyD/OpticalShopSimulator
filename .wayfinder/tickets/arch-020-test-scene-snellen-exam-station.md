@@ -51,15 +51,16 @@ How can we configure and verify the 3-phase Snellen Eye Exam minigame (Sphere OD
 - [ ] **Perfect Fit Test:** Align to exact `75°`. Press Enter.
   - Finalized prescription has `IsPerfectFit == true`.
   - Spawns `PrescriptionTicket.prefab` with gold border.
-- [ ] **Sloppy Fit Test:** Re-run exam, align dial to `70°` (within 10° sloppy tolerance).
+- [ ] **Sloppy Fit Test:** Re-run exam, select sphere `-2.00` (delta 0.50 from target `-2.50`, within SPH_SLOP).
   - Finalized prescription has `IsSloppyFit == true`, `IsPerfectFit == false`.
-  - Customer accepts prescription without getting angry; tip is waived per GDD Decision D18 / P01.
+  - Note: the axis sloppy band (6–10°) is unreachable vs target axis 75 with 10° detents (deltas 5, 15, 25…; delta 5 = perfect). Sloppy is exercised via the sphere channel.
+  - Customer accepts prescription without getting angry; per GDD D4 (Forgiving Fit Rule) the +50% Perfect Fit bonus is waived.
 
 ## Resolution
 
 - **IsSloppyFit** added to `Prescription` value object (`CustomerOrderRequest.cs`).
 - **Sloppy tolerance eval** in `SnellenExamSession.FinalizePrescription()`: SPH ≤ 0.5, CYL ≤ 0.5, AXIS ≤ 10°.
-- **Tip waiver** in `SnellenStationBridge.AdvancePhase()`: tip = 0 when sloppy fit.
+- **D4 bonus waiver** enforced downstream: `DeskTransactionManager.PERFECT_FIT_MULTIPLIER` + `ReputationEngine.RecordSuccessfulSale` keyed on `IsPerfectFit`; sloppy fit → `IsPerfectFit == false` → no bonus. Dead `tip` variable removed from `SnellenStationBridge.AdvancePhase()`.
 - Test driver already had Space/Enter/Up/Down/Q/E key mappings from prior work.
 - Scene `TestScene_Snellen.unity` and prefab/prescription ticket were pre-built (Arch-011/019).
 

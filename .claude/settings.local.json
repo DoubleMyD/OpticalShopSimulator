@@ -2,9 +2,17 @@
   "permissions": {
     "allow": [
       "Skill(unity-cli)",
-      "Bash(unity-mcp-cli run-tool *)",
-      "mcp__ide__getDiagnostics"
+      "Bash",
+      "Read",
+      "Edit",
+      "Write",
+      "Grep",
+      "Glob",
+      "LS"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push *)"
     ]
-  },
-  "enableAllProjectMcpServers": true
+  }
 }

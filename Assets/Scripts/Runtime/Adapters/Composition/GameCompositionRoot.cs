@@ -95,6 +95,7 @@ namespace OpticalShop.Adapters.Composition
 
         private void InitializeCompositionRoot()
         {
+            UnityEngine.Application.targetFrameRate = 10;
             // 1. Ports & Adapters
             EventBus = new UnityDomainEventBus(_logDomainEvents);
             var audioAdapter = new UnityAudioAdapter(_audioSource != null ? _audioSource : GetComponent<AudioSource>());

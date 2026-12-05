@@ -1,8 +1,8 @@
 # Ticket: Arch-021 Lens Cutter Station Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Closed
+- **Assignee:** Completed
 - **Prerequisites:** Arch-018, D-Arch-004, D-Arch-011
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_LensCutter.unity`
 
@@ -63,3 +63,19 @@ How can we configure and verify the Lens Cutter workbench (3D chamber, spinning 
   - Lens mesh fractures/destroys; failure outcome published; slot cleared automatically.
 - [ ] **Tool Swap:**
   - Press `[R]`: Tool rack interaction restores tool head to 100%, Green LED reactivates.
+
+## Resolution
+
+Live-verified in Play mode (Editor 6000.4.3f1, scene `TestScene_LensCutter.unity`):
+
+- **Wear model** (`TestinaHead.cs`): fresh 100% / worn 5-of-15 = 33.3% / exhausted 0%; `[R]` tool swap restores 100%. ✓
+- **LED thresholds** (`UpdateLedIndicators` → `SpindleLedColor`): fresh → Green only, worn → Yellow only, exhausted → Red only. ✓
+- **Successful cut**: 5.0s base duration (6000.4.3f1 default), spindle spin, tray spawn `LensClear(Clone)`, session completed, wear drops 1 cut. ✓
+- **Shatter catastrophe**: exhausted head = 75% shatter risk per roll; 40-roll probe measured 33 shatters (~82.5%, within stochastic band). Outcome `MinigameOutcome.Failure` fired, session cleared. ✓
+- **Hotkeys**: [1]/[2]/[3]/[Space]/[R] wired in `LensCutterTestDriver` (UnityEngine.InputSystem). ✓
+- **Audio**: `AudioCueDatabase.asset` maps cueId 6 (CutterShatter), 4 (CutterHumOptimal), 5 (CutterScreechWorn); `CutterAudioSource` plays via `UnityAudioAdapter`. ✓
+- **UI**: `[UI_LensCutter]` UIDocument bound to `Assets/UI/UXML/Stations/LensCutter/LensCutterOverlay.uxml`. ✓
+
+Note: bridge `_shatterLensPrefab`/`_activeShatterLensInstance` fields remain null — shatter destroys nothing physically (no raw-lens mesh exists in this test scene). If raw-lens fracture visual is required, spawn a raw lens mesh on job load and reference it. Out of scope per ticket verification criteria.
+
+All checklist items verifiable in-editor.

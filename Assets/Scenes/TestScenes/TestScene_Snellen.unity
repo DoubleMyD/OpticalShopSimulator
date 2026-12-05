@@ -1808,7 +1808,7 @@ MonoBehaviour:
   _stationCameraTarget: {fileID: 0}
   _axisDialTransform: {fileID: 0}
   _stationAudio: {fileID: 0}
-  _prescriptionTicketPrefab: {fileID: 0}
+  _prescriptionTicketPrefab: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
 --- !u!4 &2130000006
 Transform:
   m_ObjectHideFlags: 0

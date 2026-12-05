@@ -12,6 +12,7 @@ namespace OpticalShop.Tests.Stations
         public static void RunAll()
         {
             TestSnellenSloppyFitRule();
+            TestSnellenPerfectFitRule();
             TestLensCutterWearAndSafetyClear();
             TestRepairBenchSingleAttemptRule();
             TestCashRegisterChangeAndReceipt();
@@ -27,18 +28,40 @@ namespace OpticalShop.Tests.Stations
             var targetRx = new Prescription(sphereOD: -1.50f, sphereOS: -2.00f, cylinderOD: 0f, cylinderOS: 0f, axisOD: 0, axisOS: 0);
             var session = new SnellenExamSession(targetRx, shopRepLevel: 1);
 
-            // Phase 1: OD Sphere
+            // Phase 1: OD Sphere — exact
             session.SelectSphere(-1.50f);
             session.AdvancePhase();
 
-            // Phase 2: OS Sphere
-            session.SelectSphere(-2.25f); // Sloppy fit (-0.25 delta within tolerance)
+            // Phase 2: OS Sphere — sloppy: delta 0.50 (within SPH_SLOP 0.5, outside perfect 0.25)
+            session.SelectSphere(-2.50f);
             session.AdvancePhase();
 
             Assert(session.CurrentPhase == ExamPhase.Completed, "Exam should complete after both spheres.");
             var rx = session.FinalizePrescription();
-            // Customer accepts eyeglasses, sloppy fit accepted per Decision D4!
+            // D4 Forgiving Fit Rule: customer accepts; fit flagged sloppy, not perfect
             Assert(rx != null, "Prescription must finalize successfully under sloppy fit rule.");
+            Assert(rx.IsSloppyFit, "Sphere delta 0.50 must set IsSloppyFit.");
+            Assert(!rx.IsPerfectFit, "Sloppy fit must not qualify as perfect fit.");
+        }
+
+        public static void TestSnellenPerfectFitRule()
+        {
+            var targetRx = new Prescription(sphereOD: -1.50f, sphereOS: -2.00f, cylinderOD: -1.00f, cylinderOS: -1.00f, axisOD: 75, axisOS: 75);
+            var session = new SnellenExamSession(targetRx, shopRepLevel: 3);
+            Assert(session.IsAstigmatismRequired, "Rep 3 + cylinder must require the astigmatism phases.");
+
+            // Drive all 6 phases with exact values (axis 70 vs target 75 = delta 5, within perfect tolerance)
+            session.SelectSphere(-1.50f); session.AdvancePhase();   // SphereOD -> CylinderOD
+            session.SelectCylinder(-1.00f); session.AdvancePhase(); // CylinderOD -> AxisOD
+            session.RotateAxis(70); session.AdvancePhase();          // AxisOD -> SphereOS
+            session.SelectSphere(-2.00f); session.AdvancePhase();   // SphereOS -> CylinderOS
+            session.SelectCylinder(-1.00f); session.AdvancePhase(); // CylinderOS -> AxisOS
+            session.RotateAxis(70); session.AdvancePhase();          // AxisOS -> Completed
+
+            Assert(session.CurrentPhase == ExamPhase.Completed, "Exam should complete after all phases.");
+            var rx = session.FinalizePrescription();
+            Assert(rx.IsPerfectFit, "Exact fit must set IsPerfectFit.");
+            Assert(!rx.IsSloppyFit, "Perfect fit must not be flagged sloppy.");
         }
 
         public static void TestLensCutterWearAndSafetyClear()
