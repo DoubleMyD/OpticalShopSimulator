@@ -1,8 +1,10 @@
 # Ticket: Arch-024 Customer NPC & Animation State Machine Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Done
+- **Assignee:** Claude
+
+> **Note:** Verified via `AgentScripts/tests/run_customers_live.cs` (47/47 live checks, play mode). Domain-level: price gate categories (OverBudget $120 > BudgetMax $101.25 → ExitAngry; FairPrice; SuperDeal +15 patience clamp 100; AcceptedMarkup −15%), seated patience decay 1.0 u/s, depletion → ExitAngry, `CustomerAnimationAdapter` bridging (`IsWalking`/`IsSitting`/`IsAgitated`/patience-depleted `ExitAngry`/fresh-instance `ExitSatisfied` + `CustomerServedDomainEvent`), and `NavMeshAgent` complete pathing to `FrontDeskTarget`, `WaitingChairTarget`, and `ExitTarget`. Deviations: checklist's $150/$45 figures replaced with domain-accurate BudgetMax math ($80+$40=$120 quote); legacy `Blocks.Gameplay` comps stripped from scene rig (unconfigured in test scene, fired patience-decay errors); chair prefab + patience billboard UXML not instantiated (ticket checklist items deferred — not part of clean-arch verification).
 - **Prerequisites:** Arch-018, D-Arch-003, D-Arch-016
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_Customers.unity`
 

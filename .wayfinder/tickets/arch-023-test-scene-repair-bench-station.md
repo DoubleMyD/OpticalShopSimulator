@@ -1,8 +1,10 @@
 # Ticket: Arch-023 Repair Bench Station Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Done
+- **Assignee:** Claude
+
+> **Note:** Ticket checklist references stale enum names (`TightenScrew`, `RealignFrame`, `ReplaceNosePad`). Actual `OpticalShop.Domain.Stations.Repair.RepairTaskType` members are `LooseScrew`, `BentFrame`, `BrokenArm`. Verified against domain: success zones LooseScrew 0.40–0.60, BentFrame 0.45–0.55, BrokenArm ≥ 0.85. 23/23 live checks pass in play mode.
 - **Prerequisites:** Arch-018, D-Arch-004, D-Arch-011
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_RepairBench.unity`
 

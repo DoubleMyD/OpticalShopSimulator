@@ -1,0 +1,68 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="laptop-hub-container" style="position: absolute; left: 5%; top: 5%; right: 5%; bottom: 5%; background-color: rgba(18, 22, 30, 0.96); border-color: rgb(62, 76, 98); border-width: 2px; border-radius: 10px; padding: 16px; flex-direction: column;">
+        <!-- Header -->
+        <ui:VisualElement name="hub-header" style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom-width: 1px; border-bottom-color: rgb(52, 63, 82);">
+            <ui:Label text="OPTICAL SHOP - MANAGEMENT HUB" style="font-size: 18px; -unity-font-style: bold; color: rgb(230, 238, 248);" />
+            <ui:VisualElement style="flex-direction: row; align-items: center;">
+                <ui:Label name="hub-cash-balance" text="CASSA: $0.00" style="font-size: 14px; color: rgb(120, 225, 140); margin-right: 16px;" />
+                <ui:Label name="hub-reputation-level" text="LIV. 1 - 0 XP" style="font-size: 14px; color: rgb(235, 200, 110); margin-right: 16px;" />
+                <ui:Button name="hub-btn-close" text="Chiudi [ESC]" style="background-color: rgb(160, 52, 52); color: white; padding: 6px 12px; border-radius: 4px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Tab Navigation Bar -->
+        <ui:VisualElement name="hub-tab-bar" style="flex-direction: row; margin-bottom: 12px;">
+            <ui:Button name="tab-btn-pricing" text="Listino Prezzi" style="margin-right: 8px; padding: 8px 14px;" />
+            <ui:Button name="tab-btn-stock" text="Ordini &amp; Forniture" style="margin-right: 8px; padding: 8px 14px;" />
+            <ui:Button name="tab-btn-finance" text="Rendiconto Finanziario" style="margin-right: 8px; padding: 8px 14px;" />
+            <ui:Button name="tab-btn-rival" text="Intel Competitor" style="margin-right: 8px; padding: 8px 14px;" />
+            <ui:Button name="tab-btn-upgrades" text="Migliorie Negozio" style="padding: 8px 14px;" />
+        </ui:VisualElement>
+
+        <!-- Tab Content Area -->
+        <ui:VisualElement name="hub-content" style="flex-grow: 1;">
+            <!-- Tab 1: Pricing Matrix -->
+            <ui:VisualElement name="tab-page-pricing" style="flex-grow: 1; flex-direction: column;">
+                <ui:Label name="price-matrix-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
+                <ui:ScrollView name="price-matrix-scroll" style="flex-grow: 1;" />
+            </ui:VisualElement>
+
+            <!-- Tab 2: Stock & Supplies -->
+            <ui:VisualElement name="tab-page-stock" style="flex-grow: 1; flex-direction: column; display: none;">
+                <ui:VisualElement style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <ui:Label name="lbl-order-summary" text="Totale Ordine: $0.00" style="color: rgb(225, 232, 240); font-size: 14px;" />
+                    <ui:Button name="btn-submit-order" text="Invia Ordine" style="padding: 6px 14px;" />
+                </ui:VisualElement>
+                <ui:Label name="stock-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
+                <ui:ScrollView name="stock-supplies-scroll" style="flex-grow: 1;" />
+            </ui:VisualElement>
+
+            <!-- Tab 3: Financial Reports -->
+            <ui:VisualElement name="tab-page-finance" style="flex-grow: 1; flex-direction: column; display: none;">
+                <ui:Label name="report-day" text="Rendiconto Finanziario - Giorno 1" style="font-size: 16px; color: white; margin-bottom: 8px;" />
+                <ui:Label name="report-gross-revenue" text="Ricavi Lordi: $0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
+                <ui:Label name="report-target-revenue" text="Target Giornaliero: $0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
+                <ui:Label name="report-procurement" text="Spese Forniture: -$0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
+                <ui:Label name="report-sabotage" text="Spese Sabotaggi/Multe: -$0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
+                <ui:Label name="report-net-profit" text="Utile Netto: $0.00" style="font-size: 15px; -unity-font-style: bold; margin-bottom: 10px;" />
+                <ui:ScrollView name="report-tx-scroll" style="flex-grow: 1;" />
+            </ui:VisualElement>
+
+            <!-- Tab 4: Rival Sabotage Intel -->
+            <ui:VisualElement name="tab-page-rival" style="flex-grow: 1; flex-direction: column; display: none;">
+                <ui:Label name="rival-name" text="Ottica Competitor" style="font-size: 16px; color: white; margin-bottom: 6px;" />
+                <ui:ProgressBar name="rival-vitality-pb" low-value="0" high-value="100" value="100" title="100% Vitalità Competitor" style="margin-bottom: 6px;" />
+                <ui:Label name="rival-state-desc" text="" style="color: rgb(200, 210, 225); margin-bottom: 8px;" />
+                <ui:Button name="btn-dismiss-bouncer" text="Paga Contatto Losco" style="display: none; margin-bottom: 8px;" />
+                <ui:Label name="rival-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
+                <ui:ScrollView name="rival-operations-scroll" style="flex-grow: 1;" />
+            </ui:VisualElement>
+
+            <!-- Tab 5: Shop Upgrades -->
+            <ui:VisualElement name="tab-page-upgrades" style="flex-grow: 1; flex-direction: column; display: none;">
+                <ui:Label name="upgrades-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
+                <ui:ScrollView name="upgrades-scroll" style="flex-grow: 1;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

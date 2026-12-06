@@ -30,6 +30,13 @@ namespace OpticalShop.Adapters.Animations
 
         public void BindCustomer(Guid customerId, UnityDomainEventBus eventBus)
         {
+            if (_eventBus != null)
+            {
+                _eventBus.Unsubscribe<CustomerStateChangedDomainEvent>(OnCustomerStateChanged);
+                _eventBus.Unsubscribe<CustomerPatienceDepletedDomainEvent>(OnPatienceDepleted);
+                _eventBus.Unsubscribe<CustomerServedDomainEvent>(OnCustomerServed);
+            }
+
             _customerId = customerId;
             _customerIdString = customerId.ToString();
             _eventBus = eventBus;

@@ -122,6 +122,25 @@ namespace OpticalShop.Adapters.UI
             );
         }
 
+        public bool IsVisible => _hubRoot != null && _hubRoot.style.display == DisplayStyle.Flex;
+
+        private void Update()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null) return;
+            if (kb.tabKey.wasPressedThisFrame)
+            {
+                if (IsVisible) CloseHub();
+                else OpenHub();
+            }
+            else if (kb.escapeKey.wasPressedThisFrame && IsVisible)
+            {
+                CloseHub();
+            }
+#endif
+        }
+
         public void OpenHub()
         {
             _presenter?.OpenHub();

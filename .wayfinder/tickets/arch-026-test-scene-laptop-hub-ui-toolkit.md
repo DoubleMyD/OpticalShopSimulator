@@ -1,8 +1,10 @@
 # Ticket: Arch-026 Laptop Hub UI Toolkit Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Done
+- **Assignee:** Completed
+
+> **Note:** Verified in Play mode (`TestScene_LaptopHub.unity`, 34/34 live checks via `AgentScripts/tests/run_laptop_hub_live.cs`). Created `Assets/UI/UXML/Laptop/LaptopHub.uxml` matching all UI Toolkit element IDs queried by `LaptopHubViewAdapter` and the 5 `TabViewAdapter`s, added `[Tab]` / `[Esc]` toggle support (`IsVisible` + `Update()`) to `LaptopHubViewAdapter.cs`, and built `Assets/Scenes/TestScenes/TestScene_LaptopHub.unity` via `AgentScripts/setup/setup_laptop_hub_scene.cs`. Verified open/close visibility, header cash/reputation labels, all 5 tab switches, Pricing Matrix price update (`$99,00`), Stock & Supplies order submission & wallet deduction, Financial Reports P&L + transaction log, Rival Sabotage (`Spray Paint Facade` reducing vitality `100% -> 90%`), and Shop Upgrades (`upgrade_cutter_carbide` purchase & installation).
 - **Prerequisites:** Arch-018, D-Arch-005, D-Arch-006, D-Arch-008, D-Arch-010
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_LaptopHub.unity`
 

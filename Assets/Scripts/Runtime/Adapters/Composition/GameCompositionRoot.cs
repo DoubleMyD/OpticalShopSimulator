@@ -5,6 +5,7 @@ using OpticalShop.Adapters.Persistence;
 using OpticalShop.Adapters.Repositories;
 using OpticalShop.Adapters.Services;
 using OpticalShop.Application.Ports;
+using OpticalShop.Domain.DayCycle;
 using OpticalShop.Application.UseCases.Customers;
 using OpticalShop.Application.UseCases.DayCycle;
 using OpticalShop.Application.UseCases.Economy;
@@ -156,6 +157,28 @@ namespace OpticalShop.Adapters.Composition
 
             IsInitialized = true;
             Debug.Log("[GameCompositionRoot] Clean Architecture Core successfully initialized.");
+        }
+
+        /// <summary>
+        /// Advances the day cycle to the next phase (used by test scenes and debug hotkeys).
+        /// Re-emits PhaseChangedDomainEvent so adapters (e.g. PhysicalStockAdapter) react.
+        /// </summary>
+        public void AdvanceDayPhase()
+        {
+            if (!IsInitialized) return;
+            var dayCycle = DayCycleRepository.GetDayCycle();
+            switch (dayCycle.CurrentPhase)
+            {
+                case DayPhase.Morning:
+                    OpenShopUseCase.Execute();
+                    break;
+                case DayPhase.Open:
+                    dayCycle.Tick(dayCycle.OperationalTimerRemaining + 1f, 0);
+                    break;
+                case DayPhase.Night:
+                    AdvanceDayUseCase.Execute();
+                    break;
+            }
         }
 
         private void Update()

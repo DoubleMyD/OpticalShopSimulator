@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
@@ -17,6 +18,9 @@ namespace OpticalShop.Adapters.Inventory
         [Header("Delivery Spawning Configuration")]
         [SerializeField] private Transform _deliveryDropZone;
         [SerializeField] private GameObject _deliveryBoxPrefab;
+
+        // Shelf slot occupancy (slotIndex -> productId), tracked for physical store inventory.
+        private readonly Dictionary<int, string> _shelfOccupancy = new Dictionary<int, string>();
 
         private void Awake()
         {
@@ -72,7 +76,38 @@ namespace OpticalShop.Adapters.Inventory
         public void RecordShelfItemPlacement(string productId, int slotIndex)
         {
             Debug.Log($"[PhysicalStockAdapter] Item '{productId}' placed onto display shelf slot {slotIndex}.");
+            _shelfOccupancy[slotIndex] = productId;
             GameCompositionRoot.Instance?.EventBus?.Publish(new ItemPlacedOnShelfDomainEvent(productId, slotIndex));
+        }
+
+        /// <summary>Slot index a product occupies on the shelf, or -1 when not displayed.</summary>
+        public int GetShelfSlotIndex(string productId)
+        {
+            foreach (var kvp in _shelfOccupancy)
+            {
+                if (kvp.Value == productId) return kvp.Key;
+            }
+            return -1;
+        }
+
+        public int ShelfOccupiedCount => _shelfOccupancy.Count;
+
+        /// <summary>Number of delivery boxes currently spawned in the scene.</summary>
+        public int SpawnedDeliveryBoxCount => CountDeliveryBoxes();
+
+        private int CountDeliveryBoxes()
+        {
+            if (_deliveryBoxPrefab == null) return 0;
+            int count = 0;
+            string prefix = _deliveryBoxPrefab.name;
+            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (tr != null && tr.gameObject.name.StartsWith(prefix, StringComparison.Ordinal))
+                {
+                    count++;
+                }
+            }
+            return count;
         }
     }
 }

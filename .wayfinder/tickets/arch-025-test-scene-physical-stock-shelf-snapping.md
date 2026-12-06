@@ -1,8 +1,10 @@
 # Ticket: Arch-025 Physical Stock & Shelf Slot Grid Snapping Test Scene
 
 - **Type:** `wayfinder:task`
-- **Status:** Open
-- **Assignee:** Unassigned
+- **Status:** Done
+- **Assignee:** Completed
+
+> **Note:** Verified in Play mode (`TestScene_PhysicalStock.unity`, 16/16 live checks via `PhysicalStockTestDriver` / `PhysicalStockLiveTests`). Verified Night → Morning delivery box spawn at `SidewalkDropZone` with physics `Rigidbody`, `PickupAddon` pickup + unbox flow into `DisplayShelf` `ItemReceptacle` (`Slot_1`–`Slot_4`), kinematic snapping of `FrameAcetateRound(Clone)`, `PhysicalStockAdapter.ShelfOccupiedCount` tracking (1 → 4), and 4-slot capacity rejection. Fixed `PhysicalStockAdapter` clone-name counting and per-slot occupancy dictionary, `PhysicalStockTestDriver` Night → Morning phase advancement, `PickableObject` scene lookup, and dynamic slot placement, and added `PickupAddon` to `Player` in `TestScene_PhysicalStock.unity`.
 - **Prerequisites:** Arch-018, D-Arch-013
 - **Scene Target:** `Assets/Scenes/TestScenes/TestScene_PhysicalStock.unity`
 

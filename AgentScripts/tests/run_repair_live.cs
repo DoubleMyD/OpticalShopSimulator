@@ -1,0 +1,1 @@
+return OpticalShop.AgentScripts.RepairBenchLiveTests.Run();
