@@ -184,6 +184,22 @@ namespace Blocks.Gameplay.Customers
                 if (isFromPool) fsm.Restart(targetDesk, departurePoint);
                 else fsm.InitializeForStation(targetDesk, departurePoint);
             }
+
+            var animAdapter = customerObj.GetComponent<OpticalShop.Adapters.Animations.CustomerAnimationAdapter>();
+            var compRoot = OpticalShop.Adapters.Composition.GameCompositionRoot.Instance;
+            if (animAdapter != null && compRoot != null)
+            {
+                var spawnResult = compRoot.SpawnCustomerUseCase.Execute();
+                var domainCustomer = spawnResult.IsSuccess
+                    ? spawnResult.Value
+                    : OpticalShop.Domain.Customers.CustomerGenerator.GenerateCustomer(
+                        compRoot.ReputationRepository.GetReputationEngine()?.CurrentLevel ?? 1);
+                if (!spawnResult.IsSuccess)
+                {
+                    compRoot.CustomerRepository.AddCustomer(domainCustomer);
+                }
+                animAdapter.BindCustomer(domainCustomer.Id, compRoot.EventBus);
+            }
         }
 
         private void AssignCustomerRequest(GameObject customerObj)

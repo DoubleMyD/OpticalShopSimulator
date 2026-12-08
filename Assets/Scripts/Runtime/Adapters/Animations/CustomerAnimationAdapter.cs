@@ -33,6 +33,7 @@ namespace OpticalShop.Adapters.Animations
             if (_eventBus != null)
             {
                 _eventBus.Unsubscribe<CustomerStateChangedDomainEvent>(OnCustomerStateChanged);
+                _eventBus.Unsubscribe<CustomerPatienceAgitatedDomainEvent>(OnPatienceAgitated);
                 _eventBus.Unsubscribe<CustomerPatienceDepletedDomainEvent>(OnPatienceDepleted);
                 _eventBus.Unsubscribe<CustomerServedDomainEvent>(OnCustomerServed);
             }
@@ -44,6 +45,7 @@ namespace OpticalShop.Adapters.Animations
             if (_eventBus != null)
             {
                 _eventBus.Subscribe<CustomerStateChangedDomainEvent>(OnCustomerStateChanged);
+                _eventBus.Subscribe<CustomerPatienceAgitatedDomainEvent>(OnPatienceAgitated);
                 _eventBus.Subscribe<CustomerPatienceDepletedDomainEvent>(OnPatienceDepleted);
                 _eventBus.Subscribe<CustomerServedDomainEvent>(OnCustomerServed);
             }
@@ -67,6 +69,7 @@ namespace OpticalShop.Adapters.Animations
             if (_eventBus != null)
             {
                 _eventBus.Unsubscribe<CustomerStateChangedDomainEvent>(OnCustomerStateChanged);
+                _eventBus.Unsubscribe<CustomerPatienceAgitatedDomainEvent>(OnPatienceAgitated);
                 _eventBus.Unsubscribe<CustomerPatienceDepletedDomainEvent>(OnPatienceDepleted);
                 _eventBus.Unsubscribe<CustomerServedDomainEvent>(OnCustomerServed);
             }
@@ -149,6 +152,12 @@ namespace OpticalShop.Adapters.Animations
                     TriggerAngryReaction();
                     break;
             }
+        }
+
+        private void OnPatienceAgitated(CustomerPatienceAgitatedDomainEvent evt)
+        {
+            if (_customerId != Guid.Empty && evt.CustomerId != _customerId) return;
+            SetAgitated(true);
         }
 
         private void OnPatienceDepleted(CustomerPatienceDepletedDomainEvent evt)

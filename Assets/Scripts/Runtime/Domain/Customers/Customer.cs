@@ -19,6 +19,7 @@ namespace OpticalShop.Domain.Customers
         public PriceSensitivityCategory? EvaluatedPriceSensitivity { get; private set; }
         public decimal QuotedPriceTotal { get; private set; }
         public decimal CustomerBudgetMax { get; private set; }
+        private bool _hasTriggeredAgitation;
 
         public bool IsFinished => CurrentState == CustomerStateId.ExitSatisfied || CurrentState == CustomerStateId.ExitAngry;
         public bool IsWaitingForGlasses => CurrentState == CustomerStateId.WaitingForGlasses;
@@ -147,6 +148,11 @@ namespace OpticalShop.Domain.Customers
             {
                 AddDomainEvent(new CustomerPatienceDepletedDomainEvent(Id, CurrentState));
                 TransitionTo(CustomerStateId.ExitAngry);
+            }
+            else if (!_hasTriggeredAgitation && Patience.NormalizedPatience <= 0.25f)
+            {
+                _hasTriggeredAgitation = true;
+                AddDomainEvent(new CustomerPatienceAgitatedDomainEvent(Id, Patience.NormalizedPatience));
             }
         }
     }

@@ -112,7 +112,8 @@ InitTestScene*.unity*
 .claude/
 .codex/
 .vscode/
-.wayfinder/
 .archify/
 .archify-pkg/
 UIElementsSchema/
+claude-qwen.bat
+codebase-notebooklm-2.md

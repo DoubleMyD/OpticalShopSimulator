@@ -51,6 +51,19 @@ namespace OpticalShop.Domain.Customers
         }
     }
 
+    public class CustomerPatienceAgitatedDomainEvent : IDomainEvent
+    {
+        public Guid CustomerId { get; }
+        public float NormalizedPatience { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public CustomerPatienceAgitatedDomainEvent(Guid customerId, float normalizedPatience)
+        {
+            CustomerId = customerId;
+            NormalizedPatience = normalizedPatience;
+        }
+    }
+
     public class CustomerPatienceDepletedDomainEvent : IDomainEvent
     {
         public Guid CustomerId { get; }

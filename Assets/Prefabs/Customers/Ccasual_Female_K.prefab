@@ -593,6 +593,8 @@ GameObject:
   - component: {fileID: 1971573744261727003}
   - component: {fileID: 239596425518108808}
   - component: {fileID: 6384774193751851896}
+  - component: {fileID: 3157807487310546318}
+  - component: {fileID: 5153655323388893676}
   m_Layer: 0
   m_Name: Ccasual_Female_K
   m_TagString: Untagged
@@ -689,7 +691,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerPatience
   maxPatience: 100
   baseDecayRate: 2
-  OnPatienceDepleted:
+  onPatienceDepleted:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &1971573744261727003
@@ -755,6 +757,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4e085ce0b8183141ac112225bfa86cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.NPCDispatchHandler
+--- !u!114 &3157807487310546318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fd43772e8e509d4b95b8496b4932d0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Customers.CustomerWorkflowController
+--- !u!114 &5153655323388893676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415223199554756443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2d615efdb2d8d444b6f23d46a75073b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Animations.CustomerAnimationAdapter
+  _animator: {fileID: 4629063449772241781}
+  _isWalkingParam: IsWalking
+  _isSittingParam: IsSitting
+  _happyTriggerParam: HappyReaction
+  _angryTriggerParam: AngryReaction
+  _isAgitatedParam: IsAgitated
+  _customerIdString: 
 --- !u!1 &5806402840972407319
 GameObject:
   m_ObjectHideFlags: 0
