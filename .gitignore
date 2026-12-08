@@ -105,3 +105,15 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+
+
+
+.claude/
+.codex/
+.vscode/
+.wayfinder/
+.archify/
+.archify-pkg
+OpticalShopSimulator.slnx
+UIElementsSchema/
