@@ -114,6 +114,5 @@ InitTestScene*.unity*
 .vscode/
 .wayfinder/
 .archify/
-.archify-pkg
-OpticalShopSimulator.slnx
+.archify-pkg/
 UIElementsSchema/
