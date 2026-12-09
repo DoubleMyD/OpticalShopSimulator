@@ -1,0 +1,13 @@
+/* 
+
+Selector,               Example,                        What it targets
+----------------        -------------------------       -------------------------------------------------------------------
+Element/Type,           Button,                         Every <Button> element.
+Class,                  .btn,                           "Any element with class=""btn""."
+ID,                     #buy-button,                    "The single element with name/id=""buy-button""."
+Multiple Classes,       .btn.item-card__button,         An element that has both classes at the same time.
+Descendant (Space),     .item-card .btn,                A .btn that lives inside an .item-card.
+Direct Child (>),       .item-card > TextElement,       A TextElement that is a direct child (one layer down) of .item-card.
+
+
+*/
