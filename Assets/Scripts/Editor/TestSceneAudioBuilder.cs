@@ -31,21 +31,25 @@ namespace OpticalShop.Editor
 
             var entries = new List<SoundCueEntry>();
 
-            void AddEntry(SoundCueId id, string soundDefOrClipPath, float volume = 1f, float pitchVar = 0f)
+            AudioClip ResolveClip(string soundDefOrClipPath)
             {
-                AudioClip clip = null;
                 if (soundDefOrClipPath.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
                 {
                     var def = AssetDatabase.LoadAssetAtPath<SoundDef>(soundDefOrClipPath);
                     if (def != null && def.clips != null && def.clips.Count > 0)
                     {
-                        clip = def.clips[0];
+                        return def.clips[0];
                     }
+
+                    return null;
                 }
-                else
-                {
-                    clip = AssetDatabase.LoadAssetAtPath<AudioClip>(soundDefOrClipPath);
-                }
+
+                return AssetDatabase.LoadAssetAtPath<AudioClip>(soundDefOrClipPath);
+            }
+
+            void AddEntry(SoundCueId id, string soundDefOrClipPath, float volume = 1f, float pitchVar = 0f)
+            {
+                AudioClip clip = ResolveClip(soundDefOrClipPath);
 
                 if (clip == null)
                 {
@@ -65,7 +69,34 @@ namespace OpticalShop.Editor
                 });
             }
 
-            // Populate all 17 GDD Section 15 cues with accurate paths under Assets/Audio/Sounddefs/Stations/
+            void AddListEntry(SoundCueId id, string soundDefPath, float volume = 1f, float pitchVar = 0f)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<SoundDef>(soundDefPath);
+                var clips = def != null && def.clips != null && def.clips.Count > 0
+                    ? new List<AudioClip>(def.clips)
+                    : new List<AudioClip>();
+
+                if (clips.Count == 0)
+                {
+                    Debug.LogWarning($"[TestSceneAudioBuilder] No clips in {soundDefPath} for {id}");
+                }
+                else
+                {
+                    Debug.Log($"[TestSceneAudioBuilder] Bound {id} -> {clips.Count} clips from {soundDefPath}");
+                }
+
+                entries.Add(new SoundCueEntry
+                {
+                    cueId = id,
+                    clip = clips.Count > 0 ? clips[0] : null,
+                    clips = clips,
+                    defaultVolume = volume,
+                    pitchVariation = pitchVar
+                });
+            }
+
+            // Populate all 21 GDD Section 15 cues (17 existing + ExamCompletedChime + SleepSnore +
+            // Footstep/Eliminated clip-list rows from 01 Q6) under Assets/Audio/Sounddefs/
             AddEntry(SoundCueId.DoorBellChime, "Assets/Audio/Sounddefs/Utility/SoundDef_FlipSign.asset", 1.0f, 0.05f);
             AddEntry(SoundCueId.TrialLensInsert, "Assets/Audio/Sounddefs/Stations/SnellenTest/SoundDef_StepConfirm.asset", 0.9f, 0.05f);
             AddEntry(SoundCueId.AxisDialDetent, "Assets/Audio/Sounddefs/Stations/SnellenTest/SoundDef_DetentClick.asset", 0.8f, 0.05f);
@@ -83,6 +114,15 @@ namespace OpticalShop.Editor
             AddEntry(SoundCueId.PatrolWhistle, "Assets/Audio/Clips/UI and HUD/CountdownBeep.wav", 1.0f, 0.0f);
             AddEntry(SoundCueId.GraffitiSpray, "Assets/Audio/Sounddefs/Stations/SnellenTest/SoundDef_ExamCancel.asset", 1.0f, 0.05f);
             AddEntry(SoundCueId.BouncerLeave, "Assets/Audio/Sounddefs/Stations/DeskStation/SoundDef_CustomerLeavesUnsatisfied.asset", 1.0f, 0.0f);
+            AddEntry(SoundCueId.ExamCompletedChime, "Assets/Audio/Sounddefs/Stations/SnellenTest/SoundDef_ExamComplete.asset", 1.0f, 0.0f);
+            // SleepSnore default: OfficeBedStation null-SoundDef site (01 Q8). No dedicated clip asset exists —
+            // placeholder footstep clip reused as the default until content work lands.
+            AddEntry(SoundCueId.SleepSnore, "Assets/Audio/Clips/Player/Footsteps And Landing/Player_Footstep_01.wav", 0.8f, 0.05f);
+            // Multi-clip cue rows (01 Q6): adapter picks random-not-last per playback.
+            // These cues have no SoundCueId in the original 17-value enum — they are migrated
+            // SoundDefs (footstep/eliminated) whose clip lists land here as data, per 01 Q6.
+            AddListEntry(SoundCueId.Footstep, "Assets/Audio/Sounddefs/Default/SoundDef_Footstep.asset", 1.0f, 0.05f);
+            AddListEntry(SoundCueId.Eliminated, "Assets/Audio/Sounddefs/Default/SoundDef_Eliminated.asset", 1.0f, 0.05f);
 
             db.SetEntries(entries);
             EditorUtility.SetDirty(db);

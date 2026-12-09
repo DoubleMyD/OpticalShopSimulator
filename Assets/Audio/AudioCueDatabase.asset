@@ -81,3 +81,36 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 15adbd900529c354b9de2e76546bb48b, type: 3}
     defaultVolume: 1
     pitchVariation: 0
+  - cueId: 17
+    clip: {fileID: 8300000, guid: 1374a61232a09c942a3155b9549041b7, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0
+    clips: []
+  - cueId: 18
+    clip: {fileID: 8300000, guid: bbc1e88dbd07510429ca88d948337cb1, type: 3}
+    defaultVolume: 0.8
+    pitchVariation: 0.05
+    clips: []
+  - cueId: 19
+    clip: {fileID: 8300000, guid: bbc1e88dbd07510429ca88d948337cb1, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0.05
+    clips:
+    - {fileID: 8300000, guid: bbc1e88dbd07510429ca88d948337cb1, type: 3}
+    - {fileID: 8300000, guid: c72fac638a492b0429f73357af2ec886, type: 3}
+    - {fileID: 8300000, guid: dcd7fae5ed5019b48b107567f3727337, type: 3}
+    - {fileID: 8300000, guid: ab8ac899c357b214eba4942d49e8d68e, type: 3}
+    - {fileID: 8300000, guid: 7528d5709e4e39e4884000d196218066, type: 3}
+    - {fileID: 8300000, guid: 0327212910ca5734eaa5a4192ee0cc21, type: 3}
+    - {fileID: 8300000, guid: 89e285ebe754ec8469a904b0a9c72885, type: 3}
+    - {fileID: 8300000, guid: 9140ac74a320e5c4592baf166c37fadf, type: 3}
+    - {fileID: 8300000, guid: a2c93165a6ed87e40b2d4e1d58d7cbc8, type: 3}
+  - cueId: 20
+    clip: {fileID: 8300000, guid: 41b5cec4921c603458c1f5f425ea5cad, type: 3}
+    defaultVolume: 1
+    pitchVariation: 0.05
+    clips:
+    - {fileID: 8300000, guid: 41b5cec4921c603458c1f5f425ea5cad, type: 3}
+    - {fileID: 8300000, guid: 41b5cec4921c603458c1f5f425ea5cad, type: 3}
+    - {fileID: 8300000, guid: 60f218280de4fe240934d7e6dbff5e3b, type: 3}
+    - {fileID: 8300000, guid: 15adbd900529c354b9de2e76546bb48b, type: 3}

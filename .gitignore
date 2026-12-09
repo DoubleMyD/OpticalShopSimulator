@@ -116,3 +116,6 @@ InitTestScene*.unity*
 .archify/
 .archify-pkg/
 UIElementsSchema/
+claude-qwen.bat
+codebase-notebooklm-2.md
+docs/quarantine-policy.md

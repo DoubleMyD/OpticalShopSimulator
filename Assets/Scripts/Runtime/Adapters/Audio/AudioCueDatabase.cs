@@ -12,6 +12,9 @@ namespace OpticalShop.Adapters.Audio
         public AudioClip clip;
         [Range(0f, 1f)] public float defaultVolume;
         [Range(0f, 0.5f)] public float pitchVariation;
+
+        // Multi-clip variants (Footstep x9, Eliminated x4). Empty/absent for single-clip cues.
+        public List<AudioClip> clips;
     }
 
     /// <summary>
@@ -47,7 +50,11 @@ namespace OpticalShop.Adapters.Audio
 
             foreach (var entry in _entries)
             {
-                if (entry.clip != null)
+                if (entry.clips != null && entry.clips.Count > 0)
+                {
+                    adapter.RegisterClips(entry.cueId, entry.clips.ToArray(), entry.defaultVolume, entry.pitchVariation);
+                }
+                else if (entry.clip != null)
                 {
                     adapter.RegisterClip(entry.cueId, entry.clip, entry.defaultVolume, entry.pitchVariation);
                 }
