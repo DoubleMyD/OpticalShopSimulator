@@ -1,6 +1,6 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
-using Blocks.Gameplay.Inventory;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -177,7 +177,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private string CheckStockLive(CustomerRequest request)
         {
-            var inv = InventoryManager.Instance;
+            var inv = GameCompositionRoot.Instance?.Inventory;
             if (inv == null) return request.HasAllStock ? "All Items Available" : "Check Stock Shelves";
 
             bool hasStock = request.Type switch

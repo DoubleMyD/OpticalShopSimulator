@@ -1,6 +1,6 @@
 using Blocks.Gameplay.Customers;
-using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.UI.Laptop;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -49,14 +49,15 @@ namespace Blocks.Gameplay.Stations.ShopApp
 
         private void ProcessFrameSale(CustomerRequest request)
         {
-            if (InventoryManager.Instance == null || EconomyManager.Instance == null)
+            var inv = GameCompositionRoot.Instance?.Inventory;
+            if (inv == null || EconomyManager.Instance == null)
             {
                 CompleteInteraction(false);
                 return;
             }
 
-            bool hasFrameStock = InventoryManager.Instance.HasStockOnShelf(request.FrameItemId);
-            bool hasLensStock = InventoryManager.Instance.HasStockOnShelf(request.LensItemId);
+            bool hasFrameStock = inv.HasStockOnShelf(request.FrameItemId);
+            bool hasLensStock = inv.HasStockOnShelf(request.LensItemId);
 
             if (!hasFrameStock || !hasLensStock)
             {
@@ -64,9 +65,9 @@ namespace Blocks.Gameplay.Stations.ShopApp
                 return;
             }
 
-            // Consume stock
-            InventoryManager.Instance.TryStockShelf(request.FrameItemId);
-            InventoryManager.Instance.TryStockShelf(request.LensItemId);
+            // Consume stock (sale path — 08 fix: ConsumeFromShelf, not the TryStockShelf mislabel)
+            inv.ConsumeFromShelf(request.FrameItemId);
+            inv.ConsumeFromShelf(request.LensItemId);
 
             // Process payment via EconomyManager
             float total = EconomyManager.Instance.GetSalePrice(request.FrameItemId) +
@@ -79,13 +80,14 @@ namespace Blocks.Gameplay.Stations.ShopApp
 
         private void ProcessAccessoryPurchase(CustomerRequest request)
         {
-            if (InventoryManager.Instance == null || EconomyManager.Instance == null)
+            var inv = GameCompositionRoot.Instance?.Inventory;
+            if (inv == null || EconomyManager.Instance == null)
             {
                 CompleteInteraction(false);
                 return;
             }
 
-            bool hasStock = InventoryManager.Instance.HasStockOnShelf(request.AccessoryItemId);
+            bool hasStock = inv.HasStockOnShelf(request.AccessoryItemId);
 
             if (!hasStock)
             {
@@ -93,7 +95,7 @@ namespace Blocks.Gameplay.Stations.ShopApp
                 return;
             }
 
-            InventoryManager.Instance.TryStockShelf(request.AccessoryItemId);
+            inv.ConsumeFromShelf(request.AccessoryItemId);
 
             float price = EconomyManager.Instance.GetSalePrice(request.AccessoryItemId);
             ItemCategory category = GetCategoryForItem(request.AccessoryItemId);

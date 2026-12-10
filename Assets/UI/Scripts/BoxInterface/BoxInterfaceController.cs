@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Inventory;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -116,9 +117,10 @@ namespace Blocks.Gameplay.UI.BoxInterface
 
         public void RefreshUI()
         {
-            if (InventoryManager.Instance == null) return;
+            var inv = GameCompositionRoot.Instance?.Inventory;
+            if (inv == null) return;
 
-            _currentBoxedItems = InventoryManager.Instance.GetBoxedItems();
+            _currentBoxedItems = inv.GetBoxedItems().ConvertAll(s => new InventoryStack(s.ItemId, s.Quantity));
             Debug.Log($"[BoxInterfaceController.RefreshUI] items={_currentBoxedItems.Count}, currentIndex={_currentIndex}, previousSelectedId='{SelectedItemId}'");
 
             if (_currentBoxedItems.Count > 0)
@@ -164,7 +166,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
             if (string.IsNullOrEmpty(SelectedItemId)) return;
 
 
-            if (InventoryManager.Instance.TryStockShelf(SelectedItemId))
+            if (GameCompositionRoot.Instance?.Inventory?.TryStockShelf(SelectedItemId) == true)
             {
                 RefreshUI();
 

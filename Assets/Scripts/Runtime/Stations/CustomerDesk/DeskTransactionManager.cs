@@ -5,6 +5,7 @@ using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.LensCutter;
 using Blocks.Gameplay.Stations.Placement;
 using Blocks.Gameplay.Stations.SnellenTest;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -187,7 +188,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private bool ProcessAccessoryPurchase()
         {
-            if (InventoryManager.Instance != null) InventoryManager.Instance.ConsumeFromShelf(m_activeRequestData.AccessoryItemId);
+            GameCompositionRoot.Instance?.Inventory?.ConsumeFromShelf(m_activeRequestData.AccessoryItemId);
             float price = EconomyManager.Instance?.GetSalePrice(m_activeRequestData.AccessoryItemId) ?? 0f;
 
             ProcessEconomyTransaction(price, m_activeRequestData.AccessoryItemId, BASE_SALE_XP);

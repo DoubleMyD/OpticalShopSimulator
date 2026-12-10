@@ -1,6 +1,7 @@
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.UI.BoxInterface;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.Placement
@@ -43,21 +44,22 @@ namespace Blocks.Gameplay.Stations.Placement
 
         /// <summary>
         /// Attempts to unbox one unit of the selected item from the box into the designated slot.
-        /// Consumes stock from InventoryManager and instantiates the catalog preview prefab.
+        /// Consumes boxed stock via the inventory service and instantiates the catalog preview prefab.
         /// </summary>
         public bool TryUnboxToSlot(int targetSlotIndex)
         {
             if (m_receptacle == null)
                 m_receptacle = GetComponent<ItemReceptacle>();
 
-            if (BoxInterfaceController.Instance == null || InventoryManager.Instance == null)
+            if (BoxInterfaceController.Instance == null || GameCompositionRoot.Instance?.Inventory == null)
                 return false;
 
             string itemId = BoxInterfaceController.Instance.SelectedItemId;
             if (string.IsNullOrEmpty(itemId))
                 return false;
 
-            int currentStock = InventoryManager.Instance.GetBoxedQuantity(itemId);
+            var inv = GameCompositionRoot.Instance.Inventory;
+            int currentStock = inv.GetBoxedQuantity(itemId);
             if (currentStock <= 0)
                 return false;
 
@@ -71,7 +73,7 @@ namespace Blocks.Gameplay.Stations.Placement
 
             // Consume one unit from the box
             BoxInterfaceController.Instance.ConsumeSelectedItem();
-            int newStock = InventoryManager.Instance.GetBoxedQuantity(itemId);
+            int newStock = inv.GetBoxedQuantity(itemId);
 
             if (newStock < currentStock)
             {

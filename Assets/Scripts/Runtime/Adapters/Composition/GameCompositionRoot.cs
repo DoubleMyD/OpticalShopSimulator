@@ -1,6 +1,7 @@
 using System;
 using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Events;
+using OpticalShop.Adapters.Inventory;
 using OpticalShop.Adapters.Persistence;
 using OpticalShop.Adapters.Repositories;
 using OpticalShop.Adapters.Services;
@@ -52,6 +53,9 @@ namespace OpticalShop.Adapters.Composition
         /// StationQueryService lives in Assembly-CSharp (keyed on StationComponent), which
         /// Adapters cannot reference; Assembly-CSharp-side code casts it back.</summary>
         public object StationQuery { get; private set; }
+
+        /// <summary>Inventory service (wayfinder 08) — replaces the legacy InventoryManager singleton.</summary>
+        public InventoryService Inventory { get; private set; }
 
         // Day Cycle Use Cases
         public OpenShopUseCase OpenShopUseCase { get; private set; }
@@ -120,6 +124,11 @@ namespace OpticalShop.Adapters.Composition
             {
                 StationQuery = System.Activator.CreateInstance(stationQueryType);
             }
+
+            // InventoryService (08): created here, subscribes PhaseChanged itself;
+            // released when the bus is cleared in OnDestroy.
+            Inventory = new InventoryService(EventBus);
+            Inventory.Attach();
 
             // 2. Repositories
             DayCycleRepository = new InMemoryDayCycleRepository();
@@ -207,6 +216,7 @@ namespace OpticalShop.Adapters.Composition
             {
                 Instance = null;
             }
+            Inventory?.Detach();
             EventBus?.Clear();
         }
     }

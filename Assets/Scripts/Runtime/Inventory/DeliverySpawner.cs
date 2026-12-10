@@ -1,3 +1,5 @@
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Inventory
@@ -9,24 +11,22 @@ namespace Blocks.Gameplay.Inventory
 
         private void Start()
         {
-            if (InventoryManager.Instance != null)
-            {
-                InventoryManager.Instance.OnMorningDeliveriesProcessed += SpawnBoxes;
-            }
+            GameCompositionRoot.Instance?.EventBus?.Subscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
         }
 
         private void OnDestroy()
         {
-            if (InventoryManager.Instance != null)
-            {
-                InventoryManager.Instance.OnMorningDeliveriesProcessed -= SpawnBoxes;
-            }
+            GameCompositionRoot.Instance?.EventBus?.Unsubscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
         }
+
+        private void OnDeliveryArrived(DeliveryArrivedDomainEvent evt) => SpawnBoxes();
 
         private void SpawnBoxes()
         {
-            int boxesToSpawn = InventoryManager.Instance.GetTotalBoxCount();
+            var inv = GameCompositionRoot.Instance?.Inventory;
+            if (inv == null) return;
 
+            int boxesToSpawn = inv.GetTotalBoxCount();
 
             for (int i = 0; i < boxesToSpawn; i++)
             {
@@ -39,18 +39,18 @@ namespace Blocks.Gameplay.Inventory
         [ContextMenu("Force Spawn Delivery Box")]
         public void ForceSpawnDeliveryBox()
         {
-            // Trigger the full flow: transit→boxed → event → spawn.
-            // If no InventoryManager, manually spawn a single box for manual testing.
-            if (InventoryManager.Instance != null && InventoryManager.Instance.GetInTransitItems().Count > 0)
-                InventoryManager.Instance.ProcessDeliveriesImmediate();
-            else if (InventoryManager.Instance != null)
-                Debug.Log("[DeliverySpawner] No in-transit items to deliver. Purchase something first or add stock via InventoryManager.");
+            // Trigger the full flow: transit→boxed → DeliveryArrivedDomainEvent → spawn.
+            // If no inventory service, manually spawn a single box for manual testing.
+            var inv = GameCompositionRoot.Instance?.Inventory;
+            if (inv != null && inv.GetInTransitItems().Count > 0)
+                inv.ProcessDeliveriesImmediate();
+            else if (inv != null)
+                Debug.Log("[DeliverySpawner] No in-transit items to deliver. Purchase something first or add stock.");
             else
             {
-                Debug.LogWarning("[DeliverySpawner] No InventoryManager found. Manually spawning one box for testing.");
+                Debug.LogWarning("[DeliverySpawner] No inventory service found. Manually spawning one box for testing.");
                 Instantiate(_deliveryBoxPrefab, _spawnPoint.position, Quaternion.identity);
             }
-
         }
     }
 }

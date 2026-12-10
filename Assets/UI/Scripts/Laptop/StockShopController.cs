@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Blocks.Gameplay.Core;
-using Blocks.Gameplay.Inventory;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -28,6 +29,7 @@ namespace Blocks.Gameplay.UI.Laptop
         private ReputationManager _repManager;                         // Cached during Start to avoid repeated static lookups
         private HashSet<UnlockType> _nextLevelUnlocks = new();        // Precomputed unlocks at rep+1 for Preview gating
         private List<ShopItemModel> _items = new();                   // Current shop state — immutable from outside
+        private bool _panelVisible;                                   // DeliveryArrived refresh only while the shop panel is open
 
         // === Active Filter State ===
 
@@ -43,7 +45,7 @@ namespace Blocks.Gameplay.UI.Laptop
         [Serializable]
         public struct ShopItemModel
         {
-            public string ItemId;                // Key into _itemCatalog and InventoryManager
+            public string ItemId;                // Key into _itemCatalog and the inventory pools
             public string DisplayName;           // Label shown on card
             public float BaseCost;               // Wallet deduction amount
             public ItemCategory Category;        // Wallet transaction tracking / UI badge
@@ -52,7 +54,7 @@ namespace Blocks.Gameplay.UI.Laptop
         }
 
         /// <summary>Flat view-model row for the sidebar inventory list.
-        /// Pre-merged across all 3 pools so the view has no dependency on InventoryManager.</summary>
+        /// Pre-merged across all 3 pools so the view has no dependency on the inventory service.</summary>
         public struct InventoryDisplayRow
         {
             public string DisplayName;
@@ -73,13 +75,8 @@ namespace Blocks.Gameplay.UI.Laptop
             if (_repManager != null)
                 _repManager.OnLevelUp += OnRepLevelChanged;  // Subscribe for live availability updates on level-up
 
-            if (InventoryManager.Instance != null)
-            {
-                InventoryManager.Instance.OnMorningDeliveriesProcessed += OnInventoryChanged;
-                InventoryManager.Instance.OnShelfStockChanged += OnShelfStockChanged;
-            }
-
-
+            // 08: deliveries arrive via the bus; shelf stock changes refresh by polling (OnShelfStockChanged dropped — one consumer).
+            GameCompositionRoot.Instance?.EventBus?.Subscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
         }
 
         private void OnDestroy()
@@ -87,16 +84,14 @@ namespace Blocks.Gameplay.UI.Laptop
             if (_repManager != null)
                 _repManager.OnLevelUp -= OnRepLevelChanged;  // Prevent memory leak / stale subscriptions
 
-
-            if (InventoryManager.Instance != null)
-            {
-                InventoryManager.Instance.OnMorningDeliveriesProcessed -= OnInventoryChanged;
-                InventoryManager.Instance.OnShelfStockChanged -= OnShelfStockChanged;
-            }
+            GameCompositionRoot.Instance?.EventBus?.Unsubscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
         }
 
-        private void OnInventoryChanged() => EvaluateAndNotify();
-        private void OnShelfStockChanged(string itemId, int qty) => EvaluateAndNotify();
+        private void OnDeliveryArrived(DeliveryArrivedDomainEvent evt)
+        {
+            if (!_panelVisible) return;  // Only refresh the visible panel; ShowShop() evaluates on open
+            EvaluateAndNotify();
+        }
 
 
 
@@ -122,7 +117,7 @@ namespace Blocks.Gameplay.UI.Laptop
         private List<InventoryDisplayRow> BuildInventoryRows()
         {
             var rows = new List<InventoryDisplayRow>();
-            InventoryManager inv = InventoryManager.Instance;
+            var inv = GameCompositionRoot.Instance?.Inventory;
             if (inv == null) return rows;
 
             var inTransit = inv.GetInTransitItems();
@@ -231,7 +226,7 @@ namespace Blocks.Gameplay.UI.Laptop
             }
 
             var newItems = new List<ShopItemModel>();
-            InventoryManager inv = InventoryManager.Instance;
+            var inv = GameCompositionRoot.Instance?.Inventory;
 
             foreach (SGlassesItemDefinition item in _itemCatalog.items)
             {
@@ -283,12 +278,14 @@ namespace Blocks.Gameplay.UI.Laptop
 
         public void ShowShop()
         {
-            EvaluateAndNotify();  
+            _panelVisible = true;
+            EvaluateAndNotify();
             _view.ShowInventorySidebar();
         }
 
         public void HideShop()
         {
+            _panelVisible = false;
             _view.ClearShop();
             _view.ClearFilters();
         }
@@ -299,15 +296,18 @@ namespace Blocks.Gameplay.UI.Laptop
             if (item.State != AvailabilityState.Available) return false;  // Block Preview/Locked purchases at UI layer too
 
             EconomyManager econ = EconomyManager.Instance;
-            InventoryManager inv = InventoryManager.Instance;
+            var inv = GameCompositionRoot.Instance?.Inventory;
             if (econ == null || inv == null) return false;
 
-            // Spend first — wallet check is the cheap/fail-fast gate; InventoryManager.OrderItems does NOT call Spend internally
+            // Spend first — wallet check is the cheap/fail-fast gate; OrderItems does NOT call Spend internally
             if (!econ.Spend(item.BaseCost, item.Category, $"Order: {item.DisplayName}"))
                 return false;
 
             bool success = inv.OrderItems(item.ItemId, 1);
-            if (!success) return false;  // Should not happen — OrderItems always succeeds — but keep the gate for correctness
+            if (!success) return false;
+
+            // 08 decision 6: ordering publishes ItemOrderedDomainEvent on the bus.
+            GameCompositionRoot.Instance?.EventBus?.Publish(new ItemOrderedDomainEvent(item.ItemId, 1, (decimal)item.BaseCost, false));
 
             int idx = _items.FindIndex(x => x.ItemId == item.ItemId);
             if (idx >= 0)

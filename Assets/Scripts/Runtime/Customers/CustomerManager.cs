@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.UI;
-using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using OpticalShop.Adapters.Composition;
@@ -203,7 +202,7 @@ namespace Blocks.Gameplay.Customers
 
         private void EnrichRequestWithStockData(ref CustomerRequest request)
         {
-            var inv = InventoryManager.Instance;
+            var inv = GameCompositionRoot.Instance?.Inventory;
             var eco = EconomyManager.Instance;
 
             switch (request.Type)

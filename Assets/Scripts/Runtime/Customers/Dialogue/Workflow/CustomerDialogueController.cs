@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers.Dialogue
@@ -34,7 +34,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
         public bool CanFulfillStock(CustomerRequest request, out string missingItemName)
         {
             missingItemName = null;
-            var inv = InventoryManager.Instance;
+            var inv = GameCompositionRoot.Instance?.Inventory;
             if (inv == null) return true;
 
             switch (request.Type)
