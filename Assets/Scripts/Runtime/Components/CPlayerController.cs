@@ -1,5 +1,8 @@
 using System.Collections;
 using Blocks.Gameplay.Core;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -18,7 +21,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     [SerializeField] private BoolEvent onSprintStateChanged;
 
     [Header("Audio")]
-    [Tooltip("Footstep sound definition.")]
+    [Tooltip("Footstep cue (06 rewired off SoundDef_Footstep; the field is now unused).")]
     [SerializeField] private Blocks.Gameplay.Core.SoundDef footstepSoundDef;
 
     [Header("Step Timing")]
@@ -287,8 +290,8 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
         _controller.Move(movement * Time.deltaTime);
 
-        // Footstep trigger: play when walking/running, phase by horizontal distance
-        if (_speed > 0.1f && footstepSoundDef != null && Grounded)
+        // Footstep trigger: play when walking/running, phase by horizontal distance (06: SoundCueId via GCR port)
+        if (_speed > 0.1f && Grounded)
         {
             float xzDist = Vector2.Distance(
                 _lastFootstepPositionXZ,
@@ -296,9 +299,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
             if (xzDist >= stepDistanceInterval)
             {
-                CoreDirector.RequestAudio(footstepSoundDef)
-                    .AttachedTo(transform)
-                    .Play();
+                GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.Footstep, 1f, null, transform);
                 _lastFootstepPositionXZ = new Vector2(transform.position.x, transform.position.z);
             }
         }

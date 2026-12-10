@@ -1,4 +1,7 @@
 using Blocks.Gameplay.Core;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.OfficeBed
@@ -14,6 +17,7 @@ namespace Blocks.Gameplay.Stations.OfficeBed
     public class OfficeBedStation : InteractableStationComponent
     {
         [Header("Audio")]
+        [Tooltip("Legacy SoundDef ref, unused since 06 rewired onto SoundCueId (SleepSnore).")]
         [SerializeField] private SoundDef sleepSoundDef;
 
         [Header("Custom Prompt Texts")]
@@ -62,10 +66,7 @@ namespace Blocks.Gameplay.Stations.OfficeBed
                 return;
             }
 
-            if (sleepSoundDef != null)
-            {
-                CoreDirector.RequestAudio(sleepSoundDef).Play();
-            }
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.SleepSnore);
 
             Debug.Log("[OfficeBedStation] Player went to sleep. Triggering auto-save and advancing to next day Morning.");
 

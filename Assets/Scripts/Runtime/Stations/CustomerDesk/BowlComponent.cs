@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Stations.Placement;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -18,6 +21,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] protected bool useProximityDetection = true;
 
         [Header("Sounds")]
+        [Tooltip("Legacy SoundDef refs, unused since 06 rewired onto SoundCueId (CoinPick/BillPick).")]
         [SerializeField] private SoundDef correctItemSound;
         [SerializeField] private SoundDef wrongItemSound;
         [SerializeField] private Transform soundSource;
@@ -56,7 +60,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (string.IsNullOrEmpty(slot.ItemId)) return;
             m_collectedItems[slot.ItemId] = m_collectedItems.GetValueOrDefault(slot.ItemId) + 1;
-            CoreDirector.RequestAudio(correctItemSound).WithPosition(soundSource.position).Play();
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.CoinPick, 1f, soundSource.position, null);
             OnItemCollectionChanged?.Invoke(slot.ItemId, true);
         }
 
@@ -72,7 +76,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void HandleWrongItemPlaced(GameObject itemObj, string itemId, string reason)
         {
-            CoreDirector.RequestAudio(wrongItemSound).WithPosition(soundSource.position).Play();
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.BillPick, 1f, soundSource.position, null);
         }
 
         public void DestroyItemInSlot(ItemSlot slot)

@@ -92,11 +92,7 @@ namespace OpticalShop.Editor
             soCompRoot.FindProperty("_logDomainEvents").boolValue = true;
             soCompRoot.ApplyModifiedProperties();
 
-            var coreDirector = compRootGo.AddComponent<CoreDirector>();
-            var soDirector = new SerializedObject(coreDirector);
-            soDirector.FindProperty("unityAudioMixer").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/Audio/Mixers/DefaultMixer.mixer");
-            soDirector.FindProperty("soundGameObjectPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Audio/SoundGameObject.prefab");
-            soDirector.ApplyModifiedProperties();
+            // CoreDirector wiring removed (06): CoreDirector is dead; TestSceneDayCycleBuilder no longer adds it.
 
             // 5. UI Toolkit HUD
             var uiHudGo = new GameObject("[UI_HUD]");

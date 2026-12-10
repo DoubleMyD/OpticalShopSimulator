@@ -3,6 +3,9 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations.Queue;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -30,6 +33,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] private Transform soundSource;
 
         [Header("Sounds")]
+        [Tooltip("Legacy SoundDef refs. customerArrivesSound is dead (06: rides 10, no DB row); the two depart sounds are unused since 06 rewired onto SoundCueId (SabotageSuccess/BouncerLeave).")]
         [SerializeField] private SoundDef customerArrivesSound;
         [SerializeField] private SoundDef customerDepartsSatisfiedSound;
         [SerializeField] private SoundDef customerDepartsUnsatisfiedSound;
@@ -133,8 +137,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             if (hadCustomer)
             {
-                var sound = m_wasSatisfied ? customerDepartsSatisfiedSound : customerDepartsUnsatisfiedSound;
-                CoreDirector.RequestAudio(sound).AttachedTo(departedTransform).Play();
+                var cueId = m_wasSatisfied ? SoundCueId.SabotageSuccess : SoundCueId.BouncerLeave;
+                GameCompositionRoot.Instance?.AudioPort.PlayCue(cueId, 1f, null, departedTransform);
             }
 
             if (m_dispatchCoroutine != null)
@@ -156,7 +160,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             yield return new WaitForSeconds(delay);
             m_dispatchCoroutine = null;
-            CoreDirector.RequestAudio(customerArrivesSound).WithPosition(soundSource.position).Play();
+            // 06: customer-arrives sound has no SoundCueId/DB row — dropped here, rides ticket 10.
             m_queue.NotifyDeskFree(this);
         }
 

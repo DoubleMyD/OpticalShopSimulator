@@ -1,5 +1,8 @@
 using System.Collections;
 using Blocks.Gameplay.Core;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.DoorSign
@@ -36,6 +39,7 @@ namespace Blocks.Gameplay.Stations.DoorSign
         [SerializeField] private float flipDuration = 0.4f;
 
         [Header("Audio")]
+        [Tooltip("Legacy SoundDef ref, unused since 06 rewired onto SoundCueId (DoorBellChime).")]
         [SerializeField] private SoundDef flipSoundDef;
 
         [Header("Custom Prompt Texts")]
@@ -181,10 +185,7 @@ namespace Blocks.Gameplay.Stations.DoorSign
                 return;
             }
 
-            if (flipSoundDef != null)
-            {
-                CoreDirector.RequestAudio(flipSoundDef).Play();
-            }
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.DoorBellChime);
 
             Debug.Log("[DoorSignStation] Player flipped door sign to OPEN! Transitioning to Open Shop phase.");
             PhaseManager.Instance.TransitionToOpen();

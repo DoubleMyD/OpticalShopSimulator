@@ -3,6 +3,9 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.Placement;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.LensCutter
@@ -46,6 +49,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
         [SerializeField] private ParticleSystem thermalSmokeParticleSystem;
 
         [Header("Audio")]
+        [Tooltip("Legacy SoundDef refs, unused since 06 rewired onto SoundCueId (CutterHumOptimal/CutterShatter/CutterHeadSnap).")]
         [SerializeField] private SoundDef cutStartSoundDef;
         [SerializeField] private SoundDef shatterSoundDef;
         [SerializeField] private SoundDef assemblyCompleteSoundDef;
@@ -382,8 +386,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
             LensCutterSession.OnLensShattered += HandleLensShattered;
             LensCutterSession.OnSessionCancelled += HandleSessionCancelled;
 
-            if (cutStartSoundDef != null)
-                CoreDirector.RequestAudio(cutStartSoundDef).Play();
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.CutterHumOptimal);
 
             FireMinigameStarted();
             session.StartSession();
@@ -425,8 +428,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
             }
             glassesItem.Initialize(glassesData);
 
-            if (assemblyCompleteSoundDef != null)
-                CoreDirector.RequestAudio(assemblyCompleteSoundDef).Play();
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.CutterHeadSnap);
 
             CompleteInteraction(true);
             Debug.Log($"[LensCutterStation] Glasses assembled successfully and placed in output tray.");
@@ -441,8 +443,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
             m_loadedLensObj = null;
             m_loadedLensItemId = null;
 
-            if (shatterSoundDef != null)
-                CoreDirector.RequestAudio(shatterSoundDef).Play();
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.CutterShatter);
 
             CompleteInteraction(false);
             Debug.LogWarning("[LensCutterStation] Lens shattered due to excess thermal stress! Player must fetch a new lens.");

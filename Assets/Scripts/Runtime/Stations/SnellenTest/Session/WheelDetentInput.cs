@@ -2,6 +2,9 @@ using System;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
+using OpticalShop.Adapters.Audio;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -76,20 +79,10 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             }
         }
 
-        private static AudioClip _proceduralClick;
-
         private void TriggerDetent(int direction)
         {
-            // 1. Play mechanical click sound (config clip or procedural fallback)
-            if (_config.soundDef_detentClick != null)
-            {
-                //CoreDirector.RequestAudio(_config.soundDef_detentClick).Play(detentClickVolume);
-                PlayProceduralDetentClick(direction);
-            }
-            else
-            {
-                PlayProceduralDetentClick(direction);
-            }
+            // 1. Play mechanical detent click (06: SoundCueId, pitch trick dropped)
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.AxisDialDetent, detentClickVolume);
 
             // 2. Charge attentional patience cost
             if (_targetPatience != null && _config != null && _config.patienceCostPerClick > 0f)
@@ -101,30 +94,9 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             OnDetentScrolled?.Invoke(direction);
         }
 
-        private void PlayProceduralDetentClick(int direction)
-        {
-            if (_proceduralClick == null)
-            {
-                int sampleRate = 44100;
-                int samples = (int)(sampleRate * 0.012f); // 12ms crisp click
-                float[] data = new float[samples];
-                for (int i = 0; i < samples; i++)
-                {
-                    float t = (float)i / sampleRate;
-                    float env = Mathf.Exp(-t * 350f);
-                    data[i] = (Mathf.Sin(2f * Mathf.PI * 1800f * t) * 0.6f + (UnityEngine.Random.value * 2f - 1f) * 0.4f) * env;
-                }
-                _proceduralClick = AudioClip.Create("ProceduralDetentTick", samples, 1, sampleRate, false);
-                _proceduralClick.SetData(data, 0);
-            }
-            //_config.soundDef_detentClick.clips[0] = _proceduralClick;
-            _config.soundDef_detentClick.basePitchInCents = direction > 0 ? 105 : 95;
-            CoreDirector.RequestAudio(_config.soundDef_detentClick).Play(detentClickVolume);
-        }
-
         private void OnConfirmValue()
         {
-            CoreDirector.RequestAudio(_config.soundDef_stepConfirm).Play(stepConfirmVolume);
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.TrialLensInsert, stepConfirmVolume);
 
             OnConfirmPressed?.Invoke();
             return;
@@ -132,10 +104,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
         private void OnCancelMinigame()
         {
-            if (_config != null && _config.soundDef_examCancel != null)
-            {
-                CoreDirector.RequestAudio(_config.soundDef_examCancel).Play(examCancelVolume);
-            }
+            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.GraffitiSpray, examCancelVolume);
             OnCancelPressed?.Invoke();
         }
 
