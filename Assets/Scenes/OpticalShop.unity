@@ -2267,6 +2267,7 @@ GameObject:
   - component: {fileID: 564486851}
   - component: {fileID: 564486850}
   - component: {fileID: 564486853}
+  - component: {fileID: 564486854}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2375,6 +2376,21 @@ MonoBehaviour:
   uiLayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &564486854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 564486849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2eafac154659494fa0ae3cd760167a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
+  _audioSource: {fileID: 0}
+  _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _logDomainEvents: 0
 --- !u!1 &574289386
 GameObject:
   m_ObjectHideFlags: 0
@@ -3627,6 +3643,7 @@ MonoBehaviour:
   departurePoint: {fileID: 1976220501}
   defaultCustomerPatience: 100
   patienceDecayRate: 0.05
+  hasActiveBouncer: 0
   allowedTypes: 00000000000000000000000002000000
 --- !u!1 &1027586973
 GameObject:
