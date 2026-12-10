@@ -61,6 +61,12 @@ Note: `CustomerArrivedAtDesk` has no DB row (Findings §4 lists no cue). Ruling:
 4. Editor: remove `AddComponent<CoreDirector>()` + `FindProperty("unityAudioMixer")` wiring from TestSceneDayCycleBuilder.cs:95-97.
 5. Verify: `dotnet build` clean (all asmdefs — no orphan refs); TestScenes_DayCycle + TestScene_Audio still pass; main scene opens with no missing scripts (CoreDirector gone — no scene refs to it).
 
+### Execution log (2026-12-10, riding 17 step 1-3 on Clean-Architecture-Unification)
+
+- **Done:** checklist 1 (13 sites; commit c651045 — CPlayerController footstep follow, BowlComponent ×2 position, CustomerDeskStation departs follow, LensCutter ×3, WheelDetentInput ×3 (pitch trick dropped, procedural click removed), DoorSignStation, OfficeBedStation; customer-arrives dropped per ruling, rides 10). Checklist 3 (quarantine → `Assets/_Quarantine/`: CoreDirector.cs, SoundSystem 9 files, Effects 9 files, EffectBuilder, CameraShakeBuilder + metas; commit 116f413). Checklist 4 (TestSceneDayCycleBuilder CoreDirector block removed, same commit).
+- **Checklist 2 resolved — no adapter change:** 19's adapter plays DB clips via injected `_audioSource`/PlayClipAtPoint and owns output; adding a mixer field would duplicate wiring. No `unityAudioMixer` added.
+- **Checklist 5 verification:** Unity recompile `up_to_date`, 0 compile errors, 0 missing-script warnings after reimport; CoreDirector component + YAML ref stripped from OpticalShop.unity/TestScene_DayCycle/TestScene_Snellen (17 decision 5) — no missing scripts on open; play-mode smoke: GCR initialized, AudioPort non-null; pre-existing NREs (GameHUDView.cs:57 OnEnable + :81 SetMoney, legacy HUD) unchanged, not introduced. TestScenes_DayCycle/TestScene_Audio pass-check deferred to 04/18 (Unity Test Framework adoption).
+
 ## Findings
 
 Research done 2026-12-09 against `Clean-Architecture-Unification`. Paths relative to
