@@ -1987,7 +1987,6 @@ MonoBehaviour:
   priority: 0
   promptText: Interact
   useProximityDetection: 0
-  sleepSoundDef: {fileID: 0}
   nightSleepPrompt: Sleep & Save (Advance to Next Day)
   dayRestrictedPrompt: Can only sleep during Night Phase
 --- !u!1001 &546812604
@@ -2267,6 +2266,7 @@ GameObject:
   - component: {fileID: 564486850}
   - component: {fileID: 564486853}
   - component: {fileID: 564486854}
+  - component: {fileID: 564486855}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2373,6 +2373,18 @@ MonoBehaviour:
   _audioSource: {fileID: 0}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
   _logDomainEvents: 0
+--- !u!114 &564486855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 564486849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7f3c9d2e1b4856092c3d4e5f6071829, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.DayCycleLoop.DayCycleStateCache
 --- !u!1 &574289386
 GameObject:
   m_ObjectHideFlags: 0
@@ -16360,7 +16372,6 @@ MonoBehaviour:
   closedRotation: {x: 0, y: 0, z: 0}
   openRotation: {x: 0, y: 180, z: 0}
   flipDuration: 0.4
-  flipSoundDef: {fileID: 11400000, guid: 7ea1ae14ab7a855429200851273a7165, type: 2}
   morningPrompt: Flip Sign to OPEN
   openStatusPrompt: Shop is OPEN
   nightStatusPrompt: Shop is CLOSED
@@ -16374,7 +16385,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1804965407}
   - component: {fileID: 1804965406}
-  - component: {fileID: 1804965408}
   m_Layer: 0
   m_Name: EconomyManager
   m_TagString: Untagged
@@ -16412,23 +16422,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1804965408
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1804965405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66d363611416e9d47ba6d2dfdeaa7c8a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhaseManager
-  startPhase: 0
-  initialDay: 1
-  openDuration: 180
-  onPhaseStart: {fileID: 11400000, guid: aa71ec555d354e54192747d11dc35ee6, type: 2}
-  onTimerUpdated: {fileID: 0}
 --- !u!1001 &1810433780
 PrefabInstance:
   m_ObjectHideFlags: 0

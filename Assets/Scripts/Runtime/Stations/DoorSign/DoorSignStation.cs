@@ -2,7 +2,9 @@ using System.Collections;
 using Blocks.Gameplay.Core;
 using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.DayCycleLoop;
 using OpticalShop.Application.Ports;
+using OpticalShop.Domain.DayCycle;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.DoorSign
@@ -13,8 +15,8 @@ namespace Blocks.Gameplay.Stations.DoorSign
     /// ROLE IN MACRO GAME LOOP:
     /// In the Morning Phase, the shop remains closed and untimed while the player stocks displays,
     /// cleans graffiti, and prepares the store. When the player is ready, interacting with this
-    /// sign flips it to "OPEN", triggering PhaseManager.TransitionToOpen() to begin store hours
-    /// and activate customer traffic.
+    /// sign flips it to "OPEN", opening the shop (clean DayCycle aggregate via OpenShopUseCase)
+    /// and activating customer traffic.
     /// </summary>
     public class DoorSignStation : InteractableStationComponent
     {
@@ -38,40 +40,21 @@ namespace Blocks.Gameplay.Stations.DoorSign
         [Tooltip("Duration in seconds for the sign flipping animation.")]
         [SerializeField] private float flipDuration = 0.4f;
 
-        [Header("Audio")]
-        [Tooltip("Legacy SoundDef ref, unused since 06 rewired onto SoundCueId (DoorBellChime).")]
-        [SerializeField] private SoundDef flipSoundDef;
-
         [Header("Custom Prompt Texts")]
         [SerializeField] private string morningPrompt = "Flip Sign to OPEN";
         [SerializeField] private string openStatusPrompt = "Shop is OPEN";
         [SerializeField] private string nightStatusPrompt = "Shop is CLOSED";
 
         private Coroutine m_flipCoroutine;
+        private bool m_visualApplied;
 
         #region Unity Lifecycle & Event Subscriptions
-
-        private void OnEnable()
-        {
-            PhaseManager.OnPhaseChanged += HandlePhaseChanged;
-        }
-
-        private void OnDisable()
-        {
-            PhaseManager.OnPhaseChanged -= HandlePhaseChanged;
-        }
 
         private void Start()
         {
             // Auto-sync visual state with whatever phase is active on startup
-            if (PhaseManager.Instance != null)
-            {
-                ApplySignVisuals(PhaseManager.Instance.CurrentPhase == Phase.Open, instant: true);
-            }
-            else
-            {
-                ApplySignVisuals(false, instant: true);
-            }
+            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            ApplySignVisuals(dayCycle != null && dayCycle.IsOpen, instant: true);
         }
 
         #endregion
@@ -79,14 +62,17 @@ namespace Blocks.Gameplay.Stations.DoorSign
         #region Phase Reaction
 
         /// <summary>
-        /// Responds to global phase changes from PhaseManager to ensure sign orientation
-        /// and active visuals stay perfectly in sync with the current store state.
+        /// Reads the clean day-cycle state (DayCycleStateCache) and syncs the sign
+        /// orientation to it. The cache is bus-driven, so this is cheap; the
+        /// ApplySignVisuals guard below makes redundant calls no-ops.
         /// </summary>
-        /// <param name="newPhase">The newly entered phase.</param>
-        private void HandlePhaseChanged(Phase newPhase)
+        private void Update()
         {
-            bool isOpen = newPhase == Phase.Open;
-            ApplySignVisuals(isOpen, instant: false);
+            var cache = FindAnyObjectByType<DayCycleStateCache>();
+            if (cache != null)
+            {
+                ApplySignVisuals(cache.CurrentPhase == DayPhase.Open, instant: false);
+            }
         }
 
         /// <summary>
@@ -96,6 +82,10 @@ namespace Blocks.Gameplay.Stations.DoorSign
         /// <param name="instant">If true, snaps immediately without playing a smooth rotation coroutine.</param>
         private void ApplySignVisuals(bool isOpen, bool instant)
         {
+            // No-op if already in the target state — lets Update() poll the cache freely.
+            if (isOpen == m_visualApplied) return;
+            m_visualApplied = isOpen;
+
             if (openVisual != null) openVisual.SetActive(isOpen);
             if (closedVisual != null) closedVisual.SetActive(!isOpen);
 
@@ -151,8 +141,8 @@ namespace Blocks.Gameplay.Stations.DoorSign
         /// </summary>
         protected override bool OnCanInteract(GameObject interactor)
         {
-            if (PhaseManager.Instance == null) return false;
-            return PhaseManager.Instance.CurrentPhase == Phase.Morning;
+            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            return dayCycle != null && dayCycle.IsMorning;
         }
 
         /// <summary>
@@ -162,34 +152,43 @@ namespace Blocks.Gameplay.Stations.DoorSign
         {
             get
             {
-                if (PhaseManager.Instance == null) return morningPrompt;
+                var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+                if (dayCycle == null) return morningPrompt;
 
-                return PhaseManager.Instance.CurrentPhase switch
+                return dayCycle.CurrentPhase switch
                 {
-                    Phase.Morning => morningPrompt,
-                    Phase.Open => openStatusPrompt,
-                    Phase.Night => nightStatusPrompt,
+                    DayPhase.Morning => morningPrompt,
+                    DayPhase.Open => openStatusPrompt,
+                    DayPhase.Night => nightStatusPrompt,
                     _ => promptText
                 };
             }
         }
 
         /// <summary>
-        /// Executes the sign flip. Triggers sound effect and transitions PhaseManager into the Open Shop phase.
+        /// Executes the sign flip. Triggers sound effect and transitions the clean
+        /// DayCycle aggregate into the Open Shop phase via OpenShopUseCase.
         /// </summary>
         protected override void OnInteract(GameObject interactor)
         {
-            if (PhaseManager.Instance == null || PhaseManager.Instance.CurrentPhase != Phase.Morning)
+            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            if (dayCycle == null || !dayCycle.IsMorning)
             {
                 Debug.LogWarning("[DoorSignStation] Sign can only be flipped to OPEN during Morning phase.", this);
                 return;
             }
 
-            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.DoorBellChime);
-
-            Debug.Log("[DoorSignStation] Player flipped door sign to OPEN! Transitioning to Open Shop phase.");
-            PhaseManager.Instance.TransitionToOpen();
-            CompleteInteraction(true);
+            // OpenShopUseCase plays DoorBellChime internally (same cue as legacy 06 rewire).
+            var result = GameCompositionRoot.Instance.OpenShopUseCase.Execute();
+            if (result.IsSuccess)
+            {
+                Debug.Log("[DoorSignStation] Player flipped door sign to OPEN! Shop is now open.");
+                CompleteInteraction(true);
+            }
+            else
+            {
+                Debug.LogWarning($"[DoorSignStation] Cannot open shop: {result.Error}");
+            }
         }
 
         #endregion

@@ -16,10 +16,6 @@ namespace Blocks.Gameplay.Stations.OfficeBed
     /// </summary>
     public class OfficeBedStation : InteractableStationComponent
     {
-        [Header("Audio")]
-        [Tooltip("Legacy SoundDef ref, unused since 06 rewired onto SoundCueId (SleepSnore).")]
-        [SerializeField] private SoundDef sleepSoundDef;
-
         [Header("Custom Prompt Texts")]
         [SerializeField] private string nightSleepPrompt = "Sleep & Save (Advance to Next Day)";
         [SerializeField] private string dayRestrictedPrompt = "Can only sleep during Night Phase";
@@ -36,8 +32,8 @@ namespace Blocks.Gameplay.Stations.OfficeBed
         /// </summary>
         protected override bool OnCanInteract(GameObject interactor)
         {
-            if (PhaseManager.Instance == null) return false;
-            return PhaseManager.Instance.CurrentPhase == Phase.Night;
+            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            return dayCycle != null && dayCycle.IsNight;
         }
 
         /// <summary>
@@ -47,32 +43,49 @@ namespace Blocks.Gameplay.Stations.OfficeBed
         {
             get
             {
-                if (PhaseManager.Instance == null) return promptText;
-
-                return PhaseManager.Instance.CurrentPhase == Phase.Night
+                var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+                return dayCycle != null && dayCycle.IsNight
                     ? nightSleepPrompt
                     : dayRestrictedPrompt;
             }
         }
 
         /// <summary>
-        /// Handles the sleep interaction. Plays audio feedback, logs save state, and advances to the next day.
+        /// Handles the sleep interaction: atomic save, advance to the next day's Morning,
+        /// and the SleepSnore audio feedback.
         /// </summary>
         protected override void OnInteract(GameObject interactor)
         {
-            if (PhaseManager.Instance == null || PhaseManager.Instance.CurrentPhase != Phase.Night)
+            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            if (dayCycle == null || !dayCycle.IsNight)
             {
                 Debug.LogWarning("[OfficeBedStation] Player can only sleep during the Night Phase.", this);
                 return;
             }
 
-            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.SleepSnore);
+            GameCompositionRoot.Instance.AudioPort.PlayCue(SoundCueId.SleepSnore);
 
-            Debug.Log("[OfficeBedStation] Player went to sleep. Triggering auto-save and advancing to next day Morning.");
+            var compRoot = GameCompositionRoot.Instance;
+            var saveResult = compRoot.SaveGameUseCase.Execute("save_slot_01");
+            if (!saveResult.IsSuccess)
+            {
+                Debug.LogWarning($"[OfficeBedStation] Save failed: {saveResult.Error}");
+            }
+            else
+            {
+                Debug.Log($"[OfficeBedStation] Atomic save succeeded (slot {saveResult.Value.SlotKey}, Day {saveResult.Value.InGameDay}).");
+            }
 
-            // Advance PhaseManager to next day (increments day index and starts Morning)
-            PhaseManager.Instance.AdvanceToNextDay();
-            CompleteInteraction(true);
+            var advanceResult = compRoot.AdvanceDayUseCase.Execute();
+            if (advanceResult.IsSuccess)
+            {
+                Debug.Log("[OfficeBedStation] Slept in bed -> Advanced to next Morning.");
+                CompleteInteraction(true);
+            }
+            else
+            {
+                Debug.LogWarning($"[OfficeBedStation] Cannot advance day: {advanceResult.Error}");
+            }
         }
 
         #endregion
