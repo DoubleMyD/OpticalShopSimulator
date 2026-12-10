@@ -809,7 +809,6 @@ GameObject:
   - component: {fileID: 1276901777}
   - component: {fileID: 1276901776}
   - component: {fileID: 1276901775}
-  - component: {fileID: 1276901778}
   m_Layer: 0
   m_Name: '[CompositionRoot]'
   m_TagString: Untagged
@@ -944,23 +943,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1276901778
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1276901774}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72ffbc2773d2c6f4185e737992dd9757, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.CoreDirector
-  unityAudioMixer: {fileID: 24100000, guid: fddb343a82968524eb1e9a6f65433d7e, type: 2}
-  soundGameObjectPrefab: {fileID: 5192668249899003854, guid: 0693f9fead4ee6b4493839ff58e750df, type: 3}
-  maxSoundGameObjects: 100
-  maxSoundEmitters: 20
-  impulseSource: {fileID: 0}
 --- !u!1 &1411807585
 GameObject:
   m_ObjectHideFlags: 0

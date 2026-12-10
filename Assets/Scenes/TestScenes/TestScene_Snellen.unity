@@ -529,7 +529,6 @@ GameObject:
   - component: {fileID: 630075441}
   - component: {fileID: 630075440}
   - component: {fileID: 630075439}
-  - component: {fileID: 630075438}
   m_Layer: 0
   m_Name: '[CompositionRoot]'
   m_TagString: Untagged
@@ -537,23 +536,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &630075438
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 630075437}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72ffbc2773d2c6f4185e737992dd9757, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.CoreDirector
-  unityAudioMixer: {fileID: 24100000, guid: fddb343a82968524eb1e9a6f65433d7e, type: 2}
-  soundGameObjectPrefab: {fileID: 5192668249899003854, guid: 0693f9fead4ee6b4493839ff58e750df, type: 3}
-  maxSoundGameObjects: 100
-  maxSoundEmitters: 20
-  impulseSource: {fileID: 0}
 --- !u!114 &630075439
 MonoBehaviour:
   m_ObjectHideFlags: 0
