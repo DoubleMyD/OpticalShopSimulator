@@ -14,6 +14,8 @@ namespace OpticalShop.Application.UseCases.Economy
         public bool IsPerfectFit { get; set; }
         public bool HasActiveGraffiti { get; set; }
         public bool IsCardPayment { get; set; }
+        /// <summary>Explicit XP award for non-sale transaction types (e.g. EyeExam). Ignored for sale types, which use RecordSuccessfulSale.</summary>
+        public int XpAmount { get; set; }
     }
 
     public class ProcessSaleTransactionResult
@@ -65,8 +67,12 @@ namespace OpticalShop.Application.UseCases.Economy
             if (creditResult.IsFailure)
                 return Result<ProcessSaleTransactionResult>.Failure(creditResult.Error);
 
-            // 2. Award Reputation XP per GDD Section 3
-            reputation.RecordSuccessfulSale(request.IsSuperDeal, request.IsPerfectFit, request.HasActiveGraffiti);
+            // 2. Award Reputation XP per GDD Section 3.
+            // Sale-type transactions use the explicit op; others (EyeExam, 09) use their own XP amount.
+            if (request.TransactionType is TransactionType.SaleFrame or TransactionType.SaleLens or TransactionType.SaleAccessory)
+                reputation.RecordSuccessfulSale(request.IsSuperDeal, request.IsPerfectFit, request.HasActiveGraffiti);
+            else if (request.XpAmount != 0)
+                reputation.AddXP(request.XpAmount, $"{request.TransactionType} {request.ItemDescription}");
 
             // 3. Persist aggregates
             _walletRepository.SaveWallet(wallet);

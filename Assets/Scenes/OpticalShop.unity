@@ -2372,6 +2372,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
   _audioSource: {fileID: 0}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
   _logDomainEvents: 0
 --- !u!114 &564486855
 MonoBehaviour:
@@ -16349,53 +16350,6 @@ MonoBehaviour:
   morningPrompt: Flip Sign to OPEN
   openStatusPrompt: Shop is OPEN
   nightStatusPrompt: Shop is CLOSED
---- !u!1 &1804965405
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1804965407}
-  - component: {fileID: 1804965406}
-  m_Layer: 0
-  m_Name: EconomyManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1804965406
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1804965405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7bc2ae32f45c8e24198314c3fdec0c39, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EconomyManager
-  _walletDefaults: {fileID: 11400000, guid: 34764d6b7b222b445bbb8ed54ba84990, type: 2}
-  _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
-  _reputationTable: {fileID: 11400000, guid: 685ee8a93b6e66b4d9e575675f090210, type: 2}
---- !u!4 &1804965407
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1804965405}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1810433780
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18388,7 +18342,6 @@ SceneRoots:
   - {fileID: 1384670564}
   - {fileID: 1112392057}
   - {fileID: 156364286}
-  - {fileID: 1804965407}
   - {fileID: 1003007160}
   - {fileID: 1482646326}
   - {fileID: 499406176}

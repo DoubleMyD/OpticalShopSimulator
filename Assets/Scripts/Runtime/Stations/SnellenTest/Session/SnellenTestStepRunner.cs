@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.SnellenTest
@@ -106,7 +107,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         private void BuildStepQueue()
         {
             _stepQueue.Clear();
-            int rep = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1;
+            int rep = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;  // 09
             _config.GetTolerances(rep, out float sphereTol, out float cylTol, out float axisTol, out float perfectTol);
 
             // Right Eye (OD) – Sphere

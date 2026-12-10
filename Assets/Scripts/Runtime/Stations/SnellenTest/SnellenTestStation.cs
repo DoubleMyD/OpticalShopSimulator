@@ -5,6 +5,9 @@ using Blocks.Gameplay.Customers.UI;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.SnellenTest;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -145,7 +148,8 @@ namespace Blocks.Gameplay.Stations
 
         private float GetCurrentSuccessTolerance()
         {
-            int repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1;
+            // 09: dead method — zero callers (SnellenTestStation:148 per 09 facts)
+            int repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;
             if (repLevel >= 5) return 0.5f;
             if (repLevel >= 3) return 2.0f;
             return 5.0f; // rep level 1-2
@@ -170,7 +174,7 @@ namespace Blocks.Gameplay.Stations
 
             // Read full prescription from the customer's request (generated at spawn time).
             // Falls back to a random roll only in testSeatCustomer / inspector mode.
-            int repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1;
+            int repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;
 
             EyeMeasurement targetOD = default;
             EyeMeasurement targetOS = default;
@@ -255,7 +259,9 @@ namespace Blocks.Gameplay.Stations
             if (!ticket.Success)
             {
                 CompleteInteraction(false);
-                EconomyManager.Instance?.AddReputationXP(failRepPenalty);
+                // 09: fail penalty via clean reputation engine
+                GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
+                    .AddXP(Mathf.RoundToInt(failRepPenalty), "Snellen exam failed");
                 OnExamResult?.Invoke(new ExamResultData { Type = ExamResultType.Fail, MyopiaValue = ticket.MyopiaValue });
                 return;
             }
@@ -275,12 +281,17 @@ namespace Blocks.Gameplay.Stations
             // Spawn physical Prescription Ticket item with measured values
             SpawnPrescriptionTicketItem(ticket);
 
-            // Award money/rep for the exam
+            // Award money/rep for the exam — 09: EyeExam wallet credit + XP through ProcessSaleTransactionUseCase
             float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
-            float rewardRep = resultType == ExamResultType.Perfect ? rewardPerfectAmount * 0.06f : rewardSuccessAmount * 0.08f;
+            int rewardXp = (int)(rewardMoney * (resultType == ExamResultType.Perfect ? 0.06f : 0.08f));
 
-            EconomyManager.Instance?.AddMoney(rewardMoney, default, "EyeExam");
-            EconomyManager.Instance?.AddReputationXP(rewardRep);
+            GameCompositionRoot.Instance?.ProcessSaleUseCase?.Execute(new ProcessSaleTransactionRequest
+            {
+                SaleAmount = (decimal)rewardMoney,
+                TransactionType = TransactionType.EyeExam,
+                ItemDescription = "EyeExam",
+                XpAmount = rewardXp
+            });
 
             OnExamResult?.Invoke(new ExamResultData
             {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+// ponytail: static dictionary replaced wholesale by Populate(); domain has no thread-safety need (single-threaded Unity).
 
 namespace OpticalShop.Domain.Economy
 {
@@ -53,6 +54,24 @@ namespace OpticalShop.Domain.Economy
         public static bool TryGetItem(string itemId, out ProductItem item)
         {
             return _itemsById.TryGetValue(itemId, out item);
+        }
+
+        /// <summary>
+        /// Adopts catalog items loaded from the SO asset catalog (wayfinder 09: the assets are the
+        /// single source of truth; this map adopts their ids — frame_plastic_square …). Entries are
+        /// replaced wholesale so repeated Populate() calls stay idempotent. Called by
+        /// GameCompositionRoot before any repository is constructed (PricingMatrix ctor seeds from here).
+        /// </summary>
+        public static void Populate(IEnumerable<ProductItem> items)
+        {
+            if (items == null) return;
+
+            _itemsById.Clear();
+            foreach (var item in items)
+            {
+                if (item == null || string.IsNullOrEmpty(item.Id)) continue;
+                _itemsById[item.Id] = item;
+            }
         }
     }
 }

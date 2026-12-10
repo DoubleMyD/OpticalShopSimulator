@@ -1,4 +1,6 @@
 using System;
+using Blocks.Gameplay.Economy;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -117,9 +119,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         public void AddItemToView(string itemId, bool isCollected)
         {
-            if (m_itemList == null || EconomyManager.Instance == null) return;
+            if (m_itemList == null) return;
 
-            var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
+            // 09: catalog lookup via GCR StationCatalog (EconomyManager.GetCatalogEntry died)
+            var catalog = GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+            var entry = catalog?.GetEntry(itemId);
             if (entry == null) return;
 
             var row = new VisualElement();

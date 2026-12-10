@@ -26,8 +26,8 @@ namespace Blocks.Gameplay.UI.Laptop
 
 
 
-        private ReputationManager _repManager;                         // Cached during Start to avoid repeated static lookups
-        private HashSet<UnlockType> _nextLevelUnlocks = new();        // Precomputed unlocks at rep+1 for Preview gating
+        private int _repLevel;                                        // Cached during Start; refreshed on level-up (13: rep reads move to clean repos)
+        private HashSet<UnlockType> _nextLevelUnlocks = new();        // Preview unlocks at rep+1 (legacy requiredUnlock ints)
         private List<ShopItemModel> _items = new();                   // Current shop state — immutable from outside
         private bool _panelVisible;                                   // DeliveryArrived refresh only while the shop panel is open
 
@@ -67,24 +67,21 @@ namespace Blocks.Gameplay.UI.Laptop
 
         private void Start()
         {
-            _repManager = EconomyManager.Instance?.ReputationManager;
+            _repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;  // 13: rep reads move to clean repos
 
             _view.OnBuyRequested += HandleBuyClicked;
             _view.OnFilterRequested += OnFilterChipped;
 
-            if (_repManager != null)
-                _repManager.OnLevelUp += OnRepLevelChanged;  // Subscribe for live availability updates on level-up
-
             // 08: deliveries arrive via the bus; shelf stock changes refresh by polling (OnShelfStockChanged dropped — one consumer).
+            // 13: rep level-ups refresh availability via ReputationChangedDomainEvent (legacy OnLevelUp dead).
             GameCompositionRoot.Instance?.EventBus?.Subscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
+            GameCompositionRoot.Instance?.EventBus?.Subscribe<ReputationChangedDomainEvent>(OnRepLevelChanged);
         }
 
         private void OnDestroy()
         {
-            if (_repManager != null)
-                _repManager.OnLevelUp -= OnRepLevelChanged;  // Prevent memory leak / stale subscriptions
-
             GameCompositionRoot.Instance?.EventBus?.Unsubscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
+            GameCompositionRoot.Instance?.EventBus?.Unsubscribe<ReputationChangedDomainEvent>(OnRepLevelChanged);
         }
 
         private void OnDeliveryArrived(DeliveryArrivedDomainEvent evt)
@@ -105,10 +102,9 @@ namespace Blocks.Gameplay.UI.Laptop
                 ? _items.Where(i => i.Category == _activeFilter.Value).ToList()  // Apply active category filter — LINQ where instead of manual loop for readability
                 : _items;                                                 // Null filter means show all unlocked + preview items
 
-            int currentRep = _repManager != null ? _repManager.CurrentLevel : 0;
-            _view.RenderItems(itemsToRender, currentRep);
+            _view.RenderItems(itemsToRender, _repLevel);
 
-            float balance = EconomyManager.Instance?.WalletBalance ?? 0f;
+            float balance = (float)(GameCompositionRoot.Instance?.WalletRepository.GetWallet().Balance ?? 0m);  // 13: wallet read via repo
             _view.RenderSidebar(balance, BuildInventoryRows());  // Keep sidebar in sync with every shop refresh
         }
 
@@ -163,27 +159,23 @@ namespace Blocks.Gameplay.UI.Laptop
                 .Where(u => visibleUnlocks.Contains(u))  // Only show unlocks that are either unlocked or previewable
                 .ToHashSet();
 
-            _view.RenderFilters(uniqueUnlocks, _itemCatalog, _repManager, _activeFilter);
+            _view.RenderFilters(uniqueUnlocks, _itemCatalog, _repLevel, _activeFilter);
         }
 
-        /// <summary>Return unlocks visible as chips: already unlocked (clickable) + preview at next rep level (greyed).</summary>
+        /// <summary>Return unlocks visible as chips: already unlocked (clickable) + preview at next rep level (greyed).
+        /// 13: rep level comes from the clean reputation engine; unlock gating keeps the legacy requiredUnlock int
+        /// (int = the level the item becomes available, so gate is level >= int).</summary>
         private HashSet<UnlockType> GetVisibleUnlocks()
         {
             var visible = new HashSet<UnlockType>();
-            if (_repManager == null) return visible;
+            if (_itemCatalog == null) return visible;
 
-            // Rebuild unlocked set from reputation table — _unlockedFeatures is private on ReputationManager
-            for (int i = 0; i < _repManager.Table.levels.Length; i++)
+            foreach (var item in _itemCatalog.items)
             {
-                var level = _repManager.Table.levels[i];
-                if (level.level <= _repManager.CurrentLevel)  // Levels at or below current rep are unlocked
-                    foreach (var u in level.unlocks) visible.Add(u);
-
-                if (level.level > _repManager.CurrentLevel) break;  // Tables ordered by level — no need to scan further
+                if (item.requiredUnlock == UnlockType.None) continue;
+                if (_repLevel >= (int)item.requiredUnlock || _repLevel + 1 >= (int)item.requiredUnlock)
+                    visible.Add(item.requiredUnlock);
             }
-
-            foreach (var unlock in _nextLevelUnlocks)  // Preview unlocks at next rep level
-                visible.Add(unlock);
 
             return visible;
         }
@@ -198,30 +190,31 @@ namespace Blocks.Gameplay.UI.Laptop
 
         // === Availability Evaluation ===
 
-        /// <summary>Re-evaluates all items whenever player reputation level changes mid-session.</summary>
-        private void OnRepLevelChanged(int newLevel) => EvaluateAndNotify();
+        /// <summary>Re-evaluates all items whenever player reputation level changes mid-session (13: bus event now).</summary>
+        private void OnRepLevelChanged(ReputationChangedDomainEvent evt)
+        {
+            _repLevel = evt.NewLevel;
+            EvaluateAndNotify();
+        }
 
         /// <summary>Determines availability for every catalog item and pushes changes via event.
         /// Only fires the event if state actually changed — avoids redundant UI rebuilds on no-op evaluations.</summary>
         private void EvaluateAndNotify()
         {
-            if (_itemCatalog == null || _repManager == null) return;
+            if (_itemCatalog == null) return;
 
-            int currentRep = _repManager.CurrentLevel;
-            SReputationTable table = _repManager.Table;
+            int currentRep = _repLevel;
+            var repEngine = GameCompositionRoot.Instance?.ReputationRepository?.GetReputationEngine();
+            bool hasNextRep = repEngine != null && currentRep < ReputationEngine.MAX_LEVEL;
 
             // Precompute next-level unlocks once — avoids searching the reputation table per item
             _nextLevelUnlocks.Clear();
-            bool hasNextRep = HasNextRep(currentRep, table);
-            if (hasNextRep)
+            if (hasNextRep && repEngine != null)
             {
-                foreach (var lvl in table.levels)
+                foreach (var item in _itemCatalog.items)
                 {
-                    if (lvl.level == currentRep + 1)
-                    {
-                        foreach (var u in lvl.unlocks) _nextLevelUnlocks.Add(u);
-                        break;
-                    }
+                    if (item.requiredUnlock != UnlockType.None && (int)item.requiredUnlock == currentRep + 1)
+                        _nextLevelUnlocks.Add(item.requiredUnlock);
                 }
             }
 
@@ -232,7 +225,7 @@ namespace Blocks.Gameplay.UI.Laptop
             {
                 int owned = inv != null ? inv.GetBoxedQuantity(item.itemId) : 0;
                 // UnlockType.None means always purchasable (e.g. starter frames, basic lenses, accessories)
-                bool unlocked = item.requiredUnlock == UnlockType.None || _repManager.IsUnlocked(item.requiredUnlock);
+                bool unlocked = item.requiredUnlock == UnlockType.None || _repLevel >= (int)item.requiredUnlock;
 
                 // Already unlocked → Available
                 if (unlocked)
@@ -256,10 +249,6 @@ namespace Blocks.Gameplay.UI.Laptop
             _items = newItems;
             RenderShop();
         }
-
-        /// <summary>Short-circuit: skip reputation table scan when already at max level.</summary>
-        private bool HasNextRep(int currentRep, SReputationTable table) =>
-            currentRep < table.levels[table.levels.Length - 1].level;
 
         /// <summary>Factory — keeps ShopItemModel construction consistent across EvaluateAndNotify and future extensions.</summary>
         private ShopItemModel CreateModel(SGlassesItemDefinition item, int owned, AvailabilityState state) =>
@@ -295,19 +284,19 @@ namespace Blocks.Gameplay.UI.Laptop
         {
             if (item.State != AvailabilityState.Available) return false;  // Block Preview/Locked purchases at UI layer too
 
-            EconomyManager econ = EconomyManager.Instance;
-            var inv = GameCompositionRoot.Instance?.Inventory;
-            if (econ == null || inv == null) return false;
+            var gcr = GameCompositionRoot.Instance;
+            var inv = gcr?.Inventory;
+            if (gcr == null || inv == null) return false;
 
-            // Spend first — wallet check is the cheap/fail-fast gate; OrderItems does NOT call Spend internally
-            if (!econ.Spend(item.BaseCost, item.Category, $"Order: {item.DisplayName}"))
+            // 09 decision 11: wallet debit via IWalletRepository (legacy EconomyManager.Spend died)
+            if (gcr.WalletRepository.GetWallet().Debit((decimal)item.BaseCost, TransactionType.StockProcurement, $"Order: {item.DisplayName}").IsFailure)
                 return false;
 
             bool success = inv.OrderItems(item.ItemId, 1);
             if (!success) return false;
 
             // 08 decision 6: ordering publishes ItemOrderedDomainEvent on the bus.
-            GameCompositionRoot.Instance?.EventBus?.Publish(new ItemOrderedDomainEvent(item.ItemId, 1, (decimal)item.BaseCost, false));
+            gcr.EventBus?.Publish(new ItemOrderedDomainEvent(item.ItemId, 1, (decimal)item.BaseCost, false));
 
             int idx = _items.FindIndex(x => x.ItemId == item.ItemId);
             if (idx >= 0)

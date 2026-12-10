@@ -7,6 +7,7 @@ using OpticalShop.Adapters.Repositories;
 using OpticalShop.Adapters.Services;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.DayCycle;
+using OpticalShop.Domain.Economy;
 using OpticalShop.Application.UseCases.Customers;
 using OpticalShop.Application.UseCases.DayCycle;
 using OpticalShop.Application.UseCases.Economy;
@@ -30,6 +31,10 @@ namespace OpticalShop.Adapters.Composition
         [Header("Audio Configuration")]
         [SerializeField] private AudioSource _audioSource;
         [SerializeField] private AudioCueDatabase _audioCueDatabase;
+
+        [Header("Economy Configuration (wayfinder 09)")]
+        [Tooltip("SO asset catalog (SItemCatalog) — single source of truth for products. Adopted into CatalogRegistry before repos construct.")]
+        [SerializeField] private UnityEngine.Object _itemCatalog;  // SItemCatalog — held as UnityEngine.Object: Adapters can't reference Assembly-CSharp
 
         [Header("Event Bus Debugging")]
         [SerializeField] private bool _logDomainEvents = false;
@@ -56,6 +61,11 @@ namespace OpticalShop.Adapters.Composition
 
         /// <summary>Inventory service (wayfinder 08) — replaces the legacy InventoryManager singleton.</summary>
         public InventoryService Inventory { get; private set; }
+
+        /// <summary>SO catalog lookup service (wayfinder 09) — replaces EconomyManager.GetCatalogEntry.
+        /// Held as object: StationCatalog lives in Assembly-CSharp (needs SGlassesItemDefinition),
+        /// Adapters cannot reference it; Assembly-CSharp-side code casts it back.</summary>
+        public object StationCatalog { get; private set; }
 
         // Day Cycle Use Cases
         public OpenShopUseCase OpenShopUseCase { get; private set; }
@@ -118,6 +128,44 @@ namespace OpticalShop.Adapters.Composition
             RandomProvider = new DefaultRandomProvider();
             WorkbenchSafetyService = new WorkbenchSafetyAdapter();
 
+            // 09: SO catalog is the single source of truth. Populate() BEFORE any repository constructs
+            // (PricingMatrix ctor seeds prices from CatalogRegistry). SO ids (frame_plastic_square …) win;
+            // code-only items (testina_*, buyout_deed) stay unless the catalog defines them.
+            // Field is UnityEngine.Object (SItemCatalog lives in Assembly-CSharp) — read via reflection.
+            if (_itemCatalog != null)
+            {
+                var catalogType = _itemCatalog.GetType();
+                var itemsField = catalogType.GetField("items");
+                var defs = itemsField?.GetValue(_itemCatalog) as System.Collections.IEnumerable;
+                var catalogItems = new System.Collections.Generic.List<ProductItem>();
+                if (defs != null)
+                {
+                    foreach (var def in defs)
+                    {
+                        if (def == null) continue;
+                        var t = def.GetType();
+                        string id = (string)t.GetField("itemId")?.GetValue(def);
+                        string name = (string)t.GetField("displayName")?.GetValue(def);
+                        float cost = (float)(t.GetField("baseCost")?.GetValue(def) ?? 0f);
+                        float min = (float)(t.GetField("fairPriceMin")?.GetValue(def) ?? 0f);
+                        float max = (float)(t.GetField("fairPriceMax")?.GetValue(def) ?? 0f);
+                        int category = (int)(t.GetField("category")?.GetValue(def) ?? 0);
+                        catalogItems.Add(new ProductItem(id, name, MapCategory(category), 1, (decimal)cost, (decimal)(min + max) * 0.5m));
+                    }
+                }
+                CatalogRegistry.Populate(catalogItems);
+
+                // Assembly-CSharp-side SO lookup service (StationCatalog) for consumers needing the
+                // Unity-side definition (previewPrefab/uiSprite/requiredUnlock) — 07 object+cast shape.
+                var stationCatalogType = System.Type.GetType("Blocks.Gameplay.Economy.StationCatalog, Assembly-CSharp");
+                if (stationCatalogType != null)
+                {
+                    var stationCatalog = System.Activator.CreateInstance(stationCatalogType);
+                    stationCatalogType.GetMethod("Populate").Invoke(stationCatalog, new object[] { defs });
+                    StationCatalog = stationCatalog;
+                }
+            }
+
             // StationQuery: created here as object, wired from Assembly-CSharp (StationQueryBootstrap).
             var stationQueryType = System.Type.GetType("Blocks.Gameplay.Stations.StationQueryService, Assembly-CSharp");
             if (stationQueryType != null)
@@ -177,6 +225,32 @@ namespace OpticalShop.Adapters.Composition
 
             IsInitialized = true;
             Debug.Log("[GameCompositionRoot] Clean Architecture Core successfully initialized.");
+        }
+
+        /// <summary>
+        /// Maps the legacy per-item global ItemCategory (from SO assets) to the clean broad ItemCategory
+        /// (wayfinder 09 decision 4). Legacy enum is quarantined by this ticket — the int is baked in,
+        /// so the mapping is written out explicitly; values not in the list fall back to Special.
+        /// </summary>
+        private static ItemCategory MapCategory(int legacyCategory)
+        {
+            switch (legacyCategory)
+            {
+                case 0:  // FramePlastic
+                case 1:  // FrameMetal
+                case 2:  // FramePremiumAcetate
+                    return ItemCategory.Frame;
+                case 3:  // LensClear
+                case 4:  // LensBlueCut
+                case 5:  // LensPhotochromic
+                    return ItemCategory.Lens;
+                case 6:  // AccessoryMicrofiberCloth
+                case 7:  // AccessoryCleaningSpray
+                case 8:  // AccessoryCase
+                    return ItemCategory.Accessory;
+                default: // RepairJob, SabotagePenalty, Other
+                    return ItemCategory.Special;
+            }
         }
 
         /// <summary>

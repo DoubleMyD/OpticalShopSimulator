@@ -6,6 +6,8 @@ using Blocks.Gameplay.Stations.LensCutter;
 using Blocks.Gameplay.Stations.Placement;
 using Blocks.Gameplay.Stations.SnellenTest;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -17,7 +19,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private const string ASSEMBLED_GLASSES_ID = "glasses_assembled";
         private const float PERFECT_FIT_MULTIPLIER = 1.5f;
-        private const float BASE_SALE_XP = 10f;
 
         private BowlComponent m_bowl;
         private CustomerRequestFilter m_requestFilter = new();
@@ -173,25 +174,29 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (placedGlasses == null) return false;
 
             float revenue = placedGlasses.Data.CalculatedRetailPrice;
-            float xpMult = placedGlasses.Data.IsPerfectFit ? PERFECT_FIT_MULTIPLIER : 1.0f;
+            bool isPerfectFit = placedGlasses.Data.IsPerfectFit;
+            float xpMult = isPerfectFit ? PERFECT_FIT_MULTIPLIER : 1.0f;
 
-            if (revenue <= 0f && EconomyManager.Instance != null)
+            if (revenue <= 0f)
             {
-                float framePrice = EconomyManager.Instance.GetSalePrice(m_activeRequestData.FrameItemId);
-                float lensPrice = EconomyManager.Instance.GetSalePrice(m_activeRequestData.LensItemId);
-                revenue = (framePrice + lensPrice) * xpMult;
+                var gcr = GameCompositionRoot.Instance;
+                if (gcr == null) return false;
+                var pricing = gcr.PricingRepository.GetPricingMatrix();
+                revenue = (float)(pricing.GetPrice(m_activeRequestData.FrameItemId) + pricing.GetPrice(m_activeRequestData.LensItemId)) * xpMult;
             }
 
-            ProcessEconomyTransaction(revenue, m_activeRequestData.FrameItemId, BASE_SALE_XP * xpMult);
+            ProcessSale(revenue, m_activeRequestData.FrameItemId, isPerfectFit);
             return true;
         }
 
         private bool ProcessAccessoryPurchase()
         {
             GameCompositionRoot.Instance?.Inventory?.ConsumeFromShelf(m_activeRequestData.AccessoryItemId);
-            float price = EconomyManager.Instance?.GetSalePrice(m_activeRequestData.AccessoryItemId) ?? 0f;
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null) return false;
+            float price = (float)gcr.PricingRepository.GetPricingMatrix().GetPrice(m_activeRequestData.AccessoryItemId);
 
-            ProcessEconomyTransaction(price, m_activeRequestData.AccessoryItemId, BASE_SALE_XP);
+            ProcessSale(price, m_activeRequestData.AccessoryItemId, false);
             return true;
         }
 
@@ -206,12 +211,19 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             return true;
         }
 
-        private void ProcessEconomyTransaction(float amount, string itemId, float xpGain)
+        /// <summary>09: sale through ProcessSaleTransactionUseCase — wallet credit + RecordSuccessfulSale XP (perfect-fit bonus included).</summary>
+        private void ProcessSale(float amount, string itemId, bool isPerfectFit)
         {
-            if (EconomyManager.Instance == null) return;
-            var category = EconomyManager.Instance.GetCatalogEntry(itemId)?.category ?? ItemCategory.Other;
-            EconomyManager.Instance.AddMoney(amount, category, itemId);
-            EconomyManager.Instance.AddReputationXP(xpGain);
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr?.ProcessSaleUseCase == null) return;
+
+            gcr.ProcessSaleUseCase.Execute(new ProcessSaleTransactionRequest
+            {
+                SaleAmount = (decimal)amount,
+                TransactionType = TransactionType.SaleFrame,
+                ItemDescription = itemId,
+                IsPerfectFit = isPerfectFit
+            });
         }
 
         private void FinalizeSuccessfulPurchase()

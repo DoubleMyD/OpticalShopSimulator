@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Blocks.Gameplay.Customers;
+using Blocks.Gameplay.Economy;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.CustomerDesk;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.Placement
@@ -138,7 +140,9 @@ namespace Blocks.Gameplay.Stations.Placement
                 return true;
             }
 
-            var entry = EconomyManager.Instance?.GetCatalogEntry(itemId);
+            // 09: catalog lookup via GCR StationCatalog (EconomyManager.GetCatalogEntry died)
+            var catalog = GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+            var entry = catalog?.GetEntry(itemId);
             if (entry == null)
             {
                 rejectionReason = $"Item '{itemId}' not found in economy catalog.";

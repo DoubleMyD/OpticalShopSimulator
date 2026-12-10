@@ -235,9 +235,9 @@ namespace Blocks.Editor
 
         private void DrawComponents(string itemIdA, string itemIdB)
         {
-            EconomyManager econ = EconomyManager.Instance;
-            var defA = econ?.GetCatalogEntry(itemIdA);
-            var defB = econ?.GetCatalogEntry(itemIdB);
+            var catalog = GameCompositionRoot.Instance?.StationCatalog as Blocks.Gameplay.Economy.StationCatalog;  // 09: catalog via GCR (EconomyManager died)
+            var defA = catalog?.GetEntry(itemIdA);
+            var defB = catalog?.GetEntry(itemIdB);
             var nameA = defA != null ? defA.displayName : itemIdA;
             var nameB = defB != null ? defB.displayName : itemIdB;
             DrawComponentRow(nameA, "Frame", itemIdA);
@@ -345,9 +345,7 @@ namespace Blocks.Editor
 
         private float GetInspectorSphereTolerance()
         {
-            var econ = EconomyManager.Instance;
-            if (econ == null) return 1.5f; // rep 1-2 default
-            int rep = econ.ReputationLevel;
+            int rep = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;  // 09: rep via clean repo
             return rep >= 5 ? 0.5f : rep >= 3 ? 0.75f : 1.5f;
         }
 

@@ -1,11 +1,14 @@
 using System.Collections;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Core
 {
     /// <summary>
-    /// MVP Presenter: subscribes to EconomyManager events and cursor interaction events, drives the View.
-    /// Attach to a persistent manager GameObject (e.g. GameManager). No ScriptableObject wiring needed for economy.
+    /// MVP Presenter: subscribes to wallet/reputation domain events on the bus (wayfinder 09) and
+    /// cursor interaction events, drives the View. Attach to a persistent manager GameObject
+    /// (e.g. GameManager). No ScriptableObject wiring needed for economy.
     /// Wire only cursor StringEvent/GameEvent in Inspector from InteractionAddon.
     /// </summary>
     public class GameHUDPresenter : MonoBehaviour
@@ -60,42 +63,43 @@ namespace Blocks.Gameplay.Core
 
         private IEnumerator LateInitialize()
         {
-            var economy = EconomyManager.Instance;
+            var gcr = GameCompositionRoot.Instance;
             int frames = 0;
-            while (economy == null && frames < 60)
+            while (gcr == null && frames < 60)
             {
                 yield return null;
-                economy = EconomyManager.Instance;
+                gcr = GameCompositionRoot.Instance;
                 frames++;
             }
 
-            if (economy == null)
+            if (gcr == null)
             {
-                Debug.LogError("[GameHUDPresenter] LateInitialize: EconomyManager never appeared!");
+                Debug.LogError("[GameHUDPresenter] LateInitialize: GameCompositionRoot never appeared!");
                 yield break;
             }
 
-            SubscribeToEconomy(economy);
+            SubscribeToEconomy(gcr);
             m_Initialized = true;
         }
 
         private void UnsubscribeFromEconomy()
         {
-            var economy = EconomyManager.Instance;
-            if (economy != null)
-            {
-                economy.OnWalletChanged -= OnMoneyChanged;
-                economy.OnRepChanged -= OnRepChanged;
-            }
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr?.EventBus == null) return;
+
+            gcr.EventBus.Unsubscribe<WalletBalanceChangedDomainEvent>(OnMoneyChanged);
+            gcr.EventBus.Unsubscribe<ReputationChangedDomainEvent>(OnRepChanged);
         }
 
-        private void SubscribeToEconomy(EconomyManager economy)
+        private void SubscribeToEconomy(GameCompositionRoot gcr)
         {
-            economy.OnWalletChanged += OnMoneyChanged;
-            economy.OnRepChanged += OnRepChanged;
+            gcr.EventBus.Subscribe<WalletBalanceChangedDomainEvent>(OnMoneyChanged);
+            gcr.EventBus.Subscribe<ReputationChangedDomainEvent>(OnRepChanged);
 
-            OnMoneyChanged(economy.WalletBalance);
-            OnRepChanged(economy.GetCurrentRepData());
+            // Initial values from repos
+            m_CurrentMoney = (float)gcr.WalletRepository.GetWallet().Balance;
+            hudView?.SetMoney(new MoneyData(m_CurrentMoney));
+            hudView?.SetRepData(ToRepData(gcr.ReputationRepository.GetReputationEngine()));
         }
 
         private void OnDestroy()
@@ -107,17 +111,21 @@ namespace Blocks.Gameplay.Core
 
         #region Event Handlers
 
-        private void OnRepChanged(RepData data)
+        private void OnRepChanged(ReputationChangedDomainEvent evt)
         {
-            if (hudView != null)
-                hudView.SetRepData(data);
+            var engine = GameCompositionRoot.Instance?.ReputationRepository?.GetReputationEngine();
+            if (engine != null && hudView != null)
+                hudView.SetRepData(ToRepData(engine));
         }
 
-        private void OnMoneyChanged(float moneyAmount)
+        private static RepData ToRepData(ReputationEngine engine) =>
+            new RepData(engine.CurrentLevel, engine.CurrentXP, engine.XPForNextLevel, engine.NormalizedLevelProgress);
+
+        private void OnMoneyChanged(WalletBalanceChangedDomainEvent evt)
         {
-            if (Mathf.Approximately(m_CurrentMoney, moneyAmount)) return;
-            m_CurrentMoney = moneyAmount;
-            hudView.SetMoney(new MoneyData(moneyAmount));
+            if (Mathf.Approximately(m_CurrentMoney, (float)evt.NewBalance)) return;
+            m_CurrentMoney = (float)evt.NewBalance;
+            hudView.SetMoney(new MoneyData(m_CurrentMoney));
         }
 
         private void OnCursorFocusEnter(string promptText)

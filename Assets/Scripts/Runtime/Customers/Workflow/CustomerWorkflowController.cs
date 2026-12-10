@@ -6,6 +6,7 @@ using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.Queue;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -266,7 +267,9 @@ namespace Blocks.Gameplay.Customers
                 // GDD Section 7 & Decision D21: Failed repair results in leaving unrepaired (-5 XP)
                 if (m_requestHasValue && m_requestData.Type == RequestType.RepairJob)
                 {
-                    EconomyManager.Instance?.AddReputationXP(REPAIR_FAIL_XP_PENALTY);
+                    // 09: failed repair via clean reputation engine (same -5 XP as RecordRepairJob failure)
+                    GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
+                        .AddXP(Mathf.RoundToInt(REPAIR_FAIL_XP_PENALTY), "Failed repair job");
                 }
                 m_fsm.TransitionTo<ExitAngryState>();
             }
@@ -321,8 +324,9 @@ namespace Blocks.Gameplay.Customers
         {
             if (m_fsm.CurrentState is ExitAngryState) return;
 
-            // GDD Section 3 & 6: Angry walkout applies -15 XP penalty
-            EconomyManager.Instance?.AddReputationXP(ANGRY_WALKOUT_XP_PENALTY);
+            // GDD Section 3 & 6: Angry walkout applies -15 XP penalty — 09: clean reputation engine
+            GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
+                .RecordAngryWalkout("Patience depleted");
             m_fsm.TransitionTo<ExitAngryState>();
         }
 

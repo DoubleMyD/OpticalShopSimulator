@@ -63,6 +63,10 @@ namespace Blocks.Gameplay.Stations.Placement
             if (currentStock <= 0)
                 return false;
 
+            // 09: previewPrefab lives on the SO asset (EconomyManager.GetCatalogEntry died)
+            var catalog = GameCompositionRoot.Instance.StationCatalog as Blocks.Gameplay.Economy.StationCatalog;
+            var entry = catalog?.GetEntry(itemId);
+
             // Validate that the receptacle can accept this item before consuming stock
             var filter = m_receptacle.GetFilter();
             if (filter != null && !filter.CanAcceptItem(null, itemId, targetSlotIndex, out string reason))
@@ -77,8 +81,7 @@ namespace Blocks.Gameplay.Stations.Placement
 
             if (newStock < currentStock)
             {
-                var entry = EconomyManager.Instance?.GetCatalogEntry(itemId);
-                if (entry != null && entry.previewPrefab != null)
+                if (entry != null && entry.previewPrefab != null)  // 09: SO previewPrefab via StationCatalog
                 {
                     var slot = m_receptacle.GetSlot(targetSlotIndex);
                     Transform spawnParent = slot?.SlotAnchor != null ? slot.SlotAnchor : m_receptacle.CenterTransform;

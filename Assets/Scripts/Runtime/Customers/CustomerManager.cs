@@ -95,7 +95,7 @@ namespace Blocks.Gameplay.Customers
         {
             while (true)
             {
-                float repLevel = EconomyManager.Instance != null ? EconomyManager.Instance.ReputationLevel : 1f;
+                float repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1f;  // 10: economy reads move to clean repos
                 float interval = baseSpawnInterval / Mathf.Max(1f, repLevel * 0.5f);
 
                 // GDD Section 8: Rival Bouncer reduces customer spawn volume by 50%
@@ -191,7 +191,7 @@ namespace Blocks.Gameplay.Customers
             var fsm = customerObj.GetComponent<CustomerStateMachine>();
             if (fsm == null) return;
 
-            int repLevel = EconomyManager.Instance != null ? Mathf.Max(1, EconomyManager.Instance.ReputationLevel) : 1;
+            int repLevel = Mathf.Max(1, GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1);  // 10: economy reads move to clean repos
             CustomerRequest request = allowedTypes.Count > 0
                 ? CustomerRequestGenerator.Generate(repLevel, allowedTypes)
                 : CustomerRequestGenerator.Generate(repLevel);
@@ -203,17 +203,17 @@ namespace Blocks.Gameplay.Customers
         private void EnrichRequestWithStockData(ref CustomerRequest request)
         {
             var inv = GameCompositionRoot.Instance?.Inventory;
-            var eco = EconomyManager.Instance;
+            var pricing = GameCompositionRoot.Instance?.PricingRepository?.GetPricingMatrix();  // 10: economy reads move to clean repos
 
             switch (request.Type)
             {
                 case RequestType.FrameSale:
                     request.HasAllStock = inv != null && inv.HasStockOnShelf(request.FrameItemId) && inv.HasStockOnShelf(request.LensItemId);
-                    request.ExpectedRevenue = (eco?.GetSalePrice(request.FrameItemId) ?? 0f) + (eco?.GetSalePrice(request.LensItemId) ?? 0f);
+                    request.ExpectedRevenue = pricing != null ? (float)(pricing.GetPrice(request.FrameItemId) + pricing.GetPrice(request.LensItemId)) : 0f;
                     break;
                 case RequestType.AccessoryPurchase:
                     request.HasAllStock = inv != null && inv.HasStockOnShelf(request.AccessoryItemId);
-                    request.ExpectedRevenue = eco?.GetSalePrice(request.AccessoryItemId) ?? 0f;
+                    request.ExpectedRevenue = pricing != null ? (float)pricing.GetPrice(request.AccessoryItemId) : 0f;
                     break;
                 case RequestType.RepairJob:
                     request.ExpectedRevenue = 25f;

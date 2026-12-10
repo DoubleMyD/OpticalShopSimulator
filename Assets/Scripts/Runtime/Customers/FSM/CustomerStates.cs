@@ -1,6 +1,7 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -141,7 +142,9 @@ namespace Blocks.Gameplay.Customers
                 visuals.PlayAngryReaction();
             }
 
-            EconomyManager.Instance?.AddReputationXP(ANGRY_EXIT_XP_PENALTY);
+            // 09: angry walkout via clean reputation engine (RecordAngryWalkout op)
+            GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
+                .RecordAngryWalkout("ExitAngryState");
 
             Transform despawn = CustomerManager.Instance != null ? CustomerManager.Instance.DespawnPoint : null;
             if (despawn != null)

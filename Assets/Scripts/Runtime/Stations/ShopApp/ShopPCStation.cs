@@ -1,6 +1,8 @@
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.UI.Laptop;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -49,8 +51,9 @@ namespace Blocks.Gameplay.Stations.ShopApp
 
         private void ProcessFrameSale(CustomerRequest request)
         {
-            var inv = GameCompositionRoot.Instance?.Inventory;
-            if (inv == null || EconomyManager.Instance == null)
+            var gcr = GameCompositionRoot.Instance;
+            var inv = gcr?.Inventory;
+            if (inv == null || gcr.ProcessSaleUseCase == null)
             {
                 CompleteInteraction(false);
                 return;
@@ -69,19 +72,24 @@ namespace Blocks.Gameplay.Stations.ShopApp
             inv.ConsumeFromShelf(request.FrameItemId);
             inv.ConsumeFromShelf(request.LensItemId);
 
-            // Process payment via EconomyManager
-            float total = EconomyManager.Instance.GetSalePrice(request.FrameItemId) +
-                          EconomyManager.Instance.GetSalePrice(request.LensItemId);
-            ItemCategory frameCategory = GetCategoryForItem(request.FrameItemId);
-            EconomyManager.Instance.AddMoney(total, frameCategory, request.FrameItemId);
+            // 09: price from PricingMatrix, sale through ProcessSaleTransactionUseCase
+            var pricing = gcr.PricingRepository.GetPricingMatrix();
+            decimal total = pricing.GetPrice(request.FrameItemId) + pricing.GetPrice(request.LensItemId);
+            gcr.ProcessSaleUseCase.Execute(new ProcessSaleTransactionRequest
+            {
+                SaleAmount = total,
+                TransactionType = TransactionType.SaleFrame,
+                ItemDescription = request.FrameItemId
+            });
 
             CompleteInteraction(true);
         }
 
         private void ProcessAccessoryPurchase(CustomerRequest request)
         {
-            var inv = GameCompositionRoot.Instance?.Inventory;
-            if (inv == null || EconomyManager.Instance == null)
+            var gcr = GameCompositionRoot.Instance;
+            var inv = gcr?.Inventory;
+            if (inv == null || gcr.ProcessSaleUseCase == null)
             {
                 CompleteInteraction(false);
                 return;
@@ -97,18 +105,15 @@ namespace Blocks.Gameplay.Stations.ShopApp
 
             inv.ConsumeFromShelf(request.AccessoryItemId);
 
-            float price = EconomyManager.Instance.GetSalePrice(request.AccessoryItemId);
-            ItemCategory category = GetCategoryForItem(request.AccessoryItemId);
-            EconomyManager.Instance.AddMoney(price, category, request.AccessoryItemId);
+            var pricing = gcr.PricingRepository.GetPricingMatrix();
+            gcr.ProcessSaleUseCase.Execute(new ProcessSaleTransactionRequest
+            {
+                SaleAmount = pricing.GetPrice(request.AccessoryItemId),
+                TransactionType = TransactionType.SaleAccessory,
+                ItemDescription = request.AccessoryItemId
+            });
 
             CompleteInteraction(true);
         }
-
-        private ItemCategory GetCategoryForItem(string itemId)
-        {
-            var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
-            return entry?.category ?? ItemCategory.Other;
-        }
-
     }
 }

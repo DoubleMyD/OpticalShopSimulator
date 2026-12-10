@@ -1,4 +1,5 @@
 using Blocks.Gameplay.Economy.Data;
+using OpticalShop.Adapters.Composition;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -126,22 +127,23 @@ namespace Blocks.Gameplay.UI.Laptop
                 card.BindTemplate(_itemCardUxml);
                 _shopContainer.Add(card);
 
-                bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.baseCost;
+                bool canAfford = (decimal)(GameCompositionRoot.Instance?.WalletRepository.GetWallet().Balance ?? 0m) >= (decimal)item.baseCost;  // 09: wallet read via repo (EconomyManager died)
                 card.SetData(item.displayName, (int)item.baseCost, item.uiSprite, canAfford);
 
                 card.OnBuyClicked += () => OnFurnitureCardClicked?.Invoke(item);
             }
         }
 
-        public void RenderFilters(HashSet<UnlockType> uniqueUnlocks, SItemCatalog catalog, ReputationManager repManager, ItemCategory? activeFilter)
+        public void RenderFilters(HashSet<UnlockType> uniqueUnlocks, SItemCatalog catalog, int currentRepLevel, ItemCategory? activeFilter)
         {
             if (_filterScrollView == null || catalog == null || _filterChipUxml == null) return;
             _filterScrollView.Clear();
 
+            // 13: chip unlocked state = rep level >= requiredUnlock int (legacy requiredUnlock ints stay)
             foreach (UnlockType unlock in uniqueUnlocks)
             {
                 string label = CategoryToChipLabel(unlock);
-                bool isUnlocked = repManager.IsUnlocked(unlock);
+                bool isUnlocked = currentRepLevel >= (int)unlock;
                 ItemCategory sampleCat = catalog.items.First(i => i.requiredUnlock == unlock).category;
 
                 FilterChipElement chip = new FilterChipElement();  // New chip instance per iteration
@@ -161,7 +163,7 @@ namespace Blocks.Gameplay.UI.Laptop
             card.BindTemplate(_itemCardUxml);                 // CloneTree creates UI sub-tree within this element
             _shopContainer.Add(card);                          // Add to DOM — BindTemplate's clone is now visible
 
-            bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.BaseCost;
+            bool canAfford = (decimal)(GameCompositionRoot.Instance?.WalletRepository.GetWallet().Balance ?? 0m) >= (decimal)item.BaseCost;  // 09: wallet read via repo (EconomyManager died)
             card.SetData(item.DisplayName, (int)item.BaseCost, null, canAfford);
 
             switch (item.State)

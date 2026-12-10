@@ -1,4 +1,5 @@
 using Blocks.Gameplay.Customers;
+using OpticalShop.Adapters.Composition;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.SnellenTest;
@@ -377,9 +378,9 @@ namespace Blocks.Editor
         private static void DrawMeasuredRow(string eye, EyeMeasurement measured, EyeMeasurement target, bool hasAstigmatism)
         {
             float sphereTol = 1.5f;
-            var econ = EconomyManager.Instance;
-            if (econ != null)
-                sphereTol = econ.ReputationLevel >= 5 ? 0.5f : econ.ReputationLevel >= 3 ? 0.75f : 1.5f;
+            var rep = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;  // 09: rep via clean repo (EconomyManager died)
+            if (rep >= 5) sphereTol = 0.5f;
+            else if (rep >= 3) sphereTol = 0.75f;
 
             string status;
             bool sphereOk = Mathf.Abs(measured.Sphere - target.Sphere) <= sphereTol;

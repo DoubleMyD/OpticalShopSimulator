@@ -1,5 +1,6 @@
 using System;
 using Blocks.Gameplay.Core;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.LensCutter
@@ -187,8 +188,10 @@ namespace Blocks.Gameplay.Stations.LensCutter
         {
             m_isActive = false;
 
-            float framePrice = EconomyManager.Instance != null ? EconomyManager.Instance.GetSalePrice(m_frameItemId) : 45f;
-            float lensPrice = EconomyManager.Instance != null ? EconomyManager.Instance.GetSalePrice(m_lensItemId) : 30f;
+            // 09: price via clean PricingMatrix through GCR (legacy GetSalePrice dead)
+            var pricing = GameCompositionRoot.Instance?.PricingRepository?.GetPricingMatrix();
+            float framePrice = pricing != null ? (float)pricing.GetPrice(m_frameItemId) : 45f;
+            float lensPrice = pricing != null ? (float)pricing.GetPrice(m_lensItemId) : 30f;
             float multiplier = m_isPerfectFit ? 1.5f : 1.0f;
             float finalRetailPrice = (framePrice + lensPrice) * multiplier;
 

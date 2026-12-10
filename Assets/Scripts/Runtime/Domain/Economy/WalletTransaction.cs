@@ -16,7 +16,8 @@ namespace OpticalShop.Domain.Economy
         FurniturePurchase,
         SabotageDeployment,
         NightPatrolBribe,
-        CommercialBuyoutDeed
+        CommercialBuyoutDeed,
+        EyeExam
     }
 
     public class WalletTransaction

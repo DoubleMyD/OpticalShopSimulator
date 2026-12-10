@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Blocks.Gameplay.Economy.Data;
+using OpticalShop.Adapters.Composition;
 using Blocks.Gameplay.Placement.GridPlacement;
 using UnityEngine;
 
@@ -36,14 +37,13 @@ namespace Blocks.Gameplay.UI.Laptop
 
         private void HandleFurnitureCardClicked(SFurnitureItemDefinition item)
         {
-            bool canAfford = EconomyManager.Instance != null && EconomyManager.Instance.WalletBalance >= item.baseCost;
+            bool canAfford = (decimal)(GameCompositionRoot.Instance?.WalletRepository.GetWallet().Balance ?? 0m) >= (decimal)item.baseCost;  // 09: wallet read via repo (EconomyManager died)
             _view.ShowFurnitureInspector(item, canAfford);
         }
 
         private void HandleFurniturePlaceRequested(SFurnitureItemDefinition item)
         {
-            if (EconomyManager.Instance == null) return;
-            if (EconomyManager.Instance.WalletBalance < item.baseCost) return;
+            if ((decimal)(GameCompositionRoot.Instance?.WalletRepository.GetWallet().Balance ?? 0m) < (decimal)item.baseCost) return;
 
             // Start Placement Mode
             if (_placementAddon != null)

@@ -1,4 +1,6 @@
+using Blocks.Gameplay.Economy;
 using Blocks.Gameplay.Stations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers.Dialogue
@@ -33,13 +35,12 @@ namespace Blocks.Gameplay.Customers.Dialogue
         {
             if (string.IsNullOrEmpty(itemId)) return "Item";
 
-            if (EconomyManager.Instance != null)
+            // 09: catalog lookup via GCR StationCatalog (EconomyManager.GetCatalogEntry died)
+            var catalog = GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+            var entry = catalog?.GetEntry(itemId);
+            if (entry != null && !string.IsNullOrEmpty(entry.displayName))
             {
-                var entry = EconomyManager.Instance.GetCatalogEntry(itemId);
-                if (entry != null && !string.IsNullOrEmpty(entry.displayName))
-                {
-                    return entry.displayName;
-                }
+                return entry.displayName;
             }
 
             // Fallback parsing (e.g. frame_acetate_square -> Acetate Square Frame)

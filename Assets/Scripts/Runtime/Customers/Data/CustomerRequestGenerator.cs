@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Blocks.Gameplay.Economy;
 using Blocks.Gameplay.Stations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -15,27 +17,41 @@ namespace Blocks.Gameplay.Customers
             {   0.30f,  0.35f,   0.20f,     0.15f    }, // Rep 2+
         };
 
-        // ponytail: no local string arrays — item IDs come directly from the catalog already loaded by EconomyManager
+        // 09: catalog source = GCR StationCatalog (SO assets); legacy ItemCategory ints map to the
+        // legacy enum values so pick-order (plastic < metal < acetate, clear < bluecut < photochromic,
+        // cloth < spray < case) is preserved exactly.
+        private static readonly int FramePlasticCat = 0;
+        private static readonly int FrameMetalCat = 1;
+        private static readonly int FramePremiumAcetateCat = 2;
+        private static readonly int LensClearCat = 3;
+        private static readonly int LensBlueCutCat = 4;
+        private static readonly int LensPhotochromicCat = 5;
+        private static readonly int AccessoryMicrofiberClothCat = 6;
+        private static readonly int AccessoryCleaningSprayCat = 7;
+        private static readonly int AccessoryCaseCat = 8;
+
+        private static StationCatalog Catalog => GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+
         private static string[] GetFrameIds() =>
-            EconomyManager.Instance?.GetItemsByCategory(ItemCategory.FramePlastic)
-                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.FrameMetal))
-                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.FramePremiumAcetate))
-                .Select(x => x.itemId).ToArray()
-            ?? Array.Empty<string>();
+            Catalog == null ? Array.Empty<string>() :
+            Catalog.GetItemsByCategory((ItemCategory)FramePlasticCat)
+                .Concat(Catalog.GetItemsByCategory((ItemCategory)FrameMetalCat))
+                .Concat(Catalog.GetItemsByCategory((ItemCategory)FramePremiumAcetateCat))
+                .Select(x => x.itemId).ToArray();
 
         private static string[] GetLensIds() =>
-            EconomyManager.Instance?.GetItemsByCategory(ItemCategory.LensClear)
-                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.LensBlueCut))
-                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.LensPhotochromic))
-                .Select(x => x.itemId).ToArray()
-            ?? Array.Empty<string>();
+            Catalog == null ? Array.Empty<string>() :
+            Catalog.GetItemsByCategory((ItemCategory)LensClearCat)
+                .Concat(Catalog.GetItemsByCategory((ItemCategory)LensBlueCutCat))
+                .Concat(Catalog.GetItemsByCategory((ItemCategory)LensPhotochromicCat))
+                .Select(x => x.itemId).ToArray();
 
         private static string[] GetAccessoryIds() =>
-            EconomyManager.Instance?.GetItemsByCategory(ItemCategory.AccessoryMicrofiberCloth)
-                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.AccessoryCleaningSpray))
-                .Concat(EconomyManager.Instance.GetItemsByCategory(ItemCategory.AccessoryCase))
-                .Select(x => x.itemId).ToArray()
-            ?? Array.Empty<string>();
+            Catalog == null ? Array.Empty<string>() :
+            Catalog.GetItemsByCategory((ItemCategory)AccessoryMicrofiberClothCat)
+                .Concat(Catalog.GetItemsByCategory((ItemCategory)AccessoryCleaningSprayCat))
+                .Concat(Catalog.GetItemsByCategory((ItemCategory)AccessoryCaseCat))
+                .Select(x => x.itemId).ToArray();
 
         public static CustomerRequest Generate(int reputationLevel)
         {
@@ -210,7 +226,7 @@ namespace Blocks.Gameplay.Customers
             }
 
             var request = CustomerRequest.CreateAccessoryPurchase(ids[idx]);
-            request.ExpectedRevenue = EconomyManager.Instance?.GetSalePrice(ids[idx]) ?? 0f;
+            request.ExpectedRevenue = EstimateSalePrice(ids[idx]);
             return request;
         }
 
@@ -232,8 +248,13 @@ namespace Blocks.Gameplay.Customers
             return ids[0]; // lowest-tier lens = first entry in catalog (LensClear)
         }
 
-        private static float EstimateSalePrice(string itemId) =>
-            EconomyManager.Instance?.GetSalePrice(itemId) ?? 0f;
+        private static float EstimateSalePrice(string itemId)
+        {
+            // 09: suggested retail = midpoint of the item's fair price range (decision 7)
+            var entry = Catalog?.GetEntry(itemId);
+            if (entry == null) return 0f;
+            return (entry.fairPriceMin + entry.fairPriceMax) * 0.5f;
+        }
 
         private static float EstimateFrameSaleRevenue(int rep) =>
             EstimateSalePrice(PickFrameForRep(rep)) + EstimateSalePrice(PickLensForRep(rep));

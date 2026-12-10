@@ -2,6 +2,8 @@ using System;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.RepairWorkbench
@@ -123,15 +125,20 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
             float fee = config != null ? config.baseRepairFee : 25.00f;
             float repDelta = 0f;
 
+            // 09: repair XP/money ride the clean reputation engine + wallet repo directly — the
+            // clean ExecuteRepairMinigameUseCase is test-harness-only (legacy RepairWorkbenchSession
+            // drives this station, and it is not the clean RepairBenchSession).
+            var gcr = GameCompositionRoot.Instance;
+
             if (success)
             {
                 // GDD Section 3 & 7: Successful repair awards service fee and +5 XP
                 repDelta = config != null ? config.successReputationXP : 5.0f;
 
-                if (EconomyManager.Instance != null)
+                if (gcr != null)
                 {
-                    EconomyManager.Instance.AddMoney(fee, ItemCategory.Other, "RepairService");
-                    EconomyManager.Instance.AddReputationXP(repDelta);
+                    gcr.WalletRepository.GetWallet().Credit((decimal)fee, TransactionType.RepairFee, "RepairService");
+                    gcr.ReputationRepository.GetReputationEngine().AddXP(Mathf.RoundToInt(repDelta), "Completed repair");
                 }
 
                 Debug.Log($"[RepairWorkbenchStation] Repair SUCCESS ({taskType}): Awarded ${fee:F2} and +{repDelta} XP.");
@@ -143,9 +150,9 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
                 // GDD Section 7 & Decision D5: Failed repair returns frame unrepaired, $0 fee, -5 XP penalty
                 repDelta = config != null ? config.failReputationXP : -5.0f;
 
-                if (EconomyManager.Instance != null)
+                if (gcr != null)
                 {
-                    EconomyManager.Instance.AddReputationXP(repDelta);
+                    gcr.ReputationRepository.GetReputationEngine().AddXP(Mathf.RoundToInt(repDelta), "Failed repair job");
                 }
 
                 Debug.Log($"[RepairWorkbenchStation] Repair FAILED ({taskType}): $0 payment and {repDelta} XP penalty.");
