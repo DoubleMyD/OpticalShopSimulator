@@ -5,6 +5,7 @@ using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -117,21 +118,23 @@ namespace Blocks.Gameplay.Customers
 
         private SnellenTestStation FindExamChairStation()
         {
-            if (StationRegistry.Instance == null)
-                Debug.LogWarning("[NPCDispatchHandler] No StationRegistry available.");
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            if (stationQuery == null)
+                Debug.LogWarning("[NPCDispatchHandler] No StationQuery available.");
 
-            return StationRegistry.Instance != null
-                ? StationRegistry.Instance.FindClosestAvailableStation<SnellenTestStation>(transform.position)
+            return stationQuery != null
+                ? stationQuery.FindClosestAvailableStation<SnellenTestStation>(transform.position)
                 : null;
         }
 
         private RepairWorkbenchStation FindRepairWorkbenchStation()
         {
-            if (StationRegistry.Instance == null)
-                Debug.LogWarning("[NPCDispatchHandler] No StationRegistry available.");
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            if (stationQuery == null)
+                Debug.LogWarning("[NPCDispatchHandler] No StationQuery available.");
 
-            return StationRegistry.Instance != null
-                ? StationRegistry.Instance.FindClosestAvailableStation<RepairWorkbenchStation>(transform.position)
+            return stationQuery != null
+                ? stationQuery.FindClosestAvailableStation<RepairWorkbenchStation>(transform.position)
                 : null;
         }
     }

@@ -6,6 +6,7 @@ using Blocks.Gameplay.Customers.UI;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -126,10 +127,10 @@ namespace Blocks.Gameplay.Customers
 
         private CustomerDeskStation GetAvailableDesk()
         {
-            if (StationRegistry.Instance == null) return null;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            if (stationQuery == null) return null;
 
-
-            var desks = StationRegistry.Instance.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList();
+            var desks = stationQuery.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList();
             if (desks.Count == 0) return null;
 
             return desks.FirstOrDefault(d => !d.IsDeskBusy) ?? desks[0];

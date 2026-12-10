@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Blocks.Gameplay.Stations.LobbyChair;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.Queue
@@ -122,9 +123,10 @@ namespace Blocks.Gameplay.Stations.Queue
 
         private IQueueSlot TryAllocateSeatedSlot()
         {
-            if (StationRegistry.Instance == null) return null;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            if (stationQuery == null) return null;
 
-            var chair = StationRegistry.Instance.FindClosestAvailableStation<LobbyChairStation>(transform.position);
+            var chair = stationQuery.FindClosestAvailableStation<LobbyChairStation>(transform.position);
             if (chair == null) return null;
 
             chair.TryReserve();

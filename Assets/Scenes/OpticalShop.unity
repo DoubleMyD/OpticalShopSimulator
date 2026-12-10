@@ -5423,7 +5423,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1384670564}
-  - component: {fileID: 1384670563}
   m_Layer: 0
   m_Name: StationManager
   m_TagString: Untagged
@@ -5431,18 +5430,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1384670563
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1384670562}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f49bcfe80fff029419407d3ff8e0679b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.StationRegistry
 --- !u!4 &1384670564
 Transform:
   m_ObjectHideFlags: 0

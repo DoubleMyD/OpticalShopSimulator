@@ -43,3 +43,14 @@ Facts verified first: StationRegistry (Blocks.Gameplay.Stations) has 14 `.Instan
 5. `CustomerFSMInspector.DrawAvailableStations`: registry → service.
 6. Quarantine `StationRegistry.cs` (archive folder, excluded from runtime asmdefs).
 7. Verify: dotnet build clean; TestScenes still pass (bridges/test drivers untouched); main scene opens, no missing scripts.
+
+### Execution log (2026-12-10)
+
+- Step 1: `StationQueryService.cs` added (Runtime/Stations, legacy-side assembly) — dictionary by StationComponent type; `Register/Unregister/GetStationsOfType<T>/GetAvailableStationsOfType<T>/FindClosestAvailableStation<T>/FindClosestValidStation/GetActiveStations` (port of the 4 used queries + the inspector's active-filter list).
+- Step 2: `GameCompositionRoot` exposes `public object StationQuery` — created via `Type.GetType("Blocks.Gameplay.Stations.StationQueryService, Assembly-CSharp")` + `Activator.CreateInstance` in `InitializeCompositionRoot()`.
+- Step 3: `StationComponent.Start/OnDestroy` self-register via `(GCR.Instance?.StationQuery as StationQueryService)`.
+- Step 4: consumers rewired (NPCDispatchHandler ×2, CustomerManager, CustomerQueue) — `.Instance` → `as StationQueryService` cast on `GCR.Instance?.StationQuery`.
+- Step 5: `CustomerFSMInspector.DrawAvailableStations` → service `GetActiveStations()`.
+- Step 6: `StationRegistry.cs` quarantined; StationRegistry component removed from StationManager GameObject (scene saved).
+- **Assembly constraint deviation from ticket 1** ("service in Adapters/Stations"): the clean Adapters asmdef cannot reference Blocks-side `StationComponent` (Assembly-CSharp references Adapters, not the reverse), so the service lives legacy-side next to StationComponent; GCR holds it as `object` (the map's one allowed GCR singleton keeps the single-instance property). Interface/holder/bootstrap variants were tried and removed — object + cast is the working shape.
+- Verification: Unity recompile clean; `dotnet build` 0 errors; scene diff = StationRegistry component removal only; play-mode check: GCR init true, `StationQuery` = StationQueryService, 7 stations self-registered, `GetStationsOfType(CustomerDeskStation)` returns 1 desk. Pre-existing console errors unchanged (GameHUDView NREs — 13/09 territory).

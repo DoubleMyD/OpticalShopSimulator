@@ -48,6 +48,10 @@ namespace OpticalShop.Adapters.Composition
         public IJsonSerializerPort JsonSerializerPort { get; private set; }
         public IRandomProvider RandomProvider { get; private set; }
         public IWorkbenchSafetyService WorkbenchSafetyService { get; private set; }
+        /// <summary>Station discovery service (wayfinder 07). Held as object — the concrete
+        /// StationQueryService lives in Assembly-CSharp (keyed on StationComponent), which
+        /// Adapters cannot reference; Assembly-CSharp-side code casts it back.</summary>
+        public object StationQuery { get; private set; }
 
         // Day Cycle Use Cases
         public OpenShopUseCase OpenShopUseCase { get; private set; }
@@ -109,6 +113,13 @@ namespace OpticalShop.Adapters.Composition
             JsonSerializerPort = new JsonSerializerAdapter();
             RandomProvider = new DefaultRandomProvider();
             WorkbenchSafetyService = new WorkbenchSafetyAdapter();
+
+            // StationQuery: created here as object, wired from Assembly-CSharp (StationQueryBootstrap).
+            var stationQueryType = System.Type.GetType("Blocks.Gameplay.Stations.StationQueryService, Assembly-CSharp");
+            if (stationQueryType != null)
+            {
+                StationQuery = System.Activator.CreateInstance(stationQueryType);
+            }
 
             // 2. Repositories
             DayCycleRepository = new InMemoryDayCycleRepository();

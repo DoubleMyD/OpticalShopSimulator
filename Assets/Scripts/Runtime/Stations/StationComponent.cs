@@ -1,5 +1,6 @@
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
@@ -18,7 +19,7 @@ namespace Blocks.Gameplay.Stations
     ///
     /// Derived classes MUST override OnCanInteract and OnInteract to define station behavior.
     /// The class automatically implements IInteractable through inheritance - no extra code needed.
-    /// Auto-registers to StationRegistry on awake.
+    /// Auto-registers to the clean StationQueryService on awake.
     /// </summary>
     public enum StationLifecycleState
     {
@@ -51,7 +52,7 @@ namespace Blocks.Gameplay.Stations
     ///
     /// Manages the station lifecycle state machine (Available -> Reserved -> Occupied -> InService -> Completed)
     /// and dispatches both unified OnLifecycleChanged events and backwards-compatible legacy events.
-    /// Auto-registers to StationRegistry on awake/start.
+    /// Auto-registers to the clean StationQueryService on awake/start.
     /// </summary>
     public abstract class StationComponent : MonoBehaviour
     {
@@ -80,12 +81,12 @@ namespace Blocks.Gameplay.Stations
 
         private void Start()
         {
-            StationRegistry.Instance?.Register(this);
+            (GameCompositionRoot.Instance?.StationQuery as StationQueryService)?.Register(this);
         }
 
         private void OnDestroy()
         {
-            StationRegistry.Instance?.Unregister(this);
+            (GameCompositionRoot.Instance?.StationQuery as StationQueryService)?.Unregister(this);
         }
 
         #endregion

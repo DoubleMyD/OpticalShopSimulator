@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Blocks.Gameplay.Stations.ShopApp
 {
     /// <summary>Interactable PC that toggles the shop UI panel on/off.
-    /// Extends StationComponent for auto-registration to StationRegistry and IInteractable implementation.
+    /// Extends StationComponent for auto-registration to StationQueryService and IInteractable implementation.
     /// Drag LaptopShopUIDocument from scene into _shopUIDocument field in Inspector.</summary>
     public class ShopPCStation : InteractableStationComponent
     {

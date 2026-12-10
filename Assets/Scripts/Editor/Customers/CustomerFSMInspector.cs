@@ -5,6 +5,7 @@ using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.LensCutter;
 using Blocks.Gameplay.Stations.SnellenTest;
+using OpticalShop.Adapters.Composition;
 using UnityEditor;
 using UnityEngine;
 
@@ -523,7 +524,8 @@ namespace Blocks.Editor
 
         private void DrawAvailableStations(string stepName, CustomerStateMachine sm)
         {
-            if (StationRegistry.Instance == null) return;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            if (stationQuery == null) return;
 
             string stationType = stepName switch
             {
@@ -540,7 +542,7 @@ namespace Blocks.Editor
             EditorGUI.BeginDisabledGroup(true);
             GUILayout.Label("  Available:", EditorStyles.miniLabel, GUILayout.Width(70f));
 
-            var stations = StationRegistry.Instance.GetActiveStationsInCurrentPhase();
+            var stations = stationQuery.GetActiveStations();
             foreach (var s in stations)
             {
                 if (s.GetType().Name == stationType && !s.IsReserved)
