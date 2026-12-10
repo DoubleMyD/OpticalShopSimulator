@@ -1,8 +1,9 @@
 # 16 — Editor tools migration: port or retire per tool
 
 Type: task
-Status: open
+Status: resolved
 Blocked by: 08, 09
+Assignee: Claude (2026-12-10)
 
 ## Question
 
@@ -21,4 +22,27 @@ Decide per tool: port to clean types (e.g., InventoryManagerEditorWindow → cle
 
 ## Answer
 
-<!-- resolution recorded here -->
+### Resolution (2026-12-10, grilling — user confirmed all, 2 rounds)
+
+Facts verified first (explore agent, 2026-12-10): 13 editor scripts, no Editor asmdef (Assembly-CSharp-Editor). Breaks/stales after 08/09: `InventoryManagerEditorWindow` (6 `.Instance` refs), `CustomerFSMInspector` (:237 GetCatalogEntry, :347-349 ReputationLevel, :526/:543 StationRegistry `GetActiveStationsInCurrentPhase`), `CustomerDeskInspector` (:380-382 EconomyManager.ReputationLevel), `DeliverySpawnerEditor` (target's `ForceSpawnDeliveryBox` uses InventoryManager internally — stale, still compiles). Keep unaffected: `StationInspector` + LensCutter/RepairWorkbench/ExamChair subclasses, `ModularInteractableEditor`, `DescriptionDrawer`, `AnimatorMotionLogger`, `TestSceneAudioBuilder` (fully clean), `TestSceneDayCycleBuilder` (clean except CoreDirector block :95-99 = 06 item — both greps confirmed single hit). `SoundDefEditor` preview path (SoundMixer/SoundEmitter/SoundGameObject) breaks when 06 quarantines SoundSystem — redundant with AudioCueDatabase/IAudioPort.
+
+### Decisions
+
+1. **InventoryManagerEditorWindow rewritten against InventoryService** (08) — swap 6 refs, same pools/search/debug UI. Window kept (only inspection surface for the service).
+2. **CustomerFSMInspector rewired ×4**: `:237` GetCatalogEntry → `CatalogRegistry` (Domain); `:347-349` ReputationLevel → `IReputationRepository` via GCR; `:526/:543` `GetActiveStationsInCurrentPhase` → `StationQueryService` real queries (07: name lies; verify :543 too); `LensCutterSession` :599 stays (Blocks gameplay).
+3. **CustomerDeskInspector :380-382 → `IReputationRepository` via GCR** (09 pattern), behavior kept.
+4. **DeliverySpawnerEditor debug button → InventoryService** when 08 lands (rides 16 execution).
+5. **SoundDefEditor quarantined** (06's "stays" superseded — preview path breaks with SoundSystem quarantine; AudioCueDatabase/IAudioPort already cover).
+6. **Keep set: zero 16 edits** — StationInspector family, ModularInteractableEditor, DescriptionDrawer, AnimatorMotionLogger, TestSceneAudioBuilder; TestSceneDayCycleBuilder keeps minus CoreDirector block (06 item, verify done).
+7. **No Editor asmdef work** — Assembly-CSharp-Editor stays; 03's test-driver relocation rides 18, not these 13 tools.
+8. **Quarantine scope: `SoundDefEditor.cs` only.**
+
+### 16 checklist (execution order)
+
+1. `InventoryManagerEditorWindow`: 6 refs → `InventoryService` via GCR.
+2. `CustomerFSMInspector`: :237 → CatalogRegistry; :347-349 → IReputationRepository; :526/:543 → StationQueryService.
+3. `CustomerDeskInspector`: :380-382 → IReputationRepository.
+4. `DeliverySpawnerEditor`: debug button → InventoryService (after 08).
+5. Quarantine `SoundDefEditor.cs` (archive folder, path per 18).
+6. `TestSceneDayCycleBuilder.cs:95-99`: remove `AddComponent<CoreDirector>()` + `FindProperty("unityAudioMixer")` wiring (06 item — verify already done).
+7. Verify: dotnet build clean; editors open on StationComponent/CustomerStateMachine/DeliverySpawner without errors; TestScenes still build.

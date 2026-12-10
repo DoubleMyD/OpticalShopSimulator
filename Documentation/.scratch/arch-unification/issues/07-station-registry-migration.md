@@ -1,8 +1,9 @@
 # 07 — StationRegistry migration: station discovery without static registry
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 02
+Assignee: Claude (2026-12-09)
 
 ## Question
 
@@ -18,3 +19,27 @@ Decide:
 ## Answer
 
 <!-- resolution recorded here -->
+
+## Resolution (2026-12-09, grilling — user confirmed all)
+
+Facts verified first: StationRegistry (Blocks.Gameplay.Stations) has 14 `.Instance` refs in 5 files — NPCDispatchHandler ×4 (find closest SnellenTestStation/RepairWorkbenchStation), CustomerManager ×2 (desks by type), CustomerQueue ×2 (closest LobbyChairStation), StationComponent self-register/unregister (Start/OnDestroy), CustomerFSMInspector ×2 (editor "Available:" list). Clean side: StationBridgeBase<TSession> has 4 bridges (CashRegister/LensCutter/RepairBench/Snellen) used ONLY by their TestScene test drivers + harness, zero production callers; no repository exists. No consumer uses reservation beyond the registry's `IsReserved` filter (NPCDispatchHandler, CustomerManager, CustomerQueue all call `FindClosestAvailableStation`/`GetStationsOfType`; CustomerManager uses `IsDeskBusy` on the desk, not lifecycle).
+
+### Decisions
+
+1. **StationQueryService replaces StationRegistry.** Plain C# service in `Adapters/Stations/` (NOT MonoBehaviour, NOT `.Instance`). StationComponent self-register (Start/OnDestroy) rewires to it. StationRegistry.cs quarantined (archive folder, excluded from runtime asmdefs — never deleted).
+2. **GCR-resolved.** GameCompositionRoot exposes the service; StationComponent self-register + the 3 legacy consumers (NPCDispatchHandler, CustomerManager, CustomerQueue) resolve it via `GameCompositionRoot.Instance` (or a scene-set field where the component already holds one). No per-object scene wiring churn. No new `.Instance` — GCR is the map's one allowed singleton.
+3. **Consumers stay legacy-side, discovery rewires now.** NPCDispatchHandler/CustomerQueue/CustomerManager keep their Blocks-side code but call StationQueryService instead of StationRegistry.Instance. Station types stay `StationComponent` (all 7 stations unchanged). Station migration to bridges/domain rides 10/14 with the customer subsystem — one discovery surface throughout coexistence.
+4. **StationComponent stays the station abstraction.** Lifecycle/reservation (IsReserved, TryReserve, ReleaseStation, StationLifecycleState, OnLifecycleChanged) stay on StationComponent — station's own state, not discovery. Service only filters on `IsReserved` for "available" queries. Bridges untouched in 07 (they keep serving the TestScene harness + their TestDrivers).
+5. **Service API = port the used queries only.** `GetStationsOfType<T>()`, `FindClosestAvailableStation<T>(pos, maxDistance)`, `GetAvailableStationsOfType<T>()` (reservation-filtered), `FindClosestValidStation(pos, maxDistance)`. No `GetActiveStationsInCurrentPhase` — that method is really an active/enabled/hierarchy filter (name lies); the inspector's "Available:" list uses the active-filter queries instead. Real phase gating (reading DayCycleStateCache from 05) rides 10, not 07 — 07 is discovery-only.
+6. **CustomerFSMInspector rewired in 07** (one query, ~2 lines): `DrawAvailableStations` reads the service instead of StationRegistry.Instance, so editor tooling matches runtime after 07. 16-editor-tools handles the rest of the editor tools.
+7. **No reservation service, no bus events.** 02's rule: static events retire only at zero consumers; discovery here is a query, not an event. StationQueryService is a plain query surface; nothing publishes station-registration events.
+
+### 07 checklist (execution order)
+
+1. Add `StationQueryService` (Adapters/Stations) — plain C#, dictionary by StationComponent type; port the 4 used queries (reservation-filtered "available" variants).
+2. `GameCompositionRoot`: instantiate + expose the service (alongside AudioPort etc.).
+3. `StationComponent`: Start/OnDestroy self-register → service (GCR-resolved); keep lifecycle/reservation as-is.
+4. Rewire the 3 consumers: `NPCDispatchHandler` (FindExamChairStation/FindRepairWorkbenchStation), `CustomerManager` (GetAvailableDesk), `CustomerQueue` (TryAllocateSeatedSlot) — all `.Instance` → service.
+5. `CustomerFSMInspector.DrawAvailableStations`: registry → service.
+6. Quarantine `StationRegistry.cs` (archive folder, excluded from runtime asmdefs).
+7. Verify: dotnet build clean; TestScenes still pass (bridges/test drivers untouched); main scene opens, no missing scripts.

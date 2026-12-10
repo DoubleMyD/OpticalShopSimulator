@@ -1,8 +1,9 @@
 # 06 — CoreDirector migration: audio statics, camera shake, effect factories
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 19
+Assignee: Claude (2026-12-09)
 
 ## Question
 
@@ -17,6 +18,48 @@ Decide:
 2. Camera shake: where does it live — `ICameraShakePort` + Cinemachine adapter, or stay as MonoBehaviour effect (Unity-specific, fine as adapter)?
 3. Which Framework effects survive the sweep: PlayTimelineEffect, PlayVfxEffect, SpawnObjectsEffect, ApplyForceEffect, ActivateObjectsEffect — keep as Unity adapters or migrate? (PlaySoundEffect/CameraShakeEffect/TeleportEffect route through CoreDirector and die with it.) Note quarantine policy: dead effects are MOVED to an archive folder, not deleted (see Findings §3 + map Notes).
 4. Does the effect system (IInteractionEffect + EffectBuilder) stay as-is (pure Unity, no clean dependency) or get ports?
+
+## Resolution (2026-12-09, grilling — user confirmed all recommended answers)
+
+### Decisions
+
+1. **Effects folder quarantined wholesale.** All 9 effects + `EffectBuilder.cs` + `CameraShakeBuilder.cs` are dead (0 refs anywhere, two-way verified in Findings §3). Move to quarantine archive path (per 18), never delete. PlaySoundEffect/CameraShakeEffect/TeleportEffect die with CoreDirector — none survive the sweep.
+2. **All 14 live audio sites rewired in 06** (16 `RequestAudio` sites minus 2 covered by 05's DoorSign/OfficeBed). Audio-only mechanical diff after 19's port extension; no dual-mechanism window — CoreDirector dead after 06.
+3. **Mapping: reuse existing AudioCueDatabase rows 1:1** (Findings §4 + TestSceneAudioBuilder.cs:100-125 already map 17 cues onto shipped SoundDefs). Sites swap to the cue whose DB row points at their current SoundDef. No enum change (stays 21); no new cues. Test-scaffold reuse accepted per 19; GDD-faithful cues ride content tickets. Sites without DB row mapping: none of the 14 — see mapping table below.
+4. **Camera shake: no `ICameraShakePort`, deferred.** All 3 shake call sites live in quarantined dead effects — zero consumer surface. One fog line on the map: `ICameraShakePort` + Cinemachine adapter needed only when a live station shakes (07/11/13 territory).
+5. **Quarantine set:** `CoreDirector.cs` + whole `Runtime/Framework/SoundSystem/` folder (SoundDef, SoundSystem, SoundRequestBuilder, SoundEmitter, SoundGameObject, SoundGameObjectPool, SoundHandle, SoundMixer — 0 clean-stack refs; SoundDefEditor editor script stays, it's SoundDef tooling) + `Runtime/Framework/Interactions/Effects/` (9 files) + EffectBuilder/CameraShakeBuilder. Editor code stops adding CoreDirector: drop `AddComponent<CoreDirector>()` (TestSceneDayCycleBuilder.cs:95) + its `unityAudioMixer` wiring (:97).
+6. **UnityAudioAdapter owns `unityAudioMixer`** (single serialized field; DB-driven clips). Mixer groups/bus/GDD audio matrix = 18/13 territory, not 06.
+7. **WheelDetentInput pitch trick dropped** (Findings §1 site 11: `basePitchInCents` asset mutation + `.Play(volume)`): detent click plays at fixed DB pitch. No pitch param on the port; add only if a live site truly needs it.
+8. **Positional wiring = single `UnityAudioAdapterExtensions.PlayCue(port, cue, vol, position, follow)` per site**: `follow` for moving sources (footstep CPlayerController, departing customer CustomerDeskStation), `position` for static (BowlComponent ×2, CustomerDeskStation:159, WheelDetentInput ×3 — detent is UI-ish, keep position-free 2D call where source is player-driven; Bowl/teleport-style sites use position).
+
+### SoundDef→SoundCueId mapping (14 live sites; via current DB rows)
+
+| Site | Old SoundDef | Cue (DB row clip) |
+|---|---|---|
+| CPlayerController.cs:299 footstep (AttachedTo) | SoundDef_Footstep | `Footstep` |
+| BowlComponent.cs:59 correct (WithPosition) | SoundDef_CorrectItemPlacedInBowl | `CoinPick` |
+| BowlComponent.cs:75 wrong (WithPosition) | SoundDef_WrongItemPlacedInBowl | `BillPick` |
+| CustomerDeskStation.cs:137 departs (AttachedTo) | SoundDef_CustomerLeavesSatisfied/Unsatisfied | `SabotageSuccess` / `BouncerLeave` (branch) |
+| CustomerDeskStation.cs:159 arrives (WithPosition) | SoundDef_CustomerArrivedAtDesk | *(no DB row — see note)* |
+| DoorSignStation.cs:186 flip | SoundDef_FlipSign | `DoorBellChime` (05 already) |
+| LensCutterStation.cs:386 cutStart | SoundDef_CutStart | `CutterHumOptimal` |
+| LensCutterStation.cs:429 assemblyComplete | SoundDef_AssemblyComplete | `CutterHeadSnap` |
+| LensCutterStation.cs:445 shatter | SoundDef_Shatter | `CutterShatter` |
+| OfficeBedStation.cs:67 sleep | SoundDef (null) | `SleepSnore` (05 already) |
+| WheelDetentInput.cs:122 detent | SoundDef_DetentClick | `AxisDialDetent` |
+| WheelDetentInput.cs:127 stepConfirm | SoundDef_StepConfirm | `TrialLensInsert` |
+| WheelDetentInput.cs:137 examCancel | SoundDef_ExamCancel | `GraffitiSpray` |
+| PlaySoundEffect/TeleportEffect/CameraShakeEffect | — | die in quarantine (D1) |
+
+Note: `CustomerArrivedAtDesk` has no DB row (Findings §4 lists no cue). Ruling: **customer-arrives sound rides 10** (customer subsystem ticket); 06 rewires the other 13 sites. No enum/DB change.
+
+### 06 checklist (execution order)
+
+1. Rewire 13 audio sites per mapping table → `AudioPort.PlayCue` (2D) / `UnityAudioAdapterExtensions.PlayCue` (positional: footstep follow, departing customer follow, BowlComponent ×2 position). WheelDetentInput ×3 → 2D calls, drop `basePitchInCents` mutation.
+2. UnityAudioAdapter: add `unityAudioMixer` serialized field (or confirm DB adapter already routes clips — verify before adding; ponytail: don't duplicate mixer wiring if adapter already owns output).
+3. Quarantine: CoreDirector.cs, Framework/SoundSystem/ (8 files), Framework/Interactions/Effects/ (9 files), EffectBuilder.cs, CameraShakeBuilder.cs → archive folder excluded from runtime asmdefs (path per 18).
+4. Editor: remove `AddComponent<CoreDirector>()` + `FindProperty("unityAudioMixer")` wiring from TestSceneDayCycleBuilder.cs:95-97.
+5. Verify: `dotnet build` clean (all asmdefs — no orphan refs); TestScenes_DayCycle + TestScene_Audio still pass; main scene opens with no missing scripts (CoreDirector gone — no scene refs to it).
 
 ## Findings
 
