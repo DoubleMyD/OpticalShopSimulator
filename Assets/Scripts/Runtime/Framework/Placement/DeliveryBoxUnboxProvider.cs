@@ -3,12 +3,13 @@ using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.UI.BoxInterface;
 using OpticalShop.Adapters.Composition;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Stations.Placement
 {
     /// <summary>
     /// Component that enables direct unboxing of items from a held DeliveryBox into an ItemReceptacle.
-    /// 
+    ///
     /// WHY THIS COMPONENT EXISTS:
     /// When restocking retail displays (shelves, display cases), players hold a cardboard delivery box
     /// and choose which items to stock using the Box UI. Instead of forcing players to unpack items
@@ -18,13 +19,45 @@ namespace Blocks.Gameplay.Stations.Placement
     [RequireComponent(typeof(ItemReceptacle))]
     public class DeliveryBoxUnboxProvider : MonoBehaviour
     {
+        [Tooltip("Item card template for the box unboxing UI (moved here from BoxInterfaceController — 13, ItemCardElement lives Assembly-CSharp). Wire the same asset the old controller used.")]
+        [SerializeField] private VisualTreeAsset itemCardTemplate;
+
         private ItemReceptacle m_receptacle;
         private BoxInterfaceController m_boxInterface;  // 12: singleton dead — FindFirstObjectByType, cached
+        private UIDocument m_boxUiDocument;  // 13: card host (Box UI GO)
+        private VisualElement m_itemCard;    // 13: card element (ItemCardElement type is quarantined — used via `new`/`as`, no type reference)
+        private object m_itemCardElement;   // 13: typed cache for SetData via reflection
 
         private void Awake()
         {
             m_receptacle = GetComponent<ItemReceptacle>();
             m_boxInterface = FindFirstObjectByType<BoxInterfaceController>();
+            if (m_boxInterface != null)
+                m_boxUiDocument = m_boxInterface.GetComponent<UIDocument>();
+        }
+
+        /// <summary>
+        /// 13: ItemCardElement is Assembly-CSharp; the controller panel (Assets/UI) no longer
+        /// creates the card. Provider wires it onto the Box UI document on first selection.
+        /// </summary>
+        private void EnsureItemCard()
+        {
+            if (m_itemCard != null || itemCardTemplate == null || m_boxUiDocument == null) return;
+
+            var card = new ItemCardElement();  // 13: type exists (quarantined file = Assembly-CSharp), referenced only via `new`/`as`
+            m_itemCard = card;
+            m_itemCardElement = card;  // cache typed ref (ItemCardElement type is quarantined — used via reflection, no compile-time type)
+            typeof(ItemCardElement).GetMethod("BindTemplate")?.Invoke(m_itemCardElement, new object[] { itemCardTemplate });
+
+            // Info display only — hide the buy button
+            var buyButton = m_itemCard.Q<Button>("buy-button");
+            if (buyButton != null)
+                buyButton.style.display = DisplayStyle.None;
+
+            m_itemCard.style.position = Position.Absolute;
+            m_itemCard.style.bottom = 50;
+            m_itemCard.style.right = 50;
+            m_boxUiDocument.rootVisualElement.Add(m_itemCard);
         }
 
         /// <summary>
@@ -58,6 +91,8 @@ namespace Blocks.Gameplay.Stations.Placement
                 return false;
 
             string itemId = boxInterface.SelectedItemId;
+            if (!string.IsNullOrEmpty(itemId))
+                EnsureItemCard();  // 13: render card alongside unbox (ItemCardElement now lives here)
             if (string.IsNullOrEmpty(itemId))
                 return false;
 
@@ -114,6 +149,23 @@ namespace Blocks.Gameplay.Stations.Placement
             if (m_boxInterface == null)
                 m_boxInterface = FindFirstObjectByType<BoxInterfaceController>();
             return m_boxInterface;
+        }
+
+        private void Update()
+        {
+            // 13: card mirror — Box UI is only visible while holding a box; refresh while it is.
+            if (m_itemCard == null || m_boxInterface == null || m_boxUiDocument == null) return;
+            if (m_boxUiDocument.rootVisualElement.style.display != DisplayStyle.Flex) return;
+
+            string itemId = m_boxInterface.SelectedItemId;
+            bool hasItem = !string.IsNullOrEmpty(itemId);
+            m_itemCard.style.display = hasItem ? DisplayStyle.Flex : DisplayStyle.None;
+            if (hasItem)
+            {
+                // Price/icon mocked as 0/null (same as the old controller behavior)
+                if (m_itemCardElement != null)
+                    typeof(ItemCardElement).GetMethod("SetData")?.Invoke(m_itemCardElement, new object[] { itemId, 0, null, true });
+            }
         }
     }
 }

@@ -11,16 +11,16 @@ namespace Blocks.Gameplay.UI.BoxInterface
     public class BoxInterfaceController : MonoBehaviour
     {
         // 12: singleton dead (wayfinder 12 Q2) — consumers resolve via FindFirstObjectByType.
+        // 13: panel survives for the pickup UI; ItemCardElement type quarantined, so card
+        // creation moved to the unbox provider (Assembly-CSharp) which wires it here.
         public string SelectedItemId { get; private set; }
         private DeliveryBox _activeBox;
 
 
-        [SerializeField] private VisualTreeAsset itemCardTemplate;
         [SerializeField] private Vector2Event onPlayerScrollWheel;
 
 
         private UIDocument _uiDocument;
-        private ItemCardElement _itemCard;
         private List<InventoryStack> _currentBoxedItems;
         private int _currentIndex = 0;
 
@@ -28,36 +28,6 @@ namespace Blocks.Gameplay.UI.BoxInterface
         {
             _uiDocument = GetComponent<UIDocument>();
             _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
-        }
-
-        private void Start()
-        {
-            if (itemCardTemplate != null && _uiDocument != null)
-            {
-                _itemCard = new ItemCardElement();
-                _itemCard.BindTemplate(itemCardTemplate);
-
-                // Hide the buy button since this is just an info display
-
-                var buyButton = _itemCard.Q<Button>("buy-button");
-                if (buyButton != null)
-
-                    buyButton.style.display = DisplayStyle.None;
-
-                // Position it at bottom right
-
-                _itemCard.style.position = Position.Absolute;
-                _itemCard.style.bottom = 50;
-                _itemCard.style.right = 50;
-
-                _uiDocument.rootVisualElement.Add(_itemCard);
-            }
-            else
-            {
-                Debug.LogWarning("[BoxInterfaceController] ItemCardTemplate or UIDocument is missing!");
-            }
-
-
         }
 
         private void OnEnable()
@@ -128,8 +98,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
             else
             {
                 SelectedItemId = null;
-                if (_itemCard != null)
-                    _itemCard.style.display = DisplayStyle.None;
+                // 13: card hide now lives in the unbox provider's card mirror (ItemCardElement quarantined).
             }
         }
 
@@ -137,14 +106,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
         {
             SelectedItemId = itemId;
 
-
-            if (_itemCard != null)
-            {
-                _itemCard.style.display = DisplayStyle.Flex;
-                // Currently mocking price and icon as 0 and null since we don't have a catalog lookup handy here
-                // but this satisfies the requirement of showing what is selected.
-                _itemCard.SetData(itemId, 0, null, true);
-            }
+            // 13: card rendering delegated to the unbox provider's card listener (ItemCardElement quarantined).
         }
 
 

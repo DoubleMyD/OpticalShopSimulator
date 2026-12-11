@@ -1,5 +1,4 @@
 using Blocks.Gameplay.Customers;
-using Blocks.Gameplay.UI.Laptop;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.UseCases.Economy;
 using OpticalShop.Domain.Economy;
@@ -13,24 +12,19 @@ namespace Blocks.Gameplay.Stations.ShopApp
     /// Drag LaptopShopUIDocument from scene into _shopUIDocument field in Inspector.</summary>
     public class ShopPCStation : InteractableStationComponent
     {
-        [SerializeField] private LaptopNavigationController _shopAppController;  // Reference to LaptopNavigationController (populated in Inspector)
+        // 13: legacy laptop trio (LaptopNavigationController) quarantined; scene field
+        // stripped — the panel stays inert until the 17 cutover wires the clean laptop hub.
 
         protected override bool OnCanBeFocused(GameObject interactor)
         {
-            return base.OnCanBeFocused(interactor) && (_shopAppController == null || !_shopAppController.IsAppVisible);
+            return base.OnCanBeFocused(interactor);
         }
 
         protected override bool OnCanInteract(GameObject interactor) => true;  // Always available to interact — no phase gating needed for shop access
 
         protected override void OnInteract(GameObject interactor)
         {
-            if (_shopAppController == null)
-            {
-                Debug.LogWarning("[ShopPCStation] _shopAppController is null. Drag LaptopShopUIDocument from scene into the Inspector.", this);
-                return;
-            }
-
-            _shopAppController.OpenApp();
+            // 13: laptop panel inert until 17 (clean LaptopHubViewAdapter takes over the app).
         }
 
         public override void HandleCustomerRequest(CustomerRequest request)
