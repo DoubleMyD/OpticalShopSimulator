@@ -9,22 +9,14 @@ namespace Blocks.Gameplay.Customers.Dialogue
     /// Workflow orchestrator that evaluates customer requests, verifies inventory stock
     /// per GDD Decision D18, builds dialogue options, and executes player response choices.
     /// </summary>
-    public class CustomerDialogueController : MonoBehaviour, ICustomerDialogueService
+    public class CustomerDialogueController : MonoBehaviour
     {
         [Header("Dialogue Configuration")]
         [SerializeField] private CustomerDialogueCatalog dialogueCatalog;
 
-        public static CustomerDialogueController Instance { get; private set; }
-
+        // 11: singleton dead (wayfinder 11 Q2) — presenter resolves via FindFirstObjectByType.
         private void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-
             if (dialogueCatalog == null)
             {
                 dialogueCatalog = ScriptableObject.CreateInstance<CustomerDialogueCatalog>();

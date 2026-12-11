@@ -11,7 +11,7 @@ namespace Blocks.Gameplay.Inventory
             // Call base to handle the physical parenting and held state
             var obj = base.OnPickup(holdPosition);
 
-            BoxInterfaceController.Instance?.OpenBoxInterface(this);
+            FindFirstObjectByType<BoxInterfaceController>()?.OpenBoxInterface(this);  // 12: singleton dead (wayfinder 12)
 
             return obj;
         }
@@ -19,8 +19,8 @@ namespace Blocks.Gameplay.Inventory
         public override void OnDestroy()
         {
             base.OnDestroy();
-            
-            BoxInterfaceController.Instance?.CloseBoxInterface();
+
+            FindFirstObjectByType<BoxInterfaceController>()?.CloseBoxInterface();  // 12: singleton dead (wayfinder 12)
         }
     }
 }

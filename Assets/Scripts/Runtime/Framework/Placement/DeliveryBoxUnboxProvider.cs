@@ -19,10 +19,12 @@ namespace Blocks.Gameplay.Stations.Placement
     public class DeliveryBoxUnboxProvider : MonoBehaviour
     {
         private ItemReceptacle m_receptacle;
+        private BoxInterfaceController m_boxInterface;  // 12: singleton dead — FindFirstObjectByType, cached
 
         private void Awake()
         {
             m_receptacle = GetComponent<ItemReceptacle>();
+            m_boxInterface = FindFirstObjectByType<BoxInterfaceController>();
         }
 
         /// <summary>
@@ -38,8 +40,8 @@ namespace Blocks.Gameplay.Stations.Placement
         /// </summary>
         public bool HasSelectedBoxItem()
         {
-            return BoxInterfaceController.Instance != null &&
-                   !string.IsNullOrEmpty(BoxInterfaceController.Instance.SelectedItemId);
+            return ResolveBoxInterface() != null &&
+                   !string.IsNullOrEmpty(ResolveBoxInterface().SelectedItemId);
         }
 
         /// <summary>
@@ -51,10 +53,11 @@ namespace Blocks.Gameplay.Stations.Placement
             if (m_receptacle == null)
                 m_receptacle = GetComponent<ItemReceptacle>();
 
-            if (BoxInterfaceController.Instance == null || GameCompositionRoot.Instance?.Inventory == null)
+            var boxInterface = ResolveBoxInterface();
+            if (boxInterface == null || GameCompositionRoot.Instance?.Inventory == null)
                 return false;
 
-            string itemId = BoxInterfaceController.Instance.SelectedItemId;
+            string itemId = boxInterface.SelectedItemId;
             if (string.IsNullOrEmpty(itemId))
                 return false;
 
@@ -76,7 +79,7 @@ namespace Blocks.Gameplay.Stations.Placement
             }
 
             // Consume one unit from the box
-            BoxInterfaceController.Instance.ConsumeSelectedItem();
+            boxInterface.ConsumeSelectedItem();
             int newStock = inv.GetBoxedQuantity(itemId);
 
             if (newStock < currentStock)
@@ -103,6 +106,14 @@ namespace Blocks.Gameplay.Stations.Placement
             }
 
             return false;
+        }
+
+        private BoxInterfaceController ResolveBoxInterface()
+        {
+            // 12: singleton dead — lazy resolve handles scene load order.
+            if (m_boxInterface == null)
+                m_boxInterface = FindFirstObjectByType<BoxInterfaceController>();
+            return m_boxInterface;
         }
     }
 }

@@ -10,8 +10,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
     [RequireComponent(typeof(UIDocument))]
     public class BoxInterfaceController : MonoBehaviour
     {
-        public static BoxInterfaceController Instance { get; private set; }
-
+        // 12: singleton dead (wayfinder 12 Q2) — consumers resolve via FindFirstObjectByType.
         public string SelectedItemId { get; private set; }
         private DeliveryBox _activeBox;
 
@@ -27,14 +26,6 @@ namespace Blocks.Gameplay.UI.BoxInterface
 
         private void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-
-
             _uiDocument = GetComponent<UIDocument>();
             _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
         }
@@ -95,8 +86,6 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 if (_currentIndex >= _currentBoxedItems.Count) _currentIndex = 0;
 
                 SelectStockItem(_currentBoxedItems[_currentIndex].ItemId);
-
-                Debug.Log($"[BoxInterfaceController] Selected item: {_currentBoxedItems[_currentIndex].ItemId} ; index: {_currentIndex} ; count: {_currentBoxedItems.Count}");
             }
         }
 
@@ -121,7 +110,6 @@ namespace Blocks.Gameplay.UI.BoxInterface
             if (inv == null) return;
 
             _currentBoxedItems = inv.GetBoxedItems().ConvertAll(s => new InventoryStack(s.ItemId, s.Quantity));
-            Debug.Log($"[BoxInterfaceController.RefreshUI] items={_currentBoxedItems.Count}, currentIndex={_currentIndex}, previousSelectedId='{SelectedItemId}'");
 
             if (_currentBoxedItems.Count > 0)
             {
@@ -129,7 +117,6 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 if (string.IsNullOrEmpty(SelectedItemId))
                 {
                     _currentIndex = 0;
-                    Debug.Log("[BoxInterfaceController] Auto-selecting first item: " + _currentBoxedItems[0].ItemId);
                 }
 
                 // Ensure index is valid after potential reset

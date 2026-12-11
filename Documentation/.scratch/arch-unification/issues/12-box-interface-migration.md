@@ -1,7 +1,7 @@
 # 12 — BoxInterface migration: unbox UI without singleton
 
 Type: grilling
-Status: resolved
+Status: resolved (executed 2026-12-11 — 17 step 10; checklist verified; compile clean + play-mode smoke, zero new errors)
 Assignee: Claude (main session, 2026-12-09)
 Blocked by: 02, 19
 
