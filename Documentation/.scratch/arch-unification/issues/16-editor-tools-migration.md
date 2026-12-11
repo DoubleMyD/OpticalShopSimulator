@@ -1,7 +1,7 @@
 # 16 — Editor tools migration: port or retire per tool
 
 Type: task
-Status: resolved
+Status: resolved + implemented (17 step 14, 2026-12-11)
 Blocked by: 08, 09
 Assignee: Claude (2026-12-10)
 
@@ -46,3 +46,4 @@ Facts verified first (explore agent, 2026-12-10): 13 editor scripts, no Editor a
 5. Quarantine `SoundDefEditor.cs` (archive folder, path per 18).
 6. `TestSceneDayCycleBuilder.cs:95-99`: remove `AddComponent<CoreDirector>()` + `FindProperty("unityAudioMixer")` wiring (06 item — verify already done).
 7. Verify: dotnet build clean; editors open on StationComponent/CustomerStateMachine/DeliverySpawner without errors; TestScenes still build.
+   - **Executed 2026-12-11 (17 step 14):** (1) `InventoryManagerEditorWindow` rewritten: 6 `InventoryManager.Instance` refs → `GameCompositionRoot.Instance?.Inventory` (InventoryService, 08); pools/search/Force-Spawn UI unchanged, pool rows = `InventoryService.InventoryPoolStack`. (2) `CustomerFSMInspector` :237/:347-349/:526/:543 already rewired by 07/09 sessions — no-op, verified. (3) `CustomerDeskInspector` :380-382 already rewired by 09 — no-op, verified. (4) `DeliverySpawner.ForceSpawnDeliveryBox` already InventoryService-based (08) — editor button works, no-op. (5) `SoundDefEditor.cs` git mv → `Assets/_Quarantine/` (file + .meta, GUID kept) — per decision 5, preview path broken by 06's SoundSystem quarantine; AudioCueDatabase/IAudioPort cover. (6) TestSceneDayCycleBuilder CoreDirector block removed by 06 — no-op, verified. Verified: dotnet 0 errors baseline; Unity recompile clean (consoleErrors 0, 12 pre-existing CS0618 warns); eval probes: `DeliverySpawnerEditor` resolves on DeliverySpawner inspector, `InventoryManagerEditorWindow` type loads. SoundDefEditor live-domain absence NOT verified — Editor's compiled domain still serves the pre-quarantine Assembly-CSharp.dll despite recompile attempts (user deferred this check).
