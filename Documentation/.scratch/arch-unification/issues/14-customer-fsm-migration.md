@@ -1,7 +1,7 @@
 # 14 — Customer FSM migration: states → domain events
 
 Type: grilling
-Status: resolved
+Status: resolved + implemented (17 step 12, commit b22eae8)
 Blocked by: 10, 11
 Assignee: Claude (2026-12-10)
 
