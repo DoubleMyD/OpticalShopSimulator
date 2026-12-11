@@ -1520,7 +1520,6 @@ GameObject:
   - component: {fileID: 1998958049}
   - component: {fileID: 1998958048}
   - component: {fileID: 1998958047}
-  - component: {fileID: 1998958046}
   m_Layer: 6
   m_Name: PhoropterDialMesh
   m_TagString: Untagged
@@ -1544,27 +1543,6 @@ Transform:
   - {fileID: 1385030647}
   m_Father: {fileID: 673764866}
   m_LocalEulerAnglesHint: {x: 72.219, y: -90, z: 0}
---- !u!114 &1998958046
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1998958044}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1fb3c06761f9c94ebee6a27748a6e9d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RotateHandler
-  sensitivity: 0.05
-  rotationSpace: 1
-  rotateX: 0
-  rotateY: 1
-  rotateZ: 0
-  useRangeMapping: 1
-  inputDragRange: {x: -15, y: 15}
-  outputRotationMin: {x: 0, y: -180, z: 0}
-  outputRotationMax: {x: 0, y: 180, z: 0}
 --- !u!114 &1998958047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1595,7 +1573,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.PhoropterDial
   _handlerWrappers:
   - _target: {fileID: 1998958047}
-  - _target: {fileID: 1998958046}
   isDialEnabled: 0
   _diopterHandler: {fileID: 1998958047}
 --- !u!136 &1998958049

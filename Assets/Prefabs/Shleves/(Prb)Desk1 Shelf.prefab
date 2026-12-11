@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7852743523723939478}
   - component: {fileID: 6545627243202775913}
-  - component: {fileID: 2278703400926055920}
   m_Layer: 0
   m_Name: desk1Collider
   m_TagString: Untagged
@@ -54,19 +53,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0248716, y: 0.053550065, z: 1.7356759}
   m_Center: {x: -0.000000059604645, y: 0.9194851, z: -0.000001013279}
---- !u!114 &2278703400926055920
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2431115174843856449}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac26c1cb16706404097bc169e15c1e7d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Core.InteractableProxy
-  targetInteractable: {fileID: 1475785246904084587}
 --- !u!1 &7493986979701276961
 GameObject:
   m_ObjectHideFlags: 0
