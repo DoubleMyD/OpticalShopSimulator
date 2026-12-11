@@ -61,9 +61,9 @@ Legacy `Blocks.*` layer fully removed from the codebase; every game system runs 
 - ~~Audio cue coverage gap~~ — resolved by 01: enum +ExamCompletedChime; 5 repair/align/slide cues ruled net-new content, out of this map.
 - Furniture shop / seating expansions (13 quarantined legacy flow): FurniturePlacementAddon wiring is a stub — no cost deduction (:193 TODO), seating expansions (GDD 20.1: Lounge $600 Rep3, Sofa $1200 Rep5) never implemented in code. Clean laptop has no furniture tab. Graduates as a ticket when furniture becomes real work (clean tab or legacy re-wire).
 - Editor tools disposition (16) may surface more fog once legacy UI presenters (13) settle.
-- TestScene_Customers has no GameCompositionRoot (17 surfaced) — 8/9 TestScenes wire GCR; add there when 04 harness work runs. Rides 04.
+- TestScene_Customers has no GameCompositionRoot (17 surfaced) — 8/9 TestScenes wire GCR; add there when 04 harness work runs. Rides 04. Open (04 NUnit conversion done 2026-12-11; GCR wiring not yet done).
 - ~~Audio cue→SoundDef mapping table for 06~~ — resolved by 06: existing DB rows reused 1:1 (13 sites); customer-arrives rides 10; enum unchanged.
-- Test-harness upgrade path (04) may spawn follow-up tickets for use-case-level tests.
+- Test-harness upgrade path (04) may spawn follow-up tickets for use-case-level tests. NUnit conversion done (24/24 green, commit 0592e39); 18 untested use cases remain a possible follow-up.
 - `ICameraShakePort` + Cinemachine adapter: needed only when a live station shakes camera (06 deferred — all 3 shake sites quarantined dead). Graduates from a live-shake consumer (07/11/13 territory).
 
 ## Out of scope
