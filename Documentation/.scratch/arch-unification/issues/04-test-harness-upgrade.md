@@ -1,7 +1,7 @@
 # 04 — Test harness upgrade: what verification the migration needs
 
 Type: task
-Status: resolved
+Status: resolved — execution in progress (Claude, 2026-12-11)
 
 ## Question
 

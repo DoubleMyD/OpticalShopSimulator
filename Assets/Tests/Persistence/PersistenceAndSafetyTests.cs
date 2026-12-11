@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NUnit.Framework;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UseCases.Persistence;
 using OpticalShop.Domain.DayCycle;
@@ -37,19 +38,10 @@ namespace OpticalShop.Tests.Persistence
         public T Deserialize<T>(string json) => Activator.CreateInstance<T>();
     }
 
-    public static class PersistenceAndSafetyTests
+    public class PersistenceAndSafetyTests
     {
-        public static void RunAll()
-        {
-            TestWorkbenchSafetyTriggeredOnSave();
-        }
-
-        private static void Assert(bool condition, string message)
-        {
-            if (!condition) throw new Exception($"[Assertion Failed] {message}");
-        }
-
-        public static void TestWorkbenchSafetyTriggeredOnSave()
+        [Test]
+        public void TestWorkbenchSafetyTriggeredOnSave()
         {
             var safetyService = new MockWorkbenchSafetyService();
             var storage = new MockStoragePort();
@@ -67,9 +59,9 @@ namespace OpticalShop.Tests.Persistence
             );
 
             var res = saveUseCase.Execute("slot_01");
-            Assert(res.IsSuccess, "SaveGameUseCase should succeed.");
-            Assert(safetyService.WasEjected, "Workbench Safety Service must be invoked on save to clear active cutter slots.");
-            Assert(storage.Exists("slot_01"), "Save slot must exist in storage.");
+            Assert.IsTrue(res.IsSuccess, "SaveGameUseCase should succeed.");
+            Assert.IsTrue(safetyService.WasEjected, "Workbench Safety Service must be invoked on save to clear active cutter slots.");
+            Assert.IsTrue(storage.Exists("slot_01"), "Save slot must exist in storage.");
         }
 
         private class TestDayCycleRepo : IDayCycleRepository
