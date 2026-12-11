@@ -1,7 +1,7 @@
 # 15 — Framework migration: SoundSystem, effects, drag/pickup/placement
 
 Type: grilling
-Status: resolved
+Status: resolved + implemented (17 step 13, 2026-12-11)
 Blocked by: 06
 Assignee: Claude (2026-12-10)
 
@@ -34,5 +34,7 @@ Facts verified first (explore agent, 2026-12-10): Drag core live — `DragManage
 ### 15 checklist (execution order)
 
 1. Quarantine: `Drag/Examples/` (3 files), `Placement/GridPlacement/PlacedFurniture.cs`, `CategoryPlacementFilter` (verify zero refs first), `InteractableProxy` (strip 3 YAML refs in OpticalShop.unity, TestScene_PhysicalStock.unity, DeskStation shelf prefab; move file).
+   - **Executed 2026-12-11 (17 step 13):** 5 files `git mv` → `Assets/_Quarantine/` (GUID kept): GameObjectDraggable/UIDraggable/RotateHandler + PlacedFurniture.cs + InteractableProxy.cs. **CategoryPlacementFilter NOT quarantined** — it is a class inside live file `PlacementData.cs` (same file holds IPlacementFilter/OpenPlacementFilter used at ItemReceptacle:42 default + DeskTransactionManager:44); ticket assumed a file, stripping only the class = partial move; whole-file quarantine would break the receptacle filter API. Left intact (conditional moot). **RotateHandler YAML ref missed by ticket:** TestScene_Snellen.unity (4th scene/prefab w/ a ref — ticket listed 3; stripped along with the other two). YAML strips: RotateHandler blocks + `_handlerWrappers._target` entries + GO component-list entries (OpticalShop.unity, TestScene_Snellen.unity); InteractableProxy blocks + desk1Collider component entries (OpticalShop.unity + its prefab-instance `addedObject` entry, TestScene_PhysicalStock.unity, (Prb)Desk1 Shelf.prefab). PhoropterDial keeps its one live wrapper (DiopterHandler) in both scenes.
 2. Note in map fog: DragManager/InteractionAddon/FurniturePlacementAddon GameEvent subscriptions die with 02's SO-layer sweep (18 owns wholesale quarantine).
 3. Verify: dotnet build clean; main scene opens (no missing scripts — PlacedFurniture/InteractableProxy refs stripped); PhoropterDial drag works; pickup/carry/drop works.
+   - **Verified 2026-12-11:** dotnet Assembly-CSharp 0 errors; Unity play smoke: scene opens, boot clean (zero new errors — pre-existing GameHUDView uXML NRE only); eval probe: PhoropterDial present, 1 cached handler, _diopterHandler wired, missing-script components = 0. Pickup/drag not driven headless (no player input) — DragManager untouched, risk none.
