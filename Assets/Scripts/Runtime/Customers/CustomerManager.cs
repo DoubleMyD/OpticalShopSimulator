@@ -93,6 +93,9 @@ namespace Blocks.Gameplay.Customers
             if (customerObj == null) return;
 
             m_activeCount++;
+            // 14: clean animation adapter bound to this customer's domain-event identity (wayfinder 14 D6).
+            // No-op when GameCompositionRoot has no adapter template (test scenes).
+            GameCompositionRoot.Instance?.BindCustomerAnimationAdapter(customerObj);
             InitializeCustomerSystems(customerObj, targetDesk, isFromPool);
             AssignCustomerRequest(customerObj);
             RouteCustomerToDesk(customerObj, targetDesk);

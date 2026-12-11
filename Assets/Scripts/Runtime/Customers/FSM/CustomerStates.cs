@@ -2,6 +2,7 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Customers;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -103,6 +104,11 @@ namespace Blocks.Gameplay.Customers
             workflow?.SetLifecycleStage(CustomerLifecycleStage.DepartingSatisfied);
             workflow?.ReleaseAllStationReservations();
 
+            // 14: served event (wayfinder 14 D1). Payment data is clean-side (test-scene-only);
+            // legacy happy-exit publishes zero totals.
+            GameCompositionRoot.Instance?.EventBus?.Publish(
+                new CustomerServedDomainEvent(m_fsm.CustomerId, 0m, 0m, false));
+
             if (visuals != null)
             {
                 visuals.SetWalking(true);
@@ -130,8 +136,6 @@ namespace Blocks.Gameplay.Customers
 
     public class ExitAngryState : CustomerState
     {
-        private const float ANGRY_EXIT_XP_PENALTY = -15f; // GDD Section 3 & 6 (-15 XP on angry walkout)
-
         public override void Enter()
         {
             base.Enter();
@@ -145,9 +149,11 @@ namespace Blocks.Gameplay.Customers
                 visuals.PlayAngryReaction();
             }
 
-            // 09: angry walkout via clean reputation engine (RecordAngryWalkout op)
-            GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
-                .RecordAngryWalkout("ExitAngryState");
+            // 14: XP penalty stays with the cause sites only (wayfinder 14 D5) — patience
+            // depletion charges −15 in CustomerWorkflowController.HandlePatienceDepleted,
+            // failed repair −5 in CompleteStationInteraction. No penalty here: angry exit
+            // also covers non-penalty paths (queue rejection, failed desk reserve), and a
+            // state-side charge would double-charge the walkout path.
 
             // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
             var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;

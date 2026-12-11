@@ -5,6 +5,8 @@ using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.Queue;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Customers;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -20,6 +22,9 @@ namespace Blocks.Gameplay.Customers
     [RequireComponent(typeof(CustomerWorkflowController))]
     public class CustomerStateMachine : MonoBehaviour, ICustomerController
     {
+        // 14: per-instance identity for clean-side domain events (stable across pooling restarts).
+        public Guid CustomerId { get; } = Guid.NewGuid();
+
         public CustomerNavigator Navigator { get; private set; }
         public CustomerPatience Patience { get; private set; }
         public CustomerVisuals Visuals { get; private set; }
@@ -86,8 +91,23 @@ namespace Blocks.Gameplay.Customers
             var type = typeof(T);
             if (states.TryGetValue(type, out var newState))
             {
+                var previous = currentState;
+                var fromId = MapStateId(previous);
                 currentState?.Exit();
                 currentState = newState;
+                var toId = MapStateId(newState);
+
+                // 14: legacy FSM drives, domain events mirror transitions 1:1 (wayfinder 14 D1/D2).
+                // Publish BEFORE Enter: a nested TransitionTo inside Enter would otherwise leave
+                // currentState moved and publish the wrong event; re-entrancy here means Enter's
+                // transition publishes its own event first, then this outer one lands last.
+                // Skip when both sides map to the same logical state (intermediate states).
+                if (previous != newState && fromId != toId)
+                {
+                    GameCompositionRoot.Instance?.EventBus?.Publish(
+                        new CustomerStateChangedDomainEvent(CustomerId, fromId, toId));
+                }
+
                 currentState.Enter();
             }
             else
@@ -95,6 +115,27 @@ namespace Blocks.Gameplay.Customers
                 Debug.LogError($"[CustomerStateMachine] TransitionTo<{typeof(T).Name}>: state NOT registered.");
             }
         }
+
+        /// <summary>
+        /// Maps a legacy FSM state instance onto its clean-side CustomerStateId (wayfinder 14 D1).
+        /// Unmapped/intermediate states (NavigateToStation, WaitAtStation, JoinQueueState) publish as
+        /// unchanged PreviousState, mirroring the clean transition semantics.
+        /// </summary>
+        private static CustomerStateId MapStateId(CustomerState state) => state switch
+        {
+            SpawnState => CustomerStateId.Spawned,
+            // Alias subclasses (QueueState, QueueAtLobbyChairState, QueueAtStationState) match
+            // via their base arms — pattern matching is on type, subclasses included.
+            JoinQueueState => CustomerStateId.LobbyQueuing,
+            SeatedQueueState => CustomerStateId.AtFrontDesk,
+            StandingQueueState => CustomerStateId.LobbyQueuing,
+            SnellenTestMinigameState => CustomerStateId.AtSnellenExam,
+            RepairWorkbenchMinigameState => CustomerStateId.AtCheckoutRegister,
+            WaitingForGlassesState => CustomerStateId.WaitingForGlasses,
+            ExitSatisfiedState => CustomerStateId.ExitSatisfied,
+            ExitAngryState => CustomerStateId.ExitAngry,
+            _ => CustomerStateId.Spawned
+        };
 
         private void RegisterState(CustomerState state)
         {
@@ -181,6 +222,9 @@ namespace Blocks.Gameplay.Customers
 
         private void HandlePatienceDepleted()
         {
+            // 14: clean side observes depletion on the bus (wayfinder 14 D3).
+            GameCompositionRoot.Instance?.EventBus?.Publish(
+                new CustomerPatienceDepletedDomainEvent(CustomerId, MapStateId(currentState)));
             Workflow.HandlePatienceDepleted();
         }
 

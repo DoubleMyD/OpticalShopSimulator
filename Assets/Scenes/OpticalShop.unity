@@ -2374,6 +2374,7 @@ MonoBehaviour:
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
   _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
   _logDomainEvents: 0
+  _customerAnimationAdapterTemplate: {fileID: 9004233525130059345, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
 --- !u!114 &564486855
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6352,7 +6353,6 @@ MonoBehaviour:
   priority: 0
   promptText: Open Shop
   useProximityDetection: 0
-  _shopAppController: {fileID: 117443229}
 --- !u!114 &1617056187
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16440,7 +16440,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de48ed16fe405514683510c38356d479, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.UI.BoxInterface.BoxInterfaceController
-  itemCardTemplate: {fileID: 9197481963319205126, guid: 39e4057f3acc9a84b82cfddd8ad43253, type: 3}
   onPlayerScrollWheel: {fileID: 11400000, guid: de464ba1f7365ea42b8709cb980678dd, type: 2}
 --- !u!114 &1812482633
 MonoBehaviour:

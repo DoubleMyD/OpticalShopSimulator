@@ -1,4 +1,5 @@
 using System;
+using OpticalShop.Adapters.Animations;
 using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Events;
 using OpticalShop.Adapters.Inventory;
@@ -38,6 +39,12 @@ namespace OpticalShop.Adapters.Composition
 
         [Header("Event Bus Debugging")]
         [SerializeField] private bool _logDomainEvents = false;
+
+        /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
+        /// copied onto each spawned customer and bound to its domain-event identity.
+        /// Typed directly: Adapters→Adapters is same-assembly (unlike CustomerManager, which
+        /// lives in Assembly-CSharp and must stay reflection-based).</summary>
+        [SerializeField] private CustomerAnimationAdapter _customerAnimationAdapterTemplate;
 
         // Repositories
         public IDayCycleRepository DayCycleRepository { get; private set; }
@@ -126,6 +133,29 @@ namespace OpticalShop.Adapters.Composition
 
         /// <summary>Typed accessor for the legacy CustomerManager registered in Awake (wayfinder 10).</summary>
         public UnityEngine.MonoBehaviour CustomerManager => _customerManager as UnityEngine.MonoBehaviour;
+
+        /// <summary>14 (wayfinder): attach the animation adapter template to a freshly spawned customer
+        /// and bind it to the FSM's domain-event identity. No-op when no template is set (test scenes).
+        /// CustomerStateMachine type name is resolved via reflection — Assembly-CSharp dep would be
+        /// circular (GCR lives in Adapters, FSM in Assembly-CSharp, 07/10 shape).</summary>
+        public void BindCustomerAnimationAdapter(UnityEngine.GameObject customer)
+        {
+            if (customer == null || _customerAnimationAdapterTemplate == null) return;
+
+            var fsmType = System.Type.GetType("Blocks.Gameplay.Customers.CustomerStateMachine, Assembly-CSharp");
+            if (fsmType == null) return;
+            var fsm = customer.GetComponent(fsmType) as UnityEngine.MonoBehaviour;
+            if (fsm == null) return;
+
+            var fsmIdProp = fsmType.GetProperty("CustomerId");
+            var id = fsmIdProp != null ? (Guid)fsmIdProp.GetValue(fsm) : Guid.Empty;
+
+            var adapter = customer.GetComponent<CustomerAnimationAdapter>();
+            if (adapter == null)
+                adapter = UnityEngine.Object.Instantiate(_customerAnimationAdapterTemplate, customer.transform);
+
+            adapter.BindCustomer(id, EventBus);
+        }
 
         private void InitializeCompositionRoot()
         {
