@@ -44,10 +44,15 @@ namespace Blocks.Gameplay.Stations.Placement
         {
             if (m_itemCard != null || itemCardTemplate == null || m_boxUiDocument == null) return;
 
-            var card = new ItemCardElement();  // 13: type exists (quarantined file = Assembly-CSharp), referenced only via `new`/`as`
+            // 13/18: ItemCardElement type is quarantined — resolve + instantiate via reflection,
+            // no compile-time type reference (the quarantine folder no longer compiles).
+            var cardType = System.Type.GetType("ItemCardElement, Assembly-CSharp");
+            if (cardType == null) return;
+
+            var card = (VisualElement)System.Activator.CreateInstance(cardType);
             m_itemCard = card;
-            m_itemCardElement = card;  // cache typed ref (ItemCardElement type is quarantined — used via reflection, no compile-time type)
-            typeof(ItemCardElement).GetMethod("BindTemplate")?.Invoke(m_itemCardElement, new object[] { itemCardTemplate });
+            m_itemCardElement = card;  // cache typed ref for SetData via reflection
+            cardType.GetMethod("BindTemplate")?.Invoke(m_itemCardElement, new object[] { itemCardTemplate });
 
             // Info display only — hide the buy button
             var buyButton = m_itemCard.Q<Button>("buy-button");
@@ -164,7 +169,10 @@ namespace Blocks.Gameplay.Stations.Placement
             {
                 // Price/icon mocked as 0/null (same as the old controller behavior)
                 if (m_itemCardElement != null)
-                    typeof(ItemCardElement).GetMethod("SetData")?.Invoke(m_itemCardElement, new object[] { itemId, 0, null, true });
+                {
+                    var cardType = System.Type.GetType("ItemCardElement, Assembly-CSharp");
+                    cardType?.GetMethod("SetData")?.Invoke(m_itemCardElement, new object[] { itemId, 0, null, true });
+                }
             }
         }
     }

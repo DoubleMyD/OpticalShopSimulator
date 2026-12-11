@@ -499,8 +499,6 @@ MonoBehaviour:
   promptText: Drop Item
   fullPromptText: Bowl Full
   useProximityDetection: 0
-  correctItemSound: {fileID: 11400000, guid: d7c63334fcd0acc429fccd00d4c656f5, type: 2}
-  wrongItemSound: {fileID: 11400000, guid: 1098ab285f10a73458b7564e59da3f97, type: 2}
   soundSource: {fileID: 8733613001041267600}
 --- !u!114 &2128465021897771843
 MonoBehaviour:
@@ -639,9 +637,6 @@ MonoBehaviour:
   transactionManager: {fileID: 9003007707321825198}
   deskWaitPoint: {fileID: 8820919507520054402}
   soundSource: {fileID: 3402600363609354333}
-  customerArrivesSound: {fileID: 11400000, guid: 30bb3aa93cc39994da21991866275dcd, type: 2}
-  customerDepartsSatisfiedSound: {fileID: 11400000, guid: 960ff2f4b711a9a45a9e124869ed89b9, type: 2}
-  customerDepartsUnsatisfiedSound: {fileID: 11400000, guid: 66ae46ecf7593844886ef87bac09cd10, type: 2}
 --- !u!114 &9003007707321825198
 MonoBehaviour:
   m_ObjectHideFlags: 0

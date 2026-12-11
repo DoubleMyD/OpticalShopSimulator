@@ -1,5 +1,4 @@
 using System.Collections;
-using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations.Queue;
@@ -31,12 +30,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("Positions")]
         [SerializeField] private Transform deskWaitPoint;
         [SerializeField] private Transform soundSource;
-
-        [Header("Sounds")]
-        [Tooltip("Legacy SoundDef refs. customerArrivesSound is dead (06: rides 10, no DB row); the two depart sounds are unused since 06 rewired onto SoundCueId (SabotageSuccess/BouncerLeave).")]
-        [SerializeField] private SoundDef customerArrivesSound;
-        [SerializeField] private SoundDef customerDepartsSatisfiedSound;
-        [SerializeField] private SoundDef customerDepartsUnsatisfiedSound;
 
         private GameObject m_activeNPC => m_currentCustomer;
         private bool m_wasSatisfied;

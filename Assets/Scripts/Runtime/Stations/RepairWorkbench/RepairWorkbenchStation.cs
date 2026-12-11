@@ -3,6 +3,8 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.DayCycleLoop;
+using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
 using UnityEngine;
 
@@ -65,7 +67,9 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
         protected override bool OnCanBeFocused(GameObject interactor)
         {
             // Repair bench only operates during the Open Shop phase (GDD Section 2)
-            if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase != Phase.Open)
+            // 05/10: phase read via DayCycleStateCache — PhaseManager is retired.
+            var cache = FindAnyObjectByType<DayCycleStateCache>();
+            if (cache != null && cache.CurrentPhase != DayPhase.Open)
                 return false;
 
             return testModeWithoutCustomer || m_currentCustomer != null;
@@ -73,7 +77,8 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
 
         protected override bool OnCanInteract(GameObject interactor)
         {
-            if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase != Phase.Open)
+            var cache = FindAnyObjectByType<DayCycleStateCache>();
+            if (cache != null && cache.CurrentPhase != DayPhase.Open)
                 return false;
 
             return testModeWithoutCustomer || m_currentCustomer != null;

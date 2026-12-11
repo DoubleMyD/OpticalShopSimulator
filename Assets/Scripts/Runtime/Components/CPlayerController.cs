@@ -20,10 +20,6 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     [Tooltip("The same event asset assigned to StarterAssetsInputs for sprint state.")]
     [SerializeField] private BoolEvent onSprintStateChanged;
 
-    [Header("Audio")]
-    [Tooltip("Footstep cue (06 rewired off SoundDef_Footstep; the field is now unused).")]
-    [SerializeField] private Blocks.Gameplay.Core.SoundDef footstepSoundDef;
-
     [Header("Step Timing")]
     [Tooltip("Minimum horizontal distance to travel before playing the next footstep.")]
     [SerializeField] private float stepDistanceInterval = 1f;

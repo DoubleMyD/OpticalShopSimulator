@@ -48,12 +48,6 @@ namespace Blocks.Gameplay.Stations.LensCutter
         [Tooltip("Particle system emitting thermal smoke/steam based on thermal stress.")]
         [SerializeField] private ParticleSystem thermalSmokeParticleSystem;
 
-        [Header("Audio")]
-        [Tooltip("Legacy SoundDef refs, unused since 06 rewired onto SoundCueId (CutterHumOptimal/CutterShatter/CutterHeadSnap).")]
-        [SerializeField] private SoundDef cutStartSoundDef;
-        [SerializeField] private SoundDef shatterSoundDef;
-        [SerializeField] private SoundDef assemblyCompleteSoundDef;
-
         [Header("Input System Events")]
         [SerializeField] private GameEvent onSwitchToMinigameInputMap;
         [SerializeField] private GameEvent onSwitchToPlayerInputMap;

@@ -40,13 +40,6 @@ namespace Blocks.Gameplay.Stations.SnellenTest.Data
         [Tooltip("Seconds after scrolling stops before customer speaks directional cue")]
         public float dialogueDebounceSeconds = 0.25f;
 
-        [Header("Sound Def")]
-        public SoundDef soundDef_detentClick;
-        public SoundDef soundDef_stepConfirm;
-        public SoundDef soundDef_examComplete;
-        public SoundDef soundDef_examCancel;
-        public SoundDef soundDef_patientAngry;
-
         [Header("Tolerances by Progression Level")]
         public float rep1_2_SphereTolerance = 1.50f;
         public float rep1_2_PerfectTolerance = 0.25f;

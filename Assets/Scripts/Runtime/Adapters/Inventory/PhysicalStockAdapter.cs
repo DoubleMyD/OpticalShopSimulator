@@ -13,24 +13,12 @@ namespace OpticalShop.Adapters.Inventory
     /// </summary>
     public class PhysicalStockAdapter : MonoBehaviour
     {
-        public static PhysicalStockAdapter Instance { get; private set; }
-
         [Header("Delivery Spawning Configuration")]
         [SerializeField] private Transform _deliveryDropZone;
         [SerializeField] private GameObject _deliveryBoxPrefab;
 
         // Shelf slot occupancy (slotIndex -> productId), tracked for physical store inventory.
         private readonly Dictionary<int, string> _shelfOccupancy = new Dictionary<int, string>();
-
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-        }
 
         private void Start()
         {
@@ -48,7 +36,6 @@ namespace OpticalShop.Adapters.Inventory
             {
                 eventBus.Unsubscribe<PhaseChangedDomainEvent>(OnPhaseChanged);
             }
-            if (Instance == this) Instance = null;
         }
 
         private void OnPhaseChanged(PhaseChangedDomainEvent evt)

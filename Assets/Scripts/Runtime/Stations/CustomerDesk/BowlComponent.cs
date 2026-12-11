@@ -21,9 +21,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] protected bool useProximityDetection = true;
 
         [Header("Sounds")]
-        [Tooltip("Legacy SoundDef refs, unused since 06 rewired onto SoundCueId (CoinPick/BillPick).")]
-        [SerializeField] private SoundDef correctItemSound;
-        [SerializeField] private SoundDef wrongItemSound;
         [SerializeField] private Transform soundSource;
 
         private ItemReceptacle m_receptacle;

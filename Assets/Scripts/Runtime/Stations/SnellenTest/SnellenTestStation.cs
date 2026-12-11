@@ -6,7 +6,9 @@ using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.SnellenTest;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.DayCycleLoop;
 using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
 using UnityEngine;
 
@@ -132,10 +134,14 @@ namespace Blocks.Gameplay.Stations
 
         protected override bool OnCanBeFocused(GameObject interactor)
         {
-            if (morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase != Phase.Morning)
+            // 05/10: phase read via DayCycleStateCache — PhaseManager is retired.
+            var cache = FindAnyObjectByType<DayCycleStateCache>();
+            DayPhase phase = cache?.CurrentPhase ?? DayPhase.Morning;
+
+            if (morningOnly && phase != DayPhase.Morning)
                 return false;
 
-            if (!morningOnly && PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Morning)
+            if (!morningOnly && phase == DayPhase.Morning)
                 return false;
 
             return isCustomerSeated;
