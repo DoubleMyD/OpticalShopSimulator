@@ -250,10 +250,11 @@ namespace Blocks.Gameplay.Customers
 
         private static float EstimateSalePrice(string itemId)
         {
-            // 09: suggested retail = midpoint of the item's fair price range (decision 7)
-            var entry = Catalog?.GetEntry(itemId);
-            if (entry == null) return 0f;
-            return (entry.fairPriceMin + entry.fairPriceMax) * 0.5f;
+            // 10: suggested retail via clean PricingRepository (GCR) — same midpoint formula the
+            // catalog populates into PricingMatrix, so both sources agree by construction.
+            var pricing = GameCompositionRoot.Instance?.PricingRepository?.GetPricingMatrix();
+            if (pricing == null) return 0f;
+            return (float)pricing.GetPrice(itemId);
         }
 
         private static float EstimateFrameSaleRevenue(int rep) =>

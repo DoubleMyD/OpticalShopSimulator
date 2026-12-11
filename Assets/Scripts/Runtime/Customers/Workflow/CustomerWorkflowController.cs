@@ -7,6 +7,8 @@ using Blocks.Gameplay.Stations.Queue;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.DayCycleLoop;
+using OpticalShop.Domain.DayCycle;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -297,10 +299,12 @@ namespace Blocks.Gameplay.Customers
 
         private IEnumerator ClosingTimeGraceRoutine()
         {
+            // 10: phase/timer read via DayCycleStateCache (wayfinder 05) — PhaseManager is retired.
+            var cache = FindAnyObjectByType<DayCycleStateCache>();
             // Wait until shop phase ends or clock hits 0
-            while (PhaseManager.Instance != null &&
-                   PhaseManager.Instance.CurrentPhase == Phase.Open &&
-                   PhaseManager.Instance.TimerRemaining > 0f)
+            while (cache != null &&
+                   cache.CurrentPhase == DayPhase.Open &&
+                   cache.TimerRemaining > 0f)
             {
                 yield return new WaitForSeconds(1f);
             }

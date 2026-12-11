@@ -93,6 +93,11 @@ namespace OpticalShop.Adapters.Composition
         public TickCustomerPatienceUseCase TickPatienceUseCase { get; private set; }
         public TransitionCustomerStateUseCase TransitionCustomerUseCase { get; private set; }
 
+        /// <summary>Legacy spawn/pool/routing orchestrator (wayfinder 10). Registered in Awake from
+        /// the same-GO component; consumers cast via `as CustomerManager`. Held as MonoBehaviour —
+        /// CustomerManager lives in Assembly-CSharp, which this assembly cannot reference (07/09 shape).</summary>
+        private UnityEngine.MonoBehaviour _customerManager;
+
         // Station Use Cases
         public ExecuteRepairMinigameUseCase RepairMinigameUseCase { get; private set; }
         public FinalizeCashRegisterCheckoutUseCase CheckoutUseCase { get; private set; }
@@ -109,8 +114,18 @@ namespace OpticalShop.Adapters.Composition
             }
 
             Instance = this;
+            // 10: legacy customer orchestrator is its own scene GameObject; resolve it here
+            // (wayfinder 07/08 pattern — no .Instance singleton). Type resolved via reflection —
+            // CustomerManager lives in Assembly-CSharp, which this assembly cannot reference.
+            var customerManagerType = System.Type.GetType("Blocks.Gameplay.Customers.CustomerManager, Assembly-CSharp");
+            _customerManager = customerManagerType != null
+                ? UnityEngine.Object.FindFirstObjectByType(customerManagerType) as UnityEngine.MonoBehaviour
+                : null;
             InitializeCompositionRoot();
         }
+
+        /// <summary>Typed accessor for the legacy CustomerManager registered in Awake (wayfinder 10).</summary>
+        public UnityEngine.MonoBehaviour CustomerManager => _customerManager as UnityEngine.MonoBehaviour;
 
         private void InitializeCompositionRoot()
         {

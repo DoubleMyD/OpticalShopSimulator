@@ -109,7 +109,9 @@ namespace Blocks.Gameplay.Customers
                 visuals.PlayHappyReaction();
             }
 
-            Transform despawn = CustomerManager.Instance != null ? CustomerManager.Instance.DespawnPoint : null;
+            // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
+            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {
                 navigator?.MoveTo(despawn.position);
@@ -120,7 +122,8 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator != null && !navigator.HasReachedDestination()) return;
 
-            if (CustomerManager.Instance != null) CustomerManager.Instance.ReturnToPool(customerObj);
+            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            if (manager != null) manager.ReturnToPool(customerObj);
             else GameObject.Destroy(customerObj);
         }
     }
@@ -146,7 +149,9 @@ namespace Blocks.Gameplay.Customers
             GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
                 .RecordAngryWalkout("ExitAngryState");
 
-            Transform despawn = CustomerManager.Instance != null ? CustomerManager.Instance.DespawnPoint : null;
+            // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
+            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {
                 navigator?.MoveTo(despawn.position);
@@ -157,7 +162,8 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator != null && !navigator.HasReachedDestination()) return;
 
-            if (CustomerManager.Instance != null) CustomerManager.Instance.ReturnToPool(customerObj);
+            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            if (manager != null) manager.ReturnToPool(customerObj);
             else GameObject.Destroy(customerObj);
         }
     }

@@ -1,25 +1,23 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.UI;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.DayCycle;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Customers
 {
     public class CustomerManager : MonoBehaviour
     {
-        public static CustomerManager Instance { get; private set; }
-
         [Header("Spawning Settings")]
         [SerializeField] private GameObject customerPrefab;
         [SerializeField] private Transform spawnPoint;
         [SerializeField] private float baseSpawnInterval = 10f;
-        [SerializeField] private int maxConcurrentCustomers = 5;
+        [Tooltip("GDD Section 6 hard cap (STORE_CUSTOMER_CAP).")]
+        [SerializeField] private int maxConcurrentCustomers = 4;
 
 
         [Header("Routing Settings")]
@@ -35,15 +33,6 @@ namespace Blocks.Gameplay.Customers
         [Tooltip("Base decay rate D_base (2.0 units/sec per GDD Section 6).")]
         [SerializeField] private float patienceDecayRate = 2.0f;
 
-        [Header("Sabotage / External Multipliers (GDD Section 8)")]
-        [Tooltip("True if rival bouncer is stationed outside suppressing spawn volume by 50%")]
-        [SerializeField] private bool hasActiveBouncer = false;
-        public bool HasActiveBouncer
-        {
-            get => hasActiveBouncer;
-            set => hasActiveBouncer = value;
-        }
-
         [Header("Debug Settings")]
         [SerializeField] private List<RequestType> allowedTypes = new List<RequestType>();
 
@@ -53,23 +42,14 @@ namespace Blocks.Gameplay.Customers
 
         public Transform DespawnPoint => departurePoint;
 
-        private void Awake()
-        {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            Instance = this;
-        }
-
         private void Start()
         {
-            // Subscribe to phase changes
-            PhaseManager.OnPhaseChanged += HandlePhaseChanged;
+            // 10: phase trigger via domain-event bus (wayfinder 02). GCR created the bus in Awake,
+            // so it exists by Start; subscription survives phase changes until destroy.
+            GameCompositionRoot.Instance?.EventBus?.Subscribe<PhaseChangedDomainEvent>(HandlePhaseChanged);
 
-            // If we start in an active phase (Open or any timed phase), kick off spawning immediately.
-            if (PhaseManager.Instance != null && PhaseManager.Instance.CurrentPhase == Phase.Open)
+            // If we start in an active phase, kick off spawning immediately.
+            if (GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open)
             {
                 spawnCoroutine = StartCoroutine(SpawnRoutine());
             }
@@ -77,14 +57,14 @@ namespace Blocks.Gameplay.Customers
 
         private void OnDestroy()
         {
-            PhaseManager.OnPhaseChanged -= HandlePhaseChanged;
+            GameCompositionRoot.Instance?.EventBus?.Unsubscribe<PhaseChangedDomainEvent>(HandlePhaseChanged);
         }
 
-        private void HandlePhaseChanged(Phase newPhase)
+        private void HandlePhaseChanged(PhaseChangedDomainEvent evt)
         {
-            if (newPhase == Phase.Open && spawnCoroutine == null)
+            if (evt.NewPhase == DayPhase.Open && spawnCoroutine == null)
                 spawnCoroutine = StartCoroutine(SpawnRoutine());
-            else if (newPhase != Phase.Open && spawnCoroutine != null)
+            else if (evt.NewPhase != DayPhase.Open && spawnCoroutine != null)
             {
                 StopCoroutine(spawnCoroutine);
                 spawnCoroutine = null;
@@ -95,14 +75,8 @@ namespace Blocks.Gameplay.Customers
         {
             while (true)
             {
-                float repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1f;  // 10: economy reads move to clean repos
+                float repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1f;
                 float interval = baseSpawnInterval / Mathf.Max(1f, repLevel * 0.5f);
-
-                // GDD Section 8: Rival Bouncer reduces customer spawn volume by 50%
-                if (hasActiveBouncer)
-                {
-                    interval *= 2.0f;
-                }
 
                 yield return new WaitForSeconds(interval);
 

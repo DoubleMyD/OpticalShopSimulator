@@ -1,7 +1,7 @@
 # 10 — CustomerManager migration: spawn/pool/routing without singleton
 
 Type: grilling
-Status: resolved
+Status: resolved (executed 2026-12-11 — 17 step 8; checklist below verified complete, play-mode smoke passed)
 Blocked by: 02
 Assignee: Claude (2026-12-09)
 
