@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using Blocks.Gameplay.Inventory;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.Inventory;
+using OpticalShop.Domain.Economy;
 
 namespace Blocks.Gameplay.UI.Editor
 {
@@ -11,6 +13,10 @@ namespace Blocks.Gameplay.UI.Editor
         private string m_SearchFilter = "";
         private Vector2 m_TransitScroll, m_BoxedScroll, m_ShelFScroll;
         private bool m_IsPlaying => Application.isPlaying;
+
+        /// <summary>Clean inventory service resolved from the composition root (16: legacy
+        /// InventoryManager singleton died with 08). Null outside play mode.</summary>
+        private InventoryService Inventory => GameCompositionRoot.Instance?.Inventory;
 
         [MenuItem("Windows/Inventory Manager")]
         public static void ShowWindow()
@@ -52,16 +58,17 @@ namespace Blocks.Gameplay.UI.Editor
             GUI.enabled = m_IsPlaying;
             if (GUILayout.Button("Force Spawn Delivery Box"))
             {
-                if (InventoryManager.Instance != null)
+                var inv = Inventory;
+                if (inv != null)
                 {
-                    if (InventoryManager.Instance.GetInTransitItems().Count > 0)
-                        InventoryManager.Instance.ProcessDeliveriesImmediate();
+                    if (inv.GetInTransitItems().Count > 0)
+                        inv.ProcessDeliveriesImmediate();
                     else
                         Debug.Log("[InventoryManagerEditorWindow] No in-transit items. Purchase something first or add stock.");
                 }
                 else
                 {
-                    Debug.LogWarning("[InventoryManagerEditorWindow] No InventoryManager found. Manually spawning one box for testing.");
+                    Debug.LogWarning("[InventoryManagerEditorWindow] No inventory service found. Manually spawning one box for testing.");
                     // Requires a prefab reference — skip if none available
                 }
             }
@@ -92,26 +99,26 @@ namespace Blocks.Gameplay.UI.Editor
 
         private List<PoolRow> GetInTransitData()
         {
-            var manager = InventoryManager.Instance;
-            if (manager == null) return new List<PoolRow>();
-            return ApplyFilter(manager.GetInTransitItems());
+            var inv = Inventory;
+            if (inv == null) return new List<PoolRow>();
+            return ApplyFilter(inv.GetInTransitItems());
         }
 
         private List<PoolRow> GetBoxedData()
         {
-            var manager = InventoryManager.Instance;
-            if (manager == null) return new List<PoolRow>();
-            return ApplyFilter(manager.GetBoxedItems());
+            var inv = Inventory;
+            if (inv == null) return new List<PoolRow>();
+            return ApplyFilter(inv.GetBoxedItems());
         }
 
         private List<PoolRow> GetOnShelfData()
         {
-            var manager = InventoryManager.Instance;
-            if (manager == null) return new List<PoolRow>();
-            return ApplyFilter(manager.GetOnShelfItems());
+            var inv = Inventory;
+            if (inv == null) return new List<PoolRow>();
+            return ApplyFilter(inv.GetOnShelfItems());
         }
 
-        private List<PoolRow> ApplyFilter(List<InventoryStack> stacks)
+        private List<PoolRow> ApplyFilter(List<InventoryPoolStack> stacks)
         {
             if (string.IsNullOrEmpty(m_SearchFilter))
                 return ConvertToRows(stacks);
@@ -126,7 +133,7 @@ namespace Blocks.Gameplay.UI.Editor
             return filtered;
         }
 
-        private List<PoolRow> ConvertToRows(List<InventoryStack> stacks)
+        private List<PoolRow> ConvertToRows(List<InventoryPoolStack> stacks)
         {
             var rows = new List<PoolRow>();
             foreach (var s in stacks)
