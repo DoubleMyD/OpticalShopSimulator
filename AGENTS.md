@@ -6,11 +6,13 @@ Improve the existing Unity project incrementally, making it understandable, repr
 
 ## Read before acting
 
-1. The authoritative Master GDD `docs/optical_shop_simulator_master_gdd_v5_2_personas_audit.md`
+1. The authoritative Master GDD is `docs/optical_shop_simulator_master_gdd_v5_2_personas_audit.md`. Read ONLY the sections cited by the active IMP-XXX task (never load the full file unless auditing).
 2. `docs/engineering/UNITY_DEVELOPMENT_WORKFLOW.md`
 3. `docs/project/OPTICAL_SHOP_TEST_PROFILE.md`
 4. `docs/wayfinder/WAYFINDER_TRACKER.md`
 5. `.agents/skills/wayfinder/SKILL.md` for Wayfinder work.
+6. `docs/roadmap/IMPLEMENTATION_ROADMAP.md` and `docs/roadmap/STATUS.md` for active execution tasks.
+7. `.agents/skills/unity-cli/SKILL.md` whenever inspecting or modifying Unity scenes, prefabs, ScriptableObjects, ProjectSettings, or running Unity tests.
 
 Do not duplicate the GDD. If multiple GDD candidates exist, identify them and ask which is authoritative.
 
@@ -32,6 +34,9 @@ Do not duplicate the GDD. If multiple GDD candidates exist, identify them and as
 - Do not change GDD values merely to make tests pass.
 - Never claim tests/builds passed unless actually executed.
 - If Unity/tooling is unavailable, state what could not be verified and give manual steps.
+- Do NOT manually edit raw Unity YAML files (`.unity`, `.prefab`, `.asset`, `ProjectSettings/*.asset`). Inspect and modify them through `unity-cli` (live `com.unity.pipeline` instance or Editor API scripts). Direct text edits are restricted to `.cs`, `.asmdef` (JSON), and `.md` files.
+- When moving, renaming, or creating Unity files/folders, preserve `.meta` GUIDs (prefer `unity-cli` / `AssetDatabase` operations when available).
+- Never force-kill a running Unity Editor process to clear a project lock.
 
 ## Planning versus implementation
 

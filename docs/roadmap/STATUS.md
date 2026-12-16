@@ -2,9 +2,10 @@
 
 **Last updated:** 2026-12-16  
 **Current branch:** `Clean-Architecture-Unification`  
-**Phase:** Wayfinder decision map complete (9 of 9 tickets resolved — awaiting prompt for Implementation Roadmap)
+**Phase:** Implementation Roadmap generated — implementation has NOT yet begun (awaiting user review and approval)
 
 ## Current State
+- **Implementation Roadmap:** Generated [`IMPLEMENTATION_ROADMAP.md`](IMPLEMENTATION_ROADMAP.md) (3 bottom-up phases, 21 autonomous tasks `IMP-001`–`IMP-021`, translating all 9 approved Wayfinder tickets `WF-001`–`WF-009` and Master GDD v5.1/v5.2). **No implementation has started**, and no code, scenes, prefabs, assets, tests, or `ProjectSettings` have been modified.
 - **Resolved tickets:**
   - [WF-001 — Unify clean architecture domain layer with scene runtime stations and customer FSM](../wayfinder/tickets/WF-001-dual-architecture-unification-strategy.md) (`closed`, 2026-12-13) — Approved incremental strangler delegation, compile-time asmdef typing without reflection, and `OpticalShop.unity` as the primary build scene.
   - [WF-002 — Establish single source of truth for catalog, pricing, and unlocks](../wayfinder/tickets/WF-002-single-source-of-truth-for-catalog-pricing-unlocks.md) (`closed`, 2026-12-13) — Approved `SItemCatalog` SOs aligned to GDD §§4 & 13, non-erasing `CatalogRegistry` merge, 2 frame variants per tier, `lens_bluecut` typo fix, and metadata-driven `UnlockMatrix`.
@@ -21,4 +22,4 @@
 _None. All 9 Wayfinder decision and research tickets are resolved and closed._
 
 ## Next Step
-Wayfinder route is clear. Awaiting user prompt to generate `docs/roadmap/IMPLEMENTATION_ROADMAP.md` (dependencies, acceptance criteria, and verification steps per `AGENTS.md`).
+Review and approve [`IMPLEMENTATION_ROADMAP.md`](IMPLEMENTATION_ROADMAP.md) before starting Phase 1 (`IMP-001`). Implementation has not yet begun.
