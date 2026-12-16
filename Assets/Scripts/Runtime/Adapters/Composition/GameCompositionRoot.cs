@@ -10,6 +10,7 @@ using OpticalShop.Adapters.Persistence;
 using OpticalShop.Adapters.Repositories;
 using OpticalShop.Adapters.Services;
 using OpticalShop.Application.Ports;
+using OpticalShop.Domain.Common;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
 using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
@@ -44,6 +45,10 @@ namespace OpticalShop.Adapters.Composition
         [Header("Event Bus Debugging")]
         [SerializeField] private bool _logDomainEvents = false;
 
+        [Header("Determinism & Simulation Debugging")]
+        [SerializeField] private bool _useFixedSeed = false;
+        [SerializeField] private int _debugSeed = 0;
+
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
         /// copied onto each spawned customer and bound to its domain-event identity.</summary>
         [SerializeField] private CustomerAnimationAdapter _customerAnimationAdapterTemplate;
@@ -62,6 +67,7 @@ namespace OpticalShop.Adapters.Composition
         public ISaveStoragePort SaveStoragePort { get; private set; }
         public IJsonSerializerPort JsonSerializerPort { get; private set; }
         public IRandomProvider RandomProvider { get; private set; }
+        public ICatalogProvider CatalogProvider { get; private set; }
         public IWorkbenchSafetyService WorkbenchSafetyService { get; private set; }
         /// <summary>Station discovery service (wayfinder 07).</summary>
         public StationQueryService StationQuery { get; private set; }
@@ -152,7 +158,7 @@ namespace OpticalShop.Adapters.Composition
             AudioPort = audioAdapter;
             SaveStoragePort = new LocalLowSaveStorageAdapter();
             JsonSerializerPort = new JsonSerializerAdapter();
-            RandomProvider = new DefaultRandomProvider();
+            RandomProvider = _useFixedSeed ? new DefaultRandomProvider(_debugSeed) : new DefaultRandomProvider();
             WorkbenchSafetyService = new WorkbenchSafetyAdapter();
 
             // 09: SO catalog is the single source of truth. Populate() BEFORE any repository constructs
@@ -177,10 +183,15 @@ namespace OpticalShop.Adapters.Composition
                     }
                 }
                 CatalogRegistry.Populate(catalogItems);
+                CatalogProvider = new InMemoryCatalogProvider(CatalogRegistry.AllItems.Values);
 
                 var stationCatalog = new StationCatalog();
                 stationCatalog.Populate(defs);
                 StationCatalog = stationCatalog;
+            }
+            else
+            {
+                CatalogProvider = InMemoryCatalogProvider.CreateDefault();
             }
 
             StationQuery = new StationQueryService();
@@ -194,7 +205,7 @@ namespace OpticalShop.Adapters.Composition
             DayCycleRepository = new InMemoryDayCycleRepository();
             WalletRepository = new InMemoryWalletRepository();
             ReputationRepository = new InMemoryReputationRepository();
-            PricingRepository = new InMemoryPricingRepository();
+            PricingRepository = new InMemoryPricingRepository(catalogProvider: CatalogProvider);
             RivalRepository = new InMemoryRivalShopRepository();
             CustomerRepository = new InMemoryCustomerRepository();
 
@@ -225,8 +236,8 @@ namespace OpticalShop.Adapters.Composition
             );
 
             // 7. Customer Use Cases
-            EvaluatePriceUseCase = new EvaluateCustomerPriceUseCase(CustomerRepository, PricingRepository, ReputationRepository, EventBus);
-            SpawnCustomerUseCase = new SpawnCustomerUseCase(CustomerRepository, ReputationRepository, DayCycleRepository, EventBus);
+            EvaluatePriceUseCase = new EvaluateCustomerPriceUseCase(CustomerRepository, PricingRepository, ReputationRepository, EventBus, CatalogProvider);
+            SpawnCustomerUseCase = new SpawnCustomerUseCase(CustomerRepository, ReputationRepository, DayCycleRepository, EventBus, RandomProvider);
             TickPatienceUseCase = new TickCustomerPatienceUseCase(CustomerRepository, ReputationRepository, EventBus);
             TransitionCustomerUseCase = new TransitionCustomerStateUseCase(CustomerRepository, EventBus);
 

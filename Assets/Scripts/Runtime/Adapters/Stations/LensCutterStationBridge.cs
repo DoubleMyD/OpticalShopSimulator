@@ -37,7 +37,7 @@ namespace OpticalShop.Adapters.Stations
 
         public void SetupCutterJob(string frameId, string lensId, int materialTier, TestinaHead activeHead = null)
         {
-            var session = new LensCutterSession(activeHead);
+            var session = new LensCutterSession(activeHead, GameCompositionRoot.Instance?.RandomProvider);
             session.LoadMaterials(frameId, lensId, materialTier);
             StartSession(session);
             UpdateLedIndicators();

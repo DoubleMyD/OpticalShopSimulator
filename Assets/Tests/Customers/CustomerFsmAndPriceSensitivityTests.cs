@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using OpticalShop.Domain.Common;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.Economy;
 
@@ -26,7 +27,7 @@ namespace OpticalShop.Tests.Customers
         [Test]
         public void TestCustomerPatienceDecayAndBuffs()
         {
-            var customer = CustomerGenerator.GenerateCustomer(1);
+            var customer = CustomerGenerator.GenerateCustomer(1, new DefaultRandomProvider(42));
             float initialPatience = customer.Patience.CurrentPatience;
             Assert.AreEqual(100f, initialPatience, "Initial patience must be 100.");
 

@@ -121,7 +121,7 @@ namespace OpticalShop.Application.UseCases.Rival
             if (debitOpRes.IsFailure) return Result.Failure<SabotageExecutionResult>(debitOpRes.Error);
 
             // 5. Roll patrol guard detection check
-            float roll = _randomProvider.NextFloat() * 100.0f;
+            float roll = (float)(_randomProvider.NextDouble() * 100.0);
             bool caught = roll < opDef.CatchRatePercentage;
 
             if (caught)

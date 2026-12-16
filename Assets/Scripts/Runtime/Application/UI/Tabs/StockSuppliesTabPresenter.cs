@@ -10,16 +10,19 @@ namespace OpticalShop.Application.UI.Tabs
         private readonly IStockSuppliesTabView _view;
         private readonly IWalletRepository _walletRepository;
         private readonly IReputationRepository _reputationRepository;
+        private readonly ICatalogProvider _catalogProvider;
         private readonly Dictionary<string, int> _cartQuantities = new Dictionary<string, int>();
 
         public StockSuppliesTabPresenter(
             IStockSuppliesTabView view,
             IWalletRepository walletRepository,
-            IReputationRepository reputationRepository)
+            IReputationRepository reputationRepository,
+            ICatalogProvider catalogProvider = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
+            _catalogProvider = catalogProvider;
         }
 
         public void Initialize()
@@ -39,7 +42,8 @@ namespace OpticalShop.Application.UI.Tabs
             var rep = _reputationRepository.GetReputationEngine();
             var items = new List<StockCatalogItemViewModel>();
 
-            foreach (var prod in CatalogRegistry.AllItems.Values)
+            var catalogItems = _catalogProvider != null ? _catalogProvider.AllItems.Values : CatalogRegistry.AllItems.Values;
+            foreach (var prod in catalogItems)
             {
                 _cartQuantities.TryGetValue(prod.Id, out int qty);
                 items.Add(new StockCatalogItemViewModel
@@ -111,7 +115,11 @@ namespace OpticalShop.Application.UI.Tabs
             decimal total = 0m;
             foreach (var kvp in _cartQuantities)
             {
-                if (kvp.Value > 0 && CatalogRegistry.TryGetItem(kvp.Key, out var item))
+                if (kvp.Value <= 0) continue;
+                bool found = _catalogProvider != null
+                    ? _catalogProvider.TryGetItem(kvp.Key, out var item)
+                    : CatalogRegistry.TryGetItem(kvp.Key, out item);
+                if (found)
                 {
                     total += item.BaseCost * kvp.Value;
                 }

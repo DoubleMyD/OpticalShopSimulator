@@ -79,9 +79,9 @@ namespace OpticalShop.Application.UseCases.Rival
             }
 
             // Roll graffiti
-            if (graffitiChance > 0f && _randomProvider.NextFloat() < graffitiChance)
+            if (graffitiChance > 0f && _randomProvider.NextDouble() < graffitiChance)
             {
-                int tags = _randomProvider.NextInt(1, 3);
+                int tags = _randomProvider.Next(1, 3);
                 rival.Attacks.ApplyGraffiti(tags);
                 graffitiSpawned = true;
                 _eventBus?.Publish(new IncomingAttackTriggeredDomainEvent(
@@ -90,7 +90,7 @@ namespace OpticalShop.Application.UseCases.Rival
             }
 
             // Roll bouncer (only if not already present)
-            if (bouncerChance > 0f && !rival.Attacks.HasRivalBouncer && _randomProvider.NextFloat() < bouncerChance)
+            if (bouncerChance > 0f && !rival.Attacks.HasRivalBouncer && _randomProvider.NextDouble() < bouncerChance)
             {
                 rival.Attacks.DeployBouncer();
                 bouncerSpawned = true;

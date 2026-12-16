@@ -7,9 +7,9 @@ namespace OpticalShop.Adapters.Repositories
     {
         private PricingMatrix _pricingMatrix;
 
-        public InMemoryPricingRepository(PricingMatrix initial = null)
+        public InMemoryPricingRepository(PricingMatrix initial = null, ICatalogProvider catalogProvider = null)
         {
-            _pricingMatrix = initial ?? new PricingMatrix();
+            _pricingMatrix = initial ?? new PricingMatrix(catalogProvider);
         }
 
         public PricingMatrix GetPricingMatrix() => _pricingMatrix;

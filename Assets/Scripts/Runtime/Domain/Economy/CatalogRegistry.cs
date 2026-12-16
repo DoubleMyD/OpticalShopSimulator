@@ -32,28 +32,61 @@ namespace OpticalShop.Domain.Economy
         // Special Items
         public static readonly ProductItem CommercialBuyoutDeed = new ProductItem("buyout_deed", "Commercial Buyout Deed", ItemCategory.Special, 6, 10000.00m, 10000.00m);
 
-        private static readonly Dictionary<string, ProductItem> _itemsById = new Dictionary<string, ProductItem>
+        private static readonly Dictionary<string, ProductItem> _itemsById = CreateDefaultDictionary();
+
+        public static IReadOnlyList<ProductItem> CreateDefaultItems()
         {
-            { FramePlastic.Id, FramePlastic },
-            { FrameMetal.Id, FrameMetal },
-            { FrameAcetate.Id, FrameAcetate },
-            { LensClear.Id, LensClear },
-            { LensBlueCut.Id, LensBlueCut },
-            { LensPhotochromic.Id, LensPhotochromic },
-            { AccessoryCloth.Id, AccessoryCloth },
-            { AccessorySpray.Id, AccessorySpray },
-            { AccessoryCase.Id, AccessoryCase },
-            { TestinaSteel.Id, TestinaSteel },
-            { TestinaCarbide.Id, TestinaCarbide },
-            { TestinaDiamond.Id, TestinaDiamond },
-            { CommercialBuyoutDeed.Id, CommercialBuyoutDeed }
-        };
+            return new List<ProductItem>
+            {
+                FramePlastic,
+                FrameMetal,
+                FrameAcetate,
+                LensClear,
+                LensBlueCut,
+                LensPhotochromic,
+                AccessoryCloth,
+                AccessorySpray,
+                AccessoryCase,
+                TestinaSteel,
+                TestinaCarbide,
+                TestinaDiamond,
+                CommercialBuyoutDeed
+            };
+        }
+
+        private static Dictionary<string, ProductItem> CreateDefaultDictionary()
+        {
+            var map = new Dictionary<string, ProductItem>();
+            foreach (var item in CreateDefaultItems())
+            {
+                map[item.Id] = item;
+            }
+            return map;
+        }
 
         public static IReadOnlyDictionary<string, ProductItem> AllItems => new ReadOnlyDictionary<string, ProductItem>(_itemsById);
 
         public static bool TryGetItem(string itemId, out ProductItem item)
         {
+            if (string.IsNullOrEmpty(itemId))
+            {
+                item = null;
+                return false;
+            }
+
             return _itemsById.TryGetValue(itemId, out item);
+        }
+
+        /// <summary>
+        /// Restores the static registry to the built-in default items for test isolation (WF-006).
+        /// </summary>
+        public static void ResetToDefaults()
+        {
+            _itemsById.Clear();
+            foreach (var item in CreateDefaultItems())
+            {
+                _itemsById[item.Id] = item;
+            }
         }
 
         /// <summary>

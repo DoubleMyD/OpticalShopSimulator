@@ -11,16 +11,31 @@ namespace OpticalShop.Domain.Economy
     public class PricingMatrix : Entity<string>
     {
         private readonly Dictionary<string, decimal> _playerPrices = new Dictionary<string, decimal>();
+        private readonly ICatalogProvider _catalogProvider;
 
         public IReadOnlyDictionary<string, decimal> PlayerPrices => _playerPrices;
 
-        public PricingMatrix() : base("singleton_pricing_matrix")
+        public PricingMatrix(ICatalogProvider catalogProvider = null) : base("singleton_pricing_matrix")
         {
+            _catalogProvider = catalogProvider;
+
             // Seed with suggested retail prices by default
-            foreach (var item in CatalogRegistry.AllItems.Values)
+            foreach (var item in GetCatalogItems().Values)
             {
                 _playerPrices[item.Id] = item.SuggestedRetail;
             }
+        }
+
+        private IReadOnlyDictionary<string, ProductItem> GetCatalogItems()
+        {
+            return _catalogProvider != null ? _catalogProvider.AllItems : CatalogRegistry.AllItems;
+        }
+
+        private bool TryGetCatalogItem(string productId, out ProductItem item)
+        {
+            return _catalogProvider != null
+                ? _catalogProvider.TryGetItem(productId, out item)
+                : CatalogRegistry.TryGetItem(productId, out item);
         }
 
         public decimal GetPrice(string productId)
@@ -28,7 +43,7 @@ namespace OpticalShop.Domain.Economy
             if (_playerPrices.TryGetValue(productId, out var price))
                 return price;
 
-            if (CatalogRegistry.TryGetItem(productId, out var item))
+            if (TryGetCatalogItem(productId, out var item))
                 return item.SuggestedRetail;
 
             return 0.00m;
@@ -39,7 +54,7 @@ namespace OpticalShop.Domain.Economy
             if (newPrice < 0m)
                 return Result.Failure("Price cannot be negative.");
 
-            if (!CatalogRegistry.TryGetItem(productId, out var item))
+            if (!TryGetCatalogItem(productId, out var item))
                 return Result.Failure($"Product '{productId}' does not exist in catalog.");
 
             _playerPrices[productId] = newPrice;
@@ -48,7 +63,7 @@ namespace OpticalShop.Domain.Economy
 
         public ProductPrice GetProductPrice(string productId)
         {
-            if (!CatalogRegistry.TryGetItem(productId, out var item))
+            if (!TryGetCatalogItem(productId, out var item))
                 throw new KeyNotFoundException($"Product '{productId}' not in catalog.");
 
             decimal currentPrice = GetPrice(productId);
@@ -58,9 +73,10 @@ namespace OpticalShop.Domain.Economy
         public void LoadPrices(IDictionary<string, decimal> savedPrices)
         {
             if (savedPrices == null) return;
+            var catalogItems = GetCatalogItems();
             foreach (var kvp in savedPrices)
             {
-                if (CatalogRegistry.AllItems.ContainsKey(kvp.Key) && kvp.Value >= 0m)
+                if (catalogItems.ContainsKey(kvp.Key) && kvp.Value >= 0m)
                 {
                     _playerPrices[kvp.Key] = kvp.Value;
                 }

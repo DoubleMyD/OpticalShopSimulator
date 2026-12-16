@@ -67,17 +67,17 @@ namespace OpticalShop.Domain.Customers
         /// <summary>
         /// Executes the Pre-Service Price Sensitivity Gate at the Front Desk before service begins (GDD Section 6).
         /// </summary>
-        public PriceSensitivityCategory EvaluatePriceAtDesk(decimal framePrice, decimal lensPrice, decimal accessoryPrice)
+        public PriceSensitivityCategory EvaluatePriceAtDesk(decimal framePrice, decimal lensPrice, decimal accessoryPrice, ICatalogProvider catalogProvider = null)
         {
             // Determine baseline suggested retail Psug for ordered products
             decimal suggestedTotal = 0m;
-            if (!string.IsNullOrEmpty(OrderRequest.FrameItemId) && CatalogRegistry.TryGetItem(OrderRequest.FrameItemId, out var frameItem))
+            if (!string.IsNullOrEmpty(OrderRequest.FrameItemId) && TryGetCatalogItem(OrderRequest.FrameItemId, catalogProvider, out var frameItem))
                 suggestedTotal += frameItem.SuggestedRetail;
 
-            if (!string.IsNullOrEmpty(OrderRequest.LensItemId) && CatalogRegistry.TryGetItem(OrderRequest.LensItemId, out var lensItem))
+            if (!string.IsNullOrEmpty(OrderRequest.LensItemId) && TryGetCatalogItem(OrderRequest.LensItemId, catalogProvider, out var lensItem))
                 suggestedTotal += lensItem.SuggestedRetail;
 
-            if (!string.IsNullOrEmpty(OrderRequest.ImpulseAccessoryId) && CatalogRegistry.TryGetItem(OrderRequest.ImpulseAccessoryId, out var accItem))
+            if (!string.IsNullOrEmpty(OrderRequest.ImpulseAccessoryId) && TryGetCatalogItem(OrderRequest.ImpulseAccessoryId, catalogProvider, out var accItem))
                 suggestedTotal += accItem.SuggestedRetail;
 
             // Actual player prices
@@ -122,6 +122,13 @@ namespace OpticalShop.Domain.Customers
 
             AddDomainEvent(new CustomerPriceEvaluatedDomainEvent(Id, sensitivity, QuotedPriceTotal, CustomerBudgetMax));
             return sensitivity;
+        }
+
+        private static bool TryGetCatalogItem(string itemId, ICatalogProvider catalogProvider, out ProductItem item)
+        {
+            return catalogProvider != null
+                ? catalogProvider.TryGetItem(itemId, out item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
         }
 
         /// <summary>

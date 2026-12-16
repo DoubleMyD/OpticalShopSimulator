@@ -98,8 +98,8 @@ namespace OpticalShop.Adapters.UI
             if (_rivalIntelAdapter == null) _rivalIntelAdapter = gameObject.AddComponent<RivalIntelTabViewAdapter>();
             if (_shopUpgradesAdapter == null) _shopUpgradesAdapter = gameObject.AddComponent<ShopUpgradesTabViewAdapter>();
 
-            var pricePres = new PriceMatrixTabPresenter(_priceMatrixAdapter, compRoot.PricingRepository, compRoot.ReputationRepository, compRoot.UpdatePriceUseCase);
-            var stockPres = new StockSuppliesTabPresenter(_stockSuppliesAdapter, compRoot.WalletRepository, compRoot.ReputationRepository);
+            var pricePres = new PriceMatrixTabPresenter(_priceMatrixAdapter, compRoot.PricingRepository, compRoot.ReputationRepository, compRoot.UpdatePriceUseCase, compRoot.CatalogProvider);
+            var stockPres = new StockSuppliesTabPresenter(_stockSuppliesAdapter, compRoot.WalletRepository, compRoot.ReputationRepository, compRoot.CatalogProvider);
             var financePres = new FinancialReportsTabPresenter(_financialReportsAdapter, compRoot.WalletRepository, compRoot.DayCycleRepository, compRoot.ReputationRepository);
             var rivalPres = new RivalIntelTabPresenter(_rivalIntelAdapter, compRoot.RivalRepository, compRoot.WalletRepository, compRoot.ReputationRepository, compRoot.SabotageUseCase, compRoot.DismissBouncerUseCase);
             var upgradesPres = new ShopUpgradesTabPresenter(_shopUpgradesAdapter, compRoot.WalletRepository, compRoot.ReputationRepository);

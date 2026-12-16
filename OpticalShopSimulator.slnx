@@ -1,8 +1,8 @@
 ﻿<Solution>
   <Project Path="OpticalShop.Adapters.csproj" />
+  <Project Path="OpticalShop.Domain.csproj" />
   <Project Path="Boxophobic.Utils.Editor.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
-  <Project Path="OpticalShop.Domain.csproj" />
   <Project Path="OpticalShop.Application.csproj" />
   <Project Path="AssetUsageDetector.Editor.csproj" />
   <Project Path="OpticalShop.Tests.csproj" />

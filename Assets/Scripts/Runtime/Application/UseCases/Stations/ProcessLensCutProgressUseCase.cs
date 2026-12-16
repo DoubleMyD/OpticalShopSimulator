@@ -43,7 +43,7 @@ namespace OpticalShop.Application.UseCases.Stations
         {
             if (session == null || !session.IsCutting) return;
 
-            session.TickCut(deltaTime);
+            session.Tick(deltaTime);
 
             if (session.IsCutComplete)
             {

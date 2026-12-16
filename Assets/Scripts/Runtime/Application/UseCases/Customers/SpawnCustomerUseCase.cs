@@ -12,17 +12,20 @@ namespace OpticalShop.Application.UseCases.Customers
         private readonly IReputationRepository _reputationRepository;
         private readonly IDayCycleRepository _dayCycleRepository;
         private readonly IDomainEventBus _eventBus;
+        private readonly IRandomProvider _randomProvider;
 
         public SpawnCustomerUseCase(
             ICustomerRepository customerRepository,
             IReputationRepository reputationRepository,
             IDayCycleRepository dayCycleRepository,
-            IDomainEventBus eventBus)
+            IDomainEventBus eventBus,
+            IRandomProvider randomProvider = null)
         {
             _customerRepository = customerRepository;
             _reputationRepository = reputationRepository;
             _dayCycleRepository = dayCycleRepository;
             _eventBus = eventBus;
+            _randomProvider = randomProvider ?? new DefaultRandomProvider();
         }
 
         public Result<Customer> Execute()
@@ -38,7 +41,7 @@ namespace OpticalShop.Application.UseCases.Customers
             var reputation = _reputationRepository.GetReputationEngine();
             int repLevel = reputation?.CurrentLevel ?? 1;
 
-            var customer = CustomerGenerator.GenerateCustomer(repLevel);
+            var customer = CustomerGenerator.GenerateCustomer(repLevel, _randomProvider);
             _customerRepository.AddCustomer(customer);
 
             foreach (var ev in customer.DomainEvents)

@@ -3,9 +3,9 @@ using OpticalShop.Domain.Common;
 
 namespace OpticalShop.Domain.Stations.Cutter
 {
-    public class LensCutterSession : IStationSession
+    public class LensCutterSession : IStationSession, ISimulationTickable
     {
-        private static readonly Random _random = new Random();
+        private readonly IRandomProvider _randomProvider;
 
         public bool IsActive { get; private set; }
         public TestinaHead ActiveHead { get; private set; }
@@ -21,9 +21,10 @@ namespace OpticalShop.Domain.Stations.Cutter
 
         public float SpeedMultiplier => ActiveHead != null && ActiveHead.IsWornCritical ? 0.60f : 1.0f; // -40% speed if worn <20%
 
-        public LensCutterSession(TestinaHead initialHead = null)
+        public LensCutterSession(TestinaHead initialHead = null, IRandomProvider randomProvider = null)
         {
             ActiveHead = initialHead ?? new TestinaHead(TestinaType.Steel);
+            _randomProvider = randomProvider ?? new DefaultRandomProvider();
             IsActive = false;
         }
 
@@ -64,7 +65,7 @@ namespace OpticalShop.Domain.Stations.Cutter
 
             if (underTiered || exhausted)
             {
-                int roll = _random.Next(100);
+                int roll = _randomProvider.Next(0, 100);
                 if (roll < 75)
                 {
                     // Shatter Event!
@@ -77,6 +78,11 @@ namespace OpticalShop.Domain.Stations.Cutter
 
             IsCutting = true;
             return Result.Success();
+        }
+
+        public void Tick(float deltaTime)
+        {
+            TickCut(deltaTime);
         }
 
         public void TickCut(float deltaTime, float baseCutDuration = 5.0f)

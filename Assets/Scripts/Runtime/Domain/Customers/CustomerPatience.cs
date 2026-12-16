@@ -1,4 +1,5 @@
 using System;
+using OpticalShop.Domain.Common;
 
 namespace OpticalShop.Domain.Customers
 {
@@ -6,7 +7,7 @@ namespace OpticalShop.Domain.Customers
     /// Value Object / Entity component tracking customer patience, posture buffs,
     /// environmental multipliers, and freeze rules per GDD Section 6.
     /// </summary>
-    public class CustomerPatience
+    public class CustomerPatience : ISimulationTickable
     {
         public const float MAX_PATIENCE = 100f;
         public const float SEATED_DECAY_RATE = 1.0f; // 1.0 u/sec buff while seated (GDD Section 6)
@@ -46,6 +47,11 @@ namespace OpticalShop.Domain.Customers
         {
             float penalty = CurrentPatience * Math.Max(0f, percentage);
             CurrentPatience = Math.Max(0f, CurrentPatience - penalty);
+        }
+
+        public void Tick(float deltaTime)
+        {
+            Tick(deltaTime, false, false, false);
         }
 
         /// <summary>

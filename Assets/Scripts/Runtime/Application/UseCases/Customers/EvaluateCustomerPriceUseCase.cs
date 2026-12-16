@@ -12,17 +12,20 @@ namespace OpticalShop.Application.UseCases.Customers
         private readonly IPricingRepository _pricingRepository;
         private readonly IReputationRepository _reputationRepository;
         private readonly IDomainEventBus _eventBus;
+        private readonly ICatalogProvider _catalogProvider;
 
         public EvaluateCustomerPriceUseCase(
             ICustomerRepository customerRepository,
             IPricingRepository pricingRepository,
             IReputationRepository reputationRepository,
-            IDomainEventBus eventBus)
+            IDomainEventBus eventBus,
+            ICatalogProvider catalogProvider = null)
         {
             _customerRepository = customerRepository;
             _pricingRepository = pricingRepository;
             _reputationRepository = reputationRepository;
             _eventBus = eventBus;
+            _catalogProvider = catalogProvider;
         }
 
         public Result<PriceSensitivityCategory> Execute(Guid customerId)
@@ -47,7 +50,7 @@ namespace OpticalShop.Application.UseCases.Customers
             if (!string.IsNullOrEmpty(customer.OrderRequest.ImpulseAccessoryId))
                 accPrice = pricing?.GetPrice(customer.OrderRequest.ImpulseAccessoryId) ?? 0m;
 
-            var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, accPrice);
+            var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, accPrice, _catalogProvider);
 
             // If over budget, record high price rejection penalty (-5 XP) per GDD Section 3 & 6
             if (sensitivity == PriceSensitivityCategory.OverBudget)

@@ -8,7 +8,7 @@ namespace OpticalShop.Domain.DayCycle
     /// operational countdown, and closing grace window per GDD Section 2 and Decision D1.
     /// Pure C# domain model.
     /// </summary>
-    public class DayCycle : Entity<string>
+    public class DayCycle : Entity<string>, ISimulationTickable
     {
         public const float DEFAULT_OPEN_DURATION_SECONDS = 480f; // 8 minutes (GDD Section 2)
         public const float CLOSING_GRACE_DURATION_SECONDS = 60f; // 60 seconds (GDD Section 6 & D19)
@@ -66,6 +66,11 @@ namespace OpticalShop.Domain.DayCycle
             return Result.Success();
         }
 
+        public void Tick(float deltaTime)
+        {
+            Tick(deltaTime, 0);
+        }
+
         /// <summary>
         /// Ticks the operational timer during the Open phase.
         /// When operational timer reaches 0, triggers the 60s Closing Grace window.
@@ -73,7 +78,7 @@ namespace OpticalShop.Domain.DayCycle
         /// </summary>
         /// <param name="deltaTime">Time step in seconds.</param>
         /// <param name="activeCustomerCount">Number of customers currently inside the shop.</param>
-        public void Tick(float deltaTime, int activeCustomerCount = 0)
+        public void Tick(float deltaTime, int activeCustomerCount)
         {
             if (CurrentPhase != DayPhase.Open || deltaTime <= 0f)
                 return;

@@ -12,17 +12,20 @@ namespace OpticalShop.Application.UI.Tabs
         private readonly IPricingRepository _pricingRepository;
         private readonly IReputationRepository _reputationRepository;
         private readonly UpdateProductPriceUseCase _updatePriceUseCase;
+        private readonly ICatalogProvider _catalogProvider;
 
         public PriceMatrixTabPresenter(
             IPriceMatrixTabView view,
             IPricingRepository pricingRepository,
             IReputationRepository reputationRepository,
-            UpdateProductPriceUseCase updatePriceUseCase)
+            UpdateProductPriceUseCase updatePriceUseCase,
+            ICatalogProvider catalogProvider = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _pricingRepository = pricingRepository;
             _reputationRepository = reputationRepository;
             _updatePriceUseCase = updatePriceUseCase;
+            _catalogProvider = catalogProvider;
         }
 
         public void Initialize()
@@ -36,7 +39,8 @@ namespace OpticalShop.Application.UI.Tabs
             var rep = _reputationRepository.GetReputationEngine();
             var list = new List<PriceMatrixItemViewModel>();
 
-            foreach (var item in CatalogRegistry.AllItems.Values)
+            var items = _catalogProvider != null ? _catalogProvider.AllItems.Values : CatalogRegistry.AllItems.Values;
+            foreach (var item in items)
             {
                 var vm = BuildItemViewModel(item, pricing, rep.CurrentLevel);
                 list.Add(vm);
@@ -56,7 +60,10 @@ namespace OpticalShop.Application.UI.Tabs
 
             var pricing = _pricingRepository.GetPricingMatrix();
             var rep = _reputationRepository.GetReputationEngine();
-            if (CatalogRegistry.TryGetItem(productId, out var item))
+            bool found = _catalogProvider != null
+                ? _catalogProvider.TryGetItem(productId, out var item)
+                : CatalogRegistry.TryGetItem(productId, out item);
+            if (found)
             {
                 var updatedVm = BuildItemViewModel(item, pricing, rep.CurrentLevel);
                 _view.UpdateItemRow(updatedVm);
