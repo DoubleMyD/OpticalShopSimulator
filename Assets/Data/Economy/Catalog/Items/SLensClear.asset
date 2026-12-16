@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: lens_clear
   displayName: Clear Lens
-  baseCost: 8
+  baseCost: 10
+  suggestedRetail: 30
+  tier: 1
+  requiredRepLevel: 1
   fairPriceMin: 20
   fairPriceMax: 35
   category: 3

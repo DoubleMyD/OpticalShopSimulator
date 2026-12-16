@@ -40,6 +40,9 @@ namespace OpticalShop.Domain.Economy
 
         public decimal GetPrice(string productId)
         {
+            if (string.IsNullOrEmpty(productId))
+                return 0.00m;
+
             if (_playerPrices.TryGetValue(productId, out var price))
                 return price;
 
@@ -51,6 +54,9 @@ namespace OpticalShop.Domain.Economy
 
         public Result SetPrice(string productId, decimal newPrice)
         {
+            if (string.IsNullOrEmpty(productId))
+                return Result.Failure("Product ID cannot be empty.");
+
             if (newPrice < 0m)
                 return Result.Failure("Price cannot be negative.");
 
@@ -63,7 +69,7 @@ namespace OpticalShop.Domain.Economy
 
         public ProductPrice GetProductPrice(string productId)
         {
-            if (!TryGetCatalogItem(productId, out var item))
+            if (string.IsNullOrEmpty(productId) || !TryGetCatalogItem(productId, out var item))
                 throw new KeyNotFoundException($"Product '{productId}' not in catalog.");
 
             decimal currentPrice = GetPrice(productId);

@@ -161,9 +161,9 @@ namespace OpticalShop.Adapters.Composition
             RandomProvider = _useFixedSeed ? new DefaultRandomProvider(_debugSeed) : new DefaultRandomProvider();
             WorkbenchSafetyService = new WorkbenchSafetyAdapter();
 
-            // 09: SO catalog is the single source of truth. Populate() BEFORE any repository constructs
-            // (PricingMatrix ctor seeds prices from CatalogRegistry). SO ids (frame_plastic_square …) win;
-            // code-only items (testina_*, buyout_deed) stay unless the catalog defines them.
+            // 09 / WF-002: SO catalog is the single source of truth for retail SKUs. Populate() BEFORE
+            // any repository constructs (PricingMatrix ctor seeds prices from CatalogProvider). SO ids
+            // (frame_plastic_square …) merge without erasing non-retail domain items (testina_*, buyout_deed).
             if (_itemCatalog != null)
             {
                 var defs = _itemCatalog.items;
@@ -173,13 +173,18 @@ namespace OpticalShop.Adapters.Composition
                     foreach (var def in defs)
                     {
                         if (def == null) continue;
+                        decimal baseCost = Math.Round((decimal)def.baseCost, 2, MidpointRounding.AwayFromZero);
+                        decimal suggestedRetail = (decimal)def.suggestedRetail;
+                        int tier = def.tier > 0 ? def.tier : 1;
+                        int requiredRepLevel = def.requiredRepLevel > 0 ? def.requiredRepLevel : 1;
                         catalogItems.Add(new ProductItem(
                             def.itemId,
                             def.displayName,
                             MapCategory(def.category),
-                            1,
-                            (decimal)def.baseCost,
-                            (decimal)(def.fairPriceMin + def.fairPriceMax) * 0.5m));
+                            tier,
+                            baseCost,
+                            suggestedRetail,
+                            requiredRepLevel));
                     }
                 }
                 CatalogRegistry.Populate(catalogItems);
@@ -191,7 +196,8 @@ namespace OpticalShop.Adapters.Composition
             }
             else
             {
-                CatalogProvider = InMemoryCatalogProvider.CreateDefault();
+                CatalogRegistry.ResetToDefaults();
+                CatalogProvider = new InMemoryCatalogProvider(CatalogRegistry.AllItems.Values);
             }
 
             StationQuery = new StationQueryService();

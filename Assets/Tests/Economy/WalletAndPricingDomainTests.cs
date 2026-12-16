@@ -56,7 +56,7 @@ namespace OpticalShop.Tests.Economy
         public void TestPricingMatrixAndSensitivityEvaluator()
         {
             var pricing = new PricingMatrix();
-            decimal retail = pricing.GetPrice("frame_plastic");
+            decimal retail = pricing.GetPrice("frame_plastic_square");
             Assert.AreEqual(45.00m, retail, "Default suggested retail for plastic frame should be $45.00.");
 
             var priceObj = new ProductPrice("frame_plastic", baseCost: 15.00m, suggestedRetail: 45.00m, currentPrice: 38.00m);

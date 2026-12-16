@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: frame_metal_square
   displayName: Metal Square Frame
-  baseCost: 25
+  baseCost: 35
+  suggestedRetail: 85
+  tier: 2
+  requiredRepLevel: 2
   fairPriceMin: 60
   fairPriceMax: 120
   category: 1

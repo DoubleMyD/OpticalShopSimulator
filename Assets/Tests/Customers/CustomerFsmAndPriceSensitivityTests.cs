@@ -52,7 +52,7 @@ namespace OpticalShop.Tests.Customers
         [Test]
         public void TestPreServicePriceSensitivityGate()
         {
-            var request = new CustomerOrderRequest(CustomerRequestType.PrescriptionGlasses, "frame_plastic", "lens_clear");
+            var request = new CustomerOrderRequest(CustomerRequestType.PrescriptionGlasses, "frame_plastic_square", "lens_clear");
             var customer = new Customer(Guid.NewGuid(), CustomerArchetype.Standard, request);
 
             // Psug: Plastic frame ($45) + Clear lens ($30) = $75.00

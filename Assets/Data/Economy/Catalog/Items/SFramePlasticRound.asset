@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: frame_plastic_round
   displayName: Plastic Round Frame
-  baseCost: 10
+  baseCost: 15
+  suggestedRetail: 45
+  tier: 1
+  requiredRepLevel: 1
   fairPriceMin: 25
   fairPriceMax: 45
   category: 0

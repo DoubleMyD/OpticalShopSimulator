@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: frame_acetate_square
   displayName: Premium Acetate Square
-  baseCost: 45
+  baseCost: 60
+  suggestedRetail: 160
+  tier: 3
+  requiredRepLevel: 4
   fairPriceMin: 110
   fairPriceMax: 220
   category: 2

@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: lens_photochromic
   displayName: Photocromic Lens
-  baseCost: 30
+  baseCost: 35
+  suggestedRetail: 95
+  tier: 3
+  requiredRepLevel: 5
   fairPriceMin: 70
   fairPriceMax: 140
   category: 5

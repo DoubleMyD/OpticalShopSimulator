@@ -15,6 +15,9 @@ MonoBehaviour:
   itemId: acc_microfiber
   displayName: Microfiber Cloth
   baseCost: 2
+  suggestedRetail: 8
+  tier: 1
+  requiredRepLevel: 1
   fairPriceMin: 5
   fairPriceMax: 10
   category: 6

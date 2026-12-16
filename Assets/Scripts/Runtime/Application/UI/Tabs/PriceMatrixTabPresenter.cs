@@ -118,7 +118,7 @@ namespace OpticalShop.Application.UI.Tabs
                 ProfitMarginPercentage = marginPct,
                 SensitivityFeedback = badge,
                 SensitivityBadgeColor = color,
-                IsUnlocked = UnlockMatrix.IsStockUnlocked(item.Id, repLevel)
+                IsUnlocked = UnlockMatrix.IsStockUnlocked(item.Id, repLevel, _catalogProvider)
             };
         }
     }

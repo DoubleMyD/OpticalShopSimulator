@@ -46,9 +46,17 @@ namespace OpticalShop.Domain.Customers
             var requestType = isFashion ? CustomerRequestType.FashionFrameOnly : CustomerRequestType.PrescriptionGlasses;
 
             // Frame selection according to unlocked tiers
-            var allowedFrames = new List<string> { "frame_plastic" };
-            if (repLevel >= 2) allowedFrames.Add("frame_metal");
-            if (repLevel >= 4) allowedFrames.Add("frame_acetate");
+            var allowedFrames = new List<string> { "frame_plastic_square", "frame_plastic_round" };
+            if (repLevel >= 2)
+            {
+                allowedFrames.Add("frame_metal_square");
+                allowedFrames.Add("frame_metal_aviator");
+            }
+            if (repLevel >= 4)
+            {
+                allowedFrames.Add("frame_acetate_square");
+                allowedFrames.Add("frame_acetate_round");
+            }
             string frameId = allowedFrames[randomProvider.Next(0, allowedFrames.Count)];
 
             // Lens selection
@@ -65,7 +73,7 @@ namespace OpticalShop.Domain.Customers
             string accessoryId = null;
             if (randomProvider.Next(0, 100) < 30)
             {
-                var allowedAccessories = new List<string> { "acc_cloth" };
+                var allowedAccessories = new List<string> { "acc_microfiber" };
                 if (repLevel >= 2) allowedAccessories.Add("acc_spray");
                 if (repLevel >= 3) allowedAccessories.Add("acc_case");
                 accessoryId = allowedAccessories[randomProvider.Next(0, allowedAccessories.Count)];

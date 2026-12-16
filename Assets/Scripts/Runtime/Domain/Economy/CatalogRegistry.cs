@@ -9,42 +9,59 @@ namespace OpticalShop.Domain.Economy
     /// </summary>
     public static class CatalogRegistry
     {
-        // Frames
-        public static readonly ProductItem FramePlastic = new ProductItem("frame_plastic", "Plastica (T1)", ItemCategory.Frame, 1, 15.00m, 45.00m);
-        public static readonly ProductItem FrameMetal = new ProductItem("frame_metal", "Metallo (T2)", ItemCategory.Frame, 2, 35.00m, 85.00m);
-        public static readonly ProductItem FrameAcetate = new ProductItem("frame_acetate", "Acetato (T3)", ItemCategory.Frame, 3, 60.00m, 160.00m);
+        // Frames (2 visual variants per tier per WF-002 / GDD §§4 & 13)
+        public static readonly ProductItem FramePlasticSquare = new ProductItem("frame_plastic_square", "Plastic Square Frame", ItemCategory.Frame, 1, 15.00m, 45.00m, 1);
+        public static readonly ProductItem FramePlasticRound = new ProductItem("frame_plastic_round", "Plastic Round Frame", ItemCategory.Frame, 1, 15.00m, 45.00m, 1);
+        public static readonly ProductItem FrameMetalSquare = new ProductItem("frame_metal_square", "Metal Square Frame", ItemCategory.Frame, 2, 35.00m, 85.00m, 2);
+        public static readonly ProductItem FrameMetalAviator = new ProductItem("frame_metal_aviator", "Metal Aviator Frame", ItemCategory.Frame, 2, 35.00m, 85.00m, 2);
+        public static readonly ProductItem FrameAcetateSquare = new ProductItem("frame_acetate_square", "Premium Acetate Square", ItemCategory.Frame, 3, 60.00m, 160.00m, 4);
+        public static readonly ProductItem FrameAcetateRound = new ProductItem("frame_acetate_round", "Premium Acetate Round", ItemCategory.Frame, 3, 60.00m, 160.00m, 4);
 
         // Lenses
-        public static readonly ProductItem LensClear = new ProductItem("lens_clear", "Clear (T1)", ItemCategory.Lens, 1, 10.00m, 30.00m);
-        public static readonly ProductItem LensBlueCut = new ProductItem("lens_bluecut", "Blue-Cut (T2)", ItemCategory.Lens, 2, 20.00m, 55.00m);
-        public static readonly ProductItem LensPhotochromic = new ProductItem("lens_photochromic", "Photochromic (T3)", ItemCategory.Lens, 3, 35.00m, 95.00m);
+        public static readonly ProductItem LensClear = new ProductItem("lens_clear", "Clear Lens", ItemCategory.Lens, 1, 10.00m, 30.00m, 1);
+        public static readonly ProductItem LensBlueCut = new ProductItem("lens_bluecut", "Blue-Cut Lens", ItemCategory.Lens, 2, 20.00m, 55.00m, 3);
+        public static readonly ProductItem LensPhotochromic = new ProductItem("lens_photochromic", "Photochromic Lens", ItemCategory.Lens, 3, 35.00m, 95.00m, 5);
 
         // Accessories (Impulse buys at checkout)
-        public static readonly ProductItem AccessoryCloth = new ProductItem("acc_cloth", "Microfiber Cloth", ItemCategory.Accessory, 1, 2.00m, 8.00m);
-        public static readonly ProductItem AccessorySpray = new ProductItem("acc_spray", "Cleaning Spray", ItemCategory.Accessory, 2, 3.50m, 12.00m);
-        public static readonly ProductItem AccessoryCase = new ProductItem("acc_case", "Hard Shell Case", ItemCategory.Accessory, 3, 4.50m, 15.00m);
+        public static readonly ProductItem AccessoryMicrofiber = new ProductItem("acc_microfiber", "Microfiber Cloth", ItemCategory.Accessory, 1, 2.00m, 8.00m, 1);
+        public static readonly ProductItem AccessorySpray = new ProductItem("acc_spray", "Cleaning Spray", ItemCategory.Accessory, 2, 3.50m, 12.00m, 2);
+        public static readonly ProductItem AccessoryCase = new ProductItem("acc_case", "Hard Shell Case", ItemCategory.Accessory, 3, 4.50m, 15.00m, 3);
 
-        // Cutter Testine (Tool wear replacement)
-        public static readonly ProductItem TestinaSteel = new ProductItem("testina_steel", "Testina Acciaio (Standard)", ItemCategory.CutterTestina, 1, 15.00m, 15.00m);
-        public static readonly ProductItem TestinaCarbide = new ProductItem("testina_carbide", "Testina Carburo", ItemCategory.CutterTestina, 2, 35.00m, 35.00m);
-        public static readonly ProductItem TestinaDiamond = new ProductItem("testina_diamond", "Testina Diamante", ItemCategory.CutterTestina, 3, 65.00m, 65.00m);
+        // Cutter Heads (Non-retail domain items; English display names per WF-009)
+        public static readonly ProductItem TestinaSteel = new ProductItem("testina_steel", "Steel Cutter Head", ItemCategory.CutterTestina, 1, 15.00m, 15.00m, 1);
+        public static readonly ProductItem TestinaCarbide = new ProductItem("testina_carbide", "Carbide Cutter Head", ItemCategory.CutterTestina, 2, 35.00m, 35.00m, 2);
+        public static readonly ProductItem TestinaDiamond = new ProductItem("testina_diamond", "Diamond Cutter Head", ItemCategory.CutterTestina, 3, 65.00m, 65.00m, 3);
 
-        // Special Items
-        public static readonly ProductItem CommercialBuyoutDeed = new ProductItem("buyout_deed", "Commercial Buyout Deed", ItemCategory.Special, 6, 10000.00m, 10000.00m);
+        // Special Items (Non-retail domain item)
+        public static readonly ProductItem CommercialBuyoutDeed = new ProductItem("buyout_deed", "Commercial Buyout Deed", ItemCategory.Special, 6, 10000.00m, 10000.00m, 6);
 
         private static readonly Dictionary<string, ProductItem> _itemsById = CreateDefaultDictionary();
+
+        public static IReadOnlyList<ProductItem> CreateNonRetailDomainItems()
+        {
+            return new List<ProductItem>
+            {
+                TestinaSteel,
+                TestinaCarbide,
+                TestinaDiamond,
+                CommercialBuyoutDeed
+            };
+        }
 
         public static IReadOnlyList<ProductItem> CreateDefaultItems()
         {
             return new List<ProductItem>
             {
-                FramePlastic,
-                FrameMetal,
-                FrameAcetate,
+                FramePlasticSquare,
+                FramePlasticRound,
+                FrameMetalSquare,
+                FrameMetalAviator,
+                FrameAcetateSquare,
+                FrameAcetateRound,
                 LensClear,
                 LensBlueCut,
                 LensPhotochromic,
-                AccessoryCloth,
+                AccessoryMicrofiber,
                 AccessorySpray,
                 AccessoryCase,
                 TestinaSteel,
@@ -90,17 +107,21 @@ namespace OpticalShop.Domain.Economy
         }
 
         /// <summary>
-        /// Adopts catalog items loaded from the SO asset catalog (wayfinder 09: the assets are the
-        /// single source of truth; this map adopts their ids — frame_plastic_square …). Entries are
-        /// replaced wholesale so repeated Populate() calls stay idempotent. Called by
-        /// GameCompositionRoot before any repository is constructed (PricingMatrix ctor seeds from here).
+        /// Adopts retail catalog items loaded from the SO asset catalog (WF-002: the assets are the
+        /// single source of truth for retail SKUs) while preserving non-retail domain items
+        /// (testina_steel, testina_carbide, testina_diamond, buyout_deed). Repeated calls stay idempotent.
         /// </summary>
-        public static void Populate(IEnumerable<ProductItem> items)
+        public static void Populate(IEnumerable<ProductItem> retailItems)
         {
-            if (items == null) return;
+            if (retailItems == null) return;
 
             _itemsById.Clear();
-            foreach (var item in items)
+            foreach (var nonRetail in CreateNonRetailDomainItems())
+            {
+                _itemsById[nonRetail.Id] = nonRetail;
+            }
+
+            foreach (var item in retailItems)
             {
                 if (item == null || string.IsNullOrEmpty(item.Id)) continue;
                 _itemsById[item.Id] = item;

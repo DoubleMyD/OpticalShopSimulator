@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ad4cf5614d4174418bbf2949fd641b7, type: 3}
   m_Name: SLensBluecut
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
-  itemId: lens_bluecat
+  itemId: lens_bluecut
   displayName: Blue-Cut Lens
-  baseCost: 15
+  baseCost: 20
+  suggestedRetail: 55
+  tier: 2
+  requiredRepLevel: 3
   fairPriceMin: 35
   fairPriceMax: 65
   category: 4

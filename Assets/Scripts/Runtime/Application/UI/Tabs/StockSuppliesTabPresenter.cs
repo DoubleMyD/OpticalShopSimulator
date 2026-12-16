@@ -52,7 +52,7 @@ namespace OpticalShop.Application.UI.Tabs
                     DisplayName = prod.DisplayName,
                     Category = prod.Category.ToString(),
                     UnitCost = prod.BaseCost,
-                    IsUnlocked = UnlockMatrix.IsStockUnlocked(prod.Id, rep.CurrentLevel),
+                    IsUnlocked = UnlockMatrix.IsStockUnlocked(prod.Id, rep.CurrentLevel, _catalogProvider),
                     CurrentShelfStock = 0, // Provided by physical inventory counter adapter
                     OrderQuantity = qty
                 });

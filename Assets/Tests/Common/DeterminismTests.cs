@@ -78,19 +78,22 @@ namespace OpticalShop.Tests.Common
         [Test]
         public void Given_CustomCatalogPopulated_When_ResetToDefaultsCalled_Then_NoCrossTestContaminationOccurs()
         {
-            var customItem = new ProductItem("custom_test_sku", "Custom Test SKU", ItemCategory.Frame, 1, 9.00m, 25.00m);
+            var customItem = new ProductItem("custom_test_sku", "Custom Test SKU", ItemCategory.Frame, 1, 9.00m, 25.00m, 1);
             CatalogRegistry.Populate(new[] { customItem });
 
-            Assert.AreEqual(1, CatalogRegistry.AllItems.Count);
+            Assert.AreEqual(5, CatalogRegistry.AllItems.Count);
             Assert.IsTrue(CatalogRegistry.TryGetItem("custom_test_sku", out _));
-            Assert.IsFalse(CatalogRegistry.TryGetItem("frame_plastic", out _));
+            Assert.IsTrue(CatalogRegistry.TryGetItem("testina_steel", out _));
+            Assert.IsTrue(CatalogRegistry.TryGetItem("buyout_deed", out _));
+            Assert.IsFalse(CatalogRegistry.TryGetItem("frame_plastic_square", out _));
 
             CatalogRegistry.ResetToDefaults();
 
             Assert.IsFalse(CatalogRegistry.TryGetItem("custom_test_sku", out _), "Custom SKU must be removed after ResetToDefaults().");
-            Assert.AreEqual(13, CatalogRegistry.AllItems.Count, "All 13 built-in catalog entries must be restored.");
-            Assert.IsTrue(CatalogRegistry.TryGetItem("frame_plastic", out _));
+            Assert.AreEqual(16, CatalogRegistry.AllItems.Count, "All 16 built-in catalog entries must be restored.");
+            Assert.IsTrue(CatalogRegistry.TryGetItem("frame_plastic_square", out _));
             Assert.IsTrue(CatalogRegistry.TryGetItem("lens_clear", out _));
+            Assert.IsTrue(CatalogRegistry.TryGetItem("acc_microfiber", out _));
             Assert.IsTrue(CatalogRegistry.TryGetItem("testina_steel", out _));
             Assert.IsTrue(CatalogRegistry.TryGetItem("buyout_deed", out _));
         }
@@ -159,15 +162,17 @@ namespace OpticalShop.Tests.Common
                 new ProductItem("mutated_only", "Mutated", ItemCategory.Special, 1, 1.00m, 2.00m)
             });
 
-            Assert.AreEqual(13, provider.AllItems.Count);
-            Assert.IsTrue(provider.TryGetItem("frame_plastic", out _));
-            Assert.IsTrue(provider.TryGetItem("frame_metal", out _));
+            Assert.AreEqual(16, provider.AllItems.Count);
+            Assert.IsTrue(provider.TryGetItem("frame_plastic_square", out _));
+            Assert.IsTrue(provider.TryGetItem("frame_metal_square", out _));
             Assert.IsFalse(provider.TryGetItem("mutated_only", out _));
 
             IReadOnlyList<ProductItem> level2Frames = provider.GetItemsByCategoryAndMaxLevel(ItemCategory.Frame, 2);
-            Assert.AreEqual(2, level2Frames.Count);
-            Assert.AreEqual("frame_plastic", level2Frames[0].Id);
-            Assert.AreEqual("frame_metal", level2Frames[1].Id);
+            Assert.AreEqual(4, level2Frames.Count);
+            Assert.AreEqual("frame_plastic_round", level2Frames[0].Id);
+            Assert.AreEqual("frame_plastic_square", level2Frames[1].Id);
+            Assert.AreEqual("frame_metal_aviator", level2Frames[2].Id);
+            Assert.AreEqual("frame_metal_square", level2Frames[3].Id);
         }
 
         [Test]

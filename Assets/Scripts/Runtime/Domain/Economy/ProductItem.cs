@@ -14,8 +14,16 @@ namespace OpticalShop.Domain.Economy
         public int Tier { get; }
         public decimal BaseCost { get; }
         public decimal SuggestedRetail { get; }
+        public int RequiredRepLevel { get; }
 
-        public ProductItem(string id, string displayName, ItemCategory category, int tier, decimal baseCost, decimal suggestedRetail)
+        public ProductItem(
+            string id,
+            string displayName,
+            ItemCategory category,
+            int tier,
+            decimal baseCost,
+            decimal suggestedRetail,
+            int requiredRepLevel = 1)
         {
             Id = id;
             DisplayName = displayName;
@@ -23,6 +31,7 @@ namespace OpticalShop.Domain.Economy
             Tier = tier;
             BaseCost = baseCost;
             SuggestedRetail = suggestedRetail;
+            RequiredRepLevel = requiredRepLevel < 1 ? 1 : requiredRepLevel;
         }
 
         protected override IEnumerable<object> GetEqualityComponents()
@@ -30,6 +39,7 @@ namespace OpticalShop.Domain.Economy
             yield return Id;
             yield return Category;
             yield return Tier;
+            yield return RequiredRepLevel;
         }
     }
 }

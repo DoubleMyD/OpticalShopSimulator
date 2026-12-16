@@ -69,8 +69,8 @@ namespace OpticalShop.Domain.Economy
                 }
 
                 bool isUnlocked = category == ItemCategory.CutterTestina
-                    ? UnlockMatrix.IsCutterTestinaUnlocked(item.Id, maxRepLevel)
-                    : UnlockMatrix.IsStockUnlocked(item.Id, maxRepLevel);
+                    ? UnlockMatrix.IsCutterTestinaUnlocked(item.Id, maxRepLevel, this)
+                    : UnlockMatrix.IsStockUnlocked(item.Id, maxRepLevel, this);
 
                 if (isUnlocked)
                 {

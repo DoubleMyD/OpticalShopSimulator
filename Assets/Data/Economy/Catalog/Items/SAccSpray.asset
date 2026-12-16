@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: acc_spray
   displayName: CleaningSpray
-  baseCost: 4
+  baseCost: 3.5
+  suggestedRetail: 12
+  tier: 2
+  requiredRepLevel: 2
   fairPriceMin: 8
   fairPriceMax: 16
   category: 7

@@ -14,7 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SGlassesItemDefinition
   itemId: acc_case
   displayName: Glasses Case
-  baseCost: 3
+  baseCost: 4.5
+  suggestedRetail: 15
+  tier: 3
+  requiredRepLevel: 3
   fairPriceMin: 7
   fairPriceMax: 14
   category: 8

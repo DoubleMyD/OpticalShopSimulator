@@ -17,50 +17,34 @@ namespace OpticalShop.Domain.Economy
     /// </summary>
     public static class UnlockMatrix
     {
-        public static bool IsStockUnlocked(string productId, int currentRepLevel)
+        public static bool IsStockUnlocked(string productId, int currentRepLevel, ICatalogProvider catalogProvider = null)
         {
-            switch (productId)
-            {
-                case "frame_plastic":
-                case "lens_clear":
-                case "acc_cloth":
-                    return currentRepLevel >= 1;
+            if (string.IsNullOrEmpty(productId) || currentRepLevel <= 0)
+                return false;
 
-                case "frame_metal":
-                case "acc_spray":
-                    return currentRepLevel >= 2;
+            bool found = catalogProvider != null
+                ? catalogProvider.TryGetItem(productId, out var item)
+                : CatalogRegistry.TryGetItem(productId, out item);
 
-                case "lens_bluecut":
-                case "acc_case":
-                    return currentRepLevel >= 3;
+            if (!found || item == null)
+                return false;
 
-                case "frame_acetate":
-                    return currentRepLevel >= 4;
-
-                case "lens_photochromic":
-                    return currentRepLevel >= 5;
-
-                case "buyout_deed":
-                    return currentRepLevel >= 6;
-
-                default:
-                    return true;
-            }
+            return item.RequiredRepLevel <= currentRepLevel;
         }
 
-        public static bool IsCutterTestinaUnlocked(string testinaId, int currentRepLevel)
+        public static bool IsCutterTestinaUnlocked(string testinaId, int currentRepLevel, ICatalogProvider catalogProvider = null)
         {
-            switch (testinaId)
-            {
-                case "testina_steel":
-                    return currentRepLevel >= 1;
-                case "testina_carbide":
-                    return currentRepLevel >= 2;
-                case "testina_diamond":
-                    return currentRepLevel >= 3;
-                default:
-                    return false;
-            }
+            if (string.IsNullOrEmpty(testinaId) || currentRepLevel <= 0)
+                return false;
+
+            bool found = catalogProvider != null
+                ? catalogProvider.TryGetItem(testinaId, out var item)
+                : CatalogRegistry.TryGetItem(testinaId, out item);
+
+            if (!found || item == null || item.Category != ItemCategory.CutterTestina)
+                return false;
+
+            return item.RequiredRepLevel <= currentRepLevel;
         }
 
         public static bool IsSabotageUnlocked(SabotageType sabotage, int currentRepLevel)

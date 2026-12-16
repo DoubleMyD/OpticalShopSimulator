@@ -6,6 +6,9 @@ public class SGlassesItemDefinition : ScriptableObject
     public string itemId;
     public string displayName;
     public float baseCost;              // ordering cost to player
+    public int suggestedRetail;         // authoritative whole-dollar P_sug (GDD §§4 & 7.1)
+    public int tier = 1;                // catalog tier (1..3)
+    public int requiredRepLevel = 1;    // Shop Reputation unlock level (GDD §13)
     public float fairPriceMin;          // lower bound of reasonable pricing
     public float fairPriceMax;          // upper bound of reasonable pricing
     public ItemCategory category;
