@@ -116,7 +116,7 @@ namespace Blocks.Gameplay.Customers
             }
 
             // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
-            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            var manager = GameCompositionRoot.Instance?.CustomerManager;
             Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {
@@ -128,7 +128,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator != null && !navigator.HasReachedDestination()) return;
 
-            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            var manager = GameCompositionRoot.Instance?.CustomerManager;
             if (manager != null) manager.ReturnToPool(customerObj);
             else GameObject.Destroy(customerObj);
         }
@@ -156,7 +156,7 @@ namespace Blocks.Gameplay.Customers
             // state-side charge would double-charge the walkout path.
 
             // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
-            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            var manager = GameCompositionRoot.Instance?.CustomerManager;
             Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {
@@ -168,7 +168,7 @@ namespace Blocks.Gameplay.Customers
         {
             if (navigator != null && !navigator.HasReachedDestination()) return;
 
-            var manager = GameCompositionRoot.Instance?.CustomerManager as CustomerManager;
+            var manager = GameCompositionRoot.Instance?.CustomerManager;
             if (manager != null) manager.ReturnToPool(customerObj);
             else GameObject.Destroy(customerObj);
         }

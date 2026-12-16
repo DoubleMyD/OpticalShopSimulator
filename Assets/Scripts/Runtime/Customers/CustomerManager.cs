@@ -103,7 +103,7 @@ namespace Blocks.Gameplay.Customers
 
         private CustomerDeskStation GetAvailableDesk()
         {
-            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery == null) return null;
 
             var desks = stationQuery.GetStationsOfType<CustomerDeskStation>().OfType<CustomerDeskStation>().ToList();

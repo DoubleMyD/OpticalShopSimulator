@@ -36,7 +36,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
             if (string.IsNullOrEmpty(itemId)) return "Item";
 
             // 09: catalog lookup via GCR StationCatalog (EconomyManager.GetCatalogEntry died)
-            var catalog = GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+            var catalog = GameCompositionRoot.Instance?.StationCatalog;
             var entry = catalog?.GetEntry(itemId);
             if (entry != null && !string.IsNullOrEmpty(entry.displayName))
             {

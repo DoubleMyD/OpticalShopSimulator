@@ -30,7 +30,7 @@ namespace Blocks.Gameplay.Customers
         private static readonly int AccessoryCleaningSprayCat = 7;
         private static readonly int AccessoryCaseCat = 8;
 
-        private static StationCatalog Catalog => GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+        private static StationCatalog Catalog => GameCompositionRoot.Instance?.StationCatalog;
 
         private static string[] GetFrameIds() =>
             Catalog == null ? Array.Empty<string>() :

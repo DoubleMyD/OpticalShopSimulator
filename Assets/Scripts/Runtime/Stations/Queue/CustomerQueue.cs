@@ -123,7 +123,7 @@ namespace Blocks.Gameplay.Stations.Queue
 
         private IQueueSlot TryAllocateSeatedSlot()
         {
-            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery == null) return null;
 
             var chair = stationQuery.FindClosestAvailableStation<LobbyChairStation>(transform.position);

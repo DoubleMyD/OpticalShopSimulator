@@ -29,11 +29,6 @@ namespace OpticalShop.Adapters.UI
         private VisualElement _graffitiAlert;
         private VisualElement _bouncerAlert;
 
-        // 13: cursor prompt via reflection on the Assembly-CSharp CursorPromptBridge
-        // (Adapters asmdef cannot reference it at all — GCR/StationQuery reflection shape).
-        private System.Reflection.EventInfo _focusEnterEvent;
-        private System.Reflection.EventInfo _focusExitEvent;
-
         private void Awake()
         {
             _uiDocument = GetComponent<UIDocument>();
@@ -41,28 +36,14 @@ namespace OpticalShop.Adapters.UI
 
         private void OnEnable()
         {
-            ResolveCursorPromptBridge();
-            if (_focusEnterEvent != null)
-                _focusEnterEvent.AddEventHandler(null, new Action<string>(OnCursorFocusEnter));
-            if (_focusExitEvent != null)
-                _focusExitEvent.AddEventHandler(null, new Action(OnCursorFocusExit));
+            CursorPromptBridge.FocusEnter += OnCursorFocusEnter;
+            CursorPromptBridge.FocusExit += OnCursorFocusExit;
         }
 
         private void OnDisable()
         {
-            if (_focusEnterEvent != null)
-                _focusEnterEvent.RemoveEventHandler(null, new Action<string>(OnCursorFocusEnter));
-            if (_focusExitEvent != null)
-                _focusExitEvent.RemoveEventHandler(null, new Action(OnCursorFocusExit));
-        }
-
-        private void ResolveCursorPromptBridge()
-        {
-            if (_focusEnterEvent != null || _focusExitEvent != null) return;
-            var t = System.Type.GetType("OpticalShop.Adapters.UI.CursorPromptBridge, Assembly-CSharp");
-            if (t == null) return;
-            _focusEnterEvent = t.GetEvent("FocusEnter");
-            _focusExitEvent = t.GetEvent("FocusExit");
+            CursorPromptBridge.FocusEnter -= OnCursorFocusEnter;
+            CursorPromptBridge.FocusExit -= OnCursorFocusExit;
         }
 
         private void OnCursorFocusEnter(string promptText)

@@ -6,10 +6,9 @@ namespace OpticalShop.Adapters.UI
 {
     /// <summary>
     /// 13 checklist 2: adapter-side bridge for cursor focus events.
-    /// Lives Framework/UI (Assembly-CSharp) because the legacy StringEvent/GameEvent SO
-    /// types are there — the clean Adapters asmdef cannot see them (07/09 shape).
-    /// InteractionAddon raises the SO events; FpsHudViewAdapter (Adapters) subscribes to
-    /// the C# events below, so the clean HUD stays decoupled from the legacy event layer.
+    /// Lives in OpticalShop.Adapters alongside StringEvent/GameEvent SO types.
+    /// InteractionAddon raises the SO events; FpsHudViewAdapter subscribes directly to
+    /// the C# events below, keeping the HUD decoupled from the legacy SO event layer.
     /// Wire _onCursorFocusEnter/_onCursorFocusExit in the Inspector from InteractionAddon.
     /// </summary>
     public class CursorPromptBridge : MonoBehaviour

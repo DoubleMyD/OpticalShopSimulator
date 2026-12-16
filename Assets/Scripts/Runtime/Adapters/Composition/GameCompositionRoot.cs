@@ -1,4 +1,7 @@
 using System;
+using Blocks.Gameplay.Customers;
+using Blocks.Gameplay.Economy;
+using Blocks.Gameplay.Stations;
 using OpticalShop.Adapters.Animations;
 using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Events;
@@ -9,6 +12,7 @@ using OpticalShop.Adapters.Services;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
+using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
 using OpticalShop.Application.UseCases.Customers;
 using OpticalShop.Application.UseCases.DayCycle;
 using OpticalShop.Application.UseCases.Economy;
@@ -35,15 +39,13 @@ namespace OpticalShop.Adapters.Composition
 
         [Header("Economy Configuration (wayfinder 09)")]
         [Tooltip("SO asset catalog (SItemCatalog) — single source of truth for products. Adopted into CatalogRegistry before repos construct.")]
-        [SerializeField] private UnityEngine.Object _itemCatalog;  // SItemCatalog — held as UnityEngine.Object: Adapters can't reference Assembly-CSharp
+        [SerializeField] private SItemCatalog _itemCatalog;
 
         [Header("Event Bus Debugging")]
         [SerializeField] private bool _logDomainEvents = false;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
-        /// copied onto each spawned customer and bound to its domain-event identity.
-        /// Typed directly: Adapters→Adapters is same-assembly (unlike CustomerManager, which
-        /// lives in Assembly-CSharp and must stay reflection-based).</summary>
+        /// copied onto each spawned customer and bound to its domain-event identity.</summary>
         [SerializeField] private CustomerAnimationAdapter _customerAnimationAdapterTemplate;
 
         // Repositories
@@ -61,18 +63,14 @@ namespace OpticalShop.Adapters.Composition
         public IJsonSerializerPort JsonSerializerPort { get; private set; }
         public IRandomProvider RandomProvider { get; private set; }
         public IWorkbenchSafetyService WorkbenchSafetyService { get; private set; }
-        /// <summary>Station discovery service (wayfinder 07). Held as object — the concrete
-        /// StationQueryService lives in Assembly-CSharp (keyed on StationComponent), which
-        /// Adapters cannot reference; Assembly-CSharp-side code casts it back.</summary>
-        public object StationQuery { get; private set; }
+        /// <summary>Station discovery service (wayfinder 07).</summary>
+        public StationQueryService StationQuery { get; private set; }
 
         /// <summary>Inventory service (wayfinder 08) — replaces the legacy InventoryManager singleton.</summary>
         public InventoryService Inventory { get; private set; }
 
-        /// <summary>SO catalog lookup service (wayfinder 09) — replaces EconomyManager.GetCatalogEntry.
-        /// Held as object: StationCatalog lives in Assembly-CSharp (needs SGlassesItemDefinition),
-        /// Adapters cannot reference it; Assembly-CSharp-side code casts it back.</summary>
-        public object StationCatalog { get; private set; }
+        /// <summary>SO catalog lookup service (wayfinder 09) — replaces EconomyManager.GetCatalogEntry.</summary>
+        public StationCatalog StationCatalog { get; private set; }
 
         // Day Cycle Use Cases
         public OpenShopUseCase OpenShopUseCase { get; private set; }
@@ -100,10 +98,8 @@ namespace OpticalShop.Adapters.Composition
         public TickCustomerPatienceUseCase TickPatienceUseCase { get; private set; }
         public TransitionCustomerStateUseCase TransitionCustomerUseCase { get; private set; }
 
-        /// <summary>Legacy spawn/pool/routing orchestrator (wayfinder 10). Registered in Awake from
-        /// the same-GO component; consumers cast via `as CustomerManager`. Held as MonoBehaviour —
-        /// CustomerManager lives in Assembly-CSharp, which this assembly cannot reference (07/09 shape).</summary>
-        private UnityEngine.MonoBehaviour _customerManager;
+        /// <summary>Customer spawn/pool/routing orchestrator (wayfinder 10), resolved in Awake.</summary>
+        private CustomerManager _customerManager;
 
         // Station Use Cases
         public ExecuteRepairMinigameUseCase RepairMinigameUseCase { get; private set; }
@@ -121,45 +117,31 @@ namespace OpticalShop.Adapters.Composition
             }
 
             Instance = this;
-            // 10: legacy customer orchestrator is its own scene GameObject; resolve it here
-            // (wayfinder 07/08 pattern — no .Instance singleton). Type resolved via reflection —
-            // CustomerManager lives in Assembly-CSharp, which this assembly cannot reference.
-            var customerManagerType = System.Type.GetType("Blocks.Gameplay.Customers.CustomerManager, Assembly-CSharp");
-            _customerManager = customerManagerType != null
-                ? UnityEngine.Object.FindFirstObjectByType(customerManagerType) as UnityEngine.MonoBehaviour
-                : null;
+            _customerManager = UnityEngine.Object.FindFirstObjectByType<CustomerManager>();
             InitializeCompositionRoot();
         }
 
-        /// <summary>Typed accessor for the legacy CustomerManager registered in Awake (wayfinder 10).</summary>
-        public UnityEngine.MonoBehaviour CustomerManager => _customerManager as UnityEngine.MonoBehaviour;
+        /// <summary>Typed accessor for the CustomerManager registered in Awake (wayfinder 10).</summary>
+        public CustomerManager CustomerManager => _customerManager;
 
         /// <summary>14 (wayfinder): attach the animation adapter template to a freshly spawned customer
-        /// and bind it to the FSM's domain-event identity. No-op when no template is set (test scenes).
-        /// CustomerStateMachine type name is resolved via reflection — Assembly-CSharp dep would be
-        /// circular (GCR lives in Adapters, FSM in Assembly-CSharp, 07/10 shape).</summary>
+        /// and bind it to the FSM's domain-event identity. No-op when no template is set (test scenes).</summary>
         public void BindCustomerAnimationAdapter(UnityEngine.GameObject customer)
         {
             if (customer == null || _customerAnimationAdapterTemplate == null) return;
 
-            var fsmType = System.Type.GetType("Blocks.Gameplay.Customers.CustomerStateMachine, Assembly-CSharp");
-            if (fsmType == null) return;
-            var fsm = customer.GetComponent(fsmType) as UnityEngine.MonoBehaviour;
+            var fsm = customer.GetComponent<CustomerStateMachine>();
             if (fsm == null) return;
-
-            var fsmIdProp = fsmType.GetProperty("CustomerId");
-            var id = fsmIdProp != null ? (Guid)fsmIdProp.GetValue(fsm) : Guid.Empty;
 
             var adapter = customer.GetComponent<CustomerAnimationAdapter>();
             if (adapter == null)
                 adapter = UnityEngine.Object.Instantiate(_customerAnimationAdapterTemplate, customer.transform);
 
-            adapter.BindCustomer(id, EventBus);
+            adapter.BindCustomer(fsm.CustomerId, EventBus);
         }
 
         private void InitializeCompositionRoot()
         {
-            UnityEngine.Application.targetFrameRate = 10;
             // 1. Ports & Adapters
             EventBus = new UnityDomainEventBus(_logDomainEvents);
             var audioAdapter = new UnityAudioAdapter(_audioSource != null ? _audioSource : GetComponent<AudioSource>());
@@ -176,47 +158,32 @@ namespace OpticalShop.Adapters.Composition
             // 09: SO catalog is the single source of truth. Populate() BEFORE any repository constructs
             // (PricingMatrix ctor seeds prices from CatalogRegistry). SO ids (frame_plastic_square …) win;
             // code-only items (testina_*, buyout_deed) stay unless the catalog defines them.
-            // Field is UnityEngine.Object (SItemCatalog lives in Assembly-CSharp) — read via reflection.
             if (_itemCatalog != null)
             {
-                var catalogType = _itemCatalog.GetType();
-                var itemsField = catalogType.GetField("items");
-                var defs = itemsField?.GetValue(_itemCatalog) as System.Collections.IEnumerable;
+                var defs = _itemCatalog.items;
                 var catalogItems = new System.Collections.Generic.List<ProductItem>();
                 if (defs != null)
                 {
                     foreach (var def in defs)
                     {
                         if (def == null) continue;
-                        var t = def.GetType();
-                        string id = (string)t.GetField("itemId")?.GetValue(def);
-                        string name = (string)t.GetField("displayName")?.GetValue(def);
-                        float cost = (float)(t.GetField("baseCost")?.GetValue(def) ?? 0f);
-                        float min = (float)(t.GetField("fairPriceMin")?.GetValue(def) ?? 0f);
-                        float max = (float)(t.GetField("fairPriceMax")?.GetValue(def) ?? 0f);
-                        int category = (int)(t.GetField("category")?.GetValue(def) ?? 0);
-                        catalogItems.Add(new ProductItem(id, name, MapCategory(category), 1, (decimal)cost, (decimal)(min + max) * 0.5m));
+                        catalogItems.Add(new ProductItem(
+                            def.itemId,
+                            def.displayName,
+                            MapCategory(def.category),
+                            1,
+                            (decimal)def.baseCost,
+                            (decimal)(def.fairPriceMin + def.fairPriceMax) * 0.5m));
                     }
                 }
                 CatalogRegistry.Populate(catalogItems);
 
-                // Assembly-CSharp-side SO lookup service (StationCatalog) for consumers needing the
-                // Unity-side definition (previewPrefab/uiSprite/requiredUnlock) — 07 object+cast shape.
-                var stationCatalogType = System.Type.GetType("Blocks.Gameplay.Economy.StationCatalog, Assembly-CSharp");
-                if (stationCatalogType != null)
-                {
-                    var stationCatalog = System.Activator.CreateInstance(stationCatalogType);
-                    stationCatalogType.GetMethod("Populate").Invoke(stationCatalog, new object[] { defs });
-                    StationCatalog = stationCatalog;
-                }
+                var stationCatalog = new StationCatalog();
+                stationCatalog.Populate(defs);
+                StationCatalog = stationCatalog;
             }
 
-            // StationQuery: created here as object, wired from Assembly-CSharp (StationQueryBootstrap).
-            var stationQueryType = System.Type.GetType("Blocks.Gameplay.Stations.StationQueryService, Assembly-CSharp");
-            if (stationQueryType != null)
-            {
-                StationQuery = System.Activator.CreateInstance(stationQueryType);
-            }
+            StationQuery = new StationQueryService();
 
             // InventoryService (08): created here, subscribes PhaseChanged itself;
             // released when the bus is cleared in OnDestroy.
@@ -277,24 +244,24 @@ namespace OpticalShop.Adapters.Composition
         /// (wayfinder 09 decision 4). Legacy enum is quarantined by this ticket — the int is baked in,
         /// so the mapping is written out explicitly; values not in the list fall back to Special.
         /// </summary>
-        private static ItemCategory MapCategory(int legacyCategory)
+        private static DomainItemCategory MapCategory(global::ItemCategory legacyCategory)
         {
             switch (legacyCategory)
             {
-                case 0:  // FramePlastic
-                case 1:  // FrameMetal
-                case 2:  // FramePremiumAcetate
-                    return ItemCategory.Frame;
-                case 3:  // LensClear
-                case 4:  // LensBlueCut
-                case 5:  // LensPhotochromic
-                    return ItemCategory.Lens;
-                case 6:  // AccessoryMicrofiberCloth
-                case 7:  // AccessoryCleaningSpray
-                case 8:  // AccessoryCase
-                    return ItemCategory.Accessory;
+                case global::ItemCategory.FramePlastic:
+                case global::ItemCategory.FrameMetal:
+                case global::ItemCategory.FramePremiumAcetate:
+                    return DomainItemCategory.Frame;
+                case global::ItemCategory.LensClear:
+                case global::ItemCategory.LensBlueCut:
+                case global::ItemCategory.LensPhotochromic:
+                    return DomainItemCategory.Lens;
+                case global::ItemCategory.AccessoryMicrofiberCloth:
+                case global::ItemCategory.AccessoryCleaningSpray:
+                case global::ItemCategory.AccessoryCase:
+                    return DomainItemCategory.Accessory;
                 default: // RepairJob, SabotagePenalty, Other
-                    return ItemCategory.Special;
+                    return DomainItemCategory.Special;
             }
         }
 

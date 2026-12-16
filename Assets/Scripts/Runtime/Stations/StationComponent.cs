@@ -81,12 +81,12 @@ namespace Blocks.Gameplay.Stations
 
         private void Start()
         {
-            (GameCompositionRoot.Instance?.StationQuery as StationQueryService)?.Register(this);
+            GameCompositionRoot.Instance?.StationQuery?.Register(this);
         }
 
         private void OnDestroy()
         {
-            (GameCompositionRoot.Instance?.StationQuery as StationQueryService)?.Unregister(this);
+            GameCompositionRoot.Instance?.StationQuery?.Unregister(this);
         }
 
         #endregion

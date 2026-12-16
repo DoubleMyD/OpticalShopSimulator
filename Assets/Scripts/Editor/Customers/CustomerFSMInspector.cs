@@ -235,7 +235,7 @@ namespace Blocks.Editor
 
         private void DrawComponents(string itemIdA, string itemIdB)
         {
-            var catalog = GameCompositionRoot.Instance?.StationCatalog as Blocks.Gameplay.Economy.StationCatalog;  // 09: catalog via GCR (EconomyManager died)
+            var catalog = GameCompositionRoot.Instance?.StationCatalog;  // 09: catalog via GCR (EconomyManager died)
             var defA = catalog?.GetEntry(itemIdA);
             var defB = catalog?.GetEntry(itemIdB);
             var nameA = defA != null ? defA.displayName : itemIdA;
@@ -522,7 +522,7 @@ namespace Blocks.Editor
 
         private void DrawAvailableStations(string stepName, CustomerStateMachine sm)
         {
-            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery == null) return;
 
             string stationType = stepName switch

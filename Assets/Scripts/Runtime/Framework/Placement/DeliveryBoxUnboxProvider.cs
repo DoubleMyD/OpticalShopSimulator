@@ -107,7 +107,7 @@ namespace Blocks.Gameplay.Stations.Placement
                 return false;
 
             // 09: previewPrefab lives on the SO asset (EconomyManager.GetCatalogEntry died)
-            var catalog = GameCompositionRoot.Instance.StationCatalog as Blocks.Gameplay.Economy.StationCatalog;
+            var catalog = GameCompositionRoot.Instance.StationCatalog;
             var entry = catalog?.GetEntry(itemId);
 
             // Validate that the receptacle can accept this item before consuming stock

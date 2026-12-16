@@ -141,7 +141,7 @@ namespace Blocks.Gameplay.Stations.Placement
             }
 
             // 09: catalog lookup via GCR StationCatalog (EconomyManager.GetCatalogEntry died)
-            var catalog = GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+            var catalog = GameCompositionRoot.Instance?.StationCatalog;
             var entry = catalog?.GetEntry(itemId);
             if (entry == null)
             {

@@ -122,7 +122,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (m_itemList == null) return;
 
             // 09: catalog lookup via GCR StationCatalog (EconomyManager.GetCatalogEntry died)
-            var catalog = GameCompositionRoot.Instance?.StationCatalog as StationCatalog;
+            var catalog = GameCompositionRoot.Instance?.StationCatalog;
             var entry = catalog?.GetEntry(itemId);
             if (entry == null) return;
 

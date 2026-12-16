@@ -118,7 +118,7 @@ namespace Blocks.Gameplay.Customers
 
         private SnellenTestStation FindExamChairStation()
         {
-            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery == null)
                 Debug.LogWarning("[NPCDispatchHandler] No StationQuery available.");
 
@@ -129,7 +129,7 @@ namespace Blocks.Gameplay.Customers
 
         private RepairWorkbenchStation FindRepairWorkbenchStation()
         {
-            var stationQuery = GameCompositionRoot.Instance?.StationQuery as StationQueryService;
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery == null)
                 Debug.LogWarning("[NPCDispatchHandler] No StationQuery available.");
 

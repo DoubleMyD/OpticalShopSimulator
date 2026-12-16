@@ -1,15 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using OpticalShop.Domain.Economy;
 
 namespace Blocks.Gameplay.Economy
 {
     /// <summary>
     /// SO-asset catalog lookup service replacing EconomyManager.GetCatalogEntry (wayfinder 09).
-    /// Lives Assembly-CSharp-side because consumers need the Unity-side SGlassesItemDefinition
-    /// (previewPrefab / uiSprite / requiredUnlock — ProductItem has no such fields). Clean Domain
-    /// consumers go through CatalogRegistry directly; GameCompositionRoot holds this as `object`
-    /// (same shape as StationQuery) and Assembly-CSharp code casts it back.
+    /// Exposes Unity-side SGlassesItemDefinition (previewPrefab / uiSprite / requiredUnlock —
+    /// ProductItem has no such fields). Clean Domain consumers go through CatalogRegistry directly.
     /// </summary>
     public class StationCatalog
     {
@@ -41,7 +38,7 @@ namespace Blocks.Gameplay.Economy
         }
 
         /// <summary>All items in a legacy (global) ItemCategory — replacement for GetItemsByCategory.</summary>
-        public SGlassesItemDefinition[] GetItemsByCategory(ItemCategory category) =>
+        public SGlassesItemDefinition[] GetItemsByCategory(global::ItemCategory category) =>
             _byLegacyCategory.TryGetValue((int)category, out var list) ? list.ToArray() : System.Array.Empty<SGlassesItemDefinition>();
     }
 }
