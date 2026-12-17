@@ -101,6 +101,8 @@ namespace OpticalShop.Adapters.Composition
             set => _enableLiveIncomingRivalAttacks = value;
         }
         public bool IsPaused => DayCycleRepository?.GetDayCycle()?.IsPaused ?? false;
+        public bool IsLensCutterOperating { get; private set; }
+        public event Action<bool> OnLensCutterOperationStateChanged;
 
         // Day Cycle Use Cases
         public OpenShopUseCase OpenShopUseCase { get; private set; }
@@ -407,6 +409,9 @@ namespace OpticalShop.Adapters.Composition
 
         public bool HasActiveStationInteraction()
         {
+            if (IsLensCutterOperating)
+                return true;
+
             if (StationQuery == null)
                 return false;
 
@@ -417,6 +422,25 @@ namespace OpticalShop.Adapters.Composition
             }
 
             return false;
+        }
+
+        public void SetLensCutterOperating(bool isOperating)
+        {
+            if (IsLensCutterOperating == isOperating)
+                return;
+
+            IsLensCutterOperating = isOperating;
+            OnLensCutterOperationStateChanged?.Invoke(isOperating);
+        }
+
+        public void TickDomainCustomerPatience(float deltaTime, bool hasActiveGraffiti = false, bool hasBoxClutterInLane = false)
+        {
+            if (!IsInitialized || IsPaused || deltaTime <= 0f)
+                return;
+
+            var dayCycle = DayCycleRepository?.GetDayCycle();
+            bool isClosingGrace = dayCycle != null && dayCycle.IsGraceWindowActive;
+            TickPatienceUseCase?.Execute(deltaTime, IsLensCutterOperating, hasActiveGraffiti, hasBoxClutterInLane, isClosingGrace);
         }
 
         public bool IsEarlyCloseEligible()
@@ -575,10 +599,17 @@ namespace OpticalShop.Adapters.Composition
             // Automatically ticks the 480s operational timer & 60s closing grace period during Open Phase (GDD Section 2)
             int activeCustomers = GetActiveUnfinishedCustomerCount();
             TickClockUseCase.Execute(Time.deltaTime, activeCustomers);
+
+            if (DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open)
+            {
+                bool hasGraffiti = RivalRepository?.GetRivalShop()?.Attacks?.HasGraffiti ?? false;
+                TickDomainCustomerPatience(Time.deltaTime, hasActiveGraffiti: hasGraffiti, hasBoxClutterInLane: false);
+            }
         }
 
         private void OnDestroy()
         {
+            IsLensCutterOperating = false;
             if (Time.timeScale == 0f)
             {
                 Time.timeScale = 1f;

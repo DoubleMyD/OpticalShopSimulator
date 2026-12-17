@@ -126,6 +126,7 @@ namespace OpticalShop.Domain.Economy
         public const int MAX_SEATING_EXPANSIONS = 2;
         public const int BASE_SHELF_UNITS = 2;
         public const int MAX_SHELF_UNITS = 6;
+        public const int MAX_CUTTER_HEAD_RACK_SLOTS = 6;
 
         private readonly HashSet<string> _unlockedUpgrades = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, bool> _day1TutorialFlags = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -250,6 +251,38 @@ namespace OpticalShop.Domain.Economy
         {
             if (head != null)
                 _spareCutterHeads.Add(head);
+        }
+
+        public bool TryAddSpareCutterHead(TestinaHead head)
+        {
+            if (head == null || _spareCutterHeads.Count >= MAX_CUTTER_HEAD_RACK_SLOTS)
+                return false;
+
+            _spareCutterHeads.Add(head);
+            return true;
+        }
+
+        public Result<TestinaHead> SwapInstalledCutterHeadWithRackSlot(int rackSlotIndex)
+        {
+            if (rackSlotIndex < 0 || rackSlotIndex >= _spareCutterHeads.Count)
+                return Result.Failure<TestinaHead>($"Invalid magnetic rack slot index {rackSlotIndex}.");
+
+            var selected = _spareCutterHeads[rackSlotIndex];
+            if (selected == null)
+                return Result.Failure<TestinaHead>($"Magnetic rack slot {rackSlotIndex} is empty.");
+
+            var previous = InstalledCutterHead;
+            if (previous != null && !previous.IsExhausted)
+            {
+                _spareCutterHeads[rackSlotIndex] = previous;
+            }
+            else
+            {
+                _spareCutterHeads.RemoveAt(rackSlotIndex);
+            }
+
+            InstalledCutterHead = selected;
+            return Result.Success(selected);
         }
 
         public void SetShelfSlots(IEnumerable<ShelfSlotRecord> slots)

@@ -173,4 +173,37 @@ namespace Blocks.Gameplay.Customers
             else GameObject.Destroy(customerObj);
         }
     }
+
+    public class ExitNeutralState : CustomerState
+    {
+        public override void Enter()
+        {
+            base.Enter();
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.DepartingNeutral);
+            workflow?.ReleaseQueueSlot();
+            workflow?.ReleaseAllStationReservations();
+            patience?.PauseDecay();
+
+            if (visuals != null)
+            {
+                visuals.SetWalking(true);
+            }
+
+            var manager = GameCompositionRoot.Instance?.CustomerManager;
+            Transform despawn = manager != null ? manager.DespawnPoint : null;
+            if (despawn != null)
+            {
+                navigator?.MoveTo(despawn.position);
+            }
+        }
+
+        public override void Update()
+        {
+            if (navigator != null && !navigator.HasReachedDestination()) return;
+
+            var manager = GameCompositionRoot.Instance?.CustomerManager;
+            if (manager != null) manager.ReturnToPool(customerObj);
+            else GameObject.Destroy(customerObj);
+        }
+    }
 }

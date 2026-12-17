@@ -71,6 +71,7 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new WaitMinigameEndState());
             RegisterState(new WaitingForGlassesState());
             RegisterState(new ExitSatisfiedState());
+            RegisterState(new ExitNeutralState());
             RegisterState(new ExitAngryState());
 
             if (Patience != null)
@@ -133,6 +134,7 @@ namespace Blocks.Gameplay.Customers
             RepairWorkbenchMinigameState => CustomerStateId.AtCheckoutRegister,
             WaitingForGlassesState => CustomerStateId.WaitingForGlasses,
             ExitSatisfiedState => CustomerStateId.ExitSatisfied,
+            ExitNeutralState => CustomerStateId.ExitNeutral,
             ExitAngryState => CustomerStateId.ExitAngry,
             _ => CustomerStateId.Spawned
         };

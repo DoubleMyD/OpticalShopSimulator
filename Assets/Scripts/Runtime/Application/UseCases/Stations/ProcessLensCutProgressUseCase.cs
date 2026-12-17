@@ -54,6 +54,25 @@ namespace OpticalShop.Application.UseCases.Stations
             return Result.Success();
         }
 
+        public void StopCutterAudio()
+        {
+            _audioPort?.StopCue(SoundCueId.CutterHumOptimal);
+            _audioPort?.StopCue(SoundCueId.CutterScreechWorn);
+        }
+
+        public Result EquipHead(LensCutterSession session, TestinaHead newHead)
+        {
+            if (newHead == null)
+                return Result.Failure("Cutter head cannot be null.");
+
+            if (session != null && session.IsCutting)
+                return Result.Failure("Cannot swap cutter head while a cut is in progress.");
+
+            session?.EquipHead(newHead);
+            _audioPort?.PlayCue(SoundCueId.CutterHeadSnap);
+            return Result.Success();
+        }
+
         public void Tick(LensCutterSession session, float deltaTime)
         {
             Tick(session, deltaTime, isBraking: false);
@@ -67,10 +86,12 @@ namespace OpticalShop.Application.UseCases.Stations
 
             if (session.IsShattered)
             {
+                StopCutterAudio();
                 _audioPort?.PlayCue(SoundCueId.CutterShatter);
             }
             else if (session.IsCutComplete)
             {
+                StopCutterAudio();
                 _audioPort?.PlayCue(SoundCueId.FocusPerfectTone);
             }
         }

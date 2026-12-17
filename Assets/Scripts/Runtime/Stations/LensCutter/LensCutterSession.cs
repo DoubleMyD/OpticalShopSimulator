@@ -1,39 +1,52 @@
 using System;
 using Blocks.Gameplay.Core;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.UseCases.Stations;
+using OpticalShop.Domain.Common;
+using OpticalShop.Domain.Stations.Cutter;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+using DomainCutterSession = OpticalShop.Domain.Stations.Cutter.LensCutterSession;
 
 namespace Blocks.Gameplay.Stations.LensCutter
 {
-    /// <summary>
-    /// Active minigame controller executing the real-time thermal stress and cutting mechanics
-    /// for the Optical Lab Lens Cutter Machine (GDD Section 7 & Decision D4).
-    /// 
-    /// MATHEMATICAL MODEL (GDD Section 7):
-    /// - Mechanical Stress differential: dS/dt = R_cut * C_material - K_cooling
-    /// - Normal cut rate: R_cut = 15.0%/sec
-    /// - Damped cut rate (holding [Space]): R_cut = 5.0%/sec
-    /// - Material multiplier C_material: Plastic = 1.0, Metal = 1.4, Acetate = 2.2
-    /// - Machine cooling K_cooling: Tier 1 = 8.0%/sec, Tier 2 = 14.0%/sec
-    /// - Shatter probability: P_shatter = (S(t) - 75) / 100 per sec when S(t) > 75%
-    /// </summary>
-    public class LensCutterSession : MonoBehaviour
+    public enum CutterExecutionStage
     {
-        public static LensCutterSession Active { get; private set; }
+        Idle = 0,
+        Clamping = 1,
+        Cutting = 2,
+        Releasing = 3,
+        Completed = 4,
+        Shattered = 5,
+        Cancelled = 6
+    }
 
-        // Static events for UI gauges, machine audio, sparks/particle effects, and station lifecycle
-        public static event Action<float, float> OnCuttingProgressUpdated; // (progress 0-1, stress 0-1)
-        public static event Action<bool> OnDampingStateChanged;           // true when holding Space
-        public static event Action OnLensShattered;
-        public static event Action<GlassesItemData> OnCuttingCompleted;
-        public static event Action OnSessionCancelled;
+    /// <summary>
+    /// Instance-scoped Lens Cutter runtime session wrapping <see cref="DomainCutterSession"/> and
+    /// <see cref="ProcessLensCutProgressUseCase"/> per WF-001, WF-004, WF-006, and Master GDD §§7.2, 10, 20.4.
+    /// </summary>
+    public class LensCutterSession : MonoBehaviour, ISimulationTickable
+    {
+        public event Action<float, float> OnCuttingProgressUpdated; // (progress 0-1, stress 0-1)
+        public event Action<bool> OnBrakingStateChanged;
+        public event Action<CutterExecutionStage> OnStageChanged;
+        public event Action OnLensShattered;
+        public event Action<GlassesItemData> OnCuttingCompleted;
+        public event Action OnSessionCancelled;
 
         private LensCutterConfig m_config;
+        private DomainCutterSession m_domainSession;
+        private ProcessLensCutProgressUseCase m_useCase;
+
         private string m_frameItemId;
         private string m_lensItemId;
         private float m_prescriptionValue;
         private bool m_isPerfectFit;
-        private int m_machineTier;
+        private bool m_isSloppyFit;
+        private string m_orderId;
+        private string m_customerId;
 
         private GameEvent m_onSwitchToMinigameInputMap;
         private GameEvent m_onSwitchToPlayerInputMap;
@@ -41,28 +54,39 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private GameEvent m_onSecondaryReleased;
         private GameEvent m_onCancelPressed;
 
-        private float m_currentProgress; // 0.0 to 100.0%
-        private float m_currentStress;   // 0.0 to 100.0%
+        private CutterExecutionStage m_stage = CutterExecutionStage.Idle;
+        private float m_clampElapsed;
+        private float m_releaseElapsed;
         private bool m_isActive;
-        private bool m_isDamping;
-        private float m_materialMultiplier;
-        private float m_coolingRate;
+        private bool m_isBraking;
+        private bool? m_isBrakingOverride;
 
-        public float CurrentProgress => m_currentProgress;
-        public float CurrentStress => m_currentStress;
-        public bool IsDamping => m_isDamping;
+        public DomainCutterSession DomainSession => m_domainSession;
+        public CutterExecutionStage Stage => m_stage;
         public bool IsActive => m_isActive;
+        public bool IsBraking => m_isBrakingOverride ?? m_isBraking;
+        public bool HasStressBar => m_domainSession != null && m_domainSession.HasStressBar;
+        public int MaterialTier => m_domainSession != null ? m_domainSession.MaterialTier : 1;
+        public float NormalizedProgress => m_domainSession != null ? Mathf.Clamp01(m_domainSession.CutProgress) : 0f;
+        public float NormalizedStress => m_domainSession != null ? Mathf.Clamp01(m_domainSession.CuttingStress / DomainCutterSession.IMMEDIATE_SHATTER_STRESS) : 0f;
+        public float CurrentProgress => NormalizedProgress * 100f;
+        public float CurrentStress => m_domainSession != null ? m_domainSession.CuttingStress : 0f;
+        public float ClampDuration => m_domainSession != null ? m_domainSession.LoadUnloadDurationSeconds * 0.5f : 2.5f;
+        public float ReleaseDuration => m_domainSession != null ? m_domainSession.LoadUnloadDurationSeconds * 0.5f : 2.5f;
+        public float ClampProgressNormalized => ClampDuration > 0f ? Mathf.Clamp01(m_clampElapsed / ClampDuration) : 1f;
+        public float ReleaseProgressNormalized => ReleaseDuration > 0f ? Mathf.Clamp01(m_releaseElapsed / ReleaseDuration) : 1f;
 
-        /// <summary>
-        /// Initializes the session parameters with raw material IDs, prescription data, and machine tier.
-        /// </summary>
         public void Initialize(
             LensCutterConfig config,
+            DomainCutterSession domainSession,
+            ProcessLensCutProgressUseCase useCase,
             string frameItemId,
             string lensItemId,
             float prescriptionValue,
             bool isPerfectFit,
-            int machineTier,
+            bool isSloppyFit,
+            string orderId,
+            string customerId,
             GameEvent onSwitchToMinigameInputMap,
             GameEvent onSwitchToPlayerInputMap,
             GameEvent onSecondaryPressed,
@@ -70,153 +94,244 @@ namespace Blocks.Gameplay.Stations.LensCutter
             GameEvent onCancelPressed)
         {
             m_config = config;
+            m_domainSession = domainSession ?? throw new ArgumentNullException(nameof(domainSession));
+            m_useCase = useCase ?? new ProcessLensCutProgressUseCase(GameCompositionRoot.Instance?.AudioPort);
+
             m_frameItemId = frameItemId;
             m_lensItemId = lensItemId;
             m_prescriptionValue = prescriptionValue;
             m_isPerfectFit = isPerfectFit;
-            m_machineTier = machineTier;
+            m_isSloppyFit = isSloppyFit;
+            m_orderId = orderId;
+            m_customerId = customerId;
 
             m_onSwitchToMinigameInputMap = onSwitchToMinigameInputMap;
             m_onSwitchToPlayerInputMap = onSwitchToPlayerInputMap;
             m_onSecondaryPressed = onSecondaryPressed;
             m_onSecondaryReleased = onSecondaryReleased;
             m_onCancelPressed = onCancelPressed;
-
-            m_materialMultiplier = m_config != null
-                ? m_config.GetMaterialMultiplier(frameItemId, lensItemId)
-                : 1.0f;
-
-            m_coolingRate = m_config != null
-                ? m_config.GetCoolingRate(machineTier)
-                : 8.0f;
         }
 
-        /// <summary>
-        /// Starts the cutting minigame.
-        /// </summary>
         public void StartSession()
         {
-            if (m_isActive) return;
+            if (m_isActive || m_domainSession == null) return;
 
-            Active = this;
-            m_currentProgress = 0f;
-            m_currentStress = 0f;
             m_isActive = true;
+            m_clampElapsed = 0f;
+            m_releaseElapsed = 0f;
+            m_isBraking = false;
+            m_isBrakingOverride = null;
 
             m_onSecondaryPressed?.RegisterListener(HandleSecondaryPressed);
             m_onSecondaryReleased?.RegisterListener(HandleSecondaryReleased);
             m_onCancelPressed?.RegisterListener(CancelSession);
             m_onSwitchToMinigameInputMap?.Raise();
 
-            Debug.Log($"[LensCutterSession] Started cutting for '{m_frameItemId}' + '{m_lensItemId}'. C_material={m_materialMultiplier}, K_cooling={m_coolingRate}");
-            OnCuttingProgressUpdated?.Invoke(0f, 0f);
+            if (ClampDuration > 0f)
+            {
+                SetStage(CutterExecutionStage.Clamping);
+            }
+            else
+            {
+                BeginCuttingStage();
+            }
+
+            OnCuttingProgressUpdated?.Invoke(NormalizedProgress, NormalizedStress);
+        }
+
+        public void SetBraking(bool isBraking)
+        {
+            m_isBrakingOverride = isBraking;
+            SetBrakingInternal(isBraking);
+        }
+
+        public void ClearBrakingOverride()
+        {
+            m_isBrakingOverride = null;
         }
 
         private void Update()
         {
             if (!m_isActive) return;
 
-            float rCut = m_isDamping ? m_config.dampedCuttingRate : m_config.normalCuttingRate;
+            if (GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused)
+                return;
 
-            // 1. Advance cutting progress (0 to 100%)
-            m_currentProgress += rCut * Time.deltaTime;
+            PollKeyboardBrake();
+            Tick(Time.deltaTime);
+        }
 
-            // 2. Compute mechanical stress differential: dS/dt = R_cut * C_material - K_cooling
-            float stressDelta = (rCut * m_materialMultiplier) - m_coolingRate;
-            m_currentStress = Mathf.Clamp(m_currentStress + (stressDelta * Time.deltaTime), 0f, m_config.maxStress);
+        private void PollKeyboardBrake()
+        {
+            if (m_isBrakingOverride.HasValue)
+                return;
 
-            // Notify UI overlay of current normalized values
-            OnCuttingProgressUpdated?.Invoke(m_currentProgress / 100f, m_currentStress / m_config.maxStress);
-
-            // 3. Evaluate shatter probability if stress exceeds 75% threshold
-            if (m_currentStress > m_config.shatterStressThreshold)
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null)
             {
-                float pShatterPerSec = m_config.CalculateShatterProbabilityPerSecond(m_currentStress);
-                // Continuous time probability approximation: P(dt) = 1 - (1 - P_sec)^dt
-                float frameShatterChance = 1f - Mathf.Pow(1f - pShatterPerSec, Time.deltaTime);
-                //Debug.LogError($"[LensCutterSession] Stress is {m_currentStress:F1}%, Shatter Chance: {pShatterPerSec:F2}");
-                if (UnityEngine.Random.value < frameShatterChance)
+                bool spaceHeld = kb.spaceKey.isPressed;
+                if (spaceHeld != m_isBraking)
                 {
-                    //Debug.LogError($"[LensCutterSession] LENS SHATTERED! Stress was {m_currentStress:F1}%. Raw lens material lost.");
-                    TriggerShatter();
-                    return;
+                    SetBrakingInternal(spaceHeld);
+                }
+            }
+#endif
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (!m_isActive || m_domainSession == null || deltaTime <= 0f)
+                return;
+
+            float remainingDt = deltaTime;
+
+            if (m_stage == CutterExecutionStage.Clamping)
+            {
+                float clampDur = ClampDuration;
+                float needed = Math.Max(0f, clampDur - m_clampElapsed);
+                float consumed = Math.Min(remainingDt, needed);
+                m_clampElapsed += consumed;
+                remainingDt -= consumed;
+
+                if (m_clampElapsed >= clampDur - 1e-5f)
+                {
+                    BeginCuttingStage();
+                    if (!m_isActive)
+                        return;
                 }
             }
 
-            // 4. Check for successful completion
-            if (m_currentProgress >= 100f)
+            if (m_stage == CutterExecutionStage.Cutting && remainingDt > 0f)
             {
-                CompleteCuttingSuccess();
+                bool effectiveBrake = IsBraking;
+                float progressSpeedMult = m_domainSession.SpeedMultiplier
+                    * (effectiveBrake && m_domainSession.HasStressBar ? DomainCutterSession.BRAKE_PROGRESS_MULTIPLIER : 1.0f);
+                float estimatedDtToComplete = Math.Max(
+                    0f,
+                    (1.0f - m_domainSession.CutProgress) * m_domainSession.NominalCutDuration / Math.Max(1e-4f, progressSpeedMult));
+
+                m_useCase.Tick(m_domainSession, remainingDt, effectiveBrake);
+                OnCuttingProgressUpdated?.Invoke(NormalizedProgress, NormalizedStress);
+
+                if (m_domainSession.IsShattered)
+                {
+                    TriggerShatter();
+                    return;
+                }
+
+                if (m_domainSession.IsCutComplete)
+                {
+                    remainingDt = Math.Max(0f, remainingDt - estimatedDtToComplete);
+                    m_releaseElapsed = 0f;
+                    if (ReleaseDuration > 0f)
+                    {
+                        SetStage(CutterExecutionStage.Releasing);
+                    }
+                    else
+                    {
+                        CompleteCuttingSuccess();
+                        return;
+                    }
+                }
+                else
+                {
+                    remainingDt = 0f;
+                }
+            }
+
+            if (m_stage == CutterExecutionStage.Releasing)
+            {
+                float releaseDur = ReleaseDuration;
+                float needed = Math.Max(0f, releaseDur - m_releaseElapsed);
+                float consumed = Math.Min(remainingDt, needed);
+                m_releaseElapsed += consumed;
+
+                if (m_releaseElapsed >= releaseDur - 1e-5f)
+                {
+                    CompleteCuttingSuccess();
+                }
             }
         }
 
-        private void HandleSecondaryPressed()
+        private void BeginCuttingStage()
         {
-            if (!m_isDamping)
+            SetStage(CutterExecutionStage.Cutting);
+            var startResult = m_useCase.StartCut(m_domainSession);
+            if (startResult.IsFailure)
             {
-                m_isDamping = true;
-                OnDampingStateChanged?.Invoke(true);
+                if (m_domainSession.IsShattered)
+                {
+                    TriggerShatter();
+                }
+                else
+                {
+                    CancelSession();
+                }
             }
         }
 
-        private void HandleSecondaryReleased()
+        private void SetStage(CutterExecutionStage newStage)
         {
-            if (m_isDamping)
-            {
-                m_isDamping = false;
-                OnDampingStateChanged?.Invoke(false);
-            }
+            if (m_stage == newStage) return;
+            m_stage = newStage;
+            OnStageChanged?.Invoke(newStage);
         }
 
-        /// <summary>
-        /// Handles lens shatter event when mechanical stress runs too hot (>75%).
-        /// Destroys raw lens material and terminates the session.
-        /// </summary>
+        private void HandleSecondaryPressed() => SetBrakingInternal(true);
+        private void HandleSecondaryReleased() => SetBrakingInternal(false);
+
+        private void SetBrakingInternal(bool braking)
+        {
+            if (m_isBraking == braking) return;
+            m_isBraking = braking;
+            OnBrakingStateChanged?.Invoke(braking);
+        }
+
         private void TriggerShatter()
         {
             m_isActive = false;
-            Debug.LogWarning($"[LensCutterSession] LENS SHATTERED! Stress was {m_currentStress:F1}%. Raw lens material lost.");
+            m_useCase?.StopCutterAudio();
+            SetStage(CutterExecutionStage.Shattered);
+            Debug.LogWarning($"[LensCutterSession] Lens shattered at {CurrentStress:F1}% stress (shatter count={m_domainSession?.ShatterCount ?? 1}).");
 
             OnLensShattered?.Invoke();
             EndSession();
         }
 
-        /// <summary>
-        /// Successfully finishes the cut and constructs the finished GlassesItemData.
-        /// </summary>
         private void CompleteCuttingSuccess()
         {
             m_isActive = false;
+            m_useCase?.StopCutterAudio();
+            SetStage(CutterExecutionStage.Completed);
 
-            // 09: price via clean PricingMatrix through GCR (legacy GetSalePrice dead)
-            var pricing = GameCompositionRoot.Instance?.PricingRepository?.GetPricingMatrix();
+            var gcr = GameCompositionRoot.Instance;
+            var pricing = gcr?.PricingRepository?.GetPricingMatrix();
             float framePrice = pricing != null ? (float)pricing.GetPrice(m_frameItemId) : 45f;
             float lensPrice = pricing != null ? (float)pricing.GetPrice(m_lensItemId) : 30f;
-            float multiplier = m_isPerfectFit ? 1.5f : 1.0f;
-            float finalRetailPrice = (framePrice + lensPrice) * multiplier;
+            float baseRetailPrice = framePrice + lensPrice;
 
             var glassesData = new GlassesItemData(
                 m_frameItemId,
                 m_lensItemId,
                 m_prescriptionValue,
                 m_isPerfectFit,
-                finalRetailPrice
-            );
+                baseRetailPrice,
+                m_isSloppyFit,
+                m_orderId,
+                m_customerId);
 
-            Debug.Log($"[LensCutterSession] Cutting completed successfully! Created: {glassesData.GetDisplayName()}");
             OnCuttingCompleted?.Invoke(glassesData);
             EndSession();
         }
 
-        /// <summary>
-        /// Cancels the session without destroying materials.
-        /// </summary>
         public void CancelSession()
         {
             if (!m_isActive) return;
             m_isActive = false;
+            m_useCase?.StopCutterAudio();
+            SetStage(CutterExecutionStage.Cancelled);
 
-            Debug.Log("[LensCutterSession] Cutting cancelled by player.");
             OnSessionCancelled?.Invoke();
             EndSession();
         }
@@ -228,8 +343,18 @@ namespace Blocks.Gameplay.Stations.LensCutter
             m_onCancelPressed?.UnregisterListener(CancelSession);
             m_onSwitchToPlayerInputMap?.Raise();
 
-            if (Active == this) Active = null;
-            Destroy(gameObject);
+            if (Application.isPlaying)
+                Destroy(gameObject);
+            else
+                DestroyImmediate(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            m_onSecondaryPressed?.UnregisterListener(HandleSecondaryPressed);
+            m_onSecondaryReleased?.UnregisterListener(HandleSecondaryReleased);
+            m_onCancelPressed?.UnregisterListener(CancelSession);
         }
     }
 }
+

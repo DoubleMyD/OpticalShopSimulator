@@ -596,13 +596,14 @@ namespace Blocks.Editor
 
         private void DrawLensCutterStatus()
         {
-            var session = LensCutterSession.Active;
-            if (session != null)
+            var station = UnityEngine.Object.FindAnyObjectByType<LensCutterStation>(FindObjectsInactive.Include);
+            var session = station != null ? station.ActiveSession : null;
+            if (session != null && session.IsActive)
             {
                 GUILayout.BeginHorizontal();
                 EditorGUI.BeginDisabledGroup(true);
                 GUILayout.Label("  Lab:", EditorStyles.miniLabel, GUILayout.Width(70f));
-                GUILayout.Label($"● Cutting — {session.CurrentProgress:F0}% progress, {session.CurrentStress:F0}% stress", EditorStyles.miniLabel);
+                GUILayout.Label($"● Cutting ({session.Stage}) — {session.CurrentProgress:F0}% progress, {session.CurrentStress:F0}% stress", EditorStyles.miniLabel);
                 GUI.enabled = true;
                 EditorGUI.EndDisabledGroup();
                 GUILayout.EndHorizontal();

@@ -13,36 +13,42 @@ namespace Blocks.Editor
         protected override void DrawStationSpecificDetails(StationComponent station, GameObject npc)
         {
             var lc = (LensCutterStation)station;
-            var session = LensCutterSession.Active;
+            var session = lc.ActiveSession;
 
             GUILayout.Space(4f);
             EditorGUILayout.LabelField("LENS CUTTER", EditorStyles.miniLabel);
 
-            // Loaded items status
             EditorGUI.BeginDisabledGroup(true);
             EditorGUILayout.Toggle("Frame loaded", lc.HasFrame);
             EditorGUILayout.Toggle("Lens loaded", lc.HasLens);
             EditorGUILayout.Toggle("Ticket loaded", lc.HasTicket);
             EditorGUILayout.Toggle("Finished product on tray", lc.HasFinishedProduct);
+            EditorGUILayout.Toggle("Auto-Feed Clamp", lc.HasAutoFeedClamp);
+            if (lc.InstalledHead != null)
+            {
+                EditorGUILayout.TextField("Installed Head", $"{lc.InstalledHead.Type} ({lc.InstalledHead.CutsRemaining}/{lc.InstalledHead.MaxCuts}) [{lc.CurrentLedColor}]");
+            }
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();
 
-            // Session progress
             if (session != null && session.IsActive)
             {
                 GUILayout.Space(4f);
-                EditorGUILayout.LabelField("CUTTING PROGRESS", EditorStyles.miniLabel);
+                EditorGUILayout.LabelField($"CUTTING PROGRESS ({session.Stage} / T{session.MaterialTier})", EditorStyles.miniLabel);
 
-                float progressPct = Mathf.Clamp01(session.CurrentProgress / 100f);
+                float progressPct = Mathf.Clamp01(session.NormalizedProgress);
                 DrawBar(progressPct, new Color(0.3f, 0.75f, 0.4f), $"Progress: {session.CurrentProgress:F0}%");
 
-                float stressPct = Mathf.Clamp01(session.CurrentStress / 100f);
-                Color stressColor = stressPct > 0.75f ? new(0.8f, 0.2f, 0.25f) : new(0.85f, 0.65f, 0.15f);
-                DrawBar(stressPct, stressColor, $"Stress: {session.CurrentStress:F0}% (shatter at 75%)");
+                if (session.HasStressBar)
+                {
+                    float stressPct = Mathf.Clamp01(session.NormalizedStress);
+                    Color stressColor = stressPct > 0.75f ? new(0.8f, 0.2f, 0.25f) : new(0.85f, 0.65f, 0.15f);
+                    DrawBar(stressPct, stressColor, $"Stress: {session.CurrentStress:F0}% (hazard > 75%)");
+                }
 
                 GUILayout.Space(2f);
                 EditorGUI.BeginDisabledGroup(true);
-                EditorGUILayout.Toggle("Damping (Space held)", session.IsDamping);
+                EditorGUILayout.Toggle("Braking (Space held)", session.IsBraking);
                 GUI.enabled = true;
                 EditorGUI.EndDisabledGroup();
             }
@@ -64,3 +70,4 @@ namespace Blocks.Editor
         }
     }
 }
+

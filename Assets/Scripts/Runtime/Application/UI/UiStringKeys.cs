@@ -165,6 +165,24 @@ namespace OpticalShop.Application.UI
         public const string StationCutterUnderTieredHead = "Under-Tiered Cutter Head (75% Shatter Risk)";
         public const string StationCutterShatterRetry = "Lens shattered! Drawing spare lens for retry...";
         public const string StationCutterShatterCancelled = "Lens shattered! No spare lens in stock — order cancelled.";
+        public const string PromptCutterTakeGlasses = "Take Assembled Glasses [E]";
+        public const string PromptCutterStartCut = "Start Lens Cut [E]";
+        public const string PromptCutterStartCutWithBrake = "Start Lens Cut [E] (Hold [Space] to Brake Stress)";
+        public const string PromptCutterWaitingForOrder = "Lens Cutter — No Reserved Order in Tray";
+        public const string PromptCutterLoadReservedOrder = "Load Reserved Order into Cutter [E]";
+        public const string PromptCutterInsertMaterials = "Insert Frame, Uncut Lens & Prescription Ticket";
+        public const string PromptCutterInsertFrame = "Insert Frame";
+        public const string PromptCutterInsertLens = "Insert Uncut Lens";
+        public const string PromptCutterInsertTicket = "Insert Prescription Ticket";
+        public const string PromptCutterSwapHead = "Swap Cutter Head on Magnetic Rack";
+        public const string StationCutterBrakingActive = "Stress Brake Active (-10%/s, 0.5x Speed)";
+        public const string StationCutterTier1NoStress = "N/A (Tier 1 — No Stress)";
+        public const string StationCutterComplete = "Cut Complete — Glasses Ready for Checkout";
+        public const string StationCutterCompletePerfectFit = "Cut Complete — Perfect Fit Ready for Checkout";
+        public const string StationCutterLoadingClampsFormat = "Clamping Order ({0:F1}s)...";
+        public const string StationCutterUnloadingClampsFormat = "Releasing Glasses ({0:F1}s)...";
+        public const string StationCutterHeadStatusFormat = "Head: {0} ({1}/{2} uses)";
+        public const string StationCutterRequiredTierFormat = "Required Head Tier: T{0}";
         public const string StationRepairAttemptFormat = "Repair Bench — Attempt {0}/2";
         public const string StationRepairPerfect = "Perfect Repair! (+25% Tip, +5 XP)";
         public const string StationRepairUltrasonic = "Ultrasonic Deep Clean (+$10.00)";
@@ -338,6 +356,24 @@ namespace OpticalShop.Application.UI
                 { nameof(StationCutterUnderTieredHead), StationCutterUnderTieredHead },
                 { nameof(StationCutterShatterRetry), StationCutterShatterRetry },
                 { nameof(StationCutterShatterCancelled), StationCutterShatterCancelled },
+                { nameof(PromptCutterTakeGlasses), PromptCutterTakeGlasses },
+                { nameof(PromptCutterStartCut), PromptCutterStartCut },
+                { nameof(PromptCutterStartCutWithBrake), PromptCutterStartCutWithBrake },
+                { nameof(PromptCutterWaitingForOrder), PromptCutterWaitingForOrder },
+                { nameof(PromptCutterLoadReservedOrder), PromptCutterLoadReservedOrder },
+                { nameof(PromptCutterInsertMaterials), PromptCutterInsertMaterials },
+                { nameof(PromptCutterInsertFrame), PromptCutterInsertFrame },
+                { nameof(PromptCutterInsertLens), PromptCutterInsertLens },
+                { nameof(PromptCutterInsertTicket), PromptCutterInsertTicket },
+                { nameof(PromptCutterSwapHead), PromptCutterSwapHead },
+                { nameof(StationCutterBrakingActive), StationCutterBrakingActive },
+                { nameof(StationCutterTier1NoStress), StationCutterTier1NoStress },
+                { nameof(StationCutterComplete), StationCutterComplete },
+                { nameof(StationCutterCompletePerfectFit), StationCutterCompletePerfectFit },
+                { nameof(StationCutterLoadingClampsFormat), StationCutterLoadingClampsFormat },
+                { nameof(StationCutterUnloadingClampsFormat), StationCutterUnloadingClampsFormat },
+                { nameof(StationCutterHeadStatusFormat), StationCutterHeadStatusFormat },
+                { nameof(StationCutterRequiredTierFormat), StationCutterRequiredTierFormat },
                 { nameof(StationRepairAttemptFormat), StationRepairAttemptFormat },
                 { nameof(StationRepairPerfect), StationRepairPerfect },
                 { nameof(StationRepairUltrasonic), StationRepairUltrasonic },

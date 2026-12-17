@@ -1,4 +1,5 @@
 using System;
+using OpticalShop.Application.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -85,8 +86,22 @@ namespace Blocks.Gameplay.Stations.LensCutter.UI
                 m_progressBarFill.style.width = Length.Percent(pct);
         }
 
-        public void SetStress(float stress01)
+        public void SetStress(float stress01, bool hasStressBar = true)
         {
+            if (!hasStressBar)
+            {
+                if (m_stressValueLabel != null)
+                    m_stressValueLabel.text = UiStringKeys.StationCutterTier1NoStress;
+                if (m_stressBarFill != null)
+                {
+                    m_stressBarFill.style.width = Length.Percent(0f);
+                    m_stressBarFill.RemoveFromClassList("cutter-bar-fill--stress-mid");
+                    m_stressBarFill.RemoveFromClassList("cutter-bar-fill--stress-high");
+                    m_stressBarFill.AddToClassList("cutter-bar-fill--stress-low");
+                }
+                return;
+            }
+
             float pct = Mathf.Clamp01(stress01) * 100f;
             if (m_stressValueLabel != null)
                 m_stressValueLabel.text = $"{pct:F0}%";
@@ -108,18 +123,18 @@ namespace Blocks.Gameplay.Stations.LensCutter.UI
             }
         }
 
-        public void SetDamping(bool isDamping)
+        public void SetBraking(bool isBraking)
         {
             if (m_dampingLabel == null) return;
 
-            if (isDamping)
+            if (isBraking)
             {
-                m_dampingLabel.text = "COOLING ACTIVE (DAMPED CUT)";
+                m_dampingLabel.text = UiStringKeys.StationCutterBrakingActive;
                 m_dampingLabel.AddToClassList("damping-indicator--active");
             }
             else
             {
-                m_dampingLabel.text = "HOLD [SPACE] TO COOL & DAMPEN";
+                m_dampingLabel.text = UiStringKeys.StationCutterHoldSpaceBrake;
                 m_dampingLabel.RemoveFromClassList("damping-indicator--active");
             }
         }
@@ -154,3 +169,4 @@ namespace Blocks.Gameplay.Stations.LensCutter.UI
         private void HandleStop() => OnStopClicked?.Invoke();
     }
 }
+

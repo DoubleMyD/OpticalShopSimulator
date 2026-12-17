@@ -1,78 +1,96 @@
+using System;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.LensCutter
 {
     /// <summary>
-    /// Configuration asset defining physical parameters and mathematical balancing
-    /// for the Lens Cutter Machine minigame (GDD Section 7).
+    /// Configuration asset defining Master GDD §§7.2, 10, 20.4, and 20.7 parameters
+    /// and presentation tuning for the Lens Cutter Workbench.
     /// </summary>
     [CreateAssetMenu(fileName = "LensCutterConfig", menuName = "Stations/Lens Cutter Config")]
     public class LensCutterConfig : ScriptableObject
     {
-        [Header("Cutting Rates (% per second)")]
-        [Tooltip("Standard cutting rate R_cut when cutting at full speed without damping (GDD spec: 15%/sec).")]
-        public float normalCuttingRate = 15f;
+        [Header("Core Cut Durations (Seconds — GDD §20.4)")]
+        [Tooltip("Tier 1 core cut duration (no stress bar). GDD §20.4: 4.0s.")]
+        public float tier1CoreCutSeconds = 4.0f;
 
-        [Tooltip("Damped cutting rate when the player holds [Space] to control thermal friction (GDD spec: 5%/sec).")]
-        public float dampedCuttingRate = 5f;
+        [Tooltip("Tier 2 nominal core cut duration. GDD §20.4: 6.0s.")]
+        public float tier2CoreCutSeconds = 6.0f;
 
-        [Header("Machine Cooling Rates (% per second)")]
-        [Tooltip("Cooling coefficient K_cooling for Tier 1 standard workbench cutter (GDD spec: 8%/sec).")]
-        public float tier1CoolingRate = 8f;
+        [Tooltip("Tier 3 nominal core cut duration. GDD §20.4: 8.0s.")]
+        public float tier3CoreCutSeconds = 8.0f;
 
-        [Tooltip("Cooling coefficient K_cooling for Tier 2 upgraded industrial cutter (GDD spec: 14%/sec).")]
-        public float tier2CoolingRate = 14f;
+        [Header("Stress & Brake Tuning (% per second — GDD §20.4)")]
+        [Tooltip("Tier 2 stress accumulation rate while cutting unbraked. GDD §20.4: 15%/s.")]
+        public float tier2StressRatePerSecond = 15.0f;
 
-        [Header("Material Thermal Stress Multipliers (C_material)")]
-        [Tooltip("Stress coefficient for Plastic frames / Clear lenses (GDD spec: 1.0).")]
-        public float plasticStressMultiplier = 1.0f;
+        [Tooltip("Tier 3 stress accumulation rate while cutting unbraked. GDD §20.4: 20%/s.")]
+        public float tier3StressRatePerSecond = 20.0f;
 
-        [Tooltip("Stress coefficient for Metal frames / Blue-Cut lenses (GDD spec: 1.4).")]
-        public float metalStressMultiplier = 1.4f;
+        [Tooltip("Stress reduction rate while holding [Space] brake. GDD §20.4: 10%/s.")]
+        public float brakeStressDecayPerSecond = 10.0f;
 
-        [Tooltip("Stress coefficient for Acetate frames / Photochromic lenses (GDD spec: 2.2).")]
-        public float acetateStressMultiplier = 2.2f;
+        [Tooltip("Cut progress speed multiplier while holding [Space] brake. GDD §20.4: 0.50x.")]
+        public float brakeProgressMultiplier = 0.50f;
 
-        [Header("Shatter Thresholds")]
-        [Tooltip("Stress level S(t) above which the shatter risk activates (GDD spec: 75%).")]
-        public float shatterStressThreshold = 75f;
+        [Tooltip("Cut progress speed multiplier when active TestinaHead is <20% durability. GDD §20.4: 0.60x.")]
+        public float wornCriticalProgressMultiplier = 0.60f;
 
-        [Tooltip("Maximum allowed mechanical stress meter value (100%).")]
-        public float maxStress = 100f;
+        [Header("Shatter Thresholds (GDD §§7.2, 20.4)")]
+        [Tooltip("Peak stress above which a 75% completion shatter hazard triggers. GDD §20.4: 75%.")]
+        public float hazardStressThreshold = 75.0f;
+
+        [Tooltip("Stress level causing immediate shatter. GDD §20.4: 100%.")]
+        public float immediateShatterStress = 100.0f;
+
+        [Tooltip("Completion shatter chance (%) when any hazard occurred. GDD §20.4: 75%.")]
+        public int hazardShatterChancePercent = 75;
+
+        [Header("Load & Unload Clamping (GDD §§10, 20.7)")]
+        [Tooltip("Combined load + unload clamp time without Auto-Feed Clamp. GDD §20.7: 5.0s.")]
+        public float standardLoadUnloadSeconds = 5.0f;
+
+        [Tooltip("Combined load + unload clamp time with Auto-Feed Clamp upgrade. GDD §20.7: 1.0s.")]
+        public float autoFeedClampLoadUnloadSeconds = 1.0f;
+
+        [Header("Presentation")]
+        [Tooltip("Spindle rotation speed in degrees/second while actively cutting.")]
+        public float spindleSpinDegreesPerSecond = 720.0f;
+
+        [Tooltip("Maximum thermal smoke particle emission rate at 100% stress.")]
+        public float maxThermalSmokeEmissionRate = 40.0f;
 
         /// <summary>
-        /// Retrieves the cooling rate K_cooling based on the machine's progression tier.
+        /// Resolves MaterialTier = max(frameTier, lensTier) from ICatalogProvider / CatalogRegistry,
+        /// falling back to SKU naming conventions when catalog metadata is absent.
         /// </summary>
-        /// <param name="tier">Machine upgrade tier (1 or 2).</param>
-        public float GetCoolingRate(int tier)
+        public int ResolveMaterialTier(string frameItemId, string lensItemId, ICatalogProvider catalogProvider = null)
         {
-            return tier >= 2 ? tier2CoolingRate : tier1CoolingRate;
+            int frameTier = ResolveItemTier(frameItemId, catalogProvider);
+            int lensTier = ResolveItemTier(lensItemId, catalogProvider);
+            return Math.Max(1, Math.Max(frameTier, lensTier));
         }
 
-        /// <summary>
-        /// Determines the material stress multiplier C_material from an item category or itemId string.
-        /// </summary>
-        public float GetMaterialMultiplier(string frameItemId, string lensItemId)
+        private static int ResolveItemTier(string itemId, ICatalogProvider catalogProvider)
         {
-            string combined = (frameItemId + "_" + lensItemId).ToLowerInvariant();
+            if (string.IsNullOrWhiteSpace(itemId))
+                return 1;
 
-            if (combined.Contains("acetate") || combined.Contains("photochromic"))
-                return acetateStressMultiplier;
+            ProductItem item = null;
+            if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out item) && item != null)
+                return Math.Max(1, item.Tier);
 
-            if (combined.Contains("metal") || combined.Contains("blue"))
-                return metalStressMultiplier;
+            if (CatalogRegistry.TryGetItem(itemId, out item) && item != null)
+                return Math.Max(1, item.Tier);
 
-            return plasticStressMultiplier;
-        }
-
-        /// <summary>
-        /// Calculates the continuous shatter probability per second according to GDD Section 7:
-        /// P_shatter = (S(t) - 75) / 100 when S(t) > 75%.
-        /// </summary>
-        public float CalculateShatterProbabilityPerSecond(float currentStress)
-        {
-            if (currentStress <= shatterStressThreshold) return 0f;
-            return Mathf.Clamp01((currentStress - shatterStressThreshold) / 100f);
+            string lower = itemId.ToLowerInvariant();
+            if (lower.Contains("acetate") || lower.Contains("photochromic"))
+                return 3;
+            if (lower.Contains("metal") || lower.Contains("blue"))
+                return 2;
+            return 1;
         }
     }
 }
+

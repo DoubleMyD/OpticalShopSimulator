@@ -12,7 +12,8 @@ namespace Blocks.Gameplay.Customers
         InMinigame = 4,
         WaitingForGlasses = 5,
         DepartingSatisfied = 6,
-        DepartingAngry = 7
+        DepartingAngry = 7,
+        DepartingNeutral = 8
     }
 }
 

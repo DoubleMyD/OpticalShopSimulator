@@ -378,6 +378,39 @@ namespace OpticalShop.Tests.Stations
         }
 
         [Test]
+        public void Given_ShopProgressionCutterRack_When_Swapped_Then_PreservesUsableHeadAndDiscardsExhaustedHead()
+        {
+            var progression = new ShopProgressionState();
+            Assert.AreEqual(TestinaType.Steel, progression.InstalledCutterHead.Type);
+
+            for (int i = 0; i < ShopProgressionState.MAX_CUTTER_HEAD_RACK_SLOTS; i++)
+            {
+                Assert.IsTrue(progression.TryAddSpareCutterHead(new TestinaHead(TestinaType.Carbide, 12 - i)));
+            }
+            Assert.IsFalse(progression.TryAddSpareCutterHead(new TestinaHead(TestinaType.Diamond)), "6-slot magnetic rack must reject a 7th spare head.");
+
+            // Swap usable installed Steel head into rack slot 0
+            var swap1 = progression.SwapInstalledCutterHeadWithRackSlot(0);
+            Assert.IsTrue(swap1.IsSuccess);
+            Assert.AreEqual(TestinaType.Carbide, progression.InstalledCutterHead.Type);
+            Assert.AreEqual(12, progression.InstalledCutterHead.CutsRemaining);
+            Assert.AreEqual(ShopProgressionState.MAX_CUTTER_HEAD_RACK_SLOTS, progression.SpareCutterHeads.Count);
+            Assert.AreEqual(TestinaType.Steel, progression.SpareCutterHeads[0].Type);
+
+            // Exhaust installed head and swap again -> exhausted head must be discarded from rack
+            for (int i = 0; i < 12; i++)
+            {
+                progression.InstalledCutterHead.ConsumeCut();
+            }
+            Assert.IsTrue(progression.InstalledCutterHead.IsExhausted);
+
+            var swap2 = progression.SwapInstalledCutterHeadWithRackSlot(1);
+            Assert.IsTrue(swap2.IsSuccess);
+            Assert.AreEqual(11, progression.InstalledCutterHead.CutsRemaining);
+            Assert.AreEqual(ShopProgressionState.MAX_CUTTER_HEAD_RACK_SLOTS - 1, progression.SpareCutterHeads.Count);
+        }
+
+        [Test]
         public void Given_RepairBench_When_1stMissesAnd2ndSucceeds_Then_SucceedsWithBaseFeeNoBullseyeBonus()
         {
             // Loose Screw: 1st attempt misses (0.95 over-torque > 0.85), 2nd attempt hits green non-bullseye (0.65)

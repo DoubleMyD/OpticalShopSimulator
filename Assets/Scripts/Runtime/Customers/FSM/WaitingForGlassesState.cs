@@ -1,26 +1,27 @@
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
-    /// FrameSale customers wait here after returning from exam chair (or direct check-in for fashion frames),
-    /// before assembled glasses arrive at the bowl.
-    /// GDD Section 6 & 7:
-    /// - Patience is fully paused until glasses are placed in the bowl (or customer leaves).
-    /// - At closing time, a 60-second grace window begins, after which patience drains at 2x base decay rate.
-    /// - Desk is single-occupancy; new customers wait in lobby/queue.
+    /// Optical customers wait here after returning from the exam chair while lenses are cut on the Lens Cutter.
+    /// GDD Section 6:
+    /// - Seated patience decays at 1.0 u/s (with active modifiers), EXCEPT it freezes at 0 u/s whenever
+    ///   the player is actively operating the Lens Cutter Machine, and resumes upon exit.
     /// </summary>
     public class WaitingForGlassesState : StationCustomerState
     {
         private bool m_arrived;
+        private bool m_subscribedToCutter;
 
         protected override void OnStationBound(StationComponent station)
         {
             workflow?.SetLifecycleStage(CustomerLifecycleStage.WaitingForGlasses);
-            patience?.PauseDecay();
-            patience?.SetPosture(false);
+            patience?.SetPosture(true);
+            SyncCutterFreezeState(GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsLensCutterOperating);
+            SubscribeToCutterState();
             visuals?.SetWalking(false);
             visuals?.SetPose(StationPose.Standing);
             m_arrived = false;
@@ -31,6 +32,7 @@ namespace Blocks.Gameplay.Customers
 
         public override void Exit()
         {
+            UnsubscribeFromCutterState();
             workflow?.StopClosingTimeGraceMonitor();
             base.Exit();
         }
@@ -54,6 +56,7 @@ namespace Blocks.Gameplay.Customers
 
         protected override void OnStationUnbound(StationComponent station)
         {
+            UnsubscribeFromCutterState();
             workflow?.StopClosingTimeGraceMonitor();
             patience?.ResumeDecay();
         }
@@ -72,6 +75,42 @@ namespace Blocks.Gameplay.Customers
                 m_fsm.TransitionTo<ExitAngryState>();
             }
         }
+
+        private void SubscribeToCutterState()
+        {
+            if (m_subscribedToCutter) return;
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null) return;
+
+            gcr.OnLensCutterOperationStateChanged += HandleCutterOperationChanged;
+            m_subscribedToCutter = true;
+        }
+
+        private void UnsubscribeFromCutterState()
+        {
+            if (!m_subscribedToCutter) return;
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr != null)
+            {
+                gcr.OnLensCutterOperationStateChanged -= HandleCutterOperationChanged;
+            }
+            m_subscribedToCutter = false;
+        }
+
+        private void HandleCutterOperationChanged(bool isOperating)
+        {
+            SyncCutterFreezeState(isOperating);
+        }
+
+        private void SyncCutterFreezeState(bool isCutterOperating)
+        {
+            if (patience == null) return;
+            if (isCutterOperating)
+                patience.PauseDecay();
+            else
+                patience.ResumeDecay();
+        }
     }
 }
+
 
