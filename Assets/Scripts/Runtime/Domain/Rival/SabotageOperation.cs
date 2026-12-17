@@ -4,8 +4,8 @@ using OpticalShop.Domain.Economy;
 namespace OpticalShop.Domain.Rival
 {
     /// <summary>
-    /// Value object representing a night-phase sabotage operation against the rival shop.
-    /// Strictly adheres to GDD Section 8 table specifications.
+    /// Value object representing a night-phase sabotage operation or Commercial Buyout against LuxOptic Corp.
+    /// Strictly adheres to Master GDD Section 8 table specifications.
     /// </summary>
     public class SabotageOperation
     {
@@ -15,6 +15,7 @@ namespace OpticalShop.Domain.Rival
         public decimal Cost { get; }
         public float VitalityDamagePercentage { get; }
         public float CatchRatePercentage { get; }
+        public bool IsPrankOperation => Type != SabotageType.CommercialBuyout;
 
         public SabotageOperation(
             SabotageType type,
@@ -43,16 +44,16 @@ namespace OpticalShop.Domain.Rival
 
         public static readonly SabotageOperation BlockEntrance = new SabotageOperation(
             SabotageType.BlockEntrance,
-            "Block Entrance",
+            "Glue / Block Entrance",
             requiredRepLevel: 3,
             cost: 50.00m,
             vitalityDamagePercentage: 20.0f,
             catchRatePercentage: 25.0f
         );
 
-        public static readonly SabotageOperation LabMachineTampering = new SabotageOperation(
-            SabotageType.LabMachineTampering,
-            "Lab Machine Tampering",
+        public static readonly SabotageOperation SwapDisplayLenses = new SabotageOperation(
+            SabotageType.SwapDisplayLenses,
+            "Swap Display Lenses",
             requiredRepLevel: 5,
             cost: 120.00m,
             vitalityDamagePercentage: 35.0f,
@@ -76,8 +77,8 @@ namespace OpticalShop.Domain.Rival
                     return SprayPaintFacade;
                 case SabotageType.BlockEntrance:
                     return BlockEntrance;
-                case SabotageType.LabMachineTampering:
-                    return LabMachineTampering;
+                case SabotageType.SwapDisplayLenses:
+                    return SwapDisplayLenses;
                 case SabotageType.CommercialBuyout:
                     return CommercialBuyout;
                 default:

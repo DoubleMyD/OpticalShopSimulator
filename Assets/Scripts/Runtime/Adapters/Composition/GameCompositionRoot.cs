@@ -90,6 +90,10 @@ namespace OpticalShop.Adapters.Composition
 
         // Rival & Sabotage Use Cases
         public ExecuteNightSabotageUseCase SabotageUseCase { get; private set; }
+        public AuthorizeNightSabotageUseCase AuthorizeSabotageUseCase { get; private set; }
+        public CompleteNightSabotageUseCase CompleteSabotageUseCase { get; private set; }
+        public HandleGuardCatchUseCase HandleGuardCatchUseCase { get; private set; }
+        public PurchaseBuyoutDeedUseCase PurchaseBuyoutDeedUseCase { get; private set; }
         public DismissBouncerUseCase DismissBouncerUseCase { get; private set; }
         public CleanGraffitiUseCase CleanGraffitiUseCase { get; private set; }
         public ProcessOvernightRivalTurnUseCase OvernightRivalTurnUseCase { get; private set; }
@@ -223,13 +227,17 @@ namespace OpticalShop.Adapters.Composition
             // 4. Economy Use Cases
             ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort);
             UpdatePriceUseCase = new UpdateProductPriceUseCase(PricingRepository, EventBus);
-            GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository);
+            GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository, CatalogProvider);
 
             // 5. Rival & Sabotage Use Cases
+            AuthorizeSabotageUseCase = new AuthorizeNightSabotageUseCase(RivalRepository, ReputationRepository, EventBus);
+            CompleteSabotageUseCase = new CompleteNightSabotageUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
+            HandleGuardCatchUseCase = new HandleGuardCatchUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, RandomProvider);
+            PurchaseBuyoutDeedUseCase = new PurchaseBuyoutDeedUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort);
             SabotageUseCase = new ExecuteNightSabotageUseCase(RivalRepository, WalletRepository, ReputationRepository, RandomProvider, EventBus, AudioPort);
             DismissBouncerUseCase = new DismissBouncerUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
             CleanGraffitiUseCase = new CleanGraffitiUseCase(RivalRepository, EventBus, AudioPort);
-            OvernightRivalTurnUseCase = new ProcessOvernightRivalTurnUseCase(RivalRepository, RandomProvider, EventBus);
+            OvernightRivalTurnUseCase = new ProcessOvernightRivalTurnUseCase(RivalRepository, RandomProvider, EventBus, CatalogProvider);
 
             // 6. Persistence Use Cases
             SaveGameUseCase = new SaveGameUseCase(

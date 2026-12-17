@@ -86,11 +86,52 @@ namespace OpticalShop.Domain.Rival
     public class BouncerDismissedDomainEvent : IDomainEvent
     {
         public decimal FeePaid { get; }
+        public bool DismissedBySuperDeals { get; }
         public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
 
-        public BouncerDismissedDomainEvent(decimal feePaid)
+        public BouncerDismissedDomainEvent(decimal feePaid, bool dismissedBySuperDeals = false)
         {
             FeePaid = feePaid;
+            DismissedBySuperDeals = dismissedBySuperDeals;
+        }
+    }
+
+    public class SabotageAuthorizedDomainEvent : IDomainEvent
+    {
+        public SabotageType Type { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public SabotageAuthorizedDomainEvent(SabotageType type)
+        {
+            Type = type;
+        }
+    }
+
+    public class SabotageAttemptAbortedDomainEvent : IDomainEvent
+    {
+        public SabotageType Type { get; }
+        public string Reason { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public SabotageAttemptAbortedDomainEvent(SabotageType type, string reason)
+        {
+            Type = type;
+            Reason = reason;
+        }
+    }
+
+    public class GuardCatchDomainEvent : IDomainEvent
+    {
+        public SabotageType Type { get; }
+        public decimal FinePaid { get; }
+        public int PenaltyXPIssued { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public GuardCatchDomainEvent(SabotageType type, decimal finePaid, int penaltyXPIssued)
+        {
+            Type = type;
+            FinePaid = finePaid;
+            PenaltyXPIssued = penaltyXPIssued;
         }
     }
 

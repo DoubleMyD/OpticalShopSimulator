@@ -7,7 +7,7 @@ namespace OpticalShop.Domain.Economy
     {
         SprayPaintFacade,
         BlockEntrance,
-        LabMachineTampering,
+        SwapDisplayLenses,
         CommercialBuyout
     }
 
@@ -55,7 +55,7 @@ namespace OpticalShop.Domain.Economy
                     return currentRepLevel >= 2;
                 case SabotageType.BlockEntrance:
                     return currentRepLevel >= 3;
-                case SabotageType.LabMachineTampering:
+                case SabotageType.SwapDisplayLenses:
                     return currentRepLevel >= 5;
                 case SabotageType.CommercialBuyout:
                     return currentRepLevel >= 6;

@@ -6,7 +6,7 @@ namespace OpticalShop.Application.UseCases.Rival
 {
     /// <summary>
     /// Cleans graffiti tags off the shop exterior with sponge in Morning Phase,
-    /// removing the 1.5x customer patience decay multiplier (GDD Section 8).
+    /// removing the 1.25x customer patience decay multiplier and -5 XP checkout penalty (GDD Section 8).
     /// </summary>
     public class CleanGraffitiUseCase
     {

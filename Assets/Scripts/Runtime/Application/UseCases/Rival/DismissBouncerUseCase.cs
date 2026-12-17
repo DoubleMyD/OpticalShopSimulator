@@ -6,8 +6,8 @@ using OpticalShop.Domain.Rival;
 namespace OpticalShop.Application.UseCases.Rival
 {
     /// <summary>
-    /// Dismisses a rival bouncer blocking the storefront by paying the Shady Contact fee ($150.00)
-    /// via the Laptop Hub per GDD Section 8.
+    /// Dismisses LuxOptic Corp's Sidewalk Promoter either by paying the Shady Contact fee ($100.00)
+    /// via the Laptop Hub or by completing 3 Super Deal checkouts while active (GDD Section 8).
     /// </summary>
     public class DismissBouncerUseCase
     {
@@ -33,21 +33,21 @@ namespace OpticalShop.Application.UseCases.Rival
             var rival = _rivalRepository.GetRivalShop();
             var wallet = _walletRepository.GetWallet();
 
-            if (!rival.Attacks.HasRivalBouncer)
+            if (!rival.Attacks.HasSidewalkPromoter)
             {
-                return Result.Failure("No rival bouncer is currently stationed outside the shop.");
+                return Result.Failure("No LuxOptic Corp Sidewalk Promoter is currently active outside the shop.");
             }
 
-            decimal fee = IncomingAttackStatus.SHADY_CONTACT_BOUNCER_FEE;
+            decimal fee = IncomingAttackStatus.SHADY_CONTACT_PROMOTER_FEE;
             if (!wallet.CanAfford(fee))
             {
                 return Result.Failure($"Insufficient funds to pay Shady Contact. Fee: ${fee:F2}, Available: ${wallet.Balance:F2}.");
             }
 
-            var debitRes = wallet.Debit(fee, TransactionType.SabotageDeployment, "Shady Contact fee to dismiss rival bouncer");
+            var debitRes = wallet.Debit(fee, TransactionType.SabotageDeployment, "Shady Contact fee to dismiss Sidewalk Promoter");
             if (debitRes.IsFailure) return debitRes;
 
-            rival.Attacks.DismissBouncer();
+            rival.Attacks.DismissPromoter();
             _audioPort?.PlayCue(SoundCueId.BouncerLeave);
 
             _walletRepository.SaveWallet(wallet);
@@ -55,12 +55,37 @@ namespace OpticalShop.Application.UseCases.Rival
 
             _eventBus?.PublishAll(wallet.DomainEvents);
             _eventBus?.PublishAll(rival.DomainEvents);
-            _eventBus?.Publish(new BouncerDismissedDomainEvent(fee));
+            _eventBus?.Publish(new BouncerDismissedDomainEvent(fee, dismissedBySuperDeals: false));
 
             wallet.ClearDomainEvents();
             rival.ClearDomainEvents();
 
             return Result.Success();
+        }
+
+        /// <summary>
+        /// Tracks a Super Deal checkout while the Sidewalk Promoter is active.
+        /// Returns Result.Success(true) when the 3rd Super Deal dismisses the Promoter with zero cash fee.
+        /// </summary>
+        public Result<bool> RecordSuperDealCheckout()
+        {
+            var rival = _rivalRepository.GetRivalShop();
+            if (rival == null)
+                return Result.Failure<bool>("Rival shop aggregate not found.");
+
+            if (!rival.Attacks.HasSidewalkPromoter)
+                return Result.Success(false);
+
+            bool dismissed = rival.Attacks.RecordSuperDealCheckout();
+            _rivalRepository.SaveRivalShop(rival);
+
+            if (dismissed)
+            {
+                _audioPort?.PlayCue(SoundCueId.BouncerLeave);
+                _eventBus?.Publish(new BouncerDismissedDomainEvent(0m, dismissedBySuperDeals: true));
+            }
+
+            return Result.Success(dismissed);
         }
     }
 }

@@ -40,19 +40,19 @@ namespace OpticalShop.Application.UI.Tabs
             string stateDesc;
             switch (rival.State)
             {
-                case RivalVitalityState.FullOperations:
-                    stateDesc = "Operativo al 100%. Concorrenza aggressiva e frequenti attacchi notturni.";
+                case RivalVitalityState.Thriving:
+                    stateDesc = "Operativo al 100%. Concorrenza aggressiva e possibili attacchi mattutini (Graffiti/Promoter).";
                     break;
-                case RivalVitalityState.Distressed:
-                    stateDesc = "In difficoltà economica. Attacchi ridotti, vetrine trascurate.";
+                case RivalVitalityState.Struggling:
+                    stateDesc = "In difficoltà economica. Promoter disabilitato (solo Graffiti), insegna tremolante.";
                     break;
-                case RivalVitalityState.Boarded:
+                case RivalVitalityState.Failing:
                     stateDesc = "Vetrine sbarrate. Attacchi disabilitati. Vitalità critica.";
                     break;
-                case RivalVitalityState.Condemned:
-                    stateDesc = rival.IsAcquired
+                case RivalVitalityState.Bankrupt:
+                    stateDesc = rival.BuyoutComplete
                         ? "ACQUISITO PERMANENTEMENTE. Locale annesso alla boutique."
-                        : "Locale condannato e chiuso! Pronto per Acquisizione Commerciale ($10,000).";
+                        : "Locale condannato e chiuso! Pronto per Acquisizione Commerciale ($10,000) a Livello 6.";
                     break;
                 default:
                     stateDesc = "Stato sconosciuto.";
@@ -65,16 +65,16 @@ namespace OpticalShop.Application.UI.Tabs
                 VitalityPercentage = rival.Vitality,
                 VitalityStateName = rival.State.ToString(),
                 StateDescription = stateDesc,
-                IsAcquired = rival.IsAcquired,
-                HasActiveBouncer = rival.Attacks.HasRivalBouncer,
-                ShadyContactBouncerFee = IncomingAttackStatus.SHADY_CONTACT_BOUNCER_FEE
+                IsAcquired = rival.BuyoutComplete,
+                HasActiveBouncer = rival.Attacks.HasSidewalkPromoter,
+                ShadyContactBouncerFee = IncomingAttackStatus.SHADY_CONTACT_PROMOTER_FEE
             };
 
             // Build sabotage cards
-            AddSabotageCard(intelVm, SabotageType.SprayPaintFacade, wallet, rep.CurrentLevel);
-            AddSabotageCard(intelVm, SabotageType.BlockEntrance, wallet, rep.CurrentLevel);
-            AddSabotageCard(intelVm, SabotageType.LabMachineTampering, wallet, rep.CurrentLevel);
-            AddSabotageCard(intelVm, SabotageType.CommercialBuyout, wallet, rep.CurrentLevel, rival.Vitality <= 0f);
+            AddSabotageCard(intelVm, SabotageType.SprayPaintFacade, rival, wallet, rep.CurrentLevel);
+            AddSabotageCard(intelVm, SabotageType.BlockEntrance, rival, wallet, rep.CurrentLevel);
+            AddSabotageCard(intelVm, SabotageType.SwapDisplayLenses, rival, wallet, rep.CurrentLevel);
+            AddSabotageCard(intelVm, SabotageType.CommercialBuyout, rival, wallet, rep.CurrentLevel);
 
             _view.RenderIntel(intelVm);
         }
@@ -106,10 +106,13 @@ namespace OpticalShop.Application.UI.Tabs
             RefreshView();
         }
 
-        private void AddSabotageCard(RivalIntelViewModel vm, SabotageType type, Wallet wallet, int repLevel, bool buyoutConditionMet = true)
+        private void AddSabotageCard(RivalIntelViewModel vm, SabotageType type, RivalShop rival, Wallet wallet, int repLevel)
         {
             var def = SabotageOperation.GetDefinition(type);
-            bool unlocked = UnlockMatrix.IsSabotageUnlocked(type, repLevel) && buyoutConditionMet;
+            bool conditionMet = def.IsPrankOperation
+                ? !rival.IsSabotageCompleted(type) && rival.Vitality > 0f && !rival.BuyoutComplete
+                : rival.Vitality <= 0f && !rival.BuyoutComplete;
+            bool unlocked = UnlockMatrix.IsSabotageUnlocked(type, repLevel) && conditionMet;
             bool canAfford = wallet.CanAfford(def.Cost);
 
             string riskStr = def.CatchRatePercentage > 0f ? $"{def.CatchRatePercentage:F0}% Rischio Arresto" : "Nessun Rischio (Legale)";

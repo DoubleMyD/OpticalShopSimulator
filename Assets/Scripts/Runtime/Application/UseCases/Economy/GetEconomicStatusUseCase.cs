@@ -24,11 +24,16 @@ namespace OpticalShop.Application.UseCases.Economy
     {
         private readonly IWalletRepository _walletRepository;
         private readonly IReputationRepository _reputationRepository;
+        private readonly ICatalogProvider _catalogProvider;
 
-        public GetEconomicStatusUseCase(IWalletRepository walletRepository, IReputationRepository reputationRepository)
+        public GetEconomicStatusUseCase(
+            IWalletRepository walletRepository,
+            IReputationRepository reputationRepository,
+            ICatalogProvider catalogProvider = null)
         {
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
+            _catalogProvider = catalogProvider;
         }
 
         public EconomicStatusDTO Execute()
@@ -37,7 +42,7 @@ namespace OpticalShop.Application.UseCases.Economy
             var reputation = _reputationRepository.GetReputationEngine();
 
             var levelInfo = reputation.CurrentLevelInfo;
-            decimal targetGross = EconomicBalanceModel.CalculateTargetGrossRevenue(reputation.CurrentLevel);
+            decimal targetGross = EconomicBalanceModel.CalculateTargetGrossRevenue(reputation.CurrentLevel, _catalogProvider);
 
             return new EconomicStatusDTO
             {

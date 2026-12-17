@@ -65,9 +65,9 @@ namespace OpticalShop.Domain.Persistence
     public class RivalShopSaveData
     {
         public string Id { get; set; } = "rival_primary";
-        public string ShopName { get; set; } = "Luce & Visione Megastore";
+        public string ShopName { get; set; } = "LuxOptic Corp";
         public float Vitality { get; set; } = 100.0f;
-        public string State { get; set; } = "FullOperations";
+        public string State { get; set; } = "Thriving";
         public bool IsAcquired { get; set; } = false;
         public bool HasGraffiti { get; set; } = false;
         public int GraffitiCount { get; set; } = 0;

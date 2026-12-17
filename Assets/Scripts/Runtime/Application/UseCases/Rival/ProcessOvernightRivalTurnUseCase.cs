@@ -1,114 +1,193 @@
+using System;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Common;
+using OpticalShop.Domain.Economy;
 using OpticalShop.Domain.Rival;
 
 namespace OpticalShop.Application.UseCases.Rival
 {
+    public class MorningAttackTurnResult
+    {
+        public IncomingAttackType? TriggeredAttack { get; }
+        public bool GraffitiSpawned => TriggeredAttack == IncomingAttackType.Graffiti;
+        public bool PromoterSpawned => TriggeredAttack == IncomingAttackType.SidewalkPromoter;
+        public int LastIncomingAttackDay { get; }
+
+        public MorningAttackTurnResult(IncomingAttackType? triggeredAttack, int lastIncomingAttackDay)
+        {
+            TriggeredAttack = triggeredAttack;
+            LastIncomingAttackDay = lastIncomingAttackDay;
+        }
+    }
+
     public class OvernightRivalTurnResult
     {
-        public float RivalVitalityAfterRecovery { get; }
+        public float RivalVitalityAfterResolution { get; }
+        public float RivalVitalityAfterRecovery => RivalVitalityAfterResolution;
+        public bool TargetMet { get; }
+        public float VitalityDelta { get; }
         public bool GraffitiSpawned { get; }
-        public bool BouncerSpawned { get; }
+        public bool PromoterSpawned { get; }
+        public bool BouncerSpawned => PromoterSpawned;
+        public int LastIncomingAttackDay { get; }
 
-        public OvernightRivalTurnResult(float rivalVitalityAfterRecovery, bool graffitiSpawned, bool bouncerSpawned)
+        public OvernightRivalTurnResult(
+            float rivalVitalityAfterResolution,
+            bool targetMet,
+            float vitalityDelta,
+            bool graffitiSpawned,
+            bool promoterSpawned,
+            int lastIncomingAttackDay)
         {
-            RivalVitalityAfterRecovery = rivalVitalityAfterRecovery;
+            RivalVitalityAfterResolution = rivalVitalityAfterResolution;
+            TargetMet = targetMet;
+            VitalityDelta = vitalityDelta;
             GraffitiSpawned = graffitiSpawned;
-            BouncerSpawned = bouncerSpawned;
+            PromoterSpawned = promoterSpawned;
+            LastIncomingAttackDay = lastIncomingAttackDay;
         }
     }
 
     /// <summary>
-    /// Evaluates competitor end-of-day progression during the Night-to-Morning transition.
-    /// Handles +5% daily vitality natural recovery and rolls for overnight incoming attacks
-    /// (graffiti tags, rival bouncer) conditioned on rival vitality state (GDD Section 8 & 9).
+    /// Orchestrates Daily Rival Resolution at Bed (after Night sabotage) and Morning Incoming Attacks
+    /// per Master GDD Sections 8, 9, 11, 17 (D15), and 20.6.
     /// </summary>
     public class ProcessOvernightRivalTurnUseCase
     {
         private readonly IRivalShopRepository _rivalRepository;
         private readonly IRandomProvider _randomProvider;
         private readonly IDomainEventBus _eventBus;
+        private readonly ICatalogProvider _catalogProvider;
 
         public ProcessOvernightRivalTurnUseCase(
             IRivalShopRepository rivalRepository,
             IRandomProvider randomProvider,
-            IDomainEventBus eventBus)
+            IDomainEventBus eventBus,
+            ICatalogProvider catalogProvider = null)
         {
-            _rivalRepository = rivalRepository;
-            _randomProvider = randomProvider;
+            _rivalRepository = rivalRepository ?? throw new ArgumentNullException(nameof(rivalRepository));
+            _randomProvider = randomProvider ?? throw new ArgumentNullException(nameof(randomProvider));
             _eventBus = eventBus;
+            _catalogProvider = catalogProvider;
         }
 
-        public Result<OvernightRivalTurnResult> Execute()
+        /// <summary>
+        /// Runs Daily Rival Resolution at the Office Bed using snapshotted Reputation level and
+        /// actual spawned optical/repair counts to compute catalog-derived R_target.
+        /// </summary>
+        public Result<DailyRivalResolutionResult> ResolveEndOfDay(
+            decimal coreServiceRevenue,
+            int snapshottedRepLevel,
+            int actualOpticalCount,
+            int actualRepairCount,
+            bool resetDailyTransientFlags = true)
+        {
+            decimal target = EconomicBalanceModel.CalculateTargetGrossRevenue(
+                snapshottedRepLevel,
+                actualOpticalCount,
+                actualRepairCount,
+                _catalogProvider);
+
+            return ResolveEndOfDay(coreServiceRevenue, target, resetDailyTransientFlags);
+        }
+
+        /// <summary>
+        /// Runs Daily Rival Resolution at the Office Bed against an explicit R_target value.
+        /// </summary>
+        public Result<DailyRivalResolutionResult> ResolveEndOfDay(
+            decimal coreServiceRevenue,
+            decimal targetGrossRevenue,
+            bool resetDailyTransientFlags = true)
         {
             var rival = _rivalRepository.GetRivalShop();
+            if (rival == null)
+                return Result.Failure<DailyRivalResolutionResult>("Rival shop aggregate not found.");
 
-            if (rival.IsAcquired)
+            var resolution = rival.ResolveDailyPerformance(coreServiceRevenue, targetGrossRevenue);
+            if (resetDailyTransientFlags)
             {
-                return Result.Success(new OvernightRivalTurnResult(rival.Vitality, false, false));
-            }
-
-            // 1. Daily Natural Recovery (+5% up to 100%)
-            rival.ApplyDailyNaturalRecovery();
-
-            bool graffitiSpawned = false;
-            bool bouncerSpawned = false;
-
-            // 2. Incoming Attack Rolls based on State
-            float graffitiChance = 0f;
-            float bouncerChance = 0f;
-
-            switch (rival.State)
-            {
-                case RivalVitalityState.FullOperations:
-                    graffitiChance = 0.40f;
-                    bouncerChance = 0.25f;
-                    break;
-
-                case RivalVitalityState.Distressed:
-                    graffitiChance = 0.20f;
-                    bouncerChance = 0.10f;
-                    break;
-
-                case RivalVitalityState.Boarded:
-                case RivalVitalityState.Condemned:
-                    // Sabotage disabled per GDD Section 9
-                    graffitiChance = 0f;
-                    bouncerChance = 0f;
-                    break;
-            }
-
-            // Roll graffiti
-            if (graffitiChance > 0f && _randomProvider.NextDouble() < graffitiChance)
-            {
-                int tags = _randomProvider.Next(1, 3);
-                rival.Attacks.ApplyGraffiti(tags);
-                graffitiSpawned = true;
-                _eventBus?.Publish(new IncomingAttackTriggeredDomainEvent(
-                    IncomingAttackType.Graffiti,
-                    $"Rival vandals applied {tags} graffiti tags overnight. Customer patience penalty 1.5x active."));
-            }
-
-            // Roll bouncer (only if not already present)
-            if (bouncerChance > 0f && !rival.Attacks.HasRivalBouncer && _randomProvider.NextDouble() < bouncerChance)
-            {
-                rival.Attacks.DeployBouncer();
-                bouncerSpawned = true;
-                _eventBus?.Publish(new IncomingAttackTriggeredDomainEvent(
-                    IncomingAttackType.RivalBouncer,
-                    "Rival bouncer stationed outside the shop! Customer spawn rate cut by 50%."));
+                rival.ResetDailyTransientState();
             }
 
             _rivalRepository.SaveRivalShop(rival);
+            _eventBus?.PublishAll(rival.DomainEvents);
+            rival.ClearDomainEvents();
 
+            return Result.Success(resolution);
+        }
+
+        /// <summary>
+        /// Runs the Morning incoming attack probability check (Day 1 protected, 2-day cooldown,
+        /// Vitality &gt; 25%, single 40% roll, Thriving 60/40 Graffiti/Promoter, Struggling 100% Graffiti).
+        /// </summary>
+        public Result<MorningAttackTurnResult> ProcessMorningTurn(int currentDay)
+        {
+            var rival = _rivalRepository.GetRivalShop();
+            if (rival == null)
+                return Result.Failure<MorningAttackTurnResult>("Rival shop aggregate not found.");
+
+            IncomingAttackType? triggered = rival.TryRollMorningIncomingAttack(currentDay, _randomProvider);
+
+            _rivalRepository.SaveRivalShop(rival);
+            _eventBus?.PublishAll(rival.DomainEvents);
+            rival.ClearDomainEvents();
+
+            return Result.Success(new MorningAttackTurnResult(triggered, rival.LastIncomingAttackDay));
+        }
+
+        /// <summary>
+        /// Combined Bed-to-Morning transition: resolves daily R_target pressure/recovery,
+        /// resets daily transient sabotage flags, and rolls Morning incoming attacks for nextMorningDay.
+        /// </summary>
+        public Result<OvernightRivalTurnResult> Execute(
+            decimal coreServiceRevenue,
+            int snapshottedRepLevel,
+            int actualOpticalCount,
+            int actualRepairCount,
+            int nextMorningDay)
+        {
+            decimal target = EconomicBalanceModel.CalculateTargetGrossRevenue(
+                snapshottedRepLevel,
+                actualOpticalCount,
+                actualRepairCount,
+                _catalogProvider);
+
+            return Execute(coreServiceRevenue, target, nextMorningDay);
+        }
+
+        public Result<OvernightRivalTurnResult> Execute(
+            decimal coreServiceRevenue,
+            decimal targetGrossRevenue,
+            int nextMorningDay)
+        {
+            var rival = _rivalRepository.GetRivalShop();
+            if (rival == null)
+                return Result.Failure<OvernightRivalTurnResult>("Rival shop aggregate not found.");
+
+            var resolution = rival.ResolveDailyPerformance(coreServiceRevenue, targetGrossRevenue);
+            rival.ResetDailyTransientState();
+            IncomingAttackType? triggered = rival.TryRollMorningIncomingAttack(nextMorningDay, _randomProvider);
+
+            _rivalRepository.SaveRivalShop(rival);
             _eventBus?.PublishAll(rival.DomainEvents);
             rival.ClearDomainEvents();
 
             return Result.Success(new OvernightRivalTurnResult(
                 rival.Vitality,
-                graffitiSpawned,
-                bouncerSpawned
-            ));
+                resolution.TargetMet,
+                resolution.VitalityDelta,
+                triggered == IncomingAttackType.Graffiti,
+                triggered == IncomingAttackType.SidewalkPromoter,
+                rival.LastIncomingAttackDay));
+        }
+
+        /// <summary>
+        /// Legacy no-argument helper preserved for compatibility. Treats daily target as unmet
+        /// and evaluates Morning turn as Day 2.
+        /// </summary>
+        public Result<OvernightRivalTurnResult> Execute()
+        {
+            return Execute(0m, decimal.MaxValue, RivalShop.EARLIEST_INCOMING_ATTACK_DAY);
         }
     }
 }
