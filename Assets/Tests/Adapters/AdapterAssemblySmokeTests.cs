@@ -6,6 +6,7 @@ using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.Events;
 using OpticalShop.Adapters.Inventory;
 using OpticalShop.Adapters.Persistence;
+using OpticalShop.Adapters.Repositories;
 using OpticalShop.Application.UseCases.DayCycle;
 using OpticalShop.Domain.Economy;
 
@@ -47,6 +48,17 @@ namespace OpticalShop.Adapters.Tests
 
             var serializer = new JsonSerializerAdapter();
             Assert.IsNotNull(serializer);
+        }
+
+        [Test]
+        public void Given_InMemoryWalletRepository_When_DefaultInitialized_Then_BalanceIs250AndDebtIsZero()
+        {
+            var repo = new InMemoryWalletRepository();
+            var wallet = repo.GetWallet();
+
+            Assert.IsNotNull(wallet);
+            Assert.AreEqual(250.00m, wallet.Balance);
+            Assert.AreEqual(0.00m, wallet.OutstandingCreditDebt);
         }
     }
 }

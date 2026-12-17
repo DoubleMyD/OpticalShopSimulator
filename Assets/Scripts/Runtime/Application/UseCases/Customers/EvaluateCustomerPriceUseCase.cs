@@ -39,7 +39,6 @@ namespace OpticalShop.Application.UseCases.Customers
 
             decimal framePrice = 0m;
             decimal lensPrice = 0m;
-            decimal accPrice = 0m;
 
             if (!string.IsNullOrEmpty(customer.OrderRequest.FrameItemId))
                 framePrice = pricing?.GetPrice(customer.OrderRequest.FrameItemId) ?? 0m;
@@ -47,10 +46,8 @@ namespace OpticalShop.Application.UseCases.Customers
             if (!string.IsNullOrEmpty(customer.OrderRequest.LensItemId))
                 lensPrice = pricing?.GetPrice(customer.OrderRequest.LensItemId) ?? 0m;
 
-            if (!string.IsNullOrEmpty(customer.OrderRequest.ImpulseAccessoryId))
-                accPrice = pricing?.GetPrice(customer.OrderRequest.ImpulseAccessoryId) ?? 0m;
-
-            var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, accPrice, _catalogProvider);
+            // GDD §6: Front Desk BudgetMax gate evaluates Frame + Lens only (impulse accessories excluded).
+            var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, 0m, _catalogProvider);
 
             // If over budget, record high price rejection penalty (-5 XP) per GDD Section 3 & 6
             if (sensitivity == PriceSensitivityCategory.OverBudget)

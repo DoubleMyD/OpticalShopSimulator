@@ -73,29 +73,51 @@ namespace OpticalShop.Application.UI.Tabs
                 return;
             }
 
-            if (wallet.Balance <= 0m)
+            if (!wallet.CanAfford(totalCost))
             {
-                // Emergency credit procurement at 1.2x markup (GDD Section 3)
-                var creditRes = wallet.ProcureOnCredit(totalCost, "Fornitura stock d'emergenza");
-                if (creditRes.IsFailure)
+                var emergencyLines = new List<(ProductItem item, decimal lineCost)>();
+                foreach (var kvp in _cartQuantities)
                 {
-                    _view.ShowFeedback(creditRes.Error, isError: true);
-                    return;
+                    if (kvp.Value <= 0) continue;
+                    bool found = _catalogProvider != null
+                        ? _catalogProvider.TryGetItem(kvp.Key, out var item)
+                        : CatalogRegistry.TryGetItem(kvp.Key, out item);
+
+                    if (!found || !Wallet.IsEmergencyCreditEligible(kvp.Key, _catalogProvider))
+                    {
+                        _view.ShowFeedback($"Fondi insufficienti. Totale: ${totalCost:F2}, Cassa: ${wallet.Balance:F2}.", isError: true);
+                        return;
+                    }
+
+                    emergencyLines.Add((item, item.BaseCost * kvp.Value));
                 }
 
+                decimal cashBefore = wallet.Balance;
+                decimal debtBefore = wallet.OutstandingCreditDebt;
+                foreach (var line in emergencyLines)
+                {
+                    var creditRes = wallet.ProcureEmergencyOnCredit(
+                        line.item.Id,
+                        line.lineCost,
+                        $"Emergency stock: {line.item.DisplayName}",
+                        _catalogProvider);
+
+                    if (creditRes.IsFailure)
+                    {
+                        _view.ShowFeedback(creditRes.Error, isError: true);
+                        return;
+                    }
+                }
+
+                decimal cashUsed = cashBefore - wallet.Balance;
+                decimal debtAdded = wallet.OutstandingCreditDebt - debtBefore;
                 _walletRepository.SaveWallet(wallet);
                 _cartQuantities.Clear();
                 RefreshView();
-                _view.ShowFeedback($"Ordine completato a credito (+20% ricarico: ${(totalCost * 1.20m):F2}). Consegna al mattino.", isError: false);
+                _view.ShowFeedback($"Ordine completato a credito (Cassa: ${cashUsed:F2}, Debito aggiunto: ${debtAdded:F2}). Consegna al mattino.", isError: false);
             }
             else
             {
-                if (!wallet.CanAfford(totalCost))
-                {
-                    _view.ShowFeedback($"Fondi insufficienti. Totale: ${totalCost:F2}, Cassa: ${wallet.Balance:F2}.", isError: true);
-                    return;
-                }
-
                 var debitRes = wallet.Debit(totalCost, TransactionType.StockProcurement, "Approvvigionamento stock laptop");
                 if (debitRes.IsFailure)
                 {

@@ -6,8 +6,11 @@ namespace OpticalShop.Application.UseCases.Economy
     public class EconomicStatusDTO
     {
         public decimal WalletBalance { get; set; }
+        public decimal OutstandingCreditDebt { get; set; }
         public bool IsBankrupt { get; set; }
         public int CurrentLevel { get; set; }
+        public int PendingLevel { get; set; }
+        public bool HasPendingLevelUp { get; set; }
         public string LevelTitle { get; set; }
         public int CurrentXP { get; set; }
         public int XPForNextLevel { get; set; }
@@ -39,8 +42,11 @@ namespace OpticalShop.Application.UseCases.Economy
             return new EconomicStatusDTO
             {
                 WalletBalance = wallet.Balance,
+                OutstandingCreditDebt = wallet.OutstandingCreditDebt,
                 IsBankrupt = wallet.IsBankrupt,
                 CurrentLevel = reputation.CurrentLevel,
+                PendingLevel = reputation.PendingLevel,
+                HasPendingLevelUp = reputation.HasPendingLevelUp,
                 LevelTitle = levelInfo.Title,
                 CurrentXP = reputation.CurrentXP,
                 XPForNextLevel = reputation.XPForNextLevel,

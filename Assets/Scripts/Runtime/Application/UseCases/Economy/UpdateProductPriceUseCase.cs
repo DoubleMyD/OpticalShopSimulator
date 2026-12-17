@@ -35,6 +35,27 @@ namespace OpticalShop.Application.UseCases.Economy
 
             return Result.Success();
         }
+
+        public Result ExecutePreset(string productId, PricePreset preset)
+        {
+            var pricingMatrix = _pricingRepository.GetPricingMatrix();
+            if (pricingMatrix == null)
+                return Result.Failure("Pricing matrix instance not found.");
+
+            var result = pricingMatrix.ApplyPreset(productId, preset);
+            if (result.IsFailure)
+                return result;
+
+            _pricingRepository.SavePricingMatrix(pricingMatrix);
+
+            foreach (var ev in pricingMatrix.DomainEvents)
+            {
+                _eventBus?.Publish(ev);
+            }
+            pricingMatrix.ClearDomainEvents();
+
+            return Result.Success();
+        }
     }
 }
 

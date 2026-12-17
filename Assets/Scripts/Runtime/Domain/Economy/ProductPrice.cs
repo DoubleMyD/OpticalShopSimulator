@@ -36,7 +36,7 @@ namespace OpticalShop.Domain.Economy
             if (CurrentPrice > customerBudgetMax)
                 return PriceSensitivityCategory.OverBudget;
 
-            if (CurrentPrice < 0.90m * SuggestedRetail)
+            if (CurrentPrice <= 0.90m * SuggestedRetail)
                 return PriceSensitivityCategory.SuperDeal;
 
             if (CurrentPrice <= SuggestedRetail)
@@ -52,7 +52,7 @@ namespace OpticalShop.Domain.Economy
         {
             if (SuggestedRetail <= 0m) return PriceSensitivityCategory.FairPrice;
 
-            if (CurrentPrice < 0.90m * SuggestedRetail)
+            if (CurrentPrice <= 0.90m * SuggestedRetail)
                 return PriceSensitivityCategory.SuperDeal;
 
             if (CurrentPrice <= SuggestedRetail)

@@ -5,13 +5,13 @@ namespace OpticalShop.Domain.Economy
     /// </summary>
     public enum PriceSensitivityCategory
     {
-        /// <summary>P &lt; 0.90 * Psug. Emote '$$$', +15 patience, +5 XP bonus on checkout.</summary>
+        /// <summary>P &lt;= 0.90 * Psug. Emote '$$$', +15 patience, +5 XP bonus on checkout.</summary>
         SuperDeal,
 
-        /// <summary>0.90 &lt;= P &lt;= 1.00 * Psug. Emote smile, normal processing (+10 XP).</summary>
+        /// <summary>0.90 * Psug &lt; P &lt;= 1.00 * Psug. Emote smile, normal processing (+10 XP).</summary>
         FairPrice,
 
-        /// <summary>1.00 * Psug &lt; P &lt;= BudgetMax. Emote sweat drop, -15% patience penalty, 0 tips.</summary>
+        /// <summary>1.00 * Psug &lt; P &lt;= BudgetMax. Emote sweat drop, -15 patience units penalty, 0 tips and 0% impulse.</summary>
         AcceptedMarkup,
 
         /// <summary>P &gt; BudgetMax. Emote angry, immediate rejection (-5 XP, ExitAngryState).</summary>

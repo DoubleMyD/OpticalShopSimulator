@@ -9,7 +9,7 @@ namespace OpticalShop.Adapters.Repositories
 
         public InMemoryWalletRepository(Wallet initial = null)
         {
-            _wallet = initial ?? new Wallet(150.00m);
+            _wallet = initial ?? new Wallet();
         }
 
         public Wallet GetWallet() => _wallet;

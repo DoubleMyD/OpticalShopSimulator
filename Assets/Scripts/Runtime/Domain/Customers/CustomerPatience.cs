@@ -40,13 +40,14 @@ namespace OpticalShop.Domain.Customers
 
         public void AddPatience(float amount)
         {
+            if (amount <= 0f) return;
             CurrentPatience = Math.Max(0f, Math.Min(MAX_PATIENCE, CurrentPatience + amount));
         }
 
-        public void ApplyPercentagePenalty(float percentage) // e.g. 0.15f for -15%
+        public void SubtractPatience(float amount)
         {
-            float penalty = CurrentPatience * Math.Max(0f, percentage);
-            CurrentPatience = Math.Max(0f, CurrentPatience - penalty);
+            if (amount <= 0f) return;
+            CurrentPatience = Math.Max(0f, CurrentPatience - amount);
         }
 
         public void Tick(float deltaTime)

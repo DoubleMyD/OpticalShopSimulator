@@ -1,5 +1,6 @@
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Common;
+using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
 
 namespace OpticalShop.Application.UseCases.Economy
@@ -12,8 +13,10 @@ namespace OpticalShop.Application.UseCases.Economy
         public string ItemDescription { get; set; }
         public bool IsSuperDeal { get; set; }
         public bool IsPerfectFit { get; set; }
+        public bool IsAcceptedMarkup { get; set; }
         public bool HasActiveGraffiti { get; set; }
         public bool IsCardPayment { get; set; }
+        public DayPhase? CurrentPhase { get; set; }
         /// <summary>Explicit XP award for non-sale transaction types (e.g. EyeExam). Ignored for sale types, which use RecordSuccessfulSale.</summary>
         public int XpAmount { get; set; }
     }
@@ -23,7 +26,9 @@ namespace OpticalShop.Application.UseCases.Economy
         public bool Success { get; set; }
         public decimal TotalCollected { get; set; }
         public decimal NewBalance { get; set; }
+        public decimal OutstandingCreditDebt { get; set; }
         public int NewReputationLevel { get; set; }
+        public int PendingReputationLevel { get; set; }
         public int CurrentXP { get; set; }
         public string ErrorMessage { get; set; }
     }
@@ -34,17 +39,20 @@ namespace OpticalShop.Application.UseCases.Economy
         private readonly IReputationRepository _reputationRepository;
         private readonly IDomainEventBus _eventBus;
         private readonly IAudioPort _audioPort;
+        private readonly IDayCycleRepository _dayCycleRepository;
 
         public ProcessSaleTransactionUseCase(
             IWalletRepository walletRepository,
             IReputationRepository reputationRepository,
             IDomainEventBus eventBus,
-            IAudioPort audioPort = null)
+            IAudioPort audioPort = null,
+            IDayCycleRepository dayCycleRepository = null)
         {
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
             _eventBus = eventBus;
             _audioPort = audioPort;
+            _dayCycleRepository = dayCycleRepository;
         }
 
         public Result<ProcessSaleTransactionResult> Execute(ProcessSaleTransactionRequest request)
@@ -58,21 +66,23 @@ namespace OpticalShop.Application.UseCases.Economy
             if (wallet == null || reputation == null)
                 return Result<ProcessSaleTransactionResult>.Failure("Wallet or Reputation aggregate not found.");
 
-            decimal totalAmount = request.SaleAmount + request.TipAmount;
+            // GDD §3 & §6: Accepted Markup disables cash tips while preserving +15 XP technical Perfect Fit reward.
+            decimal effectiveTip = request.IsAcceptedMarkup ? 0m : request.TipAmount;
+            decimal totalAmount = request.SaleAmount + effectiveTip;
 
             // 1. Credit wallet
             var creditResult = wallet.Credit(totalAmount, request.TransactionType,
-                $"{request.ItemDescription} (Tip: ${request.TipAmount:F2})");
+                $"{request.ItemDescription} (Tip: ${effectiveTip:F2})");
 
             if (creditResult.IsFailure)
                 return Result<ProcessSaleTransactionResult>.Failure(creditResult.Error);
 
-            // 2. Award Reputation XP per GDD Section 3.
-            // Sale-type transactions use the explicit op; others (EyeExam, 09) use their own XP amount.
+            // 2. Award Reputation XP per GDD Section 3 (deferring level-ups during Open Shop Phase).
+            DayPhase phase = request.CurrentPhase ?? _dayCycleRepository?.GetDayCycle()?.CurrentPhase ?? DayPhase.Night;
             if (request.TransactionType is TransactionType.SaleFrame or TransactionType.SaleLens or TransactionType.SaleAccessory)
-                reputation.RecordSuccessfulSale(request.IsSuperDeal, request.IsPerfectFit, request.HasActiveGraffiti);
+                reputation.RecordSuccessfulSale(request.IsSuperDeal, request.IsPerfectFit, request.HasActiveGraffiti, phase);
             else if (request.XpAmount != 0)
-                reputation.AddXP(request.XpAmount, $"{request.TransactionType} {request.ItemDescription}");
+                reputation.AddXP(request.XpAmount, $"{request.TransactionType} {request.ItemDescription}", phase);
 
             // 3. Persist aggregates
             _walletRepository.SaveWallet(wallet);
@@ -101,7 +111,9 @@ namespace OpticalShop.Application.UseCases.Economy
                 Success = true,
                 TotalCollected = totalAmount,
                 NewBalance = wallet.Balance,
+                OutstandingCreditDebt = wallet.OutstandingCreditDebt,
                 NewReputationLevel = reputation.CurrentLevel,
+                PendingReputationLevel = reputation.PendingLevel,
                 CurrentXP = reputation.CurrentXP
             });
         }

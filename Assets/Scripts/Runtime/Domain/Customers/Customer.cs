@@ -19,9 +19,27 @@ namespace OpticalShop.Domain.Customers
         public PriceSensitivityCategory? EvaluatedPriceSensitivity { get; private set; }
         public decimal QuotedPriceTotal { get; private set; }
         public decimal CustomerBudgetMax { get; private set; }
+        public bool IsTipEligible { get; private set; } = true;
+        public bool IsImpulseEligible { get; private set; } = true;
 
         public bool IsFinished => CurrentState == CustomerStateId.ExitSatisfied || CurrentState == CustomerStateId.ExitAngry;
         public bool IsWaitingForGlasses => CurrentState == CustomerStateId.WaitingForGlasses;
+
+        public decimal CalculateOpticalPerfectFitTip(decimal baseOpticalServiceTotal, bool isPerfectFit)
+        {
+            if (!isPerfectFit || !IsTipEligible || baseOpticalServiceTotal <= 0m)
+                return 0m;
+
+            return Math.Round(baseOpticalServiceTotal * 0.50m, 2, MidpointRounding.AwayFromZero);
+        }
+
+        public float GetImpulsePurchaseChance(bool isPerfectFit)
+        {
+            if (!IsImpulseEligible)
+                return 0f;
+
+            return isPerfectFit ? 0.65f : 0.45f;
+        }
 
         public Customer(
             Guid id,
@@ -65,11 +83,12 @@ namespace OpticalShop.Domain.Customers
         }
 
         /// <summary>
-        /// Executes the Pre-Service Price Sensitivity Gate at the Front Desk before service begins (GDD Section 6).
+        /// Executes the Pre-Service Price Sensitivity Gate at the Front Desk before service begins (GDD Sections 3 &amp; 6).
+        /// Evaluates ONLY Frame + Lens P and Psug (impulse accessories are explicitly excluded from BudgetMax).
         /// </summary>
-        public PriceSensitivityCategory EvaluatePriceAtDesk(decimal framePrice, decimal lensPrice, decimal accessoryPrice, ICatalogProvider catalogProvider = null)
+        public PriceSensitivityCategory EvaluatePriceAtDesk(decimal framePrice, decimal lensPrice, decimal accessoryPrice = 0m, ICatalogProvider catalogProvider = null)
         {
-            // Determine baseline suggested retail Psug for ordered products
+            // Determine baseline suggested retail Psug for Frame + Lens only (GDD §6 excludes impulse accessories).
             decimal suggestedTotal = 0m;
             if (!string.IsNullOrEmpty(OrderRequest.FrameItemId) && TryGetCatalogItem(OrderRequest.FrameItemId, catalogProvider, out var frameItem))
                 suggestedTotal += frameItem.SuggestedRetail;
@@ -77,11 +96,8 @@ namespace OpticalShop.Domain.Customers
             if (!string.IsNullOrEmpty(OrderRequest.LensItemId) && TryGetCatalogItem(OrderRequest.LensItemId, catalogProvider, out var lensItem))
                 suggestedTotal += lensItem.SuggestedRetail;
 
-            if (!string.IsNullOrEmpty(OrderRequest.ImpulseAccessoryId) && TryGetCatalogItem(OrderRequest.ImpulseAccessoryId, catalogProvider, out var accItem))
-                suggestedTotal += accItem.SuggestedRetail;
-
-            // Actual player prices
-            QuotedPriceTotal = framePrice + lensPrice + accessoryPrice;
+            // Actual player prices for optical order only (impulse accessoryPrice excluded from gate)
+            QuotedPriceTotal = framePrice + lensPrice;
 
             // Calculate customer max budget using archetype multiplier
             CustomerBudgetMax = suggestedTotal * Archetype.BudgetMultiplierMax;
@@ -91,7 +107,7 @@ namespace OpticalShop.Domain.Customers
             {
                 sensitivity = PriceSensitivityCategory.OverBudget;
             }
-            else if (QuotedPriceTotal < 0.90m * suggestedTotal)
+            else if (QuotedPriceTotal <= 0.90m * suggestedTotal)
             {
                 sensitivity = PriceSensitivityCategory.SuperDeal;
             }
@@ -106,16 +122,26 @@ namespace OpticalShop.Domain.Customers
 
             EvaluatedPriceSensitivity = sensitivity;
 
-            // Apply GDD v3.0 immediate patience/reaction effects
+            // Apply Master GDD §§3 & 6 immediate patience, tip, and impulse eligibility effects
             switch (sensitivity)
             {
                 case PriceSensitivityCategory.SuperDeal:
-                    Patience.AddPatience(15f); // +15 patience restored
+                    Patience.AddPatience(15f); // +15 patience units restored (capped at 100)
+                    IsTipEligible = true;
+                    IsImpulseEligible = true;
+                    break;
+                case PriceSensitivityCategory.FairPrice:
+                    IsTipEligible = true;
+                    IsImpulseEligible = true;
                     break;
                 case PriceSensitivityCategory.AcceptedMarkup:
-                    Patience.ApplyPercentagePenalty(0.15f); // -15% instant patience penalty
+                    Patience.SubtractPatience(15f); // -15 patience units (floored at 0)
+                    IsTipEligible = false;          // Disables Cash Tips (does not remove +15 XP Perfect Fit)
+                    IsImpulseEligible = false;      // ImpulseChance = 0%
                     break;
                 case PriceSensitivityCategory.OverBudget:
+                    IsTipEligible = false;
+                    IsImpulseEligible = false;
                     TransitionTo(CustomerStateId.ExitAngry);
                     break;
             }
