@@ -11,8 +11,6 @@ namespace Blocks.Gameplay.UI.BoxInterface
     public class BoxInterfaceController : MonoBehaviour
     {
         // 12: singleton dead (wayfinder 12 Q2) — consumers resolve via FindFirstObjectByType.
-        // 13: panel survives for the pickup UI; ItemCardElement type quarantined, so card
-        // creation moved to the unbox provider (Assembly-CSharp) which wires it here.
         public string SelectedItemId { get; private set; }
         private DeliveryBox _activeBox;
 
@@ -98,15 +96,12 @@ namespace Blocks.Gameplay.UI.BoxInterface
             else
             {
                 SelectedItemId = null;
-                // 13: card hide now lives in the unbox provider's card mirror (ItemCardElement quarantined).
             }
         }
 
         public void SelectStockItem(string itemId)
         {
             SelectedItemId = itemId;
-
-            // 13: card rendering delegated to the unbox provider's card listener (ItemCardElement quarantined).
         }
 
 
