@@ -34,6 +34,14 @@ namespace OpticalShop.Application.UI
         public string SensitivityFeedback { get; set; }
         public string SensitivityBadgeColor { get; set; }
         public bool IsUnlocked { get; set; }
+        public bool IsEditable { get; set; }
+        public bool IsImpulseAccessory { get; set; }
+        public bool IsLimitedMode { get; set; }
+        public decimal SuperDealPresetPrice { get; set; }
+        public decimal MarginPlus15PresetPrice { get; set; }
+        public bool BudgetConsciousAccepts { get; set; }
+        public bool StandardAccepts { get; set; }
+        public bool ProfessionalAccepts { get; set; }
     }
 
     public class StockCatalogItemViewModel
@@ -44,20 +52,47 @@ namespace OpticalShop.Application.UI
         public decimal UnitCost { get; set; }
         public bool IsUnlocked { get; set; }
         public int CurrentShelfStock { get; set; }
+        public int InTransitStock { get; set; }
+        public int RemainingNightlyAllowance { get; set; }
         public int OrderQuantity { get; set; }
+        public bool IsEmergencyCreditEligible { get; set; }
+        public bool IsLimitedMode { get; set; }
+        public string LockReason { get; set; }
     }
 
     public class FinancialReportViewModel
     {
         public int InGameDay { get; set; }
+        public decimal CoreServiceRevenue { get; set; }
+        public decimal AncillaryRevenue { get; set; }
         public decimal GrossRevenue { get; set; }
         public decimal TargetGrossRevenue { get; set; }
         public decimal ProcurementExpenses { get; set; }
+        public decimal UpgradeAndFixtureExpenses { get; set; }
         public decimal SabotageAndBribesExpenses { get; set; }
+        public decimal CreditDebtRepayments { get; set; }
+        public decimal OutstandingCreditDebt { get; set; }
         public decimal NetProfit { get; set; }
         public int CompletedSalesCount { get; set; }
+        public int CompletedRepairsCount { get; set; }
         public int AngryWalkoutsCount { get; set; }
+        public int CurrentReputationLevel { get; set; }
+        public int CurrentXP { get; set; }
+        public int PendingLevel { get; set; }
         public List<TransactionRowViewModel> RecentTransactions { get; set; } = new List<TransactionRowViewModel>();
+        public List<HistoricalDayReportViewModel> HistoricalReports { get; set; } = new List<HistoricalDayReportViewModel>();
+    }
+
+    public class HistoricalDayReportViewModel
+    {
+        public int Day { get; set; }
+        public decimal CoreServiceRevenue { get; set; }
+        public decimal AncillaryRevenue { get; set; }
+        public decimal TargetGrossRevenue { get; set; }
+        public decimal NetProfit { get; set; }
+        public int CompletedSalesCount { get; set; }
+        public int CompletedRepairsCount { get; set; }
+        public int XpEarned { get; set; }
     }
 
     public class TransactionRowViewModel
@@ -77,6 +112,8 @@ namespace OpticalShop.Application.UI
         public bool IsAcquired { get; set; }
         public bool HasActiveBouncer { get; set; }
         public decimal ShadyContactBouncerFee { get; set; }
+        public bool CanDismissBouncer { get; set; }
+        public bool IsLimitedMode { get; set; }
         public List<SabotageCardViewModel> AvailableOperations { get; set; } = new List<SabotageCardViewModel>();
     }
 
@@ -90,7 +127,13 @@ namespace OpticalShop.Application.UI
         public int RequiredLevel { get; set; }
         public bool IsUnlocked { get; set; }
         public bool CanAfford { get; set; }
+        public bool IsAuthorizedTonight { get; set; }
+        public bool IsCompleted { get; set; }
+        public bool IsLimitedMode { get; set; }
+        public bool CanExecute { get; set; }
+        public bool IsBuyoutDeed { get; set; }
         public string RiskTier { get; set; }
+        public string StatusNote { get; set; }
     }
 
     public class ShopUpgradeCardViewModel
@@ -98,10 +141,17 @@ namespace OpticalShop.Application.UI
         public string UpgradeId { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
+        public string Category { get; set; }
         public decimal Cost { get; set; }
         public int RequiredLevel { get; set; }
         public bool IsUnlocked { get; set; }
         public bool IsPurchased { get; set; }
         public bool CanAfford { get; set; }
+        public bool IsLimitedMode { get; set; }
+        public bool CanExecute { get; set; }
+        public string PrerequisiteTitle { get; set; }
+        public string StatusNote { get; set; }
+        public int PurchasedCount { get; set; }
+        public int MaxPurchaseCount { get; set; } = 1;
     }
 }

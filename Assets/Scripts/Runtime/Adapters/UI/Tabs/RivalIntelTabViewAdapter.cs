@@ -1,3 +1,4 @@
+using System;
 using OpticalShop.Application.UI;
 using OpticalShop.Application.UI.Tabs;
 using OpticalShop.Domain.Economy;
@@ -28,6 +29,11 @@ namespace OpticalShop.Adapters.UI.Tabs
             _btnDismissBouncer = tabRoot.Q<Button>("btn-dismiss-bouncer");
             _feedbackLabel = tabRoot.Q<Label>("rival-feedback");
 
+            if (_lblRivalName != null)
+            {
+                _lblRivalName.text = UiStringKeys.RivalNameLuxOptic;
+            }
+
             if (_btnDismissBouncer != null)
             {
                 _btnDismissBouncer.clicked += () => _presenter?.HandleDismissBouncer();
@@ -36,20 +42,26 @@ namespace OpticalShop.Adapters.UI.Tabs
 
         public void RenderIntel(RivalIntelViewModel intel)
         {
-            if (intel == null) return;
+            if (intel == null)
+                return;
 
-            if (_lblRivalName != null) _lblRivalName.text = intel.RivalName;
+            if (_lblRivalName != null)
+                _lblRivalName.text = intel.RivalName;
+
             if (_pbVitality != null)
             {
                 _pbVitality.value = intel.VitalityPercentage;
-                _pbVitality.title = $"{intel.VitalityPercentage:F1}% Vitalità Competitor";
+                _pbVitality.title = string.Format(UiStringKeys.RivalVitalityFormat, intel.VitalityPercentage);
             }
-            if (_lblStateDesc != null) _lblStateDesc.text = $"{intel.VitalityStateName}: {intel.StateDescription}";
+
+            if (_lblStateDesc != null)
+                _lblStateDesc.text = $"{intel.VitalityStateName}: {intel.StateDescription}";
 
             if (_btnDismissBouncer != null)
             {
                 _btnDismissBouncer.style.display = intel.HasActiveBouncer ? DisplayStyle.Flex : DisplayStyle.None;
-                _btnDismissBouncer.text = $"Paga Contatto Losco (${intel.ShadyContactBouncerFee:F2}) per allontanare Buttafuori";
+                _btnDismissBouncer.text = string.Format(UiStringKeys.RivalDismissPromoterButtonFormat, intel.ShadyContactBouncerFee);
+                _btnDismissBouncer.SetEnabled(intel.CanDismissBouncer);
             }
 
             if (_operationsScrollView != null)
@@ -59,24 +71,55 @@ namespace OpticalShop.Adapters.UI.Tabs
                 {
                     var card = new VisualElement();
                     card.AddToClassList("sabotage-card");
+                    card.style.marginBottom = 8;
+                    card.style.paddingBottom = 6;
+                    card.style.borderBottomWidth = 1;
+                    card.style.borderBottomColor = new Color(0.22f, 0.27f, 0.35f);
 
-                    var header = new Label($"{op.Title} - Costo: ${op.Cost:F2} | Danno: -{op.VitalityDamage:F0}%");
-                    var risk = new Label($"Rischio: {op.RiskTier} (Sblocco: Livello {op.RequiredLevel})");
+                    var header = new Label($"{op.Title} — {string.Format(UiStringKeys.RivalOperationCostDamageFormat, op.Cost, op.VitalityDamage)}");
+                    header.style.unityFontStyleAndWeight = FontStyle.Bold;
+                    header.style.color = Color.white;
+
+                    var risk = new Label(string.Format(UiStringKeys.RivalOperationUnlockFormat, op.RiskTier, op.RequiredLevel));
+
+                    string buttonText;
+                    if (op.IsBuyoutDeed)
+                    {
+                        buttonText = op.IsCompleted
+                            ? UiStringKeys.RivalBuyoutCompletedTag
+                            : UiStringKeys.RivalPurchaseBuyoutButton;
+                    }
+                    else if (op.IsCompleted)
+                    {
+                        buttonText = UiStringKeys.RivalSabotageCompletedButton;
+                    }
+                    else if (op.IsAuthorizedTonight)
+                    {
+                        buttonText = UiStringKeys.RivalSabotageAuthorizedButton;
+                    }
+                    else
+                    {
+                        buttonText = UiStringKeys.RivalAuthorizeOperationButton;
+                    }
+
                     var btnLaunch = new Button(() =>
                     {
-                        if (System.Enum.TryParse<SabotageType>(op.OperationType, out var type))
+                        if (Enum.TryParse<SabotageType>(op.OperationType, out var type))
                         {
                             _presenter?.HandleLaunchSabotage(type);
                         }
                     })
                     {
-                        text = op.OperationType == "CommercialBuyout" ? "Acquista Attività Concorrente" : "Avvia Operazione Notturna"
+                        text = buttonText
                     };
-
-                    btnLaunch.SetEnabled(op.IsUnlocked && op.CanAfford);
+                    btnLaunch.SetEnabled(op.CanExecute);
 
                     card.Add(header);
                     card.Add(risk);
+                    if (!string.IsNullOrEmpty(op.StatusNote))
+                    {
+                        card.Add(new Label(op.StatusNote));
+                    }
                     card.Add(btnLaunch);
                     _operationsScrollView.Add(card);
                 }

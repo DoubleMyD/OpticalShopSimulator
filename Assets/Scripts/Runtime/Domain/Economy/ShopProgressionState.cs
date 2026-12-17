@@ -124,6 +124,8 @@ namespace OpticalShop.Domain.Economy
     {
         public const int BASE_STORE_CAP = 4;
         public const int MAX_SEATING_EXPANSIONS = 2;
+        public const int BASE_SHELF_UNITS = 2;
+        public const int MAX_SHELF_UNITS = 6;
 
         private readonly HashSet<string> _unlockedUpgrades = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, bool> _day1TutorialFlags = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -138,6 +140,23 @@ namespace OpticalShop.Domain.Economy
         public IReadOnlyCollection<string> UnlockedUpgrades => _unlockedUpgrades;
         public int SeatingExpansions { get; private set; }
         public int StoreCustomerCap => BASE_STORE_CAP + (2 * SeatingExpansions);
+        public int PurchasedExtraShelfCount
+        {
+            get
+            {
+                int count = 0;
+                for (int shelfNumber = BASE_SHELF_UNITS + 1; shelfNumber <= MAX_SHELF_UNITS; shelfNumber++)
+                {
+                    if (_unlockedUpgrades.Contains(ShopUpgradeCatalog.GetExtraShelfSlotUpgradeId(shelfNumber)))
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+        }
+        public int TotalShelfUnits => Math.Min(MAX_SHELF_UNITS, BASE_SHELF_UNITS + PurchasedExtraShelfCount);
+        public bool CanPurchaseExtraShelf => TotalShelfUnits < MAX_SHELF_UNITS;
         public bool BuyoutComplete { get; private set; }
         public bool SkipGuidedPrompts { get; private set; }
         public IReadOnlyDictionary<string, bool> Day1TutorialFlags => _day1TutorialFlags;
@@ -164,6 +183,20 @@ namespace OpticalShop.Domain.Economy
         public bool HasUpgrade(string upgradeId)
         {
             return !string.IsNullOrWhiteSpace(upgradeId) && _unlockedUpgrades.Contains(upgradeId);
+        }
+
+        public bool TryUnlockNextExtraShelf()
+        {
+            for (int shelfNumber = BASE_SHELF_UNITS + 1; shelfNumber <= MAX_SHELF_UNITS; shelfNumber++)
+            {
+                string slotId = ShopUpgradeCatalog.GetExtraShelfSlotUpgradeId(shelfNumber);
+                if (_unlockedUpgrades.Add(slotId))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void SetSeatingExpansions(int expansions)

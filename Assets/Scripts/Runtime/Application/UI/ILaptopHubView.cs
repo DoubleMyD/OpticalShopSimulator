@@ -17,6 +17,8 @@ namespace OpticalShop.Application.UI
         void SetVisible(bool visible);
         void SelectTab(LaptopTab tab);
         void SetCashHeader(decimal balance);
+        void SetDebtHeader(decimal outstandingCreditDebt);
         void SetReputationHeader(int level, string title, int xp);
+        void SetLimitedMode(bool isLimitedMode, string bannerText);
     }
 }

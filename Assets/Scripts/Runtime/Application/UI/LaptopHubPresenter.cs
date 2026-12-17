@@ -1,12 +1,14 @@
 using System;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UI.Tabs;
+using OpticalShop.Domain.DayCycle;
 
 namespace OpticalShop.Application.UI
 {
     /// <summary>
     /// Master Presenter orchestrating the Laptop Hub management console (GDD Section 10).
-    /// Coordinates the 5 sub-tab presenters and maintains high-level hub navigation.
+    /// Coordinates the 5 sub-tab presenters, enforces Open-phase Limited Mode (D12),
+    /// and maintains high-level hub navigation.
     /// Pure C# application service.
     /// </summary>
     public class LaptopHubPresenter
@@ -14,6 +16,7 @@ namespace OpticalShop.Application.UI
         private readonly ILaptopHubView _view;
         private readonly IWalletRepository _walletRepository;
         private readonly IReputationRepository _reputationRepository;
+        private readonly IDayCycleRepository _dayCycleRepository;
 
         public PriceMatrixTabPresenter PriceMatrixPresenter { get; }
         public StockSuppliesTabPresenter StockSuppliesPresenter { get; }
@@ -22,6 +25,8 @@ namespace OpticalShop.Application.UI
         public ShopUpgradesTabPresenter ShopUpgradesPresenter { get; }
 
         public LaptopTab CurrentTab { get; private set; } = LaptopTab.PriceMatrix;
+        public bool IsOpen { get; private set; }
+        public bool IsLimitedMode => _dayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open;
 
         public LaptopHubPresenter(
             ILaptopHubView view,
@@ -31,11 +36,13 @@ namespace OpticalShop.Application.UI
             StockSuppliesTabPresenter stockSuppliesPresenter,
             FinancialReportsTabPresenter financialReportsPresenter,
             RivalIntelTabPresenter rivalIntelPresenter,
-            ShopUpgradesTabPresenter shopUpgradesPresenter)
+            ShopUpgradesTabPresenter shopUpgradesPresenter,
+            IDayCycleRepository dayCycleRepository = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
+            _dayCycleRepository = dayCycleRepository;
 
             PriceMatrixPresenter = priceMatrixPresenter;
             StockSuppliesPresenter = stockSuppliesPresenter;
@@ -46,6 +53,7 @@ namespace OpticalShop.Application.UI
 
         public void OpenHub()
         {
+            IsOpen = true;
             _view.SetVisible(true);
             RefreshHeader();
             SwitchTab(CurrentTab);
@@ -53,6 +61,7 @@ namespace OpticalShop.Application.UI
 
         public void CloseHub()
         {
+            IsOpen = false;
             _view.SetVisible(false);
         }
 
@@ -60,35 +69,51 @@ namespace OpticalShop.Application.UI
         {
             CurrentTab = tab;
             _view.SelectTab(tab);
+            RefreshActiveView();
+        }
+
+        public void RefreshActiveView()
+        {
             RefreshHeader();
 
-            switch (tab)
+            switch (CurrentTab)
             {
                 case LaptopTab.PriceMatrix:
-                    PriceMatrixPresenter.RefreshAll();
+                    PriceMatrixPresenter?.RefreshAll();
                     break;
                 case LaptopTab.StockAndSupplies:
-                    StockSuppliesPresenter.RefreshView();
+                    StockSuppliesPresenter?.RefreshView();
                     break;
                 case LaptopTab.FinancialReports:
-                    FinancialReportsPresenter.RefreshReport();
+                    FinancialReportsPresenter?.RefreshReport();
                     break;
                 case LaptopTab.RivalIntel:
-                    RivalIntelPresenter.RefreshView();
+                    RivalIntelPresenter?.RefreshView();
                     break;
                 case LaptopTab.ShopUpgrades:
-                    ShopUpgradesPresenter.RefreshView();
+                    ShopUpgradesPresenter?.RefreshView();
                     break;
             }
         }
 
         public void RefreshHeader()
         {
-            var wallet = _walletRepository.GetWallet();
-            var rep = _reputationRepository.GetReputationEngine();
+            var wallet = _walletRepository?.GetWallet();
+            var rep = _reputationRepository?.GetReputationEngine();
 
-            _view.SetCashHeader(wallet.Balance);
-            _view.SetReputationHeader(rep.CurrentLevel, rep.CurrentLevelInfo.Title, rep.CurrentXP);
+            if (wallet != null)
+            {
+                _view.SetCashHeader(wallet.Balance);
+                _view.SetDebtHeader(wallet.OutstandingCreditDebt);
+            }
+
+            if (rep != null)
+            {
+                _view.SetReputationHeader(rep.CurrentLevel, rep.CurrentLevelInfo.Title, rep.CurrentXP);
+            }
+
+            bool limited = IsLimitedMode;
+            _view.SetLimitedMode(limited, limited ? UiStringKeys.LaptopLimitedModeBanner : string.Empty);
         }
     }
 }

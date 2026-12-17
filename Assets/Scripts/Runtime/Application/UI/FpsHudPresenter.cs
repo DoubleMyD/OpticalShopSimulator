@@ -17,7 +17,7 @@ namespace OpticalShop.Application.UI
         private readonly IReputationRepository _reputationRepository;
         private readonly IRivalShopRepository _rivalRepository;
 
-        private string _currentObjective = "Prepara il negozio e apri la saracinesca";
+        private string _currentObjective = UiStringKeys.HudDefaultMorningObjective;
 
         public FpsHudPresenter(
             IFpsHudView view,
@@ -55,18 +55,18 @@ namespace OpticalShop.Application.UI
             string clockStr;
             if (dayCycle.CurrentPhase == DayPhase.Morning)
             {
-                clockStr = "MATTINA (PREPARAZIONE)";
+                clockStr = UiStringKeys.HudPhaseMorning;
             }
             else if (dayCycle.CurrentPhase == DayPhase.Night)
             {
-                clockStr = "NOTTE (GESTIONE / ESPLORAZIONE)";
+                clockStr = UiStringKeys.HudPhaseNight;
             }
             else
             {
                 int totalSec = (int)Math.Max(0f, dayCycle.OperationalTimerRemaining);
                 int mm = totalSec / 60;
                 int ss = totalSec % 60;
-                clockStr = $"FASE APERTO - {mm:D2}:{ss:D2}";
+                clockStr = string.Format(UiStringKeys.HudPhaseOpenFormat, mm, ss);
             }
 
             var vm = new FpsHudViewModel

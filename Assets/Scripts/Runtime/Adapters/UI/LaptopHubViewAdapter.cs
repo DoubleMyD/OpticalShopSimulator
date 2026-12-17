@@ -2,6 +2,7 @@ using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.UI.Tabs;
 using OpticalShop.Application.UI;
 using OpticalShop.Application.UI.Tabs;
+using OpticalShop.Domain.DayCycle;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,13 +10,17 @@ namespace OpticalShop.Adapters.UI
 {
     /// <summary>
     /// Master UI Toolkit Adapter binding UIDocument for the Office Laptop Hub (GDD Section 10).
-    /// Houses the 5 management tabs and interfaces with LaptopHubPresenter.
+    /// Houses the 5 management tabs, enforces Open-phase Limited Mode (D12) without pausing the clock,
+    /// and manages cursor/input focus cleanly.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class LaptopHubViewAdapter : MonoBehaviour, ILaptopHubView
     {
         private UIDocument _uiDocument;
         private LaptopHubPresenter _presenter;
+
+        [Header("Input & Focus")]
+        [SerializeField] private CInputHandler _inputHandler;
 
         [Header("Tab Adapters")]
         [SerializeField] private PriceMatrixTabViewAdapter _priceMatrixAdapter;
@@ -26,10 +31,22 @@ namespace OpticalShop.Adapters.UI
 
         // UI Toolkit header & tab elements
         private VisualElement _hubRoot;
+        private Label _lblTitle;
         private Label _lblCashBalance;
+        private Label _lblDebtBalance;
         private Label _lblReputation;
+        private Label _lblLimitedBanner;
+        private Button _btnClose;
         private Button[] _tabButtons;
         private VisualElement[] _tabPages;
+
+        private bool _isUiWired;
+        private bool _isVisible;
+        private DayPhase? _lastRenderedPhase;
+
+        public LaptopHubPresenter Presenter => _presenter;
+        public bool IsInitialized { get; private set; }
+        public bool IsVisible => _isVisible && (_hubRoot == null || _hubRoot.style.display == DisplayStyle.Flex);
 
         private void Awake()
         {
@@ -38,19 +55,98 @@ namespace OpticalShop.Adapters.UI
 
         private void Start()
         {
-            QueryVisualElements();
-            InitializePresenter();
+            EnsureInitialized();
             SetVisible(false);
+        }
+
+        private void OnDisable()
+        {
+            if (_isVisible)
+            {
+                ReleaseUiFocus();
+                _isVisible = false;
+            }
+        }
+
+        public void EnsureInitialized()
+        {
+            if (_uiDocument == null)
+            {
+                _uiDocument = GetComponent<UIDocument>();
+            }
+
+            if (!_isUiWired)
+            {
+                QueryVisualElements();
+            }
+
+            if (!IsInitialized)
+            {
+                InitializePresenter();
+            }
         }
 
         private void QueryVisualElements()
         {
-            var root = _uiDocument.rootVisualElement;
+            var root = _uiDocument != null ? _uiDocument.rootVisualElement : null;
             if (root == null) return;
 
             _hubRoot = root.Q<VisualElement>("laptop-hub-container");
+            var header = root.Q<VisualElement>("hub-header");
+            if (header != null)
+            {
+                _lblTitle = header.Q<Label>();
+                if (_lblTitle != null)
+                {
+                    _lblTitle.text = UiStringKeys.LaptopTitle;
+                }
+            }
+
             _lblCashBalance = root.Q<Label>("hub-cash-balance");
             _lblReputation = root.Q<Label>("hub-reputation-level");
+            _btnClose = root.Q<Button>("hub-btn-close");
+            if (_btnClose != null)
+            {
+                _btnClose.text = UiStringKeys.LaptopCloseButton;
+                _btnClose.clicked += CloseHub;
+            }
+
+            _lblDebtBalance = root.Q<Label>("hub-debt-balance");
+            if (_lblDebtBalance == null && _lblCashBalance != null && _lblCashBalance.parent != null)
+            {
+                _lblDebtBalance = new Label(string.Format(UiStringKeys.LaptopDebtFormat, 0m))
+                {
+                    name = "hub-debt-balance"
+                };
+                _lblDebtBalance.style.fontSize = 14;
+                _lblDebtBalance.style.color = new Color(0.95f, 0.55f, 0.45f);
+                _lblDebtBalance.style.marginRight = 16;
+                int cashIdx = _lblCashBalance.parent.IndexOf(_lblCashBalance);
+                _lblCashBalance.parent.Insert(cashIdx + 1, _lblDebtBalance);
+            }
+
+            _lblLimitedBanner = root.Q<Label>("hub-limited-mode-banner");
+            if (_lblLimitedBanner == null && _hubRoot != null)
+            {
+                _lblLimitedBanner = new Label(UiStringKeys.LaptopLimitedModeBanner)
+                {
+                    name = "hub-limited-mode-banner"
+                };
+                _lblLimitedBanner.style.display = DisplayStyle.None;
+                _lblLimitedBanner.style.backgroundColor = new Color(0.55f, 0.34f, 0.08f, 0.92f);
+                _lblLimitedBanner.style.color = new Color(1f, 0.92f, 0.72f);
+                _lblLimitedBanner.style.paddingLeft = 10;
+                _lblLimitedBanner.style.paddingRight = 10;
+                _lblLimitedBanner.style.paddingTop = 6;
+                _lblLimitedBanner.style.paddingBottom = 6;
+                _lblLimitedBanner.style.marginBottom = 10;
+                _lblLimitedBanner.style.borderTopLeftRadius = 4;
+                _lblLimitedBanner.style.borderTopRightRadius = 4;
+                _lblLimitedBanner.style.borderBottomLeftRadius = 4;
+                _lblLimitedBanner.style.borderBottomRightRadius = 4;
+                int insertIdx = header != null ? _hubRoot.IndexOf(header) + 1 : 0;
+                _hubRoot.Insert(insertIdx, _lblLimitedBanner);
+            }
 
             _tabButtons = new Button[]
             {
@@ -59,6 +155,15 @@ namespace OpticalShop.Adapters.UI
                 root.Q<Button>("tab-btn-finance"),
                 root.Q<Button>("tab-btn-rival"),
                 root.Q<Button>("tab-btn-upgrades")
+            };
+
+            string[] tabLabels =
+            {
+                UiStringKeys.LaptopTabPriceMatrix,
+                UiStringKeys.LaptopTabStockSupplies,
+                UiStringKeys.LaptopTabFinancialReports,
+                UiStringKeys.LaptopTabRivalIntel,
+                UiStringKeys.LaptopTabShopUpgrades
             };
 
             _tabPages = new VisualElement[]
@@ -75,40 +180,86 @@ namespace OpticalShop.Adapters.UI
                 int tabIndex = i;
                 if (_tabButtons[i] != null)
                 {
+                    _tabButtons[i].text = tabLabels[i];
                     _tabButtons[i].clicked += () => _presenter?.SwitchTab((LaptopTab)tabIndex);
                 }
             }
 
-            var btnClose = root.Q<Button>("hub-btn-close");
-            if (btnClose != null)
-            {
-                btnClose.clicked += () => CloseHub();
-            }
+            _isUiWired = true;
         }
 
         private void InitializePresenter()
         {
             var compRoot = GameCompositionRoot.Instance;
-            if (compRoot == null) return;
+            if (compRoot == null || !compRoot.IsInitialized)
+                return;
 
-            // Ensure sub-adapters exist
-            if (_priceMatrixAdapter == null) _priceMatrixAdapter = gameObject.AddComponent<PriceMatrixTabViewAdapter>();
-            if (_stockSuppliesAdapter == null) _stockSuppliesAdapter = gameObject.AddComponent<StockSuppliesTabViewAdapter>();
-            if (_financialReportsAdapter == null) _financialReportsAdapter = gameObject.AddComponent<FinancialReportsTabViewAdapter>();
-            if (_rivalIntelAdapter == null) _rivalIntelAdapter = gameObject.AddComponent<RivalIntelTabViewAdapter>();
-            if (_shopUpgradesAdapter == null) _shopUpgradesAdapter = gameObject.AddComponent<ShopUpgradesTabViewAdapter>();
+            if (_inputHandler == null)
+            {
+                _inputHandler = FindAnyObjectByType<CInputHandler>();
+            }
 
-            var pricePres = new PriceMatrixTabPresenter(_priceMatrixAdapter, compRoot.PricingRepository, compRoot.ReputationRepository, compRoot.UpdatePriceUseCase, compRoot.CatalogProvider);
-            var stockPres = new StockSuppliesTabPresenter(_stockSuppliesAdapter, compRoot.WalletRepository, compRoot.ReputationRepository, compRoot.CatalogProvider);
-            var financePres = new FinancialReportsTabPresenter(_financialReportsAdapter, compRoot.WalletRepository, compRoot.DayCycleRepository, compRoot.ReputationRepository);
-            var rivalPres = new RivalIntelTabPresenter(_rivalIntelAdapter, compRoot.RivalRepository, compRoot.WalletRepository, compRoot.ReputationRepository, compRoot.SabotageUseCase, compRoot.DismissBouncerUseCase);
-            var upgradesPres = new ShopUpgradesTabPresenter(_shopUpgradesAdapter, compRoot.WalletRepository, compRoot.ReputationRepository);
+            if (_priceMatrixAdapter == null) _priceMatrixAdapter = GetComponent<PriceMatrixTabViewAdapter>() ?? gameObject.AddComponent<PriceMatrixTabViewAdapter>();
+            if (_stockSuppliesAdapter == null) _stockSuppliesAdapter = GetComponent<StockSuppliesTabViewAdapter>() ?? gameObject.AddComponent<StockSuppliesTabViewAdapter>();
+            if (_financialReportsAdapter == null) _financialReportsAdapter = GetComponent<FinancialReportsTabViewAdapter>() ?? gameObject.AddComponent<FinancialReportsTabViewAdapter>();
+            if (_rivalIntelAdapter == null) _rivalIntelAdapter = GetComponent<RivalIntelTabViewAdapter>() ?? gameObject.AddComponent<RivalIntelTabViewAdapter>();
+            if (_shopUpgradesAdapter == null) _shopUpgradesAdapter = GetComponent<ShopUpgradesTabViewAdapter>() ?? gameObject.AddComponent<ShopUpgradesTabViewAdapter>();
 
-            if (_tabPages[0] != null) _priceMatrixAdapter.Bind(_tabPages[0], pricePres);
-            if (_tabPages[1] != null) _stockSuppliesAdapter.Bind(_tabPages[1], stockPres);
-            if (_tabPages[2] != null) _financialReportsAdapter.Bind(_tabPages[2], financePres);
-            if (_tabPages[3] != null) _rivalIntelAdapter.Bind(_tabPages[3], rivalPres);
-            if (_tabPages[4] != null) _shopUpgradesAdapter.Bind(_tabPages[4], upgradesPres);
+            var pricePres = new PriceMatrixTabPresenter(
+                _priceMatrixAdapter,
+                compRoot.PricingRepository,
+                compRoot.ReputationRepository,
+                compRoot.UpdatePriceUseCase,
+                compRoot.CatalogProvider,
+                compRoot.DayCycleRepository);
+
+            var stockPres = new StockSuppliesTabPresenter(
+                _stockSuppliesAdapter,
+                compRoot.WalletRepository,
+                compRoot.ReputationRepository,
+                compRoot.CatalogProvider,
+                compRoot.InventoryPort,
+                compRoot.ShopProgressionRepository,
+                compRoot.DayCycleRepository,
+                RefreshHeaderSafe);
+
+            var financePres = new FinancialReportsTabPresenter(
+                _financialReportsAdapter,
+                compRoot.WalletRepository,
+                compRoot.DayCycleRepository,
+                compRoot.ReputationRepository,
+                compRoot.ShopProgressionRepository,
+                compRoot.CatalogProvider);
+
+            var rivalPres = new RivalIntelTabPresenter(
+                _rivalIntelAdapter,
+                compRoot.RivalRepository,
+                compRoot.WalletRepository,
+                compRoot.ReputationRepository,
+                compRoot.AuthorizeSabotageUseCase,
+                compRoot.PurchaseBuyoutDeedUseCase,
+                compRoot.DismissBouncerUseCase,
+                compRoot.DayCycleRepository,
+                RefreshHeaderSafe);
+
+            var upgradesPres = new ShopUpgradesTabPresenter(
+                _shopUpgradesAdapter,
+                compRoot.WalletRepository,
+                compRoot.ReputationRepository,
+                compRoot.ShopProgressionRepository,
+                compRoot.DayCycleRepository,
+                compRoot.RivalRepository,
+                compRoot.PurchaseBuyoutDeedUseCase,
+                RefreshHeaderSafe);
+
+            if (_tabPages != null)
+            {
+                if (_tabPages[0] != null) _priceMatrixAdapter.Bind(_tabPages[0], pricePres);
+                if (_tabPages[1] != null) _stockSuppliesAdapter.Bind(_tabPages[1], stockPres);
+                if (_tabPages[2] != null) _financialReportsAdapter.Bind(_tabPages[2], financePres);
+                if (_tabPages[3] != null) _rivalIntelAdapter.Bind(_tabPages[3], rivalPres);
+                if (_tabPages[4] != null) _shopUpgradesAdapter.Bind(_tabPages[4], upgradesPres);
+            }
 
             _presenter = new LaptopHubPresenter(
                 this,
@@ -118,21 +269,35 @@ namespace OpticalShop.Adapters.UI
                 stockPres,
                 financePres,
                 rivalPres,
-                upgradesPres
-            );
+                upgradesPres,
+                compRoot.DayCycleRepository);
+
+            IsInitialized = true;
         }
 
-        public bool IsVisible => _hubRoot != null && _hubRoot.style.display == DisplayStyle.Flex;
+        private void RefreshHeaderSafe()
+        {
+            _presenter?.RefreshHeader();
+        }
 
         private void Update()
         {
+            if (IsVisible)
+            {
+                var currentPhase = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle()?.CurrentPhase;
+                if (currentPhase.HasValue && _lastRenderedPhase != currentPhase.Value)
+                {
+                    _lastRenderedPhase = currentPhase.Value;
+                    _presenter?.RefreshActiveView();
+                }
+            }
+
 #if ENABLE_INPUT_SYSTEM
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
             if (kb.tabKey.wasPressedThisFrame)
             {
-                if (IsVisible) CloseHub();
-                else OpenHub();
+                ToggleHub();
             }
             else if (kb.escapeKey.wasPressedThisFrame && IsVisible)
             {
@@ -141,26 +306,59 @@ namespace OpticalShop.Adapters.UI
 #endif
         }
 
+        public void ToggleHub()
+        {
+            if (IsVisible) CloseHub();
+            else OpenHub();
+        }
+
         public void OpenHub()
         {
-            _presenter?.OpenHub();
+            EnsureInitialized();
+            if (_presenter == null)
+                return;
+
+            _lastRenderedPhase = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle()?.CurrentPhase;
+            _presenter.OpenHub();
         }
 
         public void CloseHub()
         {
-            _presenter?.CloseHub();
+            if (_presenter != null)
+            {
+                _presenter.CloseHub();
+            }
+            else
+            {
+                SetVisible(false);
+            }
         }
 
         public void SetVisible(bool visible)
         {
+            bool wasVisible = _isVisible;
+            _isVisible = visible;
+
             if (_hubRoot != null)
             {
                 _hubRoot.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (visible && !wasVisible)
+            {
+                AcquireUiFocus();
+            }
+            else if (!visible && wasVisible)
+            {
+                ReleaseUiFocus();
             }
         }
 
         public void SelectTab(LaptopTab tab)
         {
+            if (_tabPages == null || _tabButtons == null)
+                return;
+
             int index = (int)tab;
             for (int i = 0; i < _tabPages.Length; i++)
             {
@@ -180,7 +378,16 @@ namespace OpticalShop.Adapters.UI
         {
             if (_lblCashBalance != null)
             {
-                _lblCashBalance.text = $"CASSA: ${balance:F2}";
+                _lblCashBalance.text = string.Format(UiStringKeys.LaptopCashFormat, balance);
+            }
+        }
+
+        public void SetDebtHeader(decimal outstandingCreditDebt)
+        {
+            if (_lblDebtBalance != null)
+            {
+                _lblDebtBalance.text = string.Format(UiStringKeys.LaptopDebtFormat, outstandingCreditDebt);
+                _lblDebtBalance.style.display = outstandingCreditDebt > 0m ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
@@ -188,8 +395,43 @@ namespace OpticalShop.Adapters.UI
         {
             if (_lblReputation != null)
             {
-                _lblReputation.text = $"LIV. {level} ({title}) - {xp} XP";
+                _lblReputation.text = string.Format(UiStringKeys.LaptopRepFormat, level, title, xp);
             }
+        }
+
+        public void SetLimitedMode(bool isLimitedMode, string bannerText)
+        {
+            if (_lblLimitedBanner != null)
+            {
+                _lblLimitedBanner.text = string.IsNullOrEmpty(bannerText)
+                    ? UiStringKeys.LaptopLimitedModeBanner
+                    : bannerText;
+                _lblLimitedBanner.style.display = isLimitedMode ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
+        private void AcquireUiFocus()
+        {
+            if (_inputHandler == null)
+            {
+                _inputHandler = FindAnyObjectByType<CInputHandler>();
+            }
+
+            _inputHandler?.SwitchToUIInputMap();
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+        }
+
+        private void ReleaseUiFocus()
+        {
+            if (_inputHandler == null)
+            {
+                _inputHandler = FindAnyObjectByType<CInputHandler>();
+            }
+
+            _inputHandler?.SwitchToPlayerInputMap();
+            UnityEngine.Cursor.lockState = CursorLockMode.Locked;
+            UnityEngine.Cursor.visible = false;
         }
     }
 }

@@ -31,19 +31,22 @@ namespace OpticalShop.Application.UseCases.Rival
         private readonly IReputationRepository _reputationRepository;
         private readonly IDomainEventBus _eventBus;
         private readonly IAudioPort _audioPort;
+        private readonly IShopProgressionRepository _progressionRepository;
 
         public PurchaseBuyoutDeedUseCase(
             IRivalShopRepository rivalRepository,
             IWalletRepository walletRepository,
             IReputationRepository reputationRepository,
             IDomainEventBus eventBus = null,
-            IAudioPort audioPort = null)
+            IAudioPort audioPort = null,
+            IShopProgressionRepository progressionRepository = null)
         {
             _rivalRepository = rivalRepository ?? throw new ArgumentNullException(nameof(rivalRepository));
             _walletRepository = walletRepository ?? throw new ArgumentNullException(nameof(walletRepository));
             _reputationRepository = reputationRepository ?? throw new ArgumentNullException(nameof(reputationRepository));
             _eventBus = eventBus;
             _audioPort = audioPort;
+            _progressionRepository = progressionRepository;
         }
 
         public Result<BuyoutPurchaseResult> Execute()
@@ -88,6 +91,16 @@ namespace OpticalShop.Application.UseCases.Rival
 
             _walletRepository.SaveWallet(wallet);
             _rivalRepository.SaveRivalShop(rival);
+
+            if (_progressionRepository != null)
+            {
+                var progression = _progressionRepository.GetProgression();
+                if (progression != null)
+                {
+                    progression.SetBuyoutComplete(true);
+                    _progressionRepository.SaveProgression(progression);
+                }
+            }
 
             _eventBus?.PublishAll(wallet.DomainEvents);
             _eventBus?.PublishAll(rival.DomainEvents);

@@ -102,22 +102,22 @@ namespace OpticalShop.Adapters.UI
             if (vm == null) return;
 
             if (_lblRepLevel != null)
-                _lblRepLevel.text = $"REP LIV. {vm.ReputationLevel} - {vm.LevelTitle.ToUpperInvariant()}";
+                _lblRepLevel.text = string.Format(UiStringKeys.HudRepLevelFormat, vm.ReputationLevel, vm.LevelTitle.ToUpperInvariant());
 
             if (_pbRepXP != null)
             {
                 _pbRepXP.value = vm.NormalizedXPProgress * 100f;
-                _pbRepXP.title = $"{vm.CurrentXP}/{vm.NextLevelXP} XP";
+                _pbRepXP.title = string.Format(UiStringKeys.HudXpProgressFormat, vm.CurrentXP, vm.NextLevelXP);
             }
 
             if (_lblPhaseClock != null)
                 _lblPhaseClock.text = vm.ClockText;
 
             if (_lblCashBalance != null)
-                _lblCashBalance.text = $"CASSA: ${vm.CashBalance:F2}";
+                _lblCashBalance.text = string.Format(UiStringKeys.HudCashFormat, vm.CashBalance);
 
             if (_lblObjective != null)
-                _lblObjective.text = $"OBIETTIVO: {vm.ObjectiveText}";
+                _lblObjective.text = string.Format(UiStringKeys.HudObjectiveFormat, vm.ObjectiveText);
 
             if (_graffitiAlert != null)
                 _graffitiAlert.style.display = vm.HasGraffitiWarningActive ? DisplayStyle.Flex : DisplayStyle.None;
@@ -143,7 +143,7 @@ namespace OpticalShop.Adapters.UI
             if (_lblGraceTimer != null && visible)
             {
                 int sec = Mathf.Max(0, Mathf.CeilToInt(secondsRemaining));
-                _lblGraceTimer.text = $"TEMPO DI GRAZIA CHIUSURA: {sec}s (Servi gli ultimi clienti!)";
+                _lblGraceTimer.text = string.Format(UiStringKeys.HudClosingGraceWarningFormat, sec);
             }
         }
 

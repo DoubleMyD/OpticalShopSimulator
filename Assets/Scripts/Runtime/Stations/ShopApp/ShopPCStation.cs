@@ -1,113 +1,49 @@
-using Blocks.Gameplay.Customers;
-using OpticalShop.Adapters.Composition;
-using OpticalShop.Application.UseCases.Economy;
-using OpticalShop.Domain.Economy;
+using OpticalShop.Adapters.UI;
+using OpticalShop.Application.UI;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Stations.ShopApp
 {
-    /// <summary>Interactable PC that toggles the shop UI panel on/off.
-    /// Extends StationComponent for auto-registration to StationQueryService and IInteractable implementation.
-    /// Drag LaptopShopUIDocument from scene into _shopUIDocument field in Inspector.</summary>
+    /// <summary>
+    /// Interactable Office PC / Laptop station that toggles the clean Laptop Hub UI panel on/off.
+    /// Extends InteractableStationComponent for auto-registration to StationQueryService and IInteractable.
+    /// </summary>
     public class ShopPCStation : InteractableStationComponent
     {
-        // 13: legacy laptop trio (LaptopNavigationController) quarantined; scene field
-        // stripped — the panel stays inert until the 17 cutover wires the clean laptop hub.
+        [Header("Laptop Hub Wiring")]
+        [SerializeField] private LaptopHubViewAdapter _laptopHubView;
+
+        public override string InteractionPromptText => UiStringKeys.PromptOpenLaptopHub;
+
+        public void BindLaptopHub(LaptopHubViewAdapter laptopHub)
+        {
+            _laptopHubView = laptopHub;
+        }
 
         protected override bool OnCanBeFocused(GameObject interactor)
         {
             return base.OnCanBeFocused(interactor);
         }
 
-        protected override bool OnCanInteract(GameObject interactor) => true;  // Always available to interact — no phase gating needed for shop access
+        protected override bool OnCanInteract(GameObject interactor) => ResolveLaptopHub() != null;
 
         protected override void OnInteract(GameObject interactor)
         {
-            // 13: laptop panel inert until 17 (clean LaptopHubViewAdapter takes over the app).
+            var hub = ResolveLaptopHub();
+            if (hub == null)
+                return;
+
+            hub.ToggleHub();
         }
 
-        public override void HandleCustomerRequest(CustomerRequest request)
+        private LaptopHubViewAdapter ResolveLaptopHub()
         {
-            switch (request.Type)
+            if (_laptopHubView == null)
             {
-                case RequestType.FrameSale:
-                    ProcessFrameSale(request);
-                    break;
-                case RequestType.AccessoryPurchase:
-                    ProcessAccessoryPurchase(request);
-                    break;
-                default:
-                    // Other request types pass through — no action needed
-                    break;
-            }
-        }
-
-        private void ProcessFrameSale(CustomerRequest request)
-        {
-            var gcr = GameCompositionRoot.Instance;
-            var inv = gcr?.Inventory;
-            if (inv == null || gcr.ProcessSaleUseCase == null)
-            {
-                CompleteInteraction(false);
-                return;
+                _laptopHubView = FindAnyObjectByType<LaptopHubViewAdapter>(FindObjectsInactive.Include);
             }
 
-            bool hasFrameStock = inv.HasStockOnShelf(request.FrameItemId);
-            bool hasLensStock = inv.HasStockOnShelf(request.LensItemId);
-
-            if (!hasFrameStock || !hasLensStock)
-            {
-                CompleteInteraction(false);
-                return;
-            }
-
-            // Consume stock (sale path — 08 fix: ConsumeFromShelf, not the TryStockShelf mislabel)
-            inv.ConsumeFromShelf(request.FrameItemId);
-            inv.ConsumeFromShelf(request.LensItemId);
-
-            // 09: price from PricingMatrix, sale through ProcessSaleTransactionUseCase
-            var pricing = gcr.PricingRepository.GetPricingMatrix();
-            decimal total = pricing.GetPrice(request.FrameItemId) + pricing.GetPrice(request.LensItemId);
-            gcr.ProcessSaleUseCase.Execute(new ProcessSaleTransactionRequest
-            {
-                SaleAmount = total,
-                TransactionType = TransactionType.SaleFrame,
-                ItemDescription = request.FrameItemId
-            });
-
-            CompleteInteraction(true);
-        }
-
-        private void ProcessAccessoryPurchase(CustomerRequest request)
-        {
-            var gcr = GameCompositionRoot.Instance;
-            var inv = gcr?.Inventory;
-            if (inv == null || gcr.ProcessSaleUseCase == null)
-            {
-                CompleteInteraction(false);
-                return;
-            }
-
-            bool hasStock = inv.HasStockOnShelf(request.AccessoryItemId);
-
-            if (!hasStock)
-            {
-                CompleteInteraction(false);
-                return;
-            }
-
-            inv.ConsumeFromShelf(request.AccessoryItemId);
-
-            var pricing = gcr.PricingRepository.GetPricingMatrix();
-            gcr.ProcessSaleUseCase.Execute(new ProcessSaleTransactionRequest
-            {
-                SaleAmount = pricing.GetPrice(request.AccessoryItemId),
-                TransactionType = TransactionType.SaleAccessory,
-                ItemDescription = request.AccessoryItemId
-            });
-
-            CompleteInteraction(true);
+            return _laptopHubView;
         }
     }
 }

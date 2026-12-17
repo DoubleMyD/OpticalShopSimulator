@@ -1,6 +1,7 @@
 using System;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UseCases.Rival;
+using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
 using OpticalShop.Domain.Rival;
 
@@ -12,23 +13,34 @@ namespace OpticalShop.Application.UI.Tabs
         private readonly IRivalShopRepository _rivalRepository;
         private readonly IWalletRepository _walletRepository;
         private readonly IReputationRepository _reputationRepository;
-        private readonly ExecuteNightSabotageUseCase _sabotageUseCase;
+        private readonly AuthorizeNightSabotageUseCase _authorizeSabotageUseCase;
+        private readonly PurchaseBuyoutDeedUseCase _purchaseBuyoutUseCase;
         private readonly DismissBouncerUseCase _dismissBouncerUseCase;
+        private readonly IDayCycleRepository _dayCycleRepository;
+        private readonly Action _onStateChanged;
+
+        public bool IsLimitedMode => _dayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open;
 
         public RivalIntelTabPresenter(
             IRivalIntelTabView view,
             IRivalShopRepository rivalRepository,
             IWalletRepository walletRepository,
             IReputationRepository reputationRepository,
-            ExecuteNightSabotageUseCase sabotageUseCase,
-            DismissBouncerUseCase dismissBouncerUseCase)
+            AuthorizeNightSabotageUseCase authorizeSabotageUseCase,
+            PurchaseBuyoutDeedUseCase purchaseBuyoutUseCase,
+            DismissBouncerUseCase dismissBouncerUseCase,
+            IDayCycleRepository dayCycleRepository = null,
+            Action onStateChanged = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _rivalRepository = rivalRepository;
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
-            _sabotageUseCase = sabotageUseCase;
+            _authorizeSabotageUseCase = authorizeSabotageUseCase;
+            _purchaseBuyoutUseCase = purchaseBuyoutUseCase;
             _dismissBouncerUseCase = dismissBouncerUseCase;
+            _dayCycleRepository = dayCycleRepository;
+            _onStateChanged = onStateChanged;
         }
 
         public void RefreshView()
@@ -36,26 +48,27 @@ namespace OpticalShop.Application.UI.Tabs
             var rival = _rivalRepository.GetRivalShop();
             var wallet = _walletRepository.GetWallet();
             var rep = _reputationRepository.GetReputationEngine();
+            bool isLimited = IsLimitedMode;
 
             string stateDesc;
             switch (rival.State)
             {
                 case RivalVitalityState.Thriving:
-                    stateDesc = "Operativo al 100%. Concorrenza aggressiva e possibili attacchi mattutini (Graffiti/Promoter).";
+                    stateDesc = UiStringKeys.RivalStateThriving;
                     break;
                 case RivalVitalityState.Struggling:
-                    stateDesc = "In difficoltà economica. Promoter disabilitato (solo Graffiti), insegna tremolante.";
+                    stateDesc = UiStringKeys.RivalStateStruggling;
                     break;
                 case RivalVitalityState.Failing:
-                    stateDesc = "Vetrine sbarrate. Attacchi disabilitati. Vitalità critica.";
+                    stateDesc = UiStringKeys.RivalStateFailing;
                     break;
                 case RivalVitalityState.Bankrupt:
                     stateDesc = rival.BuyoutComplete
-                        ? "ACQUISITO PERMANENTEMENTE. Locale annesso alla boutique."
-                        : "Locale condannato e chiuso! Pronto per Acquisizione Commerciale ($10,000) a Livello 6.";
+                        ? UiStringKeys.RivalStateAcquired
+                        : UiStringKeys.RivalStateBankrupt;
                     break;
                 default:
-                    stateDesc = "Stato sconosciuto.";
+                    stateDesc = string.Empty;
                     break;
             }
 
@@ -67,34 +80,58 @@ namespace OpticalShop.Application.UI.Tabs
                 StateDescription = stateDesc,
                 IsAcquired = rival.BuyoutComplete,
                 HasActiveBouncer = rival.Attacks.HasSidewalkPromoter,
-                ShadyContactBouncerFee = IncomingAttackStatus.SHADY_CONTACT_PROMOTER_FEE
+                ShadyContactBouncerFee = IncomingAttackStatus.SHADY_CONTACT_PROMOTER_FEE,
+                CanDismissBouncer = rival.Attacks.HasSidewalkPromoter && wallet.CanAfford(IncomingAttackStatus.SHADY_CONTACT_PROMOTER_FEE),
+                IsLimitedMode = isLimited
             };
 
-            // Build sabotage cards
-            AddSabotageCard(intelVm, SabotageType.SprayPaintFacade, rival, wallet, rep.CurrentLevel);
-            AddSabotageCard(intelVm, SabotageType.BlockEntrance, rival, wallet, rep.CurrentLevel);
-            AddSabotageCard(intelVm, SabotageType.SwapDisplayLenses, rival, wallet, rep.CurrentLevel);
-            AddSabotageCard(intelVm, SabotageType.CommercialBuyout, rival, wallet, rep.CurrentLevel);
+            AddSabotageCard(intelVm, SabotageType.SprayPaintFacade, rival, wallet, rep.CurrentLevel, isLimited);
+            AddSabotageCard(intelVm, SabotageType.BlockEntrance, rival, wallet, rep.CurrentLevel, isLimited);
+            AddSabotageCard(intelVm, SabotageType.SwapDisplayLenses, rival, wallet, rep.CurrentLevel, isLimited);
+            AddSabotageCard(intelVm, SabotageType.CommercialBuyout, rival, wallet, rep.CurrentLevel, isLimited);
 
             _view.RenderIntel(intelVm);
         }
 
         public void HandleLaunchSabotage(SabotageType type)
         {
-            var result = _sabotageUseCase.Execute(type);
-            if (result.IsFailure)
+            if (IsLimitedMode)
             {
-                _view.ShowFeedback(result.Error, isError: true);
+                _view.ShowFeedback(UiStringKeys.LaptopLimitedModeActionBlocked, isError: true);
                 return;
             }
 
-            var resValue = result.Value;
-            _view.ShowFeedback(resValue.Message, isError: resValue.CaughtByPatrol);
+            if (type == SabotageType.CommercialBuyout)
+            {
+                var buyoutResult = _purchaseBuyoutUseCase.Execute();
+                if (buyoutResult.IsFailure)
+                {
+                    _view.ShowFeedback(buyoutResult.Error, isError: true);
+                    return;
+                }
+
+                _view.ShowFeedback(buyoutResult.Value.Message, isError: false);
+                RefreshView();
+                _onStateChanged?.Invoke();
+                return;
+            }
+
+            var authResult = _authorizeSabotageUseCase.Execute(type);
+            if (authResult.IsFailure)
+            {
+                _view.ShowFeedback(authResult.Error, isError: true);
+                return;
+            }
+
+            var opDef = SabotageOperation.GetDefinition(type);
+            _view.ShowFeedback(string.Format(UiStringKeys.RivalSabotageAuthorizedFeedbackFormat, opDef.DisplayName), isError: false);
             RefreshView();
+            _onStateChanged?.Invoke();
         }
 
         public void HandleDismissBouncer()
         {
+            // Decision D12: Shady Contact Promoter dismissal IS permitted during Open-phase Limited Mode.
             var result = _dismissBouncerUseCase.Execute();
             if (result.IsFailure)
             {
@@ -102,20 +139,50 @@ namespace OpticalShop.Application.UI.Tabs
                 return;
             }
 
-            _view.ShowFeedback("Buttafuori rivale allontanato con successo!", isError: false);
+            _view.ShowFeedback(UiStringKeys.RivalPromoterDismissedFeedback, isError: false);
             RefreshView();
+            _onStateChanged?.Invoke();
         }
 
-        private void AddSabotageCard(RivalIntelViewModel vm, SabotageType type, RivalShop rival, Wallet wallet, int repLevel)
+        private void AddSabotageCard(RivalIntelViewModel vm, SabotageType type, RivalShop rival, Wallet wallet, int repLevel, bool isLimitedMode)
         {
             var def = SabotageOperation.GetDefinition(type);
+            bool isBuyout = type == SabotageType.CommercialBuyout;
+            bool isCompleted = isBuyout ? rival.BuyoutComplete : rival.IsSabotageCompleted(type);
+            bool isAuthorized = !isBuyout && rival.IsSabotageAuthorizedTonight(type);
+
+            bool repUnlocked = UnlockMatrix.IsSabotageUnlocked(type, repLevel);
             bool conditionMet = def.IsPrankOperation
-                ? !rival.IsSabotageCompleted(type) && rival.Vitality > 0f && !rival.BuyoutComplete
+                ? !isCompleted && rival.Vitality > 0f && !rival.BuyoutComplete
                 : rival.Vitality <= 0f && !rival.BuyoutComplete;
-            bool unlocked = UnlockMatrix.IsSabotageUnlocked(type, repLevel) && conditionMet;
+            bool unlocked = repUnlocked && conditionMet;
             bool canAfford = wallet.CanAfford(def.Cost);
 
-            string riskStr = def.CatchRatePercentage > 0f ? $"{def.CatchRatePercentage:F0}% Rischio Arresto" : "Nessun Rischio (Legale)";
+            // Decision D26: Prank authorization sets transient session flag with zero upfront cash cost,
+            // though UI can still show whether player can currently afford the commit cost.
+            bool canExecute = !isLimitedMode && unlocked && !isCompleted && (isBuyout ? canAfford : !isAuthorized);
+
+            string riskStr = def.CatchRatePercentage > 0f
+                ? string.Format(UiStringKeys.RivalCatchRiskFormat, def.CatchRatePercentage)
+                : UiStringKeys.RivalCatchRiskNone;
+
+            string statusNote = string.Empty;
+            if (isBuyout && rival.BuyoutComplete)
+            {
+                statusNote = UiStringKeys.RivalBuyoutCompletedTag;
+            }
+            else if (isBuyout && (!repUnlocked || rival.Vitality > 0f))
+            {
+                statusNote = UiStringKeys.RivalBuyoutRequiresLevel6;
+            }
+            else if (isCompleted)
+            {
+                statusNote = UiStringKeys.RivalSabotageCompletedButton;
+            }
+            else if (isAuthorized)
+            {
+                statusNote = UiStringKeys.RivalSabotageAuthorizedButton;
+            }
 
             vm.AvailableOperations.Add(new SabotageCardViewModel
             {
@@ -127,7 +194,13 @@ namespace OpticalShop.Application.UI.Tabs
                 RequiredLevel = def.RequiredRepLevel,
                 IsUnlocked = unlocked,
                 CanAfford = canAfford,
-                RiskTier = riskStr
+                IsAuthorizedTonight = isAuthorized,
+                IsCompleted = isCompleted,
+                IsLimitedMode = isLimitedMode,
+                CanExecute = canExecute,
+                IsBuyoutDeed = isBuyout,
+                RiskTier = riskStr,
+                StatusNote = statusNote
             });
         }
     }

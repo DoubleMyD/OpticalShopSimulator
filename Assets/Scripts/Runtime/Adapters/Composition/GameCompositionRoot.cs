@@ -236,7 +236,7 @@ namespace OpticalShop.Adapters.Composition
             AuthorizeSabotageUseCase = new AuthorizeNightSabotageUseCase(RivalRepository, ReputationRepository, EventBus);
             CompleteSabotageUseCase = new CompleteNightSabotageUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
             HandleGuardCatchUseCase = new HandleGuardCatchUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, RandomProvider);
-            PurchaseBuyoutDeedUseCase = new PurchaseBuyoutDeedUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort);
+            PurchaseBuyoutDeedUseCase = new PurchaseBuyoutDeedUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, ShopProgressionRepository);
             SabotageUseCase = new ExecuteNightSabotageUseCase(RivalRepository, WalletRepository, ReputationRepository, RandomProvider, EventBus, AudioPort);
             DismissBouncerUseCase = new DismissBouncerUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
             CleanGraffitiUseCase = new CleanGraffitiUseCase(RivalRepository, EventBus, AudioPort);

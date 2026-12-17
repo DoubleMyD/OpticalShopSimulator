@@ -52,7 +52,10 @@ namespace OpticalShop.Application.UI
 
         // === Price Matrix Tab ===
         public const string PricePresetSuperDeal = "-10% Super Deal";
+        public const string PricePresetSuggestedRetail = "Suggested Retail";
         public const string PricePresetPlus15Margin = "+15% Margin";
+        public const string PricePresetAppliedFormat = "Applied {0} preset to {1}.";
+        public const string PricePresetAppliedAllFormat = "Applied {0} preset to all optical frames and lenses.";
         public const string PriceSensitivitySuperDeal = "Super Deal (+5 XP)";
         public const string PriceSensitivityFairPrice = "Fair Price";
         public const string PriceSensitivityAcceptedMarkup = "Accepted Markup";
@@ -60,6 +63,7 @@ namespace OpticalShop.Application.UI
         public const string PriceSensitivityFixedImpulse = "Fixed Impulse Price";
         public const string PriceRowCostSuggestedFormat = "Cost: ${0:F2} | Suggested: ${1:F2}";
         public const string PriceRowMarginFormat = "Margin: {0:F1}%";
+        public const string PriceArchetypeAcceptanceFormat = "Budget-Conscious: {0} | Standard: {1} | Professional: {2}";
         public const string PriceUpdatedFeedbackFormat = "Updated {0} price to ${1:F2}.";
 
         // === Stock & Supplies Tab ===
@@ -73,10 +77,15 @@ namespace OpticalShop.Application.UI
         public const string StockUnlockedTag = "[Unlocked]";
         public const string StockLockedTag = "[Locked]";
         public const string StockQuantityLabel = "Quantity";
+        public const string StockOrderLineFormat = "{0} - ${1:F2}/unit";
         public const string StockOrderTotalFormat = "Order Total: ${0:F2}";
         public const string StockEmergencyCreditTag = "(Emergency Credit +20% on shortfall)";
         public const string StockSubmitOrderButton = "Submit Order";
         public const string StockRepayDebtButton = "Repay Debt";
+        public const string StockDebtStatusFormat = "Outstanding Credit Debt: ${0:F2} | Cash: ${1:F2}";
+        public const string StockDebtZero = "Outstanding Credit Debt: $0.00";
+        public const string StockNoDebtToRepay = "No outstanding credit debt to repay.";
+        public const string StockInsufficientFundsForDebtFormat = "Insufficient cash to repay debt. Required: ${0:F2}, Cash: ${1:F2}.";
         public const string StockDebtRepaidFormat = "Repaid ${0:F2} toward credit debt. Remaining debt: ${1:F2}.";
 
         // === Financial Reports Tab ===
@@ -87,8 +96,12 @@ namespace OpticalShop.Application.UI
         public const string FinanceStockProcurementFormat = "Stock Procurement: -${0:F2}";
         public const string FinanceUpgradesFixturesFormat = "Upgrades & Fixtures: -${0:F2}";
         public const string FinanceSabotageFinesFormat = "Sabotage & Fines: -${0:F2}";
+        public const string FinanceDebtBalanceFormat = "Outstanding Credit Debt: ${0:F2} (Repaid: -${1:F2})";
         public const string FinanceNetProfitFormat = "Net Profit: ${0:F2}";
-        public const string FinanceSalesRepairsXpFormat = "Sales: {0} | Repairs: {1} | XP: {2:+0;-0;0}";
+        public const string FinanceSalesRepairsXpFormat = "Sales: {0} | Repairs: {1} | Rep Lv. {2} ({3} XP)";
+        public const string FinancePendingLevelUpFormat = "Pending Night Level-Up: Lv. {0}";
+        public const string FinanceHistoryHeader = "End-of-Day Report History";
+        public const string FinanceHistoryRowFormat = "Day {0}: Core ${1:F2} / Target ${2:F2} | Ancillary ${3:F2} | Net ${4:F2} | XP {5:+0;-0;0}";
 
         // === Rival Intel & Sabotage Tab ===
         public const string RivalNameLuxOptic = "LuxOptic Corp";
@@ -101,7 +114,12 @@ namespace OpticalShop.Application.UI
         public const string RivalDismissPromoterButtonFormat = "Pay Shady Contact (${0:F2}) to Dismiss Promoter";
         public const string RivalPromoterDismissedFeedback = "Sidewalk Promoter dismissed!";
         public const string RivalAuthorizeOperationButton = "Authorize Night Operation";
+        public const string RivalSabotageAuthorizedButton = "Authorized for Tonight";
+        public const string RivalSabotageCompletedButton = "Completed";
+        public const string RivalSabotageAuthorizedFeedbackFormat = "{0} authorized for tonight (no upfront charge; cash commits on completion).";
         public const string RivalPurchaseBuyoutButton = "Purchase Commercial Buyout Deed ($10,000)";
+        public const string RivalBuyoutRequiresLevel6 = "Requires Rep Lv. 6 and 0% Rival Vitality";
+        public const string RivalBuyoutCompletedTag = "Commercial Buyout Complete";
         public const string RivalCatchRiskFormat = "{0:F0}% Guard Catch Risk";
         public const string RivalCatchRiskNone = "No Risk (Legal)";
         public const string RivalOperationCostDamageFormat = "Cost: ${0:F2} | Vitality Impact: -{1:F0}%";
@@ -114,8 +132,12 @@ namespace OpticalShop.Application.UI
         public const string UpgradesInsufficientFundsFormat = "Insufficient funds. Cost: ${0:F2}, Cash: ${1:F2}.";
         public const string UpgradesInstalledFeedback = "Upgrade installed successfully!";
         public const string UpgradesPrerequisiteRequired = "Requires prerequisite upgrade.";
+        public const string UpgradesRepRequiredFormat = "Requires Reputation Level {0}.";
         public const string UpgradesCostLevelFormat = "Cost: ${0:F2} | Required Rep Lv. {1}";
         public const string UpgradesStoreCapFormat = "Store Capacity: {0} -> {1}";
+        public const string UpgradesShelfCountFormat = "Display Shelf Units: {0}/{1}";
+        public const string UpgradesBuyoutLockedVitality = "Requires LuxOptic Corp Vitality at 0%.";
+        public const string UpgradesBuyoutLockedLevel = "Requires Reputation Level 6.";
 
         // === Stations, Inventory & Archetypes ===
         public const string PromptFlipSignOpen = "Flip Sign to OPEN";
@@ -190,7 +212,10 @@ namespace OpticalShop.Application.UI
                 { nameof(LaptopTabShopUpgrades), LaptopTabShopUpgrades },
 
                 { nameof(PricePresetSuperDeal), PricePresetSuperDeal },
+                { nameof(PricePresetSuggestedRetail), PricePresetSuggestedRetail },
                 { nameof(PricePresetPlus15Margin), PricePresetPlus15Margin },
+                { nameof(PricePresetAppliedFormat), PricePresetAppliedFormat },
+                { nameof(PricePresetAppliedAllFormat), PricePresetAppliedAllFormat },
                 { nameof(PriceSensitivitySuperDeal), PriceSensitivitySuperDeal },
                 { nameof(PriceSensitivityFairPrice), PriceSensitivityFairPrice },
                 { nameof(PriceSensitivityAcceptedMarkup), PriceSensitivityAcceptedMarkup },
@@ -198,6 +223,7 @@ namespace OpticalShop.Application.UI
                 { nameof(PriceSensitivityFixedImpulse), PriceSensitivityFixedImpulse },
                 { nameof(PriceRowCostSuggestedFormat), PriceRowCostSuggestedFormat },
                 { nameof(PriceRowMarginFormat), PriceRowMarginFormat },
+                { nameof(PriceArchetypeAcceptanceFormat), PriceArchetypeAcceptanceFormat },
                 { nameof(PriceUpdatedFeedbackFormat), PriceUpdatedFeedbackFormat },
 
                 { nameof(StockCartEmptyError), StockCartEmptyError },
@@ -210,10 +236,15 @@ namespace OpticalShop.Application.UI
                 { nameof(StockUnlockedTag), StockUnlockedTag },
                 { nameof(StockLockedTag), StockLockedTag },
                 { nameof(StockQuantityLabel), StockQuantityLabel },
+                { nameof(StockOrderLineFormat), StockOrderLineFormat },
                 { nameof(StockOrderTotalFormat), StockOrderTotalFormat },
                 { nameof(StockEmergencyCreditTag), StockEmergencyCreditTag },
                 { nameof(StockSubmitOrderButton), StockSubmitOrderButton },
                 { nameof(StockRepayDebtButton), StockRepayDebtButton },
+                { nameof(StockDebtStatusFormat), StockDebtStatusFormat },
+                { nameof(StockDebtZero), StockDebtZero },
+                { nameof(StockNoDebtToRepay), StockNoDebtToRepay },
+                { nameof(StockInsufficientFundsForDebtFormat), StockInsufficientFundsForDebtFormat },
                 { nameof(StockDebtRepaidFormat), StockDebtRepaidFormat },
 
                 { nameof(FinanceReportHeaderFormat), FinanceReportHeaderFormat },
@@ -223,8 +254,12 @@ namespace OpticalShop.Application.UI
                 { nameof(FinanceStockProcurementFormat), FinanceStockProcurementFormat },
                 { nameof(FinanceUpgradesFixturesFormat), FinanceUpgradesFixturesFormat },
                 { nameof(FinanceSabotageFinesFormat), FinanceSabotageFinesFormat },
+                { nameof(FinanceDebtBalanceFormat), FinanceDebtBalanceFormat },
                 { nameof(FinanceNetProfitFormat), FinanceNetProfitFormat },
                 { nameof(FinanceSalesRepairsXpFormat), FinanceSalesRepairsXpFormat },
+                { nameof(FinancePendingLevelUpFormat), FinancePendingLevelUpFormat },
+                { nameof(FinanceHistoryHeader), FinanceHistoryHeader },
+                { nameof(FinanceHistoryRowFormat), FinanceHistoryRowFormat },
 
                 { nameof(RivalNameLuxOptic), RivalNameLuxOptic },
                 { nameof(RivalVitalityFormat), RivalVitalityFormat },
@@ -236,7 +271,12 @@ namespace OpticalShop.Application.UI
                 { nameof(RivalDismissPromoterButtonFormat), RivalDismissPromoterButtonFormat },
                 { nameof(RivalPromoterDismissedFeedback), RivalPromoterDismissedFeedback },
                 { nameof(RivalAuthorizeOperationButton), RivalAuthorizeOperationButton },
+                { nameof(RivalSabotageAuthorizedButton), RivalSabotageAuthorizedButton },
+                { nameof(RivalSabotageCompletedButton), RivalSabotageCompletedButton },
+                { nameof(RivalSabotageAuthorizedFeedbackFormat), RivalSabotageAuthorizedFeedbackFormat },
                 { nameof(RivalPurchaseBuyoutButton), RivalPurchaseBuyoutButton },
+                { nameof(RivalBuyoutRequiresLevel6), RivalBuyoutRequiresLevel6 },
+                { nameof(RivalBuyoutCompletedTag), RivalBuyoutCompletedTag },
                 { nameof(RivalCatchRiskFormat), RivalCatchRiskFormat },
                 { nameof(RivalCatchRiskNone), RivalCatchRiskNone },
                 { nameof(RivalOperationCostDamageFormat), RivalOperationCostDamageFormat },
@@ -248,8 +288,12 @@ namespace OpticalShop.Application.UI
                 { nameof(UpgradesInsufficientFundsFormat), UpgradesInsufficientFundsFormat },
                 { nameof(UpgradesInstalledFeedback), UpgradesInstalledFeedback },
                 { nameof(UpgradesPrerequisiteRequired), UpgradesPrerequisiteRequired },
+                { nameof(UpgradesRepRequiredFormat), UpgradesRepRequiredFormat },
                 { nameof(UpgradesCostLevelFormat), UpgradesCostLevelFormat },
                 { nameof(UpgradesStoreCapFormat), UpgradesStoreCapFormat },
+                { nameof(UpgradesShelfCountFormat), UpgradesShelfCountFormat },
+                { nameof(UpgradesBuyoutLockedVitality), UpgradesBuyoutLockedVitality },
+                { nameof(UpgradesBuyoutLockedLevel), UpgradesBuyoutLockedLevel },
 
                 { nameof(PromptFlipSignOpen), PromptFlipSignOpen },
                 { nameof(PromptFlipSignClosed), PromptFlipSignClosed },
