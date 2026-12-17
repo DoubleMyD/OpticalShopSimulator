@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections;
+using OpticalShop.Domain.Stations.Snellen;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.SnellenTest
@@ -56,26 +57,45 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
         private static string BuildCue(ExamStepInfo step)
         {
-            float delta = step.CurrentValue - step.TargetValue;
-            float absDelta = Mathf.Abs(delta);
-
             switch (step.Phase)
             {
                 case ExamPhase.OD_Sphere:
                 case ExamPhase.OS_Sphere:
-                    if (absDelta <= step.PerfectTolerance) return "Crystal clear! Sharp focus!";
-                    if (absDelta <= step.Tolerance) return "Looking much better, clear enough!";
-                    return delta < 0 ? "Too weak! Push it higher." : "Too strong! Pull it back.";
+                {
+                    int stepsOff = Mathf.RoundToInt(Mathf.Abs(step.CurrentValue - step.TargetValue) / SnellenExamSession.SPHERE_STEP_DIOPTERS);
+                    if (stepsOff == 0) return "Clear!";
+                    if (stepsOff == 1) return "A little blurry...";
+                    return "Still very blurry.";
+                }
 
                 case ExamPhase.OD_Cylinder:
                 case ExamPhase.OS_Cylinder:
-                    if (absDelta <= step.Tolerance) return "The ghosting is fading away!";
-                    return "Letters are still smeared.";
+                {
+                    if (Mathf.Abs(step.TargetValue) < 0.001f)
+                    {
+                        return Mathf.Abs(step.CurrentValue) < 0.001f
+                            ? "Clear! No cylinder needed."
+                            : "Ghosting is worse — try None.";
+                    }
+
+                    bool cylAligned = Mathf.Abs(step.CurrentValue) > 0.001f
+                        && Mathf.Abs(step.CurrentValue - step.TargetValue) <= SnellenExamSession.CYLINDER_PERFECT_TOLERANCE + 0.0001f;
+                    return cylAligned ? "The ghosting is gone!" : "Lines are still uneven.";
+                }
 
                 case ExamPhase.OD_Axis:
                 case ExamPhase.OS_Axis:
-                    if (absDelta <= step.Tolerance) return "The slant straightened out!";
-                    return delta < 0 ? "It'\''s slanting to the left." : "It'\''s slanting to the right.";
+                {
+                    if (step.NoCylinderTarget)
+                        return "Clear! Dial aligned!";
+
+                    int dist = SnellenExamSession.ShortestAngularDistanceMod180(
+                        Mathf.RoundToInt(step.CurrentValue),
+                        Mathf.RoundToInt(step.TargetValue));
+                    return dist <= SnellenExamSession.AXIS_PERFECT_TOLERANCE_DEGREES
+                        ? "Clear! Dial aligned!"
+                        : "Still slanted — keep rotating.";
+                }
 
                 default:
                     return string.Empty;

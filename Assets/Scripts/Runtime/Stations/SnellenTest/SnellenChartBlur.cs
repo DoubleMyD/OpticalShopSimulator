@@ -1,10 +1,11 @@
+using OpticalShop.Domain.Stations.Snellen;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations
 {
     /// <summary>
     /// Attached to the Snellen chart mesh on the far wall. Drives the UnsharpMask / Blur
-    /// shader properties based on proximity to target values from EyeTestSession.
+    /// shader properties based on proximity to target values from an instance-bound SnellenTestSession.
     /// Handles both isotropic defocus blur (Sphere) and directional astigmatic smear (CYL & AXIS).
     /// </summary>
     public class SnellenChartBlur : MonoBehaviour
@@ -22,6 +23,7 @@ namespace Blocks.Gameplay.Stations
 
         private bool _hasAstigPowerProp;
         private bool _hasAstigAngleProp;
+        private SnellenTestSession _boundSession;
 
         private void Awake()
         {
@@ -47,71 +49,97 @@ namespace Blocks.Gameplay.Stations
             }
         }
 
-        private void OnEnable()
+        public void BindSession(SnellenTestSession session)
         {
-            SnellenTestSession.OnStepChanged += UpdateFromStep;
-            SnellenTestSession.OnValueChanged += UpdateFromValue;
+            if (_boundSession == session)
+                return;
+
+            UnbindSession();
+
+            _boundSession = session;
+            if (_boundSession != null)
+            {
+                _boundSession.OnStepChanged += UpdateFromStep;
+                _boundSession.OnValueChanged += UpdateFromValue;
+            }
         }
 
-        private void OnDisable()
+        public void UnbindSession()
         {
-            SnellenTestSession.OnStepChanged -= UpdateFromStep;
-            SnellenTestSession.OnValueChanged -= UpdateFromValue;
+            if (_boundSession != null)
+            {
+                _boundSession.OnStepChanged -= UpdateFromStep;
+                _boundSession.OnValueChanged -= UpdateFromValue;
+                _boundSession = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            UnbindSession();
         }
 
         private void UpdateFromStep(ExamStepInfo step)
         {
             if (_material == null) return;
 
-            float distance = Mathf.Abs(step.CurrentValue - step.TargetValue);
-            float tolerance = Mathf.Max(0.01f, step.Tolerance);
-
-            // Normalized proximity: 0.0 = perfect match, 1.0 = out of range
-            float proximity = Mathf.Clamp01(distance / (tolerance * 3f));
-            float smoothFactor = Mathf.SmoothStep(0f, 1f, proximity);
-
             switch (step.Phase)
             {
                 case ExamPhase.OD_Sphere:
                 case ExamPhase.OS_Sphere:
-                    _currentBlurAmount = smoothFactor;
+                {
+                    float normalizedBlur = _boundSession?.DomainSession != null
+                        ? Mathf.Clamp01(_boundSession.DomainSession.GetSphereBlurRadiusFraction() / 0.06f)
+                        : Mathf.Clamp01(Mathf.Abs(step.CurrentValue - step.TargetValue) / 2.0f);
+                    _currentBlurAmount = normalizedBlur;
                     if (_material.HasProperty(blurPropertyName))
                         _material.SetFloat(blurPropertyName, _currentBlurAmount);
                     break;
+                }
 
                 case ExamPhase.OD_Cylinder:
                 case ExamPhase.OS_Cylinder:
+                {
+                    float cylDiff = Mathf.Abs(step.CurrentValue - step.TargetValue);
+                    float cylFactor = Mathf.Clamp01(cylDiff / 2.0f);
                     if (_hasAstigPowerProp)
                     {
-                        _material.SetFloat(astigmatismPowerName, smoothFactor);
+                        _material.SetFloat(astigmatismPowerName, cylFactor);
                     }
                     else if (_material.HasProperty(blurPropertyName))
                     {
-                        // Fallback: modulate blur amount if separate astigmatism property not present
-                        _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.4f, smoothFactor));
+                        _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.4f, cylFactor));
                     }
                     break;
+                }
 
                 case ExamPhase.OD_Axis:
                 case ExamPhase.OS_Axis:
+                {
+                    int angularDist = step.NoCylinderTarget
+                        ? 0
+                        : SnellenExamSession.ShortestAngularDistanceMod180(
+                            Mathf.RoundToInt(step.CurrentValue),
+                            Mathf.RoundToInt(step.TargetValue));
+                    float axisFactor = Mathf.Clamp01(angularDist / 90f);
+
                     if (_hasAstigAngleProp)
                     {
                         _material.SetFloat(astigmatismAngleName, step.CurrentValue);
                     }
                     else if (_material.HasProperty(blurPropertyName))
                     {
-                        // Fallback: modulate blur amount by angle discrepancy
-                        _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.3f, smoothFactor * 0.8f));
+                        _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.3f, axisFactor * 0.8f));
                     }
                     break;
+                }
             }
         }
 
         private void UpdateFromValue(float currentValue)
         {
-            var session = SnellenTestSession.Active;
-            if (session == null || session.Data == null) return;
-            UpdateFromStep(session.CurrentStep);
+            if (_boundSession == null || _boundSession.Data == null) return;
+            UpdateFromStep(_boundSession.CurrentStep);
         }
     }
 }

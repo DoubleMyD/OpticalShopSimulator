@@ -981,7 +981,7 @@ MonoBehaviour:
   _type: 1
   triggerMode: 0
   priority: 0
-  promptText: Interact
+  promptText: 'Start Eye Exam [E]'
   useProximityDetection: 0
   snellenTestSessionPrefab: {fileID: 496517454093068251, guid: bf8400035f604aa469a32270b22b126d, type: 3}
   snellenTestConfig: {fileID: 11400000, guid: 8c0c016e9d5dd2a41a595c84b32edbfd, type: 2}
@@ -995,10 +995,6 @@ MonoBehaviour:
   defaultTicketPrefab: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
   morningOnly: 0
   testSeatCustomer: 0
-  perfectFitTolerance: 0.1
-  rewardPerfectAmount: 250
-  rewardSuccessAmount: 100
-  failRepPenalty: -5
 --- !u!114 &292853442
 MonoBehaviour:
   m_ObjectHideFlags: 0

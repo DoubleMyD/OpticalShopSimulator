@@ -23,8 +23,7 @@ namespace Blocks.Gameplay.Stations
         public IReadOnlyList<IDragHandler> Handlers => _cachedHandlers;
 
         [SerializeField] private DiopterHandler _diopterHandler;
-
-        //public static event System.Action<PrescriptionTicket> OnDialReleased;
+        private SnellenTestSession _boundSession;
 
         private void Awake()
         {
@@ -55,6 +54,7 @@ namespace Blocks.Gameplay.Stations
 
         private void OnDestroy()
         {
+            UnbindSession();
             if (_diopterHandler != null)
             {
                 _diopterHandler.OnDragUpdated -= OnDiopterUpdated;
@@ -62,9 +62,23 @@ namespace Blocks.Gameplay.Stations
             }
         }
 
+        public void BindSession(SnellenTestSession session)
+        {
+            _boundSession = session;
+            _diopterHandler?.BindSession(session);
+            SetDialEnabled(session != null);
+        }
+
+        public void UnbindSession()
+        {
+            _boundSession = null;
+            _diopterHandler?.UnbindSession();
+            SetDialEnabled(false);
+        }
+
         private void OnDiopterUpdated(float value)
         {
-            SnellenTestSession.Active?.UpdateCurrentValue(value);
+            _boundSession?.UpdateCurrentValue(value);
         }
 
         private void HandleDragEnded()

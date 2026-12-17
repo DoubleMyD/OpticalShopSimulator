@@ -72,8 +72,8 @@ namespace Blocks.Gameplay.Customers
             m_requestData = request;
             m_requestHasValue = true;
 
-            // GDD Decision D22: Fashion frame customers skip Snellen exam
-            if (request.IsFashionFrame)
+            // GDD Decision D22: Fashion frame customers skip Snellen exam; preserve completed state when updating measured Rx.
+            if (request.IsFashionFrame || request.ExamCompleted)
             {
                 m_hasCompletedEyeExam = true;
             }

@@ -1,8 +1,15 @@
 using System;
 using UnityEngine;
+using DomainPrescription = OpticalShop.Domain.Customers.Prescription;
 
 namespace Blocks.Gameplay.Stations
 {
+    public enum SnellenExamQuality
+    {
+        PerfectFit = 0,
+        SloppyFit = 1
+    }
+
     [Serializable]
     public struct EyeMeasurement
     {
@@ -44,7 +51,12 @@ namespace Blocks.Gameplay.Stations
 
         public bool RequiresAstigmatism;
 
-        public bool IsPerfectFit => Mathf.Abs(MeasuredOD.Sphere - TargetOD.Sphere) <= 0.1f;
+        public bool IsPerfectFit { get; set; }
+        public bool IsSloppyFit => !IsPerfectFit;
+        public SnellenExamQuality ExamQuality => IsPerfectFit ? SnellenExamQuality.PerfectFit : SnellenExamQuality.SloppyFit;
+
+        public DomainPrescription DomainTargetPrescription { get; set; }
+        public DomainPrescription DomainMeasuredPrescription { get; set; }
 
         public SnellenTestData(Transform phoropter, Transform chair, float targetValue)
         {
@@ -70,6 +82,8 @@ namespace Blocks.Gameplay.Stations
 
         public PrescriptionTicket GenerateTicket(bool perfectFit, bool success = true)
         {
+            // GDD §7.1 D4: Sloppy Fit never fails the exam.
+            IsPerfectFit = perfectFit;
             return new PrescriptionTicket
             {
                 MyopiaValue = MeasuredOD.Sphere, // legacy field reads measured value
@@ -78,8 +92,22 @@ namespace Blocks.Gameplay.Stations
                 TargetOD = TargetOD,
                 TargetOS = TargetOS,
                 PerfectFit = perfectFit,
-                Success = success
+                SloppyFit = !perfectFit,
+                Quality = perfectFit ? SnellenExamQuality.PerfectFit : SnellenExamQuality.SloppyFit,
+                Success = true
             };
+        }
+
+        public PrescriptionTicket GenerateTicket(DomainPrescription measuredPrescription)
+        {
+            if (measuredPrescription == null)
+                return GenerateTicket(false, true);
+
+            DomainMeasuredPrescription = measuredPrescription;
+            MeasuredOD = new EyeMeasurement(measuredPrescription.SphereOD, measuredPrescription.CylinderOD, measuredPrescription.AxisOD);
+            MeasuredOS = new EyeMeasurement(measuredPrescription.SphereOS, measuredPrescription.CylinderOS, measuredPrescription.AxisOS);
+
+            return GenerateTicket(measuredPrescription.IsPerfectFit, true);
         }
     }
 
@@ -92,6 +120,8 @@ namespace Blocks.Gameplay.Stations
         public EyeMeasurement TargetOD;
         public EyeMeasurement TargetOS;
         public bool PerfectFit;
+        public bool SloppyFit;
+        public SnellenExamQuality Quality;
         public bool Success;
     }
 }

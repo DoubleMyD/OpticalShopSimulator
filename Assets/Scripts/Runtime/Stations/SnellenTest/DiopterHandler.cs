@@ -31,12 +31,14 @@ namespace Blocks.Gameplay.Stations
         private float _currentDiopter;
         // Why separate field: OnDragStart/OnDragEnd are void — no return value to signal rejection.
         private bool _canDrag;
+        private SnellenTestSession _boundSession;
+
+        public void BindSession(SnellenTestSession session) => _boundSession = session;
+        public void UnbindSession() => _boundSession = null;
 
         public void OnDragStart(IDraggable target)
         {
-            // Why both checks: isEnabled gates manual toggling (e.g. during transitions);
-            // EyeTestSession.Active gates on mini-game session state set by ExamChairStation.
-            if (!isEnabled || SnellenTestSession.Active == null)
+            if (!isEnabled || _boundSession == null || !_boundSession.IsActive)
             {
                 _canDrag = false;
                 return;

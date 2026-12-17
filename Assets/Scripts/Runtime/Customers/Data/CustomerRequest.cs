@@ -50,6 +50,10 @@ namespace Blocks.Gameplay.Customers
         // Measured results after exam (populated during the Snellen eye test):
         public EyeMeasurement MeasuredOD;
         public EyeMeasurement MeasuredOS;
+        public bool ExamCompleted;
+        public bool IsPerfectFit;
+        public bool IsSloppyFit;
+        public SnellenExamQuality ExamQuality;
 
         // Derived fields (computed at generation):
         public float ExpectedRevenue;

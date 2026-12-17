@@ -1,24 +1,26 @@
-using System.Linq;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Customers.UI;
-using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.SnellenTest;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.DayCycleLoop;
-using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Application.Ports;
+using OpticalShop.Domain.Common;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.Stations.Snellen;
 using UnityEngine;
+using DomainPrescription = OpticalShop.Domain.Customers.Prescription;
 
 namespace Blocks.Gameplay.Stations
 {
     /// <summary>
     /// Exam Chair + Phoropter station. Implements IInteractable via StationComponent base class.
-    /// Framework calls IInteractable.CanInteract() -> OnCanInteract() for gating,
-    /// IInteractable.Interact() -> OnInteract() for action. Override these two methods to customize.
-    /// Locks player input during the Snellen Eye Test minigame.
+    /// Delegates target Rx generation, 3-phase progression, mod-180° axis math, upgrades, and
+    /// Perfect/Sloppy Fit evaluation to instance-scoped SnellenExamSession.
+    /// Awards $0 and 0 XP at the chair per WF-003 and GDD §§3 &amp; 7.1, attaching ExamResult to the
+    /// customer's order/ticket for downstream Lens Cutter and Checkout processing.
     /// </summary>
     public class SnellenTestStation : InteractableStationComponent
     {
@@ -46,16 +48,10 @@ namespace Blocks.Gameplay.Stations
         [Header("Testing")]
         [SerializeField] private bool testSeatCustomer = false; // default true for station testing — set false in production when customer AI is wired
 
-        [Header("Tolerance")]
-        [SerializeField] private float perfectFitTolerance = 0.1f;
-
-        [Header("Rewards")]
-        [SerializeField] private float rewardPerfectAmount = 250f;
-        [SerializeField] private float rewardSuccessAmount = 100f;
-        [SerializeField] private float failRepPenalty = -5f;
-
         private bool isCustomerSeated;
         private SnellenTestData currentExamData;
+        private SnellenTestSession _activeSession;
+        private IAudioPort _audioPortOverride;
 
         /// <summary>
         /// Event raised when a Snellen Eye Test begins. Payload contains phoropter + prescription data.
@@ -64,24 +60,24 @@ namespace Blocks.Gameplay.Stations
         public System.Action<SnellenTestData> OnEyeTestStarted;
 
         /// <summary>
-        /// Event raised when the eye test completes (success or failure). No payload.
+        /// Event raised when the eye test completes. No payload.
         /// </summary>
         public System.Action OnEyeTestCompleted;
 
         /// <summary>
-        /// Event raised with a PrescriptionTicket after session completion for economy/rep effects.
+        /// Event raised with a PrescriptionTicket after session completion for downstream Lens Cutter / Checkout.
         /// </summary>
         public System.Action<PrescriptionTicket> OnTicketGenerated;
 
         /// <summary>
-        /// Event raised when an eye exam completes with a result. Payload contains outcome type, prescription value, and perfect-fit flag.
+        /// Event raised when an eye exam completes with a result. Payload contains outcome type, prescription value, and fit quality.
         /// </summary>
         public System.Action<ExamResultData> OnExamResult;
 
         public System.Action<bool> OnExamFinished;
 
         /// <summary>
-        /// Called by your minigame controller when the exam finishes.
+        /// Called when the exam finishes.
         /// </summary>
         public void CompleteExam(bool success)
         {
@@ -89,6 +85,17 @@ namespace Blocks.Gameplay.Stations
         }
 
         public bool IsCustomerSeated => isCustomerSeated;
+        public SnellenTestSession ActiveSession => _activeSession;
+        public SnellenExamSession ActiveDomainSession => _activeSession != null ? _activeSession.DomainSession : null;
+        public bool HasActiveSession => _activeSession != null && _activeSession.IsActive;
+        public DomainPrescription LastCompletedPrescription { get; private set; }
+        public PrescriptionTicket? LastCompletedTicket { get; private set; }
+        public PrescriptionTicketItem LastSpawnedTicketItem { get; private set; }
+
+        public void SetAudioPort(IAudioPort audioPort)
+        {
+            _audioPortOverride = audioPort;
+        }
 
         /// <summary>Returns the current exam data for editor inspection.</summary>
         public SnellenTestData GetCurrentExamData() => currentExamData;
@@ -98,13 +105,17 @@ namespace Blocks.Gameplay.Stations
             public ExamResultType Type;
             public float MyopiaValue;
             public bool PerfectFit;
+            public bool SloppyFit;
+            public SnellenExamQuality Quality;
+            public DomainPrescription DomainPrescription;
         }
 
         public enum ExamResultType
         {
             Perfect,
             Success,
-            Fail
+            Fail,
+            SloppyFit
         }
 
         #endregion
@@ -114,7 +125,8 @@ namespace Blocks.Gameplay.Stations
             base.ReleaseStation();
             isCustomerSeated = false;
             currentExamData = null;
-            UnbindSessionEvents(); // idempotent: also safe if already unbound
+            UnbindSessionEvents();
+            _activeSession = null;
         }
 
         #region Dynamic Prompt & Focus Logic
@@ -125,7 +137,7 @@ namespace Blocks.Gameplay.Stations
             {
                 if (testSeatCustomer || isCustomerSeated)
                 {
-                    return promptText; // e.g., "Start Eye Test"
+                    return promptText; // e.g., "Start Eye Exam [E]"
                 }
 
                 return "Waiting for Customer";
@@ -134,9 +146,9 @@ namespace Blocks.Gameplay.Stations
 
         protected override bool OnCanBeFocused(GameObject interactor)
         {
-            // 05/10: phase read via DayCycleStateCache — PhaseManager is retired.
-            var cache = FindAnyObjectByType<DayCycleStateCache>();
-            DayPhase phase = cache?.CurrentPhase ?? DayPhase.Morning;
+            DayPhase phase = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle()?.CurrentPhase
+                ?? FindAnyObjectByType<DayCycleStateCache>()?.CurrentPhase
+                ?? DayPhase.Morning;
 
             if (morningOnly && phase != DayPhase.Morning)
                 return false;
@@ -152,24 +164,14 @@ namespace Blocks.Gameplay.Stations
             return testSeatCustomer || isCustomerSeated;
         }
 
-        private float GetCurrentSuccessTolerance()
-        {
-            // 09: dead method — zero callers (SnellenTestStation:148 per 09 facts)
-            int repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;
-            if (repLevel >= 5) return 0.5f;
-            if (repLevel >= 3) return 2.0f;
-            return 5.0f; // rep level 1-2
-        }
-
         protected override void OnInteract(GameObject interactor)
         {
-            if (SnellenTestSession.Active != null)
+            if (HasActiveSession)
             {
                 Debug.LogWarning("[ExamChairStation] Session already active!");
                 return;
             }
 
-            // Keep patience bar visible for live attention feedback
             var fsm = CurrentCustomerStateMachine;
             var customerPatience = fsm?.Patience;
             if (fsm != null)
@@ -178,70 +180,88 @@ namespace Blocks.Gameplay.Stations
                 customerPatience?.ResumeDecay();
             }
 
-            // Read full prescription from the customer's request (generated at spawn time).
-            // Falls back to a random roll only in testSeatCustomer / inspector mode.
-            int repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;
+            var gcr = GameCompositionRoot.Instance;
+            var dayCycle = gcr?.DayCycleRepository?.GetDayCycle();
+            var repEngine = gcr?.ReputationRepository?.GetReputationEngine();
+            int repLevel = dayCycle != null && dayCycle.CurrentPhase == DayPhase.Open
+                ? dayCycle.SnapshottedOpenRepLevel
+                : (repEngine?.CurrentLevel ?? 1);
 
-            EyeMeasurement targetOD = default;
-            EyeMeasurement targetOS = default;
-            bool requiresAstigmatism = false;
+            var progression = gcr?.ShopProgressionRepository?.GetProgression();
+            bool hasAutoPhoropter = progression?.HasUpgrade(ShopUpgradeCatalog.AutoPhoropterId) ?? false;
+            bool hasDigitalRefractor = progression?.HasUpgrade(ShopUpgradeCatalog.DigitalRefractorId) ?? false;
+            IRandomProvider rng = gcr?.RandomProvider ?? new DefaultRandomProvider();
 
-            bool hasRequest = false;
-            if (fsm != null && fsm.HasRequest)
+            var domainCustomer = (fsm != null && gcr?.CustomerRepository != null)
+                ? gcr.CustomerRepository.GetCustomerById(fsm.CustomerId)
+                : null;
+            bool forceSphereOnly = domainCustomer?.OrderRequest?.ForceSphereOnlyExam ?? false;
+
+            DomainPrescription targetPrescription = ResolveTargetPrescription(
+                fsm,
+                domainCustomer,
+                repLevel,
+                forceSphereOnly,
+                rng);
+
+            var domainSession = new SnellenExamSession(
+                targetPrescription,
+                repLevel,
+                hasAutoPhoropter,
+                hasDigitalRefractor,
+                rng,
+                forceSphereOnly);
+
+            EyeMeasurement targetOD = new EyeMeasurement(
+                domainSession.TargetPrescription.SphereOD,
+                domainSession.TargetPrescription.CylinderOD,
+                domainSession.TargetPrescription.AxisOD);
+            EyeMeasurement targetOS = new EyeMeasurement(
+                domainSession.TargetPrescription.SphereOS,
+                domainSession.TargetPrescription.CylinderOS,
+                domainSession.TargetPrescription.AxisOS);
+
+            currentExamData = new SnellenTestData(
+                phoropterTransform,
+                chairTransform,
+                targetOD,
+                targetOS,
+                domainSession.IsAstigmatismRequired)
             {
-                targetOD = fsm.Request.TargetOD;
-                targetOS = fsm.Request.TargetOS;
-                requiresAstigmatism = fsm.Request.RequiresAstigmatism;
-                hasRequest = true;
-            }
-
-            if (!hasRequest)
-            {
-                // Inspector / testSeatCustomer fallback: roll a fresh prescription
-                float odSphere = Mathf.Round(UnityEngine.Random.Range(-6.0f, 4.0f) * 2f) / 2f;
-                if (Mathf.Approximately(odSphere, 0f)) odSphere = -1.50f;
-                float osSphere = Mathf.Round((odSphere + (UnityEngine.Random.value > 0.5f ? 0.5f : -0.5f)) * 2f) / 2f;
-
-                requiresAstigmatism = repLevel >= 3;
-                if (requiresAstigmatism)
-                {
-                    float cyl = -Mathf.Round(UnityEngine.Random.Range(0.5f, 2.5f) * 4f) / 4f;
-                    float axis = Mathf.Round(UnityEngine.Random.Range(10f, 170f) / 5f) * 5f;
-                    targetOD = new EyeMeasurement(odSphere, cyl, axis);
-                    targetOS = new EyeMeasurement(osSphere, -Mathf.Round(UnityEngine.Random.Range(0.5f, 2.5f) * 4f) / 4f,
-                        Mathf.Clamp(Mathf.Round((axis + UnityEngine.Random.Range(-20f, 20f)) / 5f) * 5f, 0f, 180f));
-                }
-                else
-                {
-                    targetOD = new EyeMeasurement(odSphere);
-                    targetOS = new EyeMeasurement(osSphere);
-                }
-            }
-
-            currentExamData = new SnellenTestData(phoropterTransform, chairTransform, targetOD, targetOS, requiresAstigmatism);
+                DomainTargetPrescription = domainSession.TargetPrescription
+            };
 
             if (snellenTestSessionPrefab == null)
             {
-                Debug.LogError("[ExamChairStation] eyeTestSessionPrefab non è stato assegnato nell'Inspector!", this);
+                Debug.LogError("[ExamChairStation] snellenTestSessionPrefab is not assigned in the Inspector!", this);
                 return;
             }
 
-            // Spawn session GameObject
             var go = Instantiate(snellenTestSessionPrefab);
             var session = go.GetComponent<SnellenTestSession>();
             if (session == null)
             {
-                Debug.LogError("[ExamChairStation] Il prefab assegnato non contiene il componente EyeTestSession!", this);
+                Debug.LogError("[ExamChairStation] Assigned snellenTestSessionPrefab does not contain SnellenTestSession!", this);
                 Destroy(go);
                 return;
             }
 
-            Debug.Log("[ExamChairStation] Session object created, initializing multi-axis detent minigame.");
-            session.Initialize(currentExamData, snellenTestConfig, playerMinigamePosition, phoropterTargetPosition, customerPatience);
+            _activeSession = session;
+            var chartBlur = GetComponent<SnellenChartBlur>();
+            var phoropterDial = phoropterTransform != null ? phoropterTransform.GetComponent<PhoropterDial>() : null;
 
-            SnellenTestSession.OnTicketGenerated += HandleTicketGenerated;
-            SnellenTestSession.OnSessionCancelled += HandleSessionCancelled;
-            SnellenTestSession.OnSessionAborted += HandleSessionAborted;
+            session.Initialize(
+                currentExamData,
+                snellenTestConfig,
+                domainSession,
+                playerMinigamePosition,
+                phoropterTargetPosition,
+                customerPatience,
+                chartBlur,
+                phoropterDial,
+                ResolveAudioPort());
+
+            BindSessionEvents(session);
 
             session.StartMiniGame();
 
@@ -258,52 +278,82 @@ namespace Blocks.Gameplay.Stations
 
         #region EyeTest Session Callbacks
 
+        private void BindSessionEvents(SnellenTestSession session)
+        {
+            if (session == null)
+                return;
+
+            session.OnTicketGenerated += HandleTicketGenerated;
+            session.OnSessionCancelled += HandleSessionCancelled;
+            session.OnSessionAborted += HandleSessionAborted;
+        }
+
+        private void UnbindSessionEvents()
+        {
+            if (_activeSession == null)
+                return;
+
+            _activeSession.OnTicketGenerated -= HandleTicketGenerated;
+            _activeSession.OnSessionCancelled -= HandleSessionCancelled;
+            _activeSession.OnSessionAborted -= HandleSessionAborted;
+        }
+
         private void HandleTicketGenerated(PrescriptionTicket ticket)
         {
+            DomainPrescription measuredDomainRx = _activeSession?.FinalizedPrescription
+                ?? new DomainPrescription(
+                    ticket.MeasuredOD.Sphere,
+                    ticket.MeasuredOS.Sphere,
+                    ticket.MeasuredOD.Cylinder,
+                    ticket.MeasuredOS.Cylinder,
+                    Mathf.RoundToInt(ticket.MeasuredOD.Axis),
+                    Mathf.RoundToInt(ticket.MeasuredOS.Axis),
+                    isMeasured: true,
+                    isPerfectFit: ticket.PerfectFit,
+                    isSloppyFit: ticket.SloppyFit);
+
             UnbindSessionEvents();
+            _activeSession = null;
 
-            if (!ticket.Success)
-            {
-                CompleteInteraction(false);
-                // 09: fail penalty via clean reputation engine
-                GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
-                    .AddXP(Mathf.RoundToInt(failRepPenalty), "Snellen exam failed");
-                OnExamResult?.Invoke(new ExamResultData { Type = ExamResultType.Fail, MyopiaValue = ticket.MyopiaValue });
-                return;
-            }
+            LastCompletedPrescription = measuredDomainRx;
+            LastCompletedTicket = ticket;
 
-            // Write measured results into the customer's request so inspectors can display it after station release
+            // Attach ExamResult (PerfectFit / SloppyFit + measured Rx) to customer's order/request for Lens Cutter & Checkout.
+            // WF-003: $0 cash and 0 XP awarded at the exam chair.
             var fsmTicket = CurrentCustomerStateMachine;
-            if (fsmTicket?.HasRequest == true && fsmTicket.Request.Type == RequestType.FrameSale)
+            if (fsmTicket != null)
             {
-                var req = fsmTicket.Request;
-                req.MeasuredOD = ticket.MeasuredOD;
-                req.MeasuredOS = ticket.MeasuredOS;
-                fsmTicket.SetRequest(req);
+                if (fsmTicket.HasRequest)
+                {
+                    var req = fsmTicket.Request;
+                    req.MeasuredOD = ticket.MeasuredOD;
+                    req.MeasuredOS = ticket.MeasuredOS;
+                    req.ExamCompleted = true;
+                    req.IsPerfectFit = ticket.PerfectFit;
+                    req.IsSloppyFit = ticket.SloppyFit;
+                    req.ExamQuality = ticket.Quality;
+                    fsmTicket.SetRequest(req);
+                }
+
+                var customerRepo = GameCompositionRoot.Instance?.CustomerRepository;
+                var domainCustomer = customerRepo?.GetCustomerById(fsmTicket.CustomerId);
+                if (domainCustomer != null)
+                {
+                    domainCustomer.CompleteEyeExam(measuredDomainRx);
+                }
             }
 
-            ExamResultType resultType = ticket.PerfectFit ? ExamResultType.Perfect : ExamResultType.Success;
-
-            // Spawn physical Prescription Ticket item with measured values
             SpawnPrescriptionTicketItem(ticket);
 
-            // Award money/rep for the exam — 09: EyeExam wallet credit + XP through ProcessSaleTransactionUseCase
-            float rewardMoney = resultType == ExamResultType.Perfect ? rewardPerfectAmount : rewardSuccessAmount;
-            int rewardXp = (int)(rewardMoney * (resultType == ExamResultType.Perfect ? 0.06f : 0.08f));
-
-            GameCompositionRoot.Instance?.ProcessSaleUseCase?.Execute(new ProcessSaleTransactionRequest
-            {
-                SaleAmount = (decimal)rewardMoney,
-                TransactionType = TransactionType.EyeExam,
-                ItemDescription = "EyeExam",
-                XpAmount = rewardXp
-            });
-
+            OnTicketGenerated?.Invoke(ticket);
             OnExamResult?.Invoke(new ExamResultData
             {
-                Type = resultType,
+                Type = ticket.PerfectFit ? ExamResultType.Perfect : ExamResultType.SloppyFit,
                 MyopiaValue = ticket.MyopiaValue,
-                PerfectFit = resultType == ExamResultType.Perfect
+                PerfectFit = ticket.PerfectFit,
+                SloppyFit = ticket.SloppyFit,
+                Quality = ticket.Quality,
+                DomainPrescription = measuredDomainRx
             });
 
             CompleteExam(true);
@@ -332,12 +382,14 @@ namespace Blocks.Gameplay.Stations
                 ticketItem = ticketObj.AddComponent<PrescriptionTicketItem>();
             }
             ticketItem.Initialize(ticket);
-            Debug.Log($"[ExamChairStation] Spawned physical PrescriptionTicketItem (OD:{ticket.MeasuredOD.Sphere:F2}D, OS:{ticket.MeasuredOS.Sphere:F2}D, Perfect={ticket.PerfectFit}).");
+            LastSpawnedTicketItem = ticketItem;
+            Debug.Log($"[ExamChairStation] Spawned PrescriptionTicketItem (OD:{ticket.MeasuredOD.Sphere:F2}D, OS:{ticket.MeasuredOS.Sphere:F2}D, Quality={ticket.Quality}).");
         }
 
         private void HandleSessionCancelled()
         {
             UnbindSessionEvents();
+            _activeSession = null;
             CompleteExam(false);
             CompleteInteraction(false);
 
@@ -348,19 +400,13 @@ namespace Blocks.Gameplay.Stations
         private void HandleSessionAborted()
         {
             UnbindSessionEvents();
+            _activeSession = null;
             CompleteExam(false);
             CompleteInteraction(false);
             // NOTE: do NOT call ReleaseStation here — ExitAngryState needs IsOccupiedBy to return true
             // so it can properly clear station state. Session destruction + event unbind handled above.
 
             Debug.LogWarning("[ExamChairStation] Customer ran out of patience during the eye exam and stormed out!");
-        }
-
-        private void UnbindSessionEvents()
-        {
-            SnellenTestSession.OnTicketGenerated -= HandleTicketGenerated;
-            SnellenTestSession.OnSessionCancelled -= HandleSessionCancelled;
-            SnellenTestSession.OnSessionAborted -= HandleSessionAborted;
         }
 
         /// <summary>
@@ -418,9 +464,113 @@ namespace Blocks.Gameplay.Stations
         /// </summary>
         public void ResetState()
         {
+            if (_activeSession != null)
+            {
+                UnbindSessionEvents();
+                if (_activeSession.IsActive)
+                    _activeSession.Cancel();
+                _activeSession = null;
+            }
+
             isCustomerSeated = false;
             currentExamData = null;
+            LastCompletedPrescription = null;
+            LastCompletedTicket = null;
+            LastSpawnedTicketItem = null;
             ReleaseStation();
+        }
+
+        private IAudioPort ResolveAudioPort()
+        {
+            return _audioPortOverride ?? GameCompositionRoot.Instance?.AudioPort;
+        }
+
+        private static DomainPrescription ResolveTargetPrescription(
+            CustomerStateMachine fsm,
+            OpticalShop.Domain.Customers.Customer domainCustomer,
+            int repLevel,
+            bool forceSphereOnly,
+            IRandomProvider rng)
+        {
+            bool astigmatismEnabled = repLevel >= 3 && !forceSphereOnly;
+            float maxMag = repLevel <= 2 ? 2.00f : 3.00f;
+
+            if (domainCustomer?.Prescription != null &&
+                (Mathf.Abs(domainCustomer.Prescription.SphereOD) > 0.001f || Mathf.Abs(domainCustomer.Prescription.SphereOS) > 0.001f))
+            {
+                return NormalizeTargetPrescription(
+                    domainCustomer.Prescription.SphereOD,
+                    domainCustomer.Prescription.SphereOS,
+                    domainCustomer.Prescription.CylinderOD,
+                    domainCustomer.Prescription.CylinderOS,
+                    domainCustomer.Prescription.AxisOD,
+                    domainCustomer.Prescription.AxisOS,
+                    maxMag,
+                    astigmatismEnabled);
+            }
+
+            if (fsm != null && fsm.HasRequest &&
+                (Mathf.Abs(fsm.Request.TargetOD.Sphere) > 0.001f || Mathf.Abs(fsm.Request.TargetOS.Sphere) > 0.001f))
+            {
+                return NormalizeTargetPrescription(
+                    fsm.Request.TargetOD.Sphere,
+                    fsm.Request.TargetOS.Sphere,
+                    fsm.Request.TargetOD.Cylinder,
+                    fsm.Request.TargetOS.Cylinder,
+                    Mathf.RoundToInt(fsm.Request.TargetOD.Axis),
+                    Mathf.RoundToInt(fsm.Request.TargetOS.Axis),
+                    maxMag,
+                    astigmatismEnabled);
+            }
+
+            return SnellenExamSession.GenerateTargetPrescription(repLevel, rng, forceSphereOnly);
+        }
+
+        private static DomainPrescription NormalizeTargetPrescription(
+            float rawSphereOD,
+            float rawSphereOS,
+            float rawCylOD,
+            float rawCylOS,
+            int rawAxisOD,
+            int rawAxisOS,
+            float maxMag,
+            bool astigmatismEnabled)
+        {
+            float sphereOD = NormalizeSphere(rawSphereOD, maxMag);
+            float sphereOS = NormalizeSphere(rawSphereOS, maxMag);
+
+            float cylOD = astigmatismEnabled ? NormalizeCylinder(rawCylOD) : 0f;
+            float cylOS = astigmatismEnabled ? NormalizeCylinder(rawCylOS) : 0f;
+
+            int axisOD = astigmatismEnabled && Mathf.Abs(cylOD) > 0.001f ? NormalizeAxisStep10(rawAxisOD) : 0;
+            int axisOS = astigmatismEnabled && Mathf.Abs(cylOS) > 0.001f ? NormalizeAxisStep10(rawAxisOS) : 0;
+
+            return new DomainPrescription(sphereOD, sphereOS, cylOD, cylOS, axisOD, axisOS, isMeasured: false, isPerfectFit: false);
+        }
+
+        private static float NormalizeSphere(float value, float maxMag)
+        {
+            float clamped = Mathf.Clamp(value, -maxMag, maxMag);
+            float quantized = Mathf.Round(clamped * 2f) / 2f;
+            if (Mathf.Abs(quantized) < 0.001f)
+                quantized = -SnellenExamSession.SPHERE_STEP_DIOPTERS;
+            return quantized;
+        }
+
+        private static float NormalizeCylinder(float value)
+        {
+            if (Mathf.Abs(value) < 0.25f)
+                return 0f;
+
+            float clamped = Mathf.Clamp(value, -2.00f, -0.50f);
+            return Mathf.Round(clamped * 4f) / 4f;
+        }
+
+        private static int NormalizeAxisStep10(int degrees)
+        {
+            int rounded = Mathf.RoundToInt(degrees / 10f) * 10;
+            int mod = SnellenExamSession.NormalizeAxisMod180(rounded);
+            return mod == 0 ? 180 : mod;
         }
     }
 }
