@@ -82,9 +82,9 @@ namespace OpticalShop.Application.UseCases.Stations
         {
             if (session.IsActive)
             {
-                if (outcome.IsSuccess)
+                if (session.LastAttemptWasFirstStrikeSlip)
                 {
-                    _audioPort?.PlayCue(SoundCueId.FocusPerfectTone);
+                    _audioPort?.PlayCue(SoundCueId.RepairSlip);
                 }
                 return Result<MinigameOutcome>.Success(outcome);
             }
@@ -94,6 +94,8 @@ namespace OpticalShop.Application.UseCases.Stations
 
             if (session.IsFailed)
             {
+                _audioPort?.PlayCue(SoundCueId.RepairSlip);
+
                 if (reputation != null)
                 {
                     reputation.RecordRepairJob(
@@ -112,12 +114,12 @@ namespace OpticalShop.Application.UseCases.Stations
 
             if (session.IsSuccess)
             {
-                _audioPort?.PlayCue(SoundCueId.FocusPerfectTone);
+                _audioPort?.PlayCue(SoundCueId.RepairComplete);
 
-                if (routeToCheckout && customer != null)
+                if (routeToCheckout)
                 {
                     // Payment, Ultrasonic surcharge, impulse roll, graffiti -5 XP, and repair XP finalize at Cash Register checkout.
-                    customer.TransitionTo(CustomerStateId.AtCheckoutRegister);
+                    customer?.RecordCompletedRepair(session);
                     return Result<MinigameOutcome>.Success(outcome);
                 }
 

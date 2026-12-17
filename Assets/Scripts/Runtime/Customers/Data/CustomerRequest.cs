@@ -1,5 +1,7 @@
 using Blocks.Gameplay.Stations;
+using OpticalShop.Domain.Stations.Repair;
 using UnityEngine;
+using DomainRepairTaskType = OpticalShop.Domain.Stations.Repair.RepairTaskType;
 
 namespace Blocks.Gameplay.Customers
 {
@@ -54,6 +56,16 @@ namespace Blocks.Gameplay.Customers
         public bool IsPerfectFit;
         public bool IsSloppyFit;
         public SnellenExamQuality ExamQuality;
+
+        // Repair Bench ticket data (populated when RepairWorkbenchStation completes):
+        public DomainRepairTaskType RepairTaskType;
+        public bool HasRepairTaskAssigned;
+        public bool RepairCompleted;
+        public bool IsFirstAttemptPerfectRepair;
+        public bool HasUltrasonicDeepClean;
+        public float RepairBaseFee;
+        public float RepairPerfectTip;
+        public float RepairUltrasonicSurcharge;
 
         // Derived fields (computed at generation):
         public float ExpectedRevenue;
@@ -120,12 +132,17 @@ namespace Blocks.Gameplay.Customers
             };
         }
 
-        public static CustomerRequest CreateRepairJob()
+        public static CustomerRequest CreateRepairJob(DomainRepairTaskType? taskType = null)
         {
+            DomainRepairTaskType resolvedTask = taskType ?? DomainRepairTaskType.LooseScrew;
+            float baseFee = (float)RepairBenchSession.GetBaseFee(resolvedTask);
             return new CustomerRequest
             {
                 Type = RequestType.RepairJob,
-                ExpectedRevenue = 25f,
+                RepairTaskType = resolvedTask,
+                HasRepairTaskAssigned = taskType.HasValue,
+                ExpectedRevenue = baseFee,
+                RepairBaseFee = baseFee,
                 HasAllStock = true
             };
         }

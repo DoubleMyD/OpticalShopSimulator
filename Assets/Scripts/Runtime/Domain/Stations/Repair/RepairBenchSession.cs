@@ -4,6 +4,47 @@ using OpticalShop.Domain.Common;
 namespace OpticalShop.Domain.Stations.Repair
 {
     /// <summary>
+    /// Immutable repair completion ticket forwarded from Repair Bench to Checkout Register (GDD §§3, 7.3, 20.5).
+    /// </summary>
+    public sealed class CompletedRepairResult
+    {
+        public RepairTaskType TaskType { get; }
+        public bool IsFirstAttemptBullseye { get; }
+        public bool HasRepairBenchT2 { get; }
+        public bool HasUltrasonicDeepClean { get; }
+        public decimal BaseFee { get; }
+        public decimal PerfectTip { get; }
+        public decimal UltrasonicSurcharge { get; }
+        public decimal TotalCheckoutSubtotal { get; }
+        public decimal TotalCheckoutWithTip { get; }
+        public int ExpectedCheckoutXpDelta { get; }
+
+        public CompletedRepairResult(
+            RepairTaskType taskType,
+            bool isFirstAttemptBullseye,
+            bool hasRepairBenchT2,
+            bool hasUltrasonicDeepClean,
+            decimal baseFee,
+            decimal perfectTip,
+            decimal ultrasonicSurcharge,
+            decimal totalCheckoutSubtotal,
+            decimal totalCheckoutWithTip,
+            int expectedCheckoutXpDelta)
+        {
+            TaskType = taskType;
+            IsFirstAttemptBullseye = isFirstAttemptBullseye;
+            HasRepairBenchT2 = hasRepairBenchT2;
+            HasUltrasonicDeepClean = hasUltrasonicDeepClean;
+            BaseFee = baseFee;
+            PerfectTip = perfectTip;
+            UltrasonicSurcharge = ultrasonicSurcharge;
+            TotalCheckoutSubtotal = totalCheckoutSubtotal;
+            TotalCheckoutWithTip = totalCheckoutWithTip;
+            ExpectedCheckoutXpDelta = expectedCheckoutXpDelta;
+        }
+    }
+
+    /// <summary>
     /// Repair Bench Session implementing Master GDD §§3, 7.3, 17 (D4), 20.5:
     /// - Two-Strike Tolerance (2 complete attempts per job; Bent Frame = 2 passes within 1 attempt, 2nd pass 15% faster)
     /// - Exact tiered fees &amp; XP ($20/+5, $25/+5, $35/+8)
@@ -49,6 +90,7 @@ namespace OpticalShop.Domain.Stations.Repair
         public bool IsActive { get; private set; }
         public RepairTaskType TaskType { get; }
         public bool HasRepairBenchT2 { get; }
+        public bool HasUltrasonicDeepClean { get; }
 
         public int AttemptsUsed { get; private set; }
         public int AttemptsRemaining => Math.Max(0, MAX_ATTEMPTS - AttemptsUsed);
@@ -100,10 +142,12 @@ namespace OpticalShop.Domain.Stations.Repair
             bool hasRepairBenchT2 = false,
             IRandomProvider randomProvider = null,
             TempleArmSide? requiredArmSide = null,
-            TempleArmColor? requiredArmColor = null)
+            TempleArmColor? requiredArmColor = null,
+            bool includeUltrasonicDeepClean = true)
         {
             TaskType = taskType;
             HasRepairBenchT2 = hasRepairBenchT2;
+            HasUltrasonicDeepClean = hasRepairBenchT2 && includeUltrasonicDeepClean;
             IsActive = true;
             AttemptsUsed = 0;
             CurrentBentFramePass = 1;
@@ -322,7 +366,7 @@ namespace OpticalShop.Domain.Stations.Repair
             PerfectTipEarned = IsPerfectRepair
                 ? Math.Round(BaseFeeEarned * PERFECT_TIP_RATE, 2, MidpointRounding.AwayFromZero)
                 : 0m;
-            UltrasonicSurchargeEarned = HasRepairBenchT2 ? T2_ULTRASONIC_SURCHARGE : 0m;
+            UltrasonicSurchargeEarned = HasUltrasonicDeepClean ? T2_ULTRASONIC_SURCHARGE : 0m;
             XpDelta = GetBaseSuccessXp(TaskType) + (IsPerfectRepair ? XP_PERFECT_BONUS : 0);
 
             string note = IsPerfectRepair
@@ -330,6 +374,24 @@ namespace OpticalShop.Domain.Stations.Repair
                 : "Repair completed successfully.";
 
             return MinigameOutcome.Success(TotalCheckoutWithTip, XpDelta, IsPerfectRepair, note);
+        }
+
+        public CompletedRepairResult ToCompletedTicket()
+        {
+            if (!IsSuccess)
+                return null;
+
+            return new CompletedRepairResult(
+                TaskType,
+                IsPerfectRepair,
+                HasRepairBenchT2,
+                HasUltrasonicDeepClean,
+                BaseFeeEarned,
+                PerfectTipEarned,
+                UltrasonicSurchargeEarned,
+                TotalCheckoutSubtotal,
+                TotalCheckoutWithTip,
+                XpDelta);
         }
 
         public Result TerminateSession()

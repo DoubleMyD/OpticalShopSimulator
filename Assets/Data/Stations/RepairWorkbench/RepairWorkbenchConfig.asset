@@ -12,22 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6db951f385557c45a3f47c08abfd11b, type: 3}
   m_Name: RepairWorkbenchConfig
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.RepairWorkbench.RepairWorkbenchConfig
-  baseRepairFee: 25
-  successReputationXP: 5
-  failReputationXP: -5
-  screwFillRate: 0.55
-  looseScrewMinTargetT1: 0.65
-  looseScrewMaxTargetT1: 0.85
-  looseScrewMinTargetT2: 0.5
-  looseScrewMaxTargetT2: 0.9
-  bentFrameOscillationSpeedT1: 1.25
-  bentFrameOscillationSpeedT2: 0.9
-  bentFrameToleranceT1: 0.18
-  bentFrameToleranceT2: 0.28
-  availableArmStyles:
-  - Classic Black Acetate
-  - Slim Wire Titanium
-  - Tortoiseshell Polymer
-  - Brushed Gold Rim
-  - Sport Matte Rubber
-  brokenArmOptionCount: 3
+  looseScrewFee: 20
+  bentFrameFee: 25
+  brokenArmFee: 35
+  ultrasonicDeepCleanSurcharge: 10
+  perfectTipRate: 0.25
+  looseScrewXp: 5
+  bentFrameXp: 5
+  brokenArmXp: 8
+  perfectBonusXp: 5
+  failReputationXp: -5
+  maxAttempts: 2
+  t2ZoneExpansionMultiplier: 1.3
+  looseScrewFillDurationSeconds: 2.5
+  looseScrewGreenCenter: 0.725
+  looseScrewGreenWidth: 0.25
+  looseScrewBullseyeCenter: 0.75
+  looseScrewBullseyeWidth: 0.1
+  bentFrameMaxAngleDegrees: 40
+  bentFrameBasePeriodSeconds: 1.8
+  bentFrameSecondPassSpeedMultiplier: 1.15
+  bentFrameBaseGreenHalfAngle: 8
+  bentFrameBaseBullseyeHalfAngle: 3
+  brokenArmOptionCount: 6

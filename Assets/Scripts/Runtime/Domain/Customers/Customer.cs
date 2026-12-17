@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using OpticalShop.Domain.Common;
 using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.Stations.Repair;
 
 namespace OpticalShop.Domain.Customers
 {
@@ -15,6 +16,7 @@ namespace OpticalShop.Domain.Customers
         public CustomerArchetype Archetype { get; }
         public CustomerOrderRequest OrderRequest { get; private set; }
         public Prescription Prescription { get; private set; }
+        public CompletedRepairResult CompletedRepair { get; private set; }
         public CustomerPatience Patience { get; }
         public CustomerStateId CurrentState { get; private set; }
         public PriceSensitivityCategory? EvaluatedPriceSensitivity { get; private set; }
@@ -303,6 +305,32 @@ namespace OpticalShop.Domain.Customers
         {
             Prescription = measuredPrescription;
             TransitionTo(CustomerStateId.WaitingForGlasses);
+        }
+
+        /// <summary>
+        /// Attaches the completed repair ticket and transitions the customer to Checkout Register.
+        /// </summary>
+        public Result RecordCompletedRepair(RepairBenchSession completedSession)
+        {
+            if (completedSession == null || !completedSession.IsSuccess)
+                return Result.Failure("Completed repair session is required.");
+
+            return RecordCompletedRepair(completedSession.ToCompletedTicket());
+        }
+
+        /// <summary>
+        /// Attaches a completed repair ticket and transitions the customer to Checkout Register.
+        /// </summary>
+        public Result RecordCompletedRepair(CompletedRepairResult ticket)
+        {
+            if (ticket == null)
+                return Result.Failure("Completed repair ticket cannot be null.");
+
+            if (IsFinished)
+                return Result.Failure($"Customer {Id} is already in terminal state '{CurrentState}'.");
+
+            CompletedRepair = ticket;
+            return TransitionTo(CustomerStateId.AtCheckoutRegister);
         }
 
         /// <summary>

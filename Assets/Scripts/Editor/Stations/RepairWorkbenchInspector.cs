@@ -2,6 +2,8 @@ using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using UnityEditor;
 using UnityEngine;
+using DomainRepairSession = OpticalShop.Domain.Stations.Repair.RepairBenchSession;
+using DomainRepairTaskType = OpticalShop.Domain.Stations.Repair.RepairTaskType;
 
 namespace Blocks.Editor
 {
@@ -12,96 +14,97 @@ namespace Blocks.Editor
 
         protected override void DrawStationSpecificDetails(StationComponent station, GameObject npc)
         {
-            var session = RepairWorkbenchSession.Active;
+            var rw = (RepairWorkbenchStation)station;
+            var session = rw.ActiveSession;
 
             GUILayout.Space(4f);
             EditorGUILayout.LabelField("REPAIR WORKBENCH", EditorStyles.miniLabel);
 
-            // Station tier
-            var rw = (RepairWorkbenchStation)station;
             EditorGUI.BeginDisabledGroup(true);
-            EditorGUILayout.LabelField($"Station tier: {rw.StationTier}", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField($"Effective tier: {rw.EffectiveStationTier} (T2 Ultrasonic: {rw.HasRepairBenchT2})", EditorStyles.miniLabel);
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();
 
-            if (session != null && session.IsActive)
+            if (session != null && session.IsActive && session.DomainSession != null)
             {
                 GUILayout.Space(4f);
-                DrawTaskProgress(session);
+                DrawTaskProgress(session, session.DomainSession);
             }
             else
             {
                 EditorGUI.BeginDisabledGroup(true);
-                EditorGUILayout.Toggle("Session active", session != null);
+                EditorGUILayout.Toggle("Session active", false);
                 GUI.enabled = true;
                 EditorGUI.EndDisabledGroup();
 
                 if (npc == null)
                     EditorGUILayout.HelpBox("No customer at bench — no repair session possible", MessageType.Info);
                 else
-                    EditorGUILayout.HelpBox("No active repair session — customer waiting or at desk", MessageType.Info);
+                    EditorGUILayout.HelpBox("No active repair session — customer waiting or at bench", MessageType.Info);
             }
         }
 
-        private void DrawTaskProgress(RepairWorkbenchSession session)
+        private void DrawTaskProgress(RepairWorkbenchSession session, DomainRepairSession domain)
         {
-            var taskType = session.TaskType;
-            EditorGUILayout.LabelField($"Task: {taskType}", EditorStyles.miniLabel);
+            var taskType = domain.TaskType;
+            int attemptNum = Mathf.Clamp(domain.AttemptsUsed + 1, 1, DomainRepairSession.MAX_ATTEMPTS);
+            EditorGUILayout.LabelField($"Task: {taskType} | Attempt {attemptNum}/{DomainRepairSession.MAX_ATTEMPTS}", EditorStyles.miniLabel);
             GUILayout.Space(2f);
 
             switch (taskType)
             {
-                case RepairTaskType.LooseScrew:
-                    DrawScrewTask(session);
+                case DomainRepairTaskType.LooseScrew:
+                    DrawScrewTask(domain);
                     break;
-                case RepairTaskType.BentFrame:
-                    DrawBentFrameTask(session);
+                case DomainRepairTaskType.BentFrame:
+                    DrawBentFrameTask(domain);
                     break;
-                case RepairTaskType.BrokenArm:
-                    DrawBrokenArmTask(session);
+                case DomainRepairTaskType.BrokenArm:
+                    DrawBrokenArmTask(session, domain);
                     break;
             }
         }
 
-        private void DrawScrewTask(RepairWorkbenchSession session)
+        private void DrawScrewTask(DomainRepairSession domain)
         {
-            float fillPct = Mathf.Clamp01(session.ScrewProgress);
-            EditorGUILayout.LabelField("Loose Screw — Hold [E] to fill meter", EditorStyles.miniLabel);
+            float fillPct = Mathf.Clamp01(domain.TorqueProgress);
+            EditorGUILayout.LabelField("Loose Screw — Hold [E] to torque", EditorStyles.miniLabel);
 
             var barRect = EditorGUILayout.GetControlRect(false, BarHeight);
             EditorGUI.DrawRect(new Rect(barRect.x, barRect.y, barRect.width, BarHeight), new(0.2f, 0.2f, 0.2f));
 
-            // Green zone visualization (would need config — show fill as a single bar)
-            Color fillColor = fillPct > 1f ? new(0.8f, 0.2f, 0.25f) : new(0.3f, 0.75f, 0.4f);
+            Color fillColor = fillPct > domain.LooseScrewGreenMax ? new(0.8f, 0.2f, 0.25f) : new(0.3f, 0.75f, 0.4f);
             EditorGUI.DrawRect(new Rect(barRect.x, barRect.y, barRect.width * fillPct, BarHeight), fillColor);
 
             var labelStyle = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 9 };
-            EditorGUILayout.LabelField($"Fill: {fillPct:P0}", labelStyle);
+            EditorGUILayout.LabelField($"Torque: {fillPct:P0} (Green: {domain.LooseScrewGreenMin:P0}-{domain.LooseScrewGreenMax:P0})", labelStyle);
         }
 
-        private void DrawBentFrameTask(RepairWorkbenchSession session)
+        private void DrawBentFrameTask(DomainRepairSession domain)
         {
-            float needlePos = Mathf.Clamp01((session.NeedlePosition + 1f) / 2f); // normalize -1..1 -> 0..1
-            EditorGUILayout.LabelField("Bent Frame — Press [Space] when needle aligns", EditorStyles.miniLabel);
+            float maxAngle = DomainRepairSession.BENT_FRAME_MAX_ANGLE_DEGREES;
+            float needlePos = Mathf.Clamp01((domain.CurrentNeedleAngleDegrees / maxAngle + 1f) * 0.5f);
+            EditorGUILayout.LabelField($"Bent Frame — Pass {domain.CurrentBentFramePass}/2 (Press [Space])", EditorStyles.miniLabel);
 
             var barRect = EditorGUILayout.GetControlRect(false, BarHeight);
             EditorGUI.DrawRect(new Rect(barRect.x, barRect.y, barRect.width, BarHeight), new(0.2f, 0.2f, 0.2f));
 
-            // Needle marker (white line at needle position)
             float needleX = barRect.x + barRect.width * needlePos;
             EditorGUI.DrawRect(new Rect((int)needleX - 1, barRect.y, 3, BarHeight), Color.white);
 
             var labelStyle = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 9 };
-            EditorGUILayout.LabelField($"Needle: {session.NeedlePosition:F2}", labelStyle);
+            EditorGUILayout.LabelField($"Needle: {domain.CurrentNeedleAngleDegrees:F1}° (Green ±{domain.BentFrameGreenHalfAngle:F1}°)", labelStyle);
         }
 
-        private void DrawBrokenArmTask(RepairWorkbenchSession session)
+        private void DrawBrokenArmTask(RepairWorkbenchSession session, DomainRepairSession domain)
         {
-            EditorGUILayout.LabelField("Broken Arm — Select correct arm from tray", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField($"Broken Arm — Target: {domain.RequiredArmSide} {domain.RequiredArmColor}", EditorStyles.miniLabel);
             EditorGUI.BeginDisabledGroup(true);
-            for (int i = 0; i < session.ArmTrayOptions.Length; i++)
+            var options = session.ArmCaddyOptions;
+            for (int i = 0; i < options.Length; i++)
             {
-                string label = i == session.CorrectArmIndex ? $"  [{i + 1}] {session.ArmTrayOptions[i]} (correct)" : $"  [{i + 1}] {session.ArmTrayOptions[i]}";
+                bool isMatch = options[i].Side == domain.RequiredArmSide && options[i].Color == domain.RequiredArmColor;
+                string label = isMatch ? $"  [{i + 1}] {options[i].DisplayLabel} (target)" : $"  [{i + 1}] {options[i].DisplayLabel}";
                 EditorGUILayout.LabelField(label, EditorStyles.miniLabel);
             }
             GUI.enabled = true;

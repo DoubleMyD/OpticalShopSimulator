@@ -266,15 +266,29 @@ namespace Blocks.Gameplay.Customers
             }
             else
             {
-                // GDD Section 7 & Decision D21: Failed repair results in leaving unrepaired (-5 XP)
-                if (m_requestHasValue && m_requestData.Type == RequestType.RepairJob)
-                {
-                    // 09: failed repair via clean reputation engine (same -5 XP as RecordRepairJob failure)
-                    GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
-                        .AddXP(Mathf.RoundToInt(REPAIR_FAIL_XP_PENALTY), "Failed repair job");
-                }
                 m_fsm.TransitionTo<ExitAngryState>();
             }
+        }
+
+        public void RouteRepairCustomerToCheckout()
+        {
+            if (m_fsm == null) return;
+
+            m_fsm.CurrentState?.Exit();
+            ReleaseAssignedStation();
+            ReleaseQueueSlot();
+            m_fsm.TransitionTo<CheckoutCashRegisterState>();
+        }
+
+        public void CompleteRepairFailure()
+        {
+            if (m_fsm == null) return;
+
+            m_fsm.CurrentState?.Exit();
+            ReleaseAssignedStation();
+            ReleaseQueueSlot();
+            // Failed repair -5 XP is charged exclusively by ExecuteRepairMinigameUseCase (no duplicate deduction).
+            m_fsm.TransitionTo<ExitAngryState>();
         }
 
         #endregion

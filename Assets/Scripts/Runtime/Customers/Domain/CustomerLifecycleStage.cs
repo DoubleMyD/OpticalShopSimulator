@@ -13,7 +13,9 @@ namespace Blocks.Gameplay.Customers
         WaitingForGlasses = 5,
         DepartingSatisfied = 6,
         DepartingAngry = 7,
-        DepartingNeutral = 8
+        DepartingNeutral = 8,
+        WaitingForRepair = 9,
+        AtCheckout = 10
     }
 }
 

@@ -187,6 +187,38 @@ namespace OpticalShop.Application.UI
         public const string StationRepairPerfect = "Perfect Repair! (+25% Tip, +5 XP)";
         public const string StationRepairUltrasonic = "Ultrasonic Deep Clean (+$10.00)";
         public const string StationRepairFailed = "Repair Failed (-5 XP)";
+        public const string PromptRepairStart = "Start Repair Task [E]";
+        public const string PromptRepairWaitingForCustomer = "Repair Bench — Waiting for Repair Customer";
+        public const string PromptRepairInProgress = "Repair in Progress";
+        public const string StationRepairTitle = "SERVICE & REPAIR BENCH";
+        public const string StationRepairTier1Tag = "Tier 1";
+        public const string StationRepairTier2Tag = "Tier 2 (+30% Zones, +$10 Ultrasonic)";
+        public const string StationRepairTaskLooseScrew = "Loose Screw ($20.00)";
+        public const string StationRepairTaskBentFrame = "Bent Frame ($25.00)";
+        public const string StationRepairTaskBrokenArm = "Broken Arm ($35.00)";
+        public const string StationRepairInstrLooseScrew = "Hold [E] to torque screw; release inside the green zone (bullseye = +25% tip)";
+        public const string StationRepairInstrBentFrameFormat = "Bent Frame — Pass {0}/2: Press [Space] inside the center alignment zone";
+        public const string StationRepairInstrBrokenArmFormat = "Target Arm: {0} {1} — Select matching arm [1]-[6], then press [E] to pin";
+        public const string StationRepairScrewHoldPrompt = "Hold [E] to Tighten";
+        public const string StationRepairScrewInGreen = "GREEN ZONE — Release [E]!";
+        public const string StationRepairScrewInBullseye = "BULLSEYE! Release [E] now!";
+        public const string StationRepairScrewOverTorque = "OVER-TORQUE!";
+        public const string StationRepairScrewProgressFormat = "Torque: {0:F0}%";
+        public const string StationRepairBentPass1Hit = "Pass 1 aligned! Pass 2 is 15% faster.";
+        public const string StationRepairFirstStrikeSlip = "Slip! 1st attempt missed — Attempt 2/2 ready.";
+        public const string StationRepairCompleteCheckoutFormat = "Repair Complete (${0:F2}) — Customer routed to Checkout";
+        public const string StationRepairCompletePerfectCheckoutFormat = "Perfect Repair! (${0:F2} + ${1:F2} Tip) — Customer routed to Checkout";
+        public const string StationRepairCompleteUltrasonicCheckoutFormat = "Repair Complete (${0:F2} + ${1:F2} Ultrasonic) — Customer routed to Checkout";
+        public const string StationRepairCompletePerfectUltrasonicCheckoutFormat = "Perfect Repair! (${0:F2} + ${1:F2} Tip + ${2:F2} Ultrasonic) — Customer routed to Checkout";
+        public const string StationRepairArmPinButton = "Pin Selected Arm [E]";
+        public const string StationRepairCancelButton = "Exit Bench [RMB]";
+        public const string StationRepairControlsHint = "[RMB / Q] = Exit Bench";
+        public const string StationRepairSideLeft = "Left";
+        public const string StationRepairSideRight = "Right";
+        public const string StationRepairColorBlack = "Black";
+        public const string StationRepairColorTortoise = "Tortoise";
+        public const string StationRepairColorSilver = "Silver";
+        public const string StationRepairBrokenArmCaddyHeader = "Bench Parts Caddy (6 Arms):";
         public const string StationCheckoutCash = "Cash Payment";
         public const string StationCheckoutCardPos = "Card / POS Payment";
         public const string StationCheckoutSmartRegister = "Smart Register (Exact Change)";
@@ -378,6 +410,38 @@ namespace OpticalShop.Application.UI
                 { nameof(StationRepairPerfect), StationRepairPerfect },
                 { nameof(StationRepairUltrasonic), StationRepairUltrasonic },
                 { nameof(StationRepairFailed), StationRepairFailed },
+                { nameof(PromptRepairStart), PromptRepairStart },
+                { nameof(PromptRepairWaitingForCustomer), PromptRepairWaitingForCustomer },
+                { nameof(PromptRepairInProgress), PromptRepairInProgress },
+                { nameof(StationRepairTitle), StationRepairTitle },
+                { nameof(StationRepairTier1Tag), StationRepairTier1Tag },
+                { nameof(StationRepairTier2Tag), StationRepairTier2Tag },
+                { nameof(StationRepairTaskLooseScrew), StationRepairTaskLooseScrew },
+                { nameof(StationRepairTaskBentFrame), StationRepairTaskBentFrame },
+                { nameof(StationRepairTaskBrokenArm), StationRepairTaskBrokenArm },
+                { nameof(StationRepairInstrLooseScrew), StationRepairInstrLooseScrew },
+                { nameof(StationRepairInstrBentFrameFormat), StationRepairInstrBentFrameFormat },
+                { nameof(StationRepairInstrBrokenArmFormat), StationRepairInstrBrokenArmFormat },
+                { nameof(StationRepairScrewHoldPrompt), StationRepairScrewHoldPrompt },
+                { nameof(StationRepairScrewInGreen), StationRepairScrewInGreen },
+                { nameof(StationRepairScrewInBullseye), StationRepairScrewInBullseye },
+                { nameof(StationRepairScrewOverTorque), StationRepairScrewOverTorque },
+                { nameof(StationRepairScrewProgressFormat), StationRepairScrewProgressFormat },
+                { nameof(StationRepairBentPass1Hit), StationRepairBentPass1Hit },
+                { nameof(StationRepairFirstStrikeSlip), StationRepairFirstStrikeSlip },
+                { nameof(StationRepairCompleteCheckoutFormat), StationRepairCompleteCheckoutFormat },
+                { nameof(StationRepairCompletePerfectCheckoutFormat), StationRepairCompletePerfectCheckoutFormat },
+                { nameof(StationRepairCompleteUltrasonicCheckoutFormat), StationRepairCompleteUltrasonicCheckoutFormat },
+                { nameof(StationRepairCompletePerfectUltrasonicCheckoutFormat), StationRepairCompletePerfectUltrasonicCheckoutFormat },
+                { nameof(StationRepairArmPinButton), StationRepairArmPinButton },
+                { nameof(StationRepairCancelButton), StationRepairCancelButton },
+                { nameof(StationRepairControlsHint), StationRepairControlsHint },
+                { nameof(StationRepairSideLeft), StationRepairSideLeft },
+                { nameof(StationRepairSideRight), StationRepairSideRight },
+                { nameof(StationRepairColorBlack), StationRepairColorBlack },
+                { nameof(StationRepairColorTortoise), StationRepairColorTortoise },
+                { nameof(StationRepairColorSilver), StationRepairColorSilver },
+                { nameof(StationRepairBrokenArmCaddyHeader), StationRepairBrokenArmCaddyHeader },
                 { nameof(StationCheckoutCash), StationCheckoutCash },
                 { nameof(StationCheckoutCardPos), StationCheckoutCardPos },
                 { nameof(StationCheckoutSmartRegister), StationCheckoutSmartRegister },

@@ -84,15 +84,70 @@ namespace Blocks.Gameplay.Customers
 
         protected override void OnInteractionFinished(bool wasSuccessful)
         {
+            bool isRepair = SubscribedStation?.Type == StationType.RepairWorkbench
+                         || (m_fsm != null && m_fsm.HasRequest && m_fsm.Request.Type == RequestType.RepairJob);
+
             if (wasSuccessful)
             {
                 patience?.PauseDecay();
-                patience?.ResetPatience();
-                m_fsm.TransitionTo<ExitSatisfiedState>();
+                if (isRepair)
+                {
+                    workflow?.RouteRepairCustomerToCheckout();
+                }
+                else
+                {
+                    patience?.ResetPatience();
+                    m_fsm.TransitionTo<ExitSatisfiedState>();
+                }
             }
             else
             {
-                m_fsm.TransitionTo<ExitAngryState>();
+                if (isRepair)
+                    workflow?.CompleteRepairFailure();
+                else
+                    m_fsm.TransitionTo<ExitAngryState>();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Customer waiting at the Checkout Counter / Cash Register after completing optical or repair service (GDD §§6, 7.3, 7.4).
+    /// Patience decay stops at Checkout; full POS/Cash settlement cutover belongs to IMP-019.
+    /// </summary>
+    public class CheckoutCashRegisterState : CustomerState
+    {
+        public override void Enter()
+        {
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.AtCheckout);
+            patience?.PauseDecay();
+            workflow?.ReleaseAssignedStation();
+
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
+            if (stationQuery != null && customerObj != null && navigator != null)
+            {
+                var desk = stationQuery.FindClosestAvailableStation<Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation>(
+                    customerObj.transform.position);
+                var agent = customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (desk != null && agent != null && agent.isOnNavMesh)
+                {
+                    Transform approach = desk.GetApproachPoint();
+                    if (approach != null)
+                    {
+                        visuals?.SetWalking(true);
+                        navigator.MoveTo(approach.position, approach.rotation);
+                        return;
+                    }
+                }
+            }
+
+            visuals?.SetWalking(false);
+        }
+
+        public override void Update()
+        {
+            if (navigator != null && navigator.HasReachedDestination())
+            {
+                visuals?.SetWalking(false);
             }
         }
     }

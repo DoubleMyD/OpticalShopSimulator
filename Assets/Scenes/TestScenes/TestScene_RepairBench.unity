@@ -447,8 +447,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1774938661}
-  - component: {fileID: 1774938660}
-  - component: {fileID: 1774938659}
   m_Layer: 0
   m_Name: RepairBench_Station
   m_TagString: Untagged
@@ -456,35 +454,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1774938659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1774938658}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 152366ee7208d6d4b88d41e3e64a6bb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Stations.RepairBenchTestDriver
-  looseScrewPrecision: 0.5
-  bentFrameMissPrecision: 0.2
-  brokenArmPrecision: 0.95
---- !u!114 &1774938660
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1774938658}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 160c7f9cb0e4c754bacbb47ba34880ad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Stations.RepairBenchStationBridge
-  _playerInteractionAnchor: {fileID: 0}
-  _stationCameraTarget: {fileID: 0}
 --- !u!4 &1774938661
 Transform:
   m_ObjectHideFlags: 0
@@ -531,7 +500,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
   _audioSource: {fileID: 0}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _itemCatalog: {fileID: 0}
   _logDomainEvents: 0
+  _useFixedSeed: 0
+  _debugSeed: 0
+  _enableLiveIncomingRivalAttacks: 0
+  _laptopHubView: {fileID: 0}
+  _fpsHudView: {fileID: 0}
+  _customerAnimationAdapterTemplate: {fileID: 0}
 --- !u!4 &2119240817
 Transform:
   m_ObjectHideFlags: 0

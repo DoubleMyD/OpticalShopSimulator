@@ -219,6 +219,56 @@ namespace OpticalShop.Domain.Stations.CashRegister
         {
             if (repairSession == null)
                 throw new ArgumentNullException(nameof(repairSession));
+
+            return CreateForRepairCheckoutCore(
+                repairSession.TaskType,
+                repairSession.BaseFeeEarned,
+                repairSession.PerfectTipEarned,
+                repairSession.UltrasonicSurchargeEarned,
+                repairSession.IsPerfectRepair,
+                impulseOverride,
+                forcedPayment,
+                stockedImpulseSlots,
+                randomProvider,
+                hasSmartRegister);
+        }
+
+        public static CashRegisterSession CreateForRepairCheckout(
+            CompletedRepairResult repairTicket,
+            ImpulseOverrideMode impulseOverride,
+            ForcedPaymentMethod forcedPayment,
+            IReadOnlyList<ProductItem> stockedImpulseSlots,
+            IRandomProvider randomProvider,
+            bool hasSmartRegister = false)
+        {
+            if (repairTicket == null)
+                throw new ArgumentNullException(nameof(repairTicket));
+
+            return CreateForRepairCheckoutCore(
+                repairTicket.TaskType,
+                repairTicket.BaseFee,
+                repairTicket.PerfectTip,
+                repairTicket.UltrasonicSurcharge,
+                repairTicket.IsFirstAttemptBullseye,
+                impulseOverride,
+                forcedPayment,
+                stockedImpulseSlots,
+                randomProvider,
+                hasSmartRegister);
+        }
+
+        private static CashRegisterSession CreateForRepairCheckoutCore(
+            RepairTaskType taskType,
+            decimal baseFee,
+            decimal perfectTip,
+            decimal ultrasonicSurcharge,
+            bool isFirstAttemptPerfectRepair,
+            ImpulseOverrideMode impulseOverride,
+            ForcedPaymentMethod forcedPayment,
+            IReadOnlyList<ProductItem> stockedImpulseSlots,
+            IRandomProvider randomProvider,
+            bool hasSmartRegister)
+        {
             if (randomProvider == null)
                 throw new ArgumentNullException(nameof(randomProvider));
 
@@ -234,19 +284,19 @@ namespace OpticalShop.Domain.Stations.CashRegister
             PaymentChannel channel = RollPaymentChannel(randomProvider, forcedPayment);
 
             return new CashRegisterSession(
-                totalSaleAmount: repairSession.BaseFeeEarned,
-                tipAmount: repairSession.PerfectTipEarned,
+                totalSaleAmount: baseFee,
+                tipAmount: perfectTip,
                 channel: channel,
                 cashTendered: 0m,
                 hasSmartRegister: hasSmartRegister,
                 randomProvider: randomProvider,
                 impulseAmount: pickedImpulse?.SuggestedRetail ?? 0m,
                 impulseItemId: pickedImpulse?.Id,
-                ultrasonicSurcharge: repairSession.UltrasonicSurchargeEarned,
+                ultrasonicSurcharge: ultrasonicSurcharge,
                 isRepairCheckout: true,
-                repairTaskType: repairSession.TaskType,
-                isFirstAttemptPerfectRepair: repairSession.IsPerfectRepair,
-                coreServiceAmountOverride: repairSession.BaseFeeEarned);
+                repairTaskType: taskType,
+                isFirstAttemptPerfectRepair: isFirstAttemptPerfectRepair,
+                coreServiceAmountOverride: baseFee);
         }
 
         /// <summary>

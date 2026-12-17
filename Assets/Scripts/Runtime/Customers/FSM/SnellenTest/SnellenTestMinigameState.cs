@@ -98,25 +98,30 @@ namespace Blocks.Gameplay.Customers
     }
 
     /// <summary>
-    /// Active state while customer is at the Repair Workbench.
-    /// GDD Section 7 & Decision D21:
-    /// - One attempt per visit.
-    /// - Failure: leaves unrepaired, $0 payment, -5 XP.
-    /// - Success: $25 fee, +5 XP, leaves satisfied.
-    /// - Attention/patience drains in real time during repair minigame.
+    /// Active state while customer is waiting at the Repair Workbench (GDD §§6, 7.3).
+    /// - Patience decays at seated 1.0 u/s (never frozen by Cutter or Repair Bench).
+    /// - Success routes to CheckoutCashRegisterState (payment/XP settle at Cash Register).
+    /// - 2nd-strike failure transitions to ExitAngryState (-5 XP).
     /// </summary>
     public class RepairWorkbenchMinigameState : BaseMinigameCustomerState
     {
+        protected override void OnStationBound(StationComponent station)
+        {
+            base.OnStationBound(station);
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.WaitingForRepair);
+            patience?.SetPosture(true);
+            patience?.ResumeDecay();
+        }
+
         protected override void OnInteractionFinished(bool success)
         {
             if (success)
             {
-                workflow?.CompleteStationInteraction(true);
+                workflow?.RouteRepairCustomerToCheckout();
             }
             else
             {
-                // Failed repair: 1 attempt limit (D21) -> leaves unrepaired (-5 XP)
-                workflow?.CompleteStationInteraction(false);
+                workflow?.CompleteRepairFailure();
             }
         }
     }

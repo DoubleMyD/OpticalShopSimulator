@@ -49,6 +49,14 @@ namespace OpticalShop.Tests.Stations
             public float Range(float minInclusive, float maxInclusive) => minInclusive;
         }
 
+        private sealed class RecordingAudioPort : IAudioPort
+        {
+            public readonly List<SoundCueId> PlayedCues = new List<SoundCueId>();
+            public readonly List<SoundCueId> StoppedCues = new List<SoundCueId>();
+            public void PlayCue(SoundCueId cueId, float volume = 1f) => PlayedCues.Add(cueId);
+            public void StopCue(SoundCueId cueId) => StoppedCues.Add(cueId);
+        }
+
         private sealed class InMemoryWalletRepo : IWalletRepository
         {
             private Wallet _wallet;
@@ -556,6 +564,60 @@ namespace OpticalShop.Tests.Stations
             Assert.AreEqual(95, rep.CurrentXP);
             Assert.AreEqual(250.00m, wallet.Balance);
             Assert.AreEqual(CustomerStateId.ExitAngry, customer.CurrentState);
+        }
+
+        [Test]
+        public void Given_ExecuteRepairMinigameUseCase_When_1stMissThen2ndSuccessWithRouteToCheckout_Then_PlaysRepairSlipAndCompleteWithoutDirectPayout()
+        {
+            var wallet = new Wallet(250.00m);
+            var rep = new ReputationEngine(100);
+            var walletRepo = new InMemoryWalletRepo(wallet);
+            var repRepo = new InMemoryReputationRepo(rep);
+            var audioSpy = new RecordingAudioPort();
+
+            var customer = new Customer(
+                Guid.NewGuid(),
+                CustomerArchetype.Standard,
+                new CustomerOrderRequest(CustomerRequestType.GlassesRepair, null, null, repairTaskIndex: 0));
+            customer.TransitionTo(CustomerStateId.AtFrontDesk);
+            customer.TransitionTo(CustomerStateId.WaitingForRepair);
+
+            var session = new RepairBenchSession(RepairTaskType.LooseScrew, hasRepairBenchT2: false);
+            var useCase = new ExecuteRepairMinigameUseCase(walletRepo, repRepo, eventBus: null, audioPort: audioSpy);
+
+            // 1st strike miss -> plays RepairSlip, keeps session active, no XP/wallet change
+            var strike1 = useCase.Execute(session, 0.95f, customer, routeToCheckout: true, currentPhase: DayPhase.Open);
+            Assert.IsTrue(strike1.IsSuccess);
+            Assert.IsFalse(strike1.Value.IsSuccess);
+            Assert.IsTrue(session.IsActive);
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.RepairSlip);
+            Assert.AreEqual(100, rep.CurrentXP);
+            Assert.AreEqual(250.00m, wallet.Balance);
+
+            // 2nd attempt success -> plays RepairComplete, attaches ticket, transitions customer to AtCheckoutRegister, zero direct payout
+            var hit2 = useCase.Execute(session, 0.72f, customer, routeToCheckout: true, currentPhase: DayPhase.Open);
+            Assert.IsTrue(hit2.IsSuccess);
+            Assert.IsTrue(hit2.Value.IsSuccess);
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.RepairComplete);
+            Assert.AreEqual(CustomerStateId.AtCheckoutRegister, customer.CurrentState);
+            Assert.IsNotNull(customer.CompletedRepair);
+            Assert.AreEqual(20.00m, customer.CompletedRepair.BaseFee);
+            Assert.AreEqual(0m, customer.CompletedRepair.PerfectTip);
+            Assert.AreEqual(250.00m, wallet.Balance, "Repair bench must not credit wallet directly when routed to checkout.");
+            Assert.AreEqual(100, rep.CurrentXP, "Repair bench must not award XP directly when routed to checkout.");
+
+            // Null customer with routeToCheckout=true must still NOT leak direct bench payout
+            var headlessSession = new RepairBenchSession(RepairTaskType.BrokenArm, hasRepairBenchT2: true);
+            var headlessRes = useCase.ExecuteBrokenArm(
+                headlessSession,
+                headlessSession.RequiredArmSide,
+                headlessSession.RequiredArmColor,
+                customer: null,
+                routeToCheckout: true,
+                currentPhase: DayPhase.Open);
+            Assert.IsTrue(headlessRes.IsSuccess);
+            Assert.AreEqual(250.00m, wallet.Balance);
+            Assert.AreEqual(100, rep.CurrentXP);
         }
 
         [Test]

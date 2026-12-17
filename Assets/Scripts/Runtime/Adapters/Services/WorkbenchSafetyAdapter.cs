@@ -2,6 +2,7 @@ using System;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.LensCutter;
+using Blocks.Gameplay.Stations.RepairWorkbench;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Economy;
 using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
@@ -80,6 +81,18 @@ namespace OpticalShop.Adapters.Services
                             clearedFrames++;
 
                         DepositToBackroom(itemId, 1, progression);
+                    }
+                }
+            }
+
+            var repairStations = UnityEngine.Object.FindObjectsByType<RepairWorkbenchStation>(FindObjectsSortMode.None);
+            if (repairStations != null)
+            {
+                foreach (var bench in repairStations)
+                {
+                    if (bench != null)
+                    {
+                        bench.CancelActiveSessionForSafety();
                     }
                 }
             }

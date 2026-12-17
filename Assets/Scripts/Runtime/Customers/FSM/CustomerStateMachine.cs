@@ -70,6 +70,7 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new RepairWorkbenchMinigameState());
             RegisterState(new WaitMinigameEndState());
             RegisterState(new WaitingForGlassesState());
+            RegisterState(new CheckoutCashRegisterState());
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitNeutralState());
             RegisterState(new ExitAngryState());
@@ -131,8 +132,9 @@ namespace Blocks.Gameplay.Customers
             SeatedQueueState => CustomerStateId.AtFrontDesk,
             StandingQueueState => CustomerStateId.LobbyQueuing,
             SnellenTestMinigameState => CustomerStateId.AtSnellenExam,
-            RepairWorkbenchMinigameState => CustomerStateId.AtCheckoutRegister,
+            RepairWorkbenchMinigameState => CustomerStateId.WaitingForRepair,
             WaitingForGlassesState => CustomerStateId.WaitingForGlasses,
+            CheckoutCashRegisterState => CustomerStateId.AtCheckoutRegister,
             ExitSatisfiedState => CustomerStateId.ExitSatisfied,
             ExitNeutralState => CustomerStateId.ExitNeutral,
             ExitAngryState => CustomerStateId.ExitAngry,
@@ -185,6 +187,12 @@ namespace Blocks.Gameplay.Customers
 
         public void CompleteStationInteraction(bool success)
             => Workflow.CompleteStationInteraction(success);
+
+        public void RouteRepairCustomerToCheckout()
+            => Workflow.RouteRepairCustomerToCheckout();
+
+        public void CompleteRepairFailure()
+            => Workflow.CompleteRepairFailure();
 
         public void AbandonDueToPatience()
             => Workflow.HandlePatienceDepleted();

@@ -5565,6 +5565,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.RepairWorkbench.UI.RepairWorkbenchPresenter
   view: {fileID: 1322139354}
+  station: {fileID: 1508653161}
 --- !u!1 &1322871478
 GameObject:
   m_ObjectHideFlags: 0
@@ -6256,10 +6257,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8190462037f35aa418a33748948559d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.RepairWorkbench.RepairWorkbenchStation
-  _type: 0
+  _type: 3
   triggerMode: 0
   priority: 0
-  promptText: Interact
+  promptText: 'Start Repair Task [E]'
   useProximityDetection: 0
   config: {fileID: 11400000, guid: 9add37a38fe67284eb6cb7a7c030f65f, type: 2}
   stationTier: 1
