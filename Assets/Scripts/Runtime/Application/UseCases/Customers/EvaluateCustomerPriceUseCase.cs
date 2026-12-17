@@ -40,11 +40,14 @@ namespace OpticalShop.Application.UseCases.Customers
             decimal framePrice = 0m;
             decimal lensPrice = 0m;
 
-            if (!string.IsNullOrEmpty(customer.OrderRequest.FrameItemId))
-                framePrice = pricing?.GetPrice(customer.OrderRequest.FrameItemId) ?? 0m;
+            if (!customer.OrderRequest.IsRepair)
+            {
+                if (!string.IsNullOrEmpty(customer.OrderRequest.FrameItemId))
+                    framePrice = pricing?.GetPrice(customer.OrderRequest.FrameItemId) ?? 0m;
 
-            if (!string.IsNullOrEmpty(customer.OrderRequest.LensItemId))
-                lensPrice = pricing?.GetPrice(customer.OrderRequest.LensItemId) ?? 0m;
+                if (!string.IsNullOrEmpty(customer.OrderRequest.LensItemId))
+                    lensPrice = pricing?.GetPrice(customer.OrderRequest.LensItemId) ?? 0m;
+            }
 
             // GDD §6: Front Desk BudgetMax gate evaluates Frame + Lens only (impulse accessories excluded).
             var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, 0m, _catalogProvider);

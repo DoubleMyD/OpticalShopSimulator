@@ -1,7 +1,7 @@
 using System;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Customers;
-using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.DayCycle;
 
 namespace OpticalShop.Application.UseCases.Customers
 {
@@ -31,31 +31,29 @@ namespace OpticalShop.Application.UseCases.Customers
             var activeCustomers = _customerRepository.GetActiveCustomers();
             if (activeCustomers == null || activeCustomers.Count == 0) return;
 
-            var reputation = _reputationRepository.GetReputationEngine();
+            var reputation = _reputationRepository?.GetReputationEngine();
 
             for (int i = 0; i < activeCustomers.Count; i++)
             {
                 var customer = activeCustomers[i];
                 if (customer.IsFinished) continue;
 
-                // GDD Section 6: Patience Freeze rule
-                // Customer patience is 100% frozen while in WaitingForGlassesState while player operates Lens Cutter
-                bool shouldFreeze = customer.IsWaitingForGlasses && isLensCutterOperating;
-                customer.Patience.SetFrozen(shouldFreeze);
+                // GDD Section 6: Cutter interaction freeze overrides all modifiers to 0
+                // ONLY for WaitingForGlassesState customers.
+                customer.TickPatience(
+                    deltaTime,
+                    isLensCutterOperating,
+                    hasActiveGraffiti,
+                    hasBoxClutterInLane,
+                    isPostClosingGrace);
 
-                customer.TickPatience(deltaTime, hasActiveGraffiti, hasBoxClutterInLane, isPostClosingGrace);
-
-                // If patience depleted and walked out, record angry walkout (-15 XP) per GDD Section 3 & 6
-                if (customer.CurrentState == CustomerStateId.ExitAngry && customer.Patience.IsDepleted)
+                // GDD Section 3 & 6: ExitWalkout (-15 XP) applied once per customer
+                if (customer.CurrentState == CustomerStateId.ExitWalkout && customer.TryMarkWalkoutPenaltyApplied())
                 {
                     reputation?.RecordAngryWalkout("Patience depleted");
                 }
 
-                foreach (var ev in customer.DomainEvents)
-                {
-                    _eventBus?.Publish(ev);
-                }
-                customer.ClearDomainEvents();
+                PublishAndClearEvents(customer);
             }
 
             if (reputation != null)
@@ -63,6 +61,50 @@ namespace OpticalShop.Application.UseCases.Customers
                 _reputationRepository.SaveReputationEngine(reputation);
             }
         }
+
+        /// <summary>
+        /// Forces any remaining unfinished customers to walk out at the 540s hard closing cutoff,
+        /// applying the -15 XP walkout penalty at most once per customer (GDD §§3, 6).
+        /// </summary>
+        public int ForceClosingWalkouts(DayPhase currentPhase = DayPhase.Open)
+        {
+            var activeCustomers = _customerRepository.GetActiveCustomers();
+            if (activeCustomers == null || activeCustomers.Count == 0) return 0;
+
+            var reputation = _reputationRepository?.GetReputationEngine();
+            int walkoutCount = 0;
+
+            for (int i = 0; i < activeCustomers.Count; i++)
+            {
+                var customer = activeCustomers[i];
+                if (customer.IsFinished) continue;
+
+                if (customer.ForceClosingWalkout())
+                {
+                    walkoutCount++;
+                    if (customer.TryMarkWalkoutPenaltyApplied())
+                    {
+                        reputation?.RecordAngryWalkout("Forced closing at 540s", currentPhase);
+                    }
+                    PublishAndClearEvents(customer);
+                }
+            }
+
+            if (reputation != null && walkoutCount > 0)
+            {
+                _reputationRepository.SaveReputationEngine(reputation);
+            }
+
+            return walkoutCount;
+        }
+
+        private void PublishAndClearEvents(Customer customer)
+        {
+            foreach (var ev in customer.DomainEvents)
+            {
+                _eventBus?.Publish(ev);
+            }
+            customer.ClearDomainEvents();
+        }
     }
 }
-

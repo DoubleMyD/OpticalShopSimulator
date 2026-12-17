@@ -5,7 +5,7 @@ using OpticalShop.Domain.Economy;
 namespace OpticalShop.Domain.Customers
 {
     /// <summary>
-    /// Explicit 7 FSM States + Exit States for Customer AI matching GDD Section 6.
+    /// Explicit FSM States + 4 Distinct Exit States for Customer AI matching GDD Section 6.
     /// </summary>
     public enum CustomerStateId
     {
@@ -13,10 +13,13 @@ namespace OpticalShop.Domain.Customers
         LobbyQueuing,
         AtFrontDesk,
         AtSnellenExam,
+        WaitingForRepair,
         WaitingForGlasses,
         AtCheckoutRegister,
         ExitSatisfied,
-        ExitAngry
+        ExitNeutral,
+        ExitAngry,
+        ExitWalkout
     }
 
     public class CustomerStateChangedDomainEvent : IDomainEvent
@@ -78,6 +81,21 @@ namespace OpticalShop.Domain.Customers
             TotalPaid = totalPaid;
             TipPaid = tipPaid;
             IsPerfectFit = isPerfectFit;
+        }
+    }
+
+    public class CustomerExitedDomainEvent : IDomainEvent
+    {
+        public Guid CustomerId { get; }
+        public CustomerStateId ExitState { get; }
+        public string Reason { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public CustomerExitedDomainEvent(Guid customerId, CustomerStateId exitState, string reason)
+        {
+            CustomerId = customerId;
+            ExitState = exitState;
+            Reason = reason ?? string.Empty;
         }
     }
 }

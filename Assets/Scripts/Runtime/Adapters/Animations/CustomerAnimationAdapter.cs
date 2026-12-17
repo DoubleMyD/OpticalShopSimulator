@@ -118,8 +118,9 @@ namespace OpticalShop.Adapters.Animations
 
             switch (evt.NewState)
             {
-                case CustomerStateId.LobbyQueuing:
                 case CustomerStateId.AtSnellenExam:
+                case CustomerStateId.WaitingForRepair:
+                case CustomerStateId.WaitingForGlasses:
                     SetWalking(false);
                     SetSitting(true);
                     SetAgitated(false);
@@ -130,8 +131,8 @@ namespace OpticalShop.Adapters.Animations
                     SetWalking(true);
                     break;
 
+                case CustomerStateId.LobbyQueuing:
                 case CustomerStateId.AtFrontDesk:
-                case CustomerStateId.WaitingForGlasses:
                 case CustomerStateId.AtCheckoutRegister:
                     SetSitting(false);
                     SetWalking(false);
@@ -143,7 +144,14 @@ namespace OpticalShop.Adapters.Animations
                     TriggerHappyReaction();
                     break;
 
+                case CustomerStateId.ExitNeutral:
+                    SetSitting(false);
+                    SetWalking(true);
+                    SetAgitated(false);
+                    break;
+
                 case CustomerStateId.ExitAngry:
+                case CustomerStateId.ExitWalkout:
                     SetSitting(false);
                     SetWalking(true);
                     TriggerAngryReaction();

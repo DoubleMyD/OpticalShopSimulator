@@ -11,6 +11,9 @@ namespace OpticalShop.Domain.Customers
     {
         public const float MAX_PATIENCE = 100f;
         public const float SEATED_DECAY_RATE = 1.0f; // 1.0 u/sec buff while seated (GDD Section 6)
+        public const float GRAFFITI_MULTIPLIER = 1.25f;
+        public const float BLOCKED_LANE_MULTIPLIER = 1.20f;
+        public const float CLOSING_GRACE_MULTIPLIER = 2.00f;
 
         public float CurrentPatience { get; private set; }
         public float BaseDecayRate { get; private set; }
@@ -56,32 +59,36 @@ namespace OpticalShop.Domain.Customers
         }
 
         /// <summary>
+        /// Computes effective decay rate (u/sec) with multiplicative modifiers per Master GDD §§6 &amp; 8.
+        /// Frozen state overrides all modifiers to 0.
+        /// </summary>
+        public float CalculateEffectiveDecayRate(bool hasActiveGraffiti, bool hasBlockedLanes, bool isClosingGrace)
+        {
+            if (IsFrozen)
+                return 0f;
+
+            float decayRate = IsSeated ? SEATED_DECAY_RATE : BaseDecayRate;
+
+            if (hasActiveGraffiti)
+                decayRate *= GRAFFITI_MULTIPLIER;
+
+            if (hasBlockedLanes)
+                decayRate *= BLOCKED_LANE_MULTIPLIER;
+
+            if (isClosingGrace)
+                decayRate *= CLOSING_GRACE_MULTIPLIER;
+
+            return decayRate;
+        }
+
+        /// <summary>
         /// Computes effective decay rate and deducts patience for deltaTime seconds.
         /// </summary>
         public void Tick(float deltaTime, bool hasActiveGraffiti, bool hasBoxClutterInLane, bool isPostClosingGrace)
         {
             if (IsFrozen || IsDepleted || deltaTime <= 0f) return;
 
-            float decayRate;
-            if (IsSeated)
-            {
-                decayRate = SEATED_DECAY_RATE;
-            }
-            else
-            {
-                decayRate = BaseDecayRate;
-            }
-
-            // Environmental multipliers (GDD Section 4, 6, 8)
-            if (hasActiveGraffiti)
-                decayRate *= 1.5f; // Graffiti penalty
-
-            if (hasBoxClutterInLane)
-                decayRate *= 1.2f; // Box clutter penalty
-
-            if (isPostClosingGrace)
-                decayRate *= 2.0f; // Post-grace closing window penalty
-
+            float decayRate = CalculateEffectiveDecayRate(hasActiveGraffiti, hasBoxClutterInLane, isPostClosingGrace);
             CurrentPatience = Math.Max(0f, CurrentPatience - (decayRate * deltaTime));
         }
     }
