@@ -24,7 +24,7 @@ namespace Blocks.Gameplay.Stations.Placement
         private void Awake()
         {
             m_receptacle = GetComponent<ItemReceptacle>();
-            m_boxInterface = FindFirstObjectByType<BoxInterfaceController>();
+            m_boxInterface = FindAnyObjectByType<BoxInterfaceController>();
         }
 
         /// <summary>
@@ -112,7 +112,7 @@ namespace Blocks.Gameplay.Stations.Placement
         {
             // 12: singleton dead — lazy resolve handles scene load order.
             if (m_boxInterface == null)
-                m_boxInterface = FindFirstObjectByType<BoxInterfaceController>();
+                m_boxInterface = FindAnyObjectByType<BoxInterfaceController>();
             return m_boxInterface;
         }
     }

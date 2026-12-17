@@ -20,17 +20,20 @@ namespace OpticalShop.Adapters.Services
     {
         private readonly IInventoryService _inventoryService;
         private readonly IShopProgressionRepository _progressionRepository;
+        private readonly ICatalogProvider _catalogProvider;
 
-        public WorkbenchSafetyAdapter() : this(null, null)
+        public WorkbenchSafetyAdapter() : this(null, null, null)
         {
         }
 
         public WorkbenchSafetyAdapter(
             IInventoryService inventoryService,
-            IShopProgressionRepository progressionRepository)
+            IShopProgressionRepository progressionRepository,
+            ICatalogProvider catalogProvider = null)
         {
             _inventoryService = inventoryService;
             _progressionRepository = progressionRepository;
+            _catalogProvider = catalogProvider;
         }
 
         public WorkbenchSafetyResetResult EjectActiveSlotsToShelves()
@@ -39,7 +42,7 @@ namespace OpticalShop.Adapters.Services
             int clearedFrames = 0;
             var progression = _progressionRepository?.GetProgression();
 
-            var cutterStations = UnityEngine.Object.FindObjectsByType<LensCutterStation>(FindObjectsSortMode.None);
+            var cutterStations = UnityEngine.Object.FindObjectsByType<LensCutterStation>();
             if (cutterStations != null)
             {
                 foreach (var cutter in cutterStations)
@@ -63,7 +66,7 @@ namespace OpticalShop.Adapters.Services
                 }
             }
 
-            var deskStations = UnityEngine.Object.FindObjectsByType<CustomerDeskStation>(FindObjectsSortMode.None);
+            var deskStations = UnityEngine.Object.FindObjectsByType<CustomerDeskStation>();
             if (deskStations != null)
             {
                 foreach (var desk in deskStations)
@@ -85,7 +88,7 @@ namespace OpticalShop.Adapters.Services
                 }
             }
 
-            var repairStations = UnityEngine.Object.FindObjectsByType<RepairWorkbenchStation>(FindObjectsSortMode.None);
+            var repairStations = UnityEngine.Object.FindObjectsByType<RepairWorkbenchStation>();
             if (repairStations != null)
             {
                 foreach (var bench in repairStations)
@@ -127,7 +130,7 @@ namespace OpticalShop.Adapters.Services
             int sweptBoxUnits = 0;
             var progression = _progressionRepository?.GetProgression();
 
-            var floorBoxes = UnityEngine.Object.FindObjectsByType<DeliveryBox>(FindObjectsSortMode.None);
+            var floorBoxes = UnityEngine.Object.FindObjectsByType<DeliveryBox>();
             bool hadPhysicalBoxes = floorBoxes != null && floorBoxes.Length > 0;
             if (floorBoxes != null)
             {
@@ -178,17 +181,23 @@ namespace OpticalShop.Adapters.Services
                 progression?.AddToBackroom(itemId, quantity);
         }
 
-        private static bool IsFrameItem(string itemId)
+        private bool IsFrameItem(string itemId)
         {
-            if (CatalogRegistry.TryGetItem(itemId, out var item))
+            bool found = _catalogProvider != null
+                ? _catalogProvider.TryGetItem(itemId, out var item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
+            if (found && item != null)
                 return item.Category == DomainItemCategory.Frame;
 
             return itemId.IndexOf("frame", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private static bool IsLensItem(string itemId)
+        private bool IsLensItem(string itemId)
         {
-            if (CatalogRegistry.TryGetItem(itemId, out var item))
+            bool found = _catalogProvider != null
+                ? _catalogProvider.TryGetItem(itemId, out var item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
+            if (found && item != null)
                 return item.Category == DomainItemCategory.Lens;
 
             return itemId.IndexOf("lens", StringComparison.OrdinalIgnoreCase) >= 0;

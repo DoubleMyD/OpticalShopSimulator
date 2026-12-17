@@ -11,7 +11,7 @@ namespace OpticalShop.Adapters.Audio
     /// </summary>
     public static class UnityAudioAdapterExtensions
     {
-        public static void PlayCue(this IAudioPort port, SoundCueId cueId, float volume, Vector3? position, Transform? follow)
+        public static void PlayCue(this IAudioPort port, SoundCueId cueId, float volume, Vector3? position, Transform follow)
         {
             if (port is UnityAudioAdapter adapter)
             {

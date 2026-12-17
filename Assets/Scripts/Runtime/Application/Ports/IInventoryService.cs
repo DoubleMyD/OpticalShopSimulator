@@ -69,12 +69,15 @@ namespace OpticalShop.Application.Ports
             }
         }
 
-        public static bool IsCutterHeadItem(string itemId)
+        public static bool IsCutterHeadItem(string itemId, ICatalogProvider catalogProvider = null)
         {
             if (string.IsNullOrWhiteSpace(itemId))
                 return false;
 
-            if (CatalogRegistry.TryGetItem(itemId, out var item))
+            bool found = catalogProvider != null
+                ? catalogProvider.TryGetItem(itemId, out var item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
+            if (found && item != null)
                 return item.Category == ItemCategory.CutterTestina;
 
             return itemId.StartsWith("testina_", StringComparison.OrdinalIgnoreCase);

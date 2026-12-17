@@ -111,7 +111,7 @@ namespace OpticalShop.Application.UseCases.Rival
 
             rival.AbortSabotageAttempt(sabotageType, "Caught by night security patrol");
 
-            _audioPort?.PlayCue(SoundCueId.PatrolWhistle);
+            _audioPort?.PlayCue(SoundCueId.SecurityWhistle);
 
             _walletRepository.SaveWallet(wallet);
             _reputationRepository.SaveReputationEngine(rep);

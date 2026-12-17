@@ -157,7 +157,7 @@ namespace OpticalShop.Adapters.Composition
             }
 
             Instance = this;
-            _customerManager = UnityEngine.Object.FindFirstObjectByType<CustomerManager>();
+            _customerManager = UnityEngine.Object.FindAnyObjectByType<CustomerManager>();
             InitializeCompositionRoot();
         }
 
@@ -248,7 +248,7 @@ namespace OpticalShop.Adapters.Composition
             RivalRepository = new InMemoryRivalShopRepository();
             CustomerRepository = new InMemoryCustomerRepository();
             ShopProgressionRepository = new InMemoryShopProgressionRepository();
-            WorkbenchSafetyService = new WorkbenchSafetyAdapter(Inventory, ShopProgressionRepository);
+            WorkbenchSafetyService = new WorkbenchSafetyAdapter(Inventory, ShopProgressionRepository, CatalogProvider);
             CapacityTracker = new ShopCapacityTracker(ShopProgressionRepository.GetProgression().SeatingExpansions);
 
             // 3. Customer & Day Cycle Use Cases

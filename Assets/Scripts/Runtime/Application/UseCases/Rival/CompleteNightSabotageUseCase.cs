@@ -82,7 +82,7 @@ namespace OpticalShop.Application.UseCases.Rival
             if (commitRes.IsFailure)
                 return Result.Failure<SabotageCompletionResult>(commitRes.Error);
 
-            _audioPort?.PlayCue(SoundCueId.SabotageSuccess);
+            _audioPort?.PlayCue(ResolveSabotageCue(sabotageType));
 
             _walletRepository.SaveWallet(wallet);
             _rivalRepository.SaveRivalShop(rival);
@@ -99,6 +99,21 @@ namespace OpticalShop.Application.UseCases.Rival
                 opDef.VitalityDamagePercentage,
                 rival.Vitality,
                 $"Successfully executed '{opDef.DisplayName}'! LuxOptic Corp vitality reduced by {opDef.VitalityDamagePercentage:F0}%."));
+        }
+
+        private static SoundCueId ResolveSabotageCue(SabotageType sabotageType)
+        {
+            switch (sabotageType)
+            {
+                case SabotageType.SprayPaintFacade:
+                    return SoundCueId.SabotageSpray;
+                case SabotageType.BlockEntrance:
+                    return SoundCueId.SabotageGlue;
+                case SabotageType.SwapDisplayLenses:
+                    return SoundCueId.SabotageLabelSwap;
+                default:
+                    return SoundCueId.SabotageSpray;
+            }
         }
     }
 }

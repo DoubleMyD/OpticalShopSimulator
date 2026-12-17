@@ -87,7 +87,7 @@ namespace OpticalShop.Adapters.Inventory
             if (_deliveryBoxPrefab == null) return 0;
             int count = 0;
             string prefix = _deliveryBoxPrefab.name;
-            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>())
             {
                 if (tr != null && tr.gameObject.name.StartsWith(prefix, StringComparison.Ordinal))
                 {

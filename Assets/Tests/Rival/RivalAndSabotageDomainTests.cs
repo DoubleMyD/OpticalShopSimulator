@@ -136,10 +136,11 @@ namespace OpticalShop.Tests.Rival
             var walletRepo = new TestWalletRepo(wallet);
             var repRepo = new TestRepRepo(rep);
             var eventBus = new TestEventBus();
+            var audioSpy = new TestAudioSpy();
 
             var authUseCase = new AuthorizeNightSabotageUseCase(rivalRepo, repRepo, eventBus);
-            var completeUseCase = new CompleteNightSabotageUseCase(rivalRepo, walletRepo, eventBus);
-            var catchUseCase = new HandleGuardCatchUseCase(rivalRepo, walletRepo, repRepo, eventBus);
+            var completeUseCase = new CompleteNightSabotageUseCase(rivalRepo, walletRepo, eventBus, audioSpy);
+            var catchUseCase = new HandleGuardCatchUseCase(rivalRepo, walletRepo, repRepo, eventBus, audioSpy);
 
             // Authorize via Laptop Hub: sets transient flag, charges $0
             var authRes = authUseCase.Execute(SabotageType.SprayPaintFacade);
@@ -164,6 +165,8 @@ namespace OpticalShop.Tests.Rival
             Assert.AreEqual(200.00m, wallet.Balance);
             Assert.IsFalse(rival.IsSabotageCompleted(SabotageType.SprayPaintFacade));
             Assert.IsFalse(rival.SabotageCompletedToday);
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.SecurityWhistle);
+            CollectionAssert.DoesNotContain(audioSpy.PlayedCues, SoundCueId.PatrolWhistle);
 
             // Retry same night and complete -> charges $25, sets completed, damages -10%
             var completeRes = completeUseCase.Execute(SabotageType.SprayPaintFacade);
@@ -172,6 +175,8 @@ namespace OpticalShop.Tests.Rival
             Assert.AreEqual(90f, rival.Vitality, 0.01f);
             Assert.IsTrue(rival.IsSabotageCompleted(SabotageType.SprayPaintFacade));
             Assert.IsTrue(rival.SabotageCompletedToday);
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.SabotageSpray);
+            CollectionAssert.DoesNotContain(audioSpy.PlayedCues, SoundCueId.SabotageSuccess);
 
             // One-time per save: re-authorizing a completed sabotage fails
             var reAuth = authUseCase.Execute(SabotageType.SprayPaintFacade);
@@ -316,6 +321,14 @@ namespace OpticalShop.Tests.Rival
             Assert.IsTrue(thrivingGraffiti.Attacks.HasGraffiti);
             Assert.AreEqual(4, thrivingGraffiti.Attacks.GraffitiCount);
 
+            var cleanAudioSpy = new TestAudioSpy();
+            var cleanGraffiti = new CleanGraffitiUseCase(new TestRivalRepo(thrivingGraffiti), new TestEventBus(), cleanAudioSpy);
+            var cleanRes = cleanGraffiti.Execute();
+            Assert.IsTrue(cleanRes.IsSuccess);
+            Assert.AreEqual(3, cleanRes.Value);
+            CollectionAssert.Contains(cleanAudioSpy.PlayedCues, SoundCueId.GraffitiScrub);
+            CollectionAssert.DoesNotContain(cleanAudioSpy.PlayedCues, SoundCueId.GraffitiSpray);
+
             // Thriving: trigger (<0.40) + Promoter (>=0.60)
             var thrivingPromoter = new RivalShop(initialVitality: 80f, lastIncomingAttackDay: 0);
             var rngThrivingPromoter = new ScriptedRandomProvider(doubles: new[] { 0.25, 0.60 });
@@ -385,13 +398,16 @@ namespace OpticalShop.Tests.Rival
             var rng = new ScriptedRandomProvider(doubles: new[] { 0.99 }); // no morning attack
 
             var auth = new AuthorizeNightSabotageUseCase(rivalRepo, repRepo);
-            var complete = new CompleteNightSabotageUseCase(rivalRepo, walletRepo);
+            var audioSpy = new TestAudioSpy();
+            var complete = new CompleteNightSabotageUseCase(rivalRepo, walletRepo, audioPort: audioSpy);
             var turn = new ProcessOvernightRivalTurnUseCase(rivalRepo, rng, new TestEventBus());
 
             // Day 1: Complete sabotage (-10% -> 50%) AND miss R_target -> SabotageCompletedToday blocks +5% recovery
             Assert.IsTrue(auth.Execute(SabotageType.SprayPaintFacade).IsSuccess);
             Assert.IsTrue(complete.Execute(SabotageType.SprayPaintFacade).IsSuccess);
             Assert.AreEqual(50f, rival.Vitality, 0.01f);
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.SabotageSpray);
+            CollectionAssert.DoesNotContain(audioSpy.PlayedCues, SoundCueId.SabotageSuccess);
 
             var day1End = turn.ResolveEndOfDay(coreServiceRevenue: 100.00m, targetGrossRevenue: 290.25m);
             Assert.IsTrue(day1End.IsSuccess);
@@ -414,6 +430,8 @@ namespace OpticalShop.Tests.Rival
             rep.AddXP(500, "Reach Rep 3", DayPhase.Night);
             Assert.IsTrue(auth.Execute(SabotageType.BlockEntrance).IsSuccess);
             Assert.IsTrue(complete.Execute(SabotageType.BlockEntrance).IsSuccess); // 50% -> 30%
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.SabotageGlue);
+            CollectionAssert.DoesNotContain(audioSpy.PlayedCues, SoundCueId.SabotageSuccess);
             var stackedEnd = turn.ResolveEndOfDay(coreServiceRevenue: 537.00m, targetGrossRevenue: 537.00m); // 30% -> 25%
             Assert.AreEqual(25f, stackedEnd.Value.VitalityAfter, 0.01f);
 
@@ -424,6 +442,19 @@ namespace OpticalShop.Tests.Rival
             Assert.IsTrue(bankruptRes.Value.Skipped);
             Assert.AreEqual(0f, bankruptRival.Vitality);
             Assert.AreEqual(RivalVitalityState.Bankrupt, bankruptRival.State);
+
+            // SwapDisplayLenses completion plays SabotageLabelSwap
+            var swapRival = new RivalShop(initialVitality: 80f);
+            var swapWallet = new Wallet(500.00m);
+            var swapRep = new ReputationEngine(3000); // Level 5
+            var swapRivalRepo = new TestRivalRepo(swapRival);
+            var swapAudioSpy = new TestAudioSpy();
+            var swapAuth = new AuthorizeNightSabotageUseCase(swapRivalRepo, new TestRepRepo(swapRep));
+            var swapComplete = new CompleteNightSabotageUseCase(swapRivalRepo, new TestWalletRepo(swapWallet), audioPort: swapAudioSpy);
+            Assert.IsTrue(swapAuth.Execute(SabotageType.SwapDisplayLenses).IsSuccess);
+            Assert.IsTrue(swapComplete.Execute(SabotageType.SwapDisplayLenses).IsSuccess);
+            CollectionAssert.Contains(swapAudioSpy.PlayedCues, SoundCueId.SabotageLabelSwap);
+            CollectionAssert.DoesNotContain(swapAudioSpy.PlayedCues, SoundCueId.SabotageSuccess);
         }
 
         [Test]
@@ -439,7 +470,8 @@ namespace OpticalShop.Tests.Rival
             var rivalRepo = new TestRivalRepo(rival);
             var walletRepo = new TestWalletRepo(wallet);
             var repRepo = new TestRepRepo(rep);
-            var buyoutUseCase = new PurchaseBuyoutDeedUseCase(rivalRepo, walletRepo, repRepo, new TestEventBus());
+            var buyoutAudioSpy = new TestAudioSpy();
+            var buyoutUseCase = new PurchaseBuyoutDeedUseCase(rivalRepo, walletRepo, repRepo, new TestEventBus(), buyoutAudioSpy);
 
             // Fails while Rep < 6
             Assert.IsTrue(buyoutUseCase.Execute().IsFailure);
@@ -466,6 +498,8 @@ namespace OpticalShop.Tests.Rival
             Assert.AreEqual(2000.00m, wallet.Balance);
             Assert.IsFalse(rival.Attacks.HasGraffiti);
             Assert.IsFalse(rival.Attacks.HasSidewalkPromoter);
+            CollectionAssert.Contains(buyoutAudioSpy.PlayedCues, SoundCueId.LevelUp);
+            CollectionAssert.DoesNotContain(buyoutAudioSpy.PlayedCues, SoundCueId.SabotageSuccess);
 
             // All rival mechanics permanently disabled after BuyoutComplete
             var auth = new AuthorizeNightSabotageUseCase(rivalRepo, repRepo);
@@ -508,6 +542,13 @@ namespace OpticalShop.Tests.Rival
         {
             public readonly List<IDomainEvent> Published = new List<IDomainEvent>();
             public void Publish<TEvent>(TEvent domainEvent) where TEvent : IDomainEvent => Published.Add(domainEvent);
+        }
+
+        private sealed class TestAudioSpy : IAudioPort
+        {
+            public readonly List<SoundCueId> PlayedCues = new List<SoundCueId>();
+            public void PlayCue(SoundCueId cueId, float volume = 1f) => PlayedCues.Add(cueId);
+            public void StopCue(SoundCueId cueId) { }
         }
 
         private sealed class ScriptedRandomProvider : IRandomProvider

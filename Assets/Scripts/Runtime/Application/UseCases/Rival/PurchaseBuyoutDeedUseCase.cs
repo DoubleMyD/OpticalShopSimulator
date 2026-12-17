@@ -87,7 +87,7 @@ namespace OpticalShop.Application.UseCases.Rival
             if (acquireRes.IsFailure)
                 return Result.Failure<BuyoutPurchaseResult>(acquireRes.Error);
 
-            _audioPort?.PlayCue(SoundCueId.SabotageSuccess);
+            _audioPort?.PlayCue(SoundCueId.LevelUp);
 
             _walletRepository.SaveWallet(wallet);
             _rivalRepository.SaveRivalShop(rival);

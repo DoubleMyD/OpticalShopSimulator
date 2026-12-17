@@ -102,7 +102,7 @@ namespace OpticalShop.Adapters.Audio
         }
 
         // No defaults here: the 2-arg overload above is the unique match for PlayCue(cueId, volume).
-        public void PlayCue(SoundCueId cueId, float volume, Vector3? position, Transform? follow)
+        public void PlayCue(SoundCueId cueId, float volume, Vector3? position, Transform follow)
         {
             if (!_settingsMap.TryGetValue(cueId, out var setting) || setting == null || setting.Clips == null || setting.Clips.Length == 0)
             {

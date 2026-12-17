@@ -23,7 +23,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
             m_view = GetComponent<CustomerDialogueView>();
             m_deskStation = GetComponent<CustomerDeskStation>();
             m_transactionManager = m_deskStation != null ? m_deskStation.GetComponent<DeskTransactionManager>() : null;
-            m_controller = FindFirstObjectByType<CustomerDialogueController>();  // 11: singleton dead (wayfinder 11)
+            m_controller = FindAnyObjectByType<CustomerDialogueController>();  // 11: singleton dead (wayfinder 11)
         }
 
         private void OnEnable()
@@ -90,7 +90,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
             var customer = m_deskStation.CurrentCustomerStateMachine;
             if (customer == null || !customer.HasRequest) return;
 
-            if (m_controller == null) m_controller = FindFirstObjectByType<CustomerDialogueController>();  // 11: lazy re-resolve (scene load order)
+            if (m_controller == null) m_controller = FindAnyObjectByType<CustomerDialogueController>();  // 11: lazy re-resolve (scene load order)
             if (m_controller == null) return;
 
             var data = m_controller.BuildDialogueData(customer);

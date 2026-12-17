@@ -42,7 +42,7 @@ namespace OpticalShop.Application.UseCases.Rival
                 rival.Attacks.CleanGraffitiTag();
             }
 
-            _audioPort?.PlayCue(SoundCueId.GraffitiSpray, 0.7f);
+            _audioPort?.PlayCue(SoundCueId.GraffitiScrub, 0.7f);
 
             _rivalRepository.SaveRivalShop(rival);
 
