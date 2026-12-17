@@ -1,9 +1,8 @@
 using System.Collections;
 using Blocks.Gameplay.Core;
-using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.DayCycleLoop;
-using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
 using OpticalShop.Domain.DayCycle;
 using UnityEngine;
 
@@ -41,17 +40,20 @@ namespace Blocks.Gameplay.Stations.DoorSign
         [SerializeField] private float flipDuration = 0.4f;
 
         [Header("Custom Prompt Texts")]
-        [SerializeField] private string morningPrompt = "Flip Sign to OPEN";
-        [SerializeField] private string openStatusPrompt = "Shop is OPEN";
-        [SerializeField] private string nightStatusPrompt = "Shop is CLOSED";
+        [SerializeField] private string morningPrompt = UiStringKeys.PromptFlipSignOpen;
+        [SerializeField] private string openStatusPrompt = UiStringKeys.PromptDoorSignOpenStatus;
+        [SerializeField] private string nightStatusPrompt = UiStringKeys.PromptDoorSignNightStatus;
 
         private Coroutine m_flipCoroutine;
         private bool m_visualApplied;
+        private DayCycleStateCache m_cachedDayCycleState;
 
         #region Unity Lifecycle & Event Subscriptions
 
         private void Start()
         {
+            m_cachedDayCycleState = FindAnyObjectByType<DayCycleStateCache>();
+
             // Auto-sync visual state with whatever phase is active on startup
             var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
             ApplySignVisuals(dayCycle != null && dayCycle.IsOpen, instant: true);
@@ -62,16 +64,26 @@ namespace Blocks.Gameplay.Stations.DoorSign
         #region Phase Reaction
 
         /// <summary>
-        /// Reads the clean day-cycle state (DayCycleStateCache) and syncs the sign
-        /// orientation to it. The cache is bus-driven, so this is cheap; the
-        /// ApplySignVisuals guard below makes redundant calls no-ops.
+        /// Reads the clean day-cycle state (DayCycleStateCache or GameCompositionRoot) and syncs
+        /// the sign orientation to it. ApplySignVisuals makes redundant calls no-ops.
         /// </summary>
         private void Update()
         {
-            var cache = FindAnyObjectByType<DayCycleStateCache>();
-            if (cache != null)
+            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            if (dayCycle != null)
             {
-                ApplySignVisuals(cache.CurrentPhase == DayPhase.Open, instant: false);
+                ApplySignVisuals(dayCycle.IsOpen, instant: false);
+                return;
+            }
+
+            if (m_cachedDayCycleState == null)
+            {
+                m_cachedDayCycleState = FindAnyObjectByType<DayCycleStateCache>();
+            }
+
+            if (m_cachedDayCycleState != null)
+            {
+                ApplySignVisuals(m_cachedDayCycleState.CurrentPhase == DayPhase.Open, instant: false);
             }
         }
 
@@ -141,7 +153,11 @@ namespace Blocks.Gameplay.Stations.DoorSign
         /// </summary>
         protected override bool OnCanInteract(GameObject interactor)
         {
-            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            var compRoot = GameCompositionRoot.Instance;
+            if (compRoot == null || compRoot.IsPaused)
+                return false;
+
+            var dayCycle = compRoot.DayCycleRepository?.GetDayCycle();
             return dayCycle != null && dayCycle.IsMorning;
         }
 

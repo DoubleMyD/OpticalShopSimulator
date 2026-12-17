@@ -2393,6 +2393,9 @@ MonoBehaviour:
   _logDomainEvents: 0
   _useFixedSeed: 0
   _debugSeed: 0
+  _enableLiveIncomingRivalAttacks: 0
+  _laptopHubView: {fileID: 117443226}
+  _fpsHudView: {fileID: 1296230216}
   _customerAnimationAdapterTemplate: {fileID: 9004233525130059345, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
 --- !u!114 &564486855
 MonoBehaviour:
@@ -5123,6 +5126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57e80d6d88c92bd4499ee5452aec6e94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.FpsHudViewAdapter
+  _inputHandler: {fileID: 7464679842830940998}
 --- !u!1001 &1299405517
 PrefabInstance:
   m_ObjectHideFlags: 0

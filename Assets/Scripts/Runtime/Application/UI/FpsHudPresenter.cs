@@ -16,21 +16,31 @@ namespace OpticalShop.Application.UI
         private readonly IWalletRepository _walletRepository;
         private readonly IReputationRepository _reputationRepository;
         private readonly IRivalShopRepository _rivalRepository;
+        private readonly Func<bool> _isEarlyCloseEligibleProvider;
 
         private string _currentObjective = UiStringKeys.HudDefaultMorningObjective;
+        private bool _isEarlyCloseEligible;
 
         public FpsHudPresenter(
             IFpsHudView view,
             IDayCycleRepository dayCycleRepository,
             IWalletRepository walletRepository,
             IReputationRepository reputationRepository,
-            IRivalShopRepository rivalRepository = null)
+            IRivalShopRepository rivalRepository = null,
+            Func<bool> isEarlyCloseEligibleProvider = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _dayCycleRepository = dayCycleRepository;
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
             _rivalRepository = rivalRepository;
+            _isEarlyCloseEligibleProvider = isEarlyCloseEligibleProvider;
+        }
+
+        public void SetEarlyCloseEligible(bool eligible)
+        {
+            _isEarlyCloseEligible = eligible;
+            RefreshView();
         }
 
         public void SetObjective(string objectiveText)
@@ -82,7 +92,9 @@ namespace OpticalShop.Application.UI
                 ObjectiveText = _currentObjective,
                 IsGraceWindowWarningActive = dayCycle.IsGraceWindowActive,
                 HasGraffitiWarningActive = rival?.Attacks.HasGraffiti ?? false,
-                HasBouncerWarningActive = rival?.Attacks.HasRivalBouncer ?? false
+                HasBouncerWarningActive = rival?.Attacks.HasRivalBouncer ?? false,
+                IsEarlyClosePromptVisible = dayCycle.IsOpen && !dayCycle.IsPaused && (_isEarlyCloseEligibleProvider != null ? _isEarlyCloseEligibleProvider() : _isEarlyCloseEligible),
+                IsPaused = dayCycle.IsPaused
             };
 
             _view.Render(vm);

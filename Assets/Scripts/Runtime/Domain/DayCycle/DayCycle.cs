@@ -12,6 +12,7 @@ namespace OpticalShop.Domain.DayCycle
     {
         public const float DEFAULT_OPEN_DURATION_SECONDS = 480f; // 8 minutes (GDD Section 2)
         public const float CLOSING_GRACE_DURATION_SECONDS = 60f; // 60 seconds (GDD Section 6 & D19)
+        public const float TOTAL_OPEN_CUTOFF_SECONDS = DEFAULT_OPEN_DURATION_SECONDS + CLOSING_GRACE_DURATION_SECONDS; // 540s hard cutoff (GDD Section 2)
         public const int STORE_CUSTOMER_CAP = 4;                 // Max 4 concurrent customers (GDD Section 6)
 
         public int CurrentDay { get; private set; }
@@ -20,6 +21,10 @@ namespace OpticalShop.Domain.DayCycle
         public float OpenDurationConfigured { get; private set; }
         public float ClosingGraceTimerRemaining { get; private set; }
         public bool IsGraceWindowActive { get; private set; }
+        public bool IsPaused { get; private set; }
+        public int SnapshottedOpenRepLevel { get; private set; } = 1;
+        public bool LastCloseWasEarlyClose { get; private set; }
+        public bool LastCloseWasForcedCutoff { get; private set; }
 
         public bool IsOpen => CurrentPhase == DayPhase.Open;
         public bool IsMorning => CurrentPhase == DayPhase.Morning;
@@ -47,6 +52,22 @@ namespace OpticalShop.Domain.DayCycle
             IsGraceWindowActive = false;
         }
 
+        public void SetPaused(bool paused)
+        {
+            if (IsPaused == paused)
+                return;
+
+            IsPaused = paused;
+            AddDomainEvent(new GamePauseChangedDomainEvent(paused, CurrentPhase, CurrentDay));
+        }
+
+        public void TogglePause() => SetPaused(!IsPaused);
+
+        public void SnapshotOpenReputationLevel(int level)
+        {
+            SnapshottedOpenRepLevel = Math.Max(1, Math.Min(6, level));
+        }
+
         /// <summary>
         /// Transitions from Morning to Open Shop phase.
         /// Invoked when the player manually flips the entrance Door Sign to "OPEN".
@@ -61,6 +82,8 @@ namespace OpticalShop.Domain.DayCycle
             OperationalTimerRemaining = OpenDurationConfigured;
             ClosingGraceTimerRemaining = CLOSING_GRACE_DURATION_SECONDS;
             IsGraceWindowActive = false;
+            LastCloseWasEarlyClose = false;
+            LastCloseWasForcedCutoff = false;
 
             AddDomainEvent(new PhaseChangedDomainEvent(previous, CurrentPhase, CurrentDay));
             return Result.Success();
@@ -80,7 +103,7 @@ namespace OpticalShop.Domain.DayCycle
         /// <param name="activeCustomerCount">Number of customers currently inside the shop.</param>
         public void Tick(float deltaTime, int activeCustomerCount)
         {
-            if (CurrentPhase != DayPhase.Open || deltaTime <= 0f)
+            if (IsPaused || CurrentPhase != DayPhase.Open || deltaTime <= 0f)
                 return;
 
             if (!IsGraceWindowActive)
@@ -88,10 +111,25 @@ namespace OpticalShop.Domain.DayCycle
                 OperationalTimerRemaining -= deltaTime;
                 if (OperationalTimerRemaining <= 0f)
                 {
+                    float overflow = -OperationalTimerRemaining;
                     OperationalTimerRemaining = 0f;
                     IsGraceWindowActive = true;
                     ClosingGraceTimerRemaining = CLOSING_GRACE_DURATION_SECONDS;
                     AddDomainEvent(new ClosingGraceStartedDomainEvent(ClosingGraceTimerRemaining, CurrentDay));
+
+                    if (overflow > 0f)
+                    {
+                        ClosingGraceTimerRemaining -= overflow;
+                        if (ClosingGraceTimerRemaining <= 0f || activeCustomerCount <= 0)
+                        {
+                            bool forcedCutoff = ClosingGraceTimerRemaining <= 0f;
+                            TransitionToNightInternal(
+                                closedByEarlyClose: false,
+                                closedByForcedCutoff: forcedCutoff,
+                                remainingCustomerCount: activeCustomerCount);
+                            return;
+                        }
+                    }
                 }
             }
             else
@@ -100,7 +138,11 @@ namespace OpticalShop.Domain.DayCycle
                 ClosingGraceTimerRemaining -= deltaTime;
                 if (ClosingGraceTimerRemaining <= 0f || activeCustomerCount <= 0)
                 {
-                    TransitionToNight();
+                    bool forcedCutoff = ClosingGraceTimerRemaining <= 0f;
+                    TransitionToNightInternal(
+                        closedByEarlyClose: false,
+                        closedByForcedCutoff: forcedCutoff,
+                        remainingCustomerCount: activeCustomerCount);
                     return;
                 }
             }
@@ -111,10 +153,69 @@ namespace OpticalShop.Domain.DayCycle
                 IsGraceWindowActive));
         }
 
+        public bool CanTriggerEarlyClose(
+            bool isRosterFullySpawned,
+            int activeCustomerCount,
+            int exteriorQueueCount = 0,
+            bool isStationInteractionActive = false)
+        {
+            return CurrentPhase == DayPhase.Open
+                && !IsPaused
+                && isRosterFullySpawned
+                && activeCustomerCount <= 0
+                && exteriorQueueCount <= 0
+                && !isStationInteractionActive;
+        }
+
+        public Result TryEarlyClose(
+            bool isRosterFullySpawned,
+            int activeCustomerCount,
+            int exteriorQueueCount = 0,
+            bool isStationInteractionActive = false)
+        {
+            if (CurrentPhase != DayPhase.Open)
+                return Result.Failure($"Cannot trigger early close from phase '{CurrentPhase}'. Must be in Open phase.");
+
+            if (IsPaused)
+                return Result.Failure("Cannot close shop while paused.");
+
+            if (!isRosterFullySpawned)
+                return Result.Failure("Cannot close shop early: not all daily customers have spawned.");
+
+            if (activeCustomerCount > 0)
+                return Result.Failure("Cannot close shop early: customers remain inside the shop.");
+
+            if (exteriorQueueCount > 0)
+                return Result.Failure("Cannot close shop early: customers remain in the exterior queue.");
+
+            if (isStationInteractionActive)
+                return Result.Failure("Cannot close shop early: an active station interaction is in progress.");
+
+            float remainingSkipped = OperationalTimerRemaining + (IsGraceWindowActive ? ClosingGraceTimerRemaining : 0f);
+            TransitionToNightInternal(
+                closedByEarlyClose: true,
+                closedByForcedCutoff: false,
+                remainingCustomerCount: 0,
+                earlyCloseSkippedSeconds: remainingSkipped);
+            return Result.Success();
+        }
+
         /// <summary>
         /// Transitions to Night phase, concluding open hours.
         /// </summary>
         public Result TransitionToNight()
+        {
+            return TransitionToNightInternal(
+                closedByEarlyClose: false,
+                closedByForcedCutoff: false,
+                remainingCustomerCount: 0);
+        }
+
+        private Result TransitionToNightInternal(
+            bool closedByEarlyClose,
+            bool closedByForcedCutoff,
+            int remainingCustomerCount,
+            float earlyCloseSkippedSeconds = 0f)
         {
             if (CurrentPhase != DayPhase.Open)
                 return Result.Failure($"Cannot close shop from phase '{CurrentPhase}'. Must be in Open phase.");
@@ -124,10 +225,24 @@ namespace OpticalShop.Domain.DayCycle
             IsGraceWindowActive = false;
             OperationalTimerRemaining = 0f;
             ClosingGraceTimerRemaining = 0f;
+            LastCloseWasEarlyClose = closedByEarlyClose;
+            LastCloseWasForcedCutoff = closedByForcedCutoff;
+
+            if (closedByEarlyClose)
+            {
+                AddDomainEvent(new EarlyCloseTriggeredDomainEvent(CurrentDay, Math.Max(0f, earlyCloseSkippedSeconds)));
+            }
+
+            if (closedByForcedCutoff)
+            {
+                AddDomainEvent(new ForcedCloseTriggeredDomainEvent(CurrentDay, Math.Max(0, remainingCustomerCount)));
+            }
 
             AddDomainEvent(new PhaseChangedDomainEvent(previous, CurrentPhase, CurrentDay));
             return Result.Success();
         }
+
+        public Result AdvanceDay() => AdvanceToNextDay();
 
         /// <summary>
         /// Advances from Night to the next day's Morning phase.
@@ -146,6 +261,8 @@ namespace OpticalShop.Domain.DayCycle
             OperationalTimerRemaining = OpenDurationConfigured;
             ClosingGraceTimerRemaining = CLOSING_GRACE_DURATION_SECONDS;
             IsGraceWindowActive = false;
+            LastCloseWasEarlyClose = false;
+            LastCloseWasForcedCutoff = false;
 
             AddDomainEvent(new DayAdvancedDomainEvent(completedDay, CurrentDay));
             AddDomainEvent(new PhaseChangedDomainEvent(previous, CurrentPhase, CurrentDay));
@@ -163,6 +280,9 @@ namespace OpticalShop.Domain.DayCycle
             OperationalTimerRemaining = timerRemaining;
             IsGraceWindowActive = isGraceActive;
             ClosingGraceTimerRemaining = graceRemaining;
+            IsPaused = false;
+            LastCloseWasEarlyClose = false;
+            LastCloseWasForcedCutoff = false;
         }
     }
 }

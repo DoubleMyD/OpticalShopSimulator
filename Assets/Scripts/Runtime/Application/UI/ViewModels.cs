@@ -19,6 +19,8 @@ namespace OpticalShop.Application.UI
         public bool IsGraceWindowWarningActive { get; set; }
         public bool HasGraffitiWarningActive { get; set; }
         public bool HasBouncerWarningActive { get; set; }
+        public bool IsEarlyClosePromptVisible { get; set; }
+        public bool IsPaused { get; set; }
     }
 
     public class PriceMatrixItemViewModel

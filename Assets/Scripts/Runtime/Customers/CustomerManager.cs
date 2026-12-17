@@ -41,6 +41,7 @@ namespace Blocks.Gameplay.Customers
         private Queue<GameObject> pool = new Queue<GameObject>();
 
         public Transform DespawnPoint => departurePoint;
+        public int ActiveCustomerCount => m_activeCount;
 
         private void Start()
         {

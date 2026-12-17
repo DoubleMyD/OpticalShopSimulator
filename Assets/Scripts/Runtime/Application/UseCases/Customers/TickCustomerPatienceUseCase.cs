@@ -10,15 +10,18 @@ namespace OpticalShop.Application.UseCases.Customers
         private readonly ICustomerRepository _customerRepository;
         private readonly IReputationRepository _reputationRepository;
         private readonly IDomainEventBus _eventBus;
+        private readonly IDayCycleRepository _dayCycleRepository;
 
         public TickCustomerPatienceUseCase(
             ICustomerRepository customerRepository,
             IReputationRepository reputationRepository,
-            IDomainEventBus eventBus)
+            IDomainEventBus eventBus,
+            IDayCycleRepository dayCycleRepository = null)
         {
             _customerRepository = customerRepository;
             _reputationRepository = reputationRepository;
             _eventBus = eventBus;
+            _dayCycleRepository = dayCycleRepository;
         }
 
         public void Execute(
@@ -28,6 +31,11 @@ namespace OpticalShop.Application.UseCases.Customers
             bool hasBoxClutterInLane,
             bool isPostClosingGrace)
         {
+            if (deltaTime <= 0f) return;
+
+            var dayCycle = _dayCycleRepository?.GetDayCycle();
+            if (dayCycle != null && dayCycle.IsPaused) return;
+
             var activeCustomers = _customerRepository.GetActiveCustomers();
             if (activeCustomers == null || activeCustomers.Count == 0) return;
 

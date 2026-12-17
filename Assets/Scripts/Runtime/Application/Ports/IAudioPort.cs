@@ -26,7 +26,8 @@ namespace OpticalShop.Application.Ports
         // 17-value enum (01: +ExamCompletedChime -> 18) cannot express them. See ticket 19
         // Resolution for this deviation (21 values total).
         Footstep,
-        Eliminated
+        Eliminated,
+        ClosingBell = 21
     }
 
     /// <summary>

@@ -57,46 +57,57 @@ namespace OpticalShop.Application.UseCases.Persistence
 
         public Result<SaveSlotMetadata> Execute(string slotKey = "save_slot_01")
         {
+            return Execute(slotKey, runBedtimeSafetySweep: true, preCapturedSafetyResult: null);
+        }
+
+        public Result<SaveSlotMetadata> Execute(
+            string slotKey,
+            bool runBedtimeSafetySweep,
+            WorkbenchSafetyResetResult preCapturedSafetyResult = null)
+        {
             if (string.IsNullOrWhiteSpace(slotKey))
                 return Result.Failure<SaveSlotMetadata>("Slot key cannot be empty.");
 
             // 1. Enforce Lens Cutter / Desk Safety Ejection & Bedtime Floor Box Sweep BEFORE snapshot (GDD §12)
-            int clearedLenses = 0;
-            int clearedFrames = 0;
-            int sweptBoxes = 0;
-            int sweptBoxUnits = 0;
-            if (_workbenchSafetyService != null)
+            int clearedLenses = preCapturedSafetyResult?.ClearedLenses ?? 0;
+            int clearedFrames = preCapturedSafetyResult?.ClearedFrames ?? 0;
+            int sweptBoxes = preCapturedSafetyResult?.SweptBoxCount ?? 0;
+            int sweptBoxUnits = preCapturedSafetyResult?.SweptBoxUnits ?? 0;
+            if (runBedtimeSafetySweep)
             {
-                var safetyResult = _workbenchSafetyService.EjectActiveSlotsToShelves();
-                if (safetyResult != null)
+                if (_workbenchSafetyService != null)
                 {
-                    clearedLenses = safetyResult.ClearedLenses;
-                    clearedFrames = safetyResult.ClearedFrames;
+                    var safetyResult = _workbenchSafetyService.EjectActiveSlotsToShelves();
+                    if (safetyResult != null)
+                    {
+                        clearedLenses += safetyResult.ClearedLenses;
+                        clearedFrames += safetyResult.ClearedFrames;
+                    }
+
+                    var sweepResult = _workbenchSafetyService.SweepBedtimeFloorBoxes();
+                    if (sweepResult != null)
+                    {
+                        sweptBoxes += sweepResult.SweptBoxCount;
+                        sweptBoxUnits += sweepResult.SweptBoxUnits;
+                    }
                 }
 
-                var sweepResult = _workbenchSafetyService.SweepBedtimeFloorBoxes();
-                if (sweepResult != null)
+                // Fallback safety when called without a scene WorkbenchSafetyService
+                if (_inventoryService != null)
                 {
-                    sweptBoxes = sweepResult.SweptBoxCount;
-                    sweptBoxUnits = sweepResult.SweptBoxUnits;
-                }
-            }
+                    int released = _inventoryService.ReleaseAllReservedOrdersToStorage(out int extraFrames, out int extraLenses);
+                    if (released > 0)
+                    {
+                        clearedFrames += extraFrames;
+                        clearedLenses += extraLenses;
+                    }
 
-            // Fallback safety when called without a scene WorkbenchSafetyService
-            if (_inventoryService != null)
-            {
-                int released = _inventoryService.ReleaseAllReservedOrdersToStorage(out int extraFrames, out int extraLenses);
-                if (released > 0)
-                {
-                    clearedFrames += extraFrames;
-                    clearedLenses += extraLenses;
-                }
-
-                var extraSweep = _inventoryService.SweepBoxedToBackroom();
-                if (extraSweep != null && extraSweep.SweptUnitCount > 0)
-                {
-                    sweptBoxes += extraSweep.SweptBoxCount;
-                    sweptBoxUnits += extraSweep.SweptUnitCount;
+                    var extraSweep = _inventoryService.SweepBoxedToBackroom();
+                    if (extraSweep != null && extraSweep.SweptUnitCount > 0)
+                    {
+                        sweptBoxes += extraSweep.SweptBoxCount;
+                        sweptBoxUnits += extraSweep.SweptUnitCount;
+                    }
                 }
             }
 

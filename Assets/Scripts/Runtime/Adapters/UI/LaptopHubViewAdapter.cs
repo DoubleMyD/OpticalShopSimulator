@@ -293,15 +293,15 @@ namespace OpticalShop.Adapters.UI
             }
 
 #if ENABLE_INPUT_SYSTEM
+            var compRoot = GameCompositionRoot.Instance;
+            if (compRoot != null && compRoot.IsPaused)
+                return;
+
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb == null) return;
             if (kb.tabKey.wasPressedThisFrame)
             {
                 ToggleHub();
-            }
-            else if (kb.escapeKey.wasPressedThisFrame && IsVisible)
-            {
-                CloseHub();
             }
 #endif
         }

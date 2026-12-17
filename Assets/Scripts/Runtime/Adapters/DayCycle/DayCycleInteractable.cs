@@ -1,5 +1,6 @@
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.UI;
+using OpticalShop.Application.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,7 +19,7 @@ namespace OpticalShop.Adapters.DayCycleLoop
         }
 
         [SerializeField] private InteractionType _interactionType;
-        [SerializeField] private string _promptMessage = "Premi [E] per interagire";
+        [SerializeField] private string _promptMessage = UiStringKeys.PromptGenericInteract;
         [SerializeField] private FpsHudViewAdapter _hudAdapter;
 
         private bool _playerInRange;
@@ -79,25 +80,15 @@ namespace OpticalShop.Adapters.DayCycleLoop
             }
             else if (_interactionType == InteractionType.BedSleepAndAdvanceDay)
             {
-                var saveRes = compRoot.SaveGameUseCase.Execute("save_slot_01");
-                if (saveRes.IsSuccess)
+                var sleepRes = compRoot.SleepInOfficeBed("save_slot_01");
+                if (sleepRes.IsSuccess)
                 {
-                    Debug.Log($"[DayCycleInteractable] Atomic Save succeeded (Slot: {saveRes.Value.SlotKey}, Day: {saveRes.Value.InGameDay}).");
-                }
-                else
-                {
-                    Debug.LogWarning($"[DayCycleInteractable] Save failed: {saveRes.Error}");
-                }
-
-                var advRes = compRoot.AdvanceDayUseCase.Execute();
-                if (advRes.IsSuccess)
-                {
-                    Debug.Log("[DayCycleInteractable] Slept in bed -> Advanced to next Morning!");
+                    Debug.Log($"[DayCycleInteractable] Slept in bed -> Advanced Day {sleepRes.Value.CompletedDay} -> Day {sleepRes.Value.NewDay} ({sleepRes.Value.NewPhase}); saved atomically.");
                     _hudAdapter?.SetInteractionPrompt(false, string.Empty);
                 }
                 else
                 {
-                    Debug.LogWarning($"[DayCycleInteractable] Cannot advance day: {advRes.Error}");
+                    Debug.LogWarning($"[DayCycleInteractable] Cannot sleep and advance day: {sleepRes.Error}");
                 }
             }
         }

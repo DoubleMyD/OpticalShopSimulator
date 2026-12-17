@@ -9,10 +9,13 @@ using OpticalShop.Adapters.Inventory;
 using OpticalShop.Adapters.Persistence;
 using OpticalShop.Adapters.Repositories;
 using OpticalShop.Adapters.Services;
+using OpticalShop.Adapters.UI;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Common;
+using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.Persistence;
 using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
 using OpticalShop.Application.UseCases.Customers;
 using OpticalShop.Application.UseCases.DayCycle;
@@ -21,6 +24,9 @@ using OpticalShop.Application.UseCases.Persistence;
 using OpticalShop.Application.UseCases.Rival;
 using OpticalShop.Application.UseCases.Stations;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace OpticalShop.Adapters.Composition
 {
@@ -48,6 +54,12 @@ namespace OpticalShop.Adapters.Composition
         [Header("Determinism & Simulation Debugging")]
         [SerializeField] private bool _useFixedSeed = false;
         [SerializeField] private int _debugSeed = 0;
+
+        [Header("Day Cycle & UI References (IMP-013)")]
+        [Tooltip("WF-009 stabilization gate: keep false until 3D Graffiti/Sponge & Sidewalk Promoter scenes are implemented.")]
+        [SerializeField] private bool _enableLiveIncomingRivalAttacks = false;
+        [SerializeField] private LaptopHubViewAdapter _laptopHubView;
+        [SerializeField] private FpsHudViewAdapter _fpsHudView;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
         /// copied onto each spawned customer and bound to its domain-event identity.</summary>
@@ -80,10 +92,22 @@ namespace OpticalShop.Adapters.Composition
         /// <summary>SO catalog lookup service (wayfinder 09) — replaces EconomyManager.GetCatalogEntry.</summary>
         public StationCatalog StationCatalog { get; private set; }
 
+        // Day Cycle & Roster State
+        public DailyRosterScheduler ActiveDailyRoster { get; private set; }
+        public ShopCapacityTracker CapacityTracker { get; private set; }
+        public bool EnableLiveIncomingRivalAttacks
+        {
+            get => _enableLiveIncomingRivalAttacks;
+            set => _enableLiveIncomingRivalAttacks = value;
+        }
+        public bool IsPaused => DayCycleRepository?.GetDayCycle()?.IsPaused ?? false;
+
         // Day Cycle Use Cases
         public OpenShopUseCase OpenShopUseCase { get; private set; }
         public TickOperationalClockUseCase TickClockUseCase { get; private set; }
         public AdvanceDayUseCase AdvanceDayUseCase { get; private set; }
+        public TriggerEarlyCloseUseCase TriggerEarlyCloseUseCase { get; private set; }
+        public SleepAndAdvanceDayUseCase SleepAndAdvanceDayUseCase { get; private set; }
 
         // Economy Use Cases
         public ProcessSaleTransactionUseCase ProcessSaleUseCase { get; private set; }
@@ -221,11 +245,23 @@ namespace OpticalShop.Adapters.Composition
             CustomerRepository = new InMemoryCustomerRepository();
             ShopProgressionRepository = new InMemoryShopProgressionRepository();
             WorkbenchSafetyService = new WorkbenchSafetyAdapter(Inventory, ShopProgressionRepository);
+            CapacityTracker = new ShopCapacityTracker(ShopProgressionRepository.GetProgression().SeatingExpansions);
 
-            // 3. Day Cycle Use Cases
-            OpenShopUseCase = new OpenShopUseCase(DayCycleRepository, EventBus, AudioPort);
-            TickClockUseCase = new TickOperationalClockUseCase(DayCycleRepository, EventBus);
+            // 3. Customer & Day Cycle Use Cases
+            OpenShopUseCase = new OpenShopUseCase(DayCycleRepository, EventBus, AudioPort, ReputationRepository);
+            TickPatienceUseCase = new TickCustomerPatienceUseCase(CustomerRepository, ReputationRepository, EventBus, DayCycleRepository);
+            TickClockUseCase = new TickOperationalClockUseCase(
+                DayCycleRepository,
+                EventBus,
+                CustomerRepository,
+                ReputationRepository,
+                WorkbenchSafetyService,
+                Inventory,
+                AudioPort,
+                TickPatienceUseCase,
+                RivalRepository);
             AdvanceDayUseCase = new AdvanceDayUseCase(DayCycleRepository, EventBus);
+            TriggerEarlyCloseUseCase = new TriggerEarlyCloseUseCase(DayCycleRepository, EventBus, ReputationRepository, AudioPort, RivalRepository);
 
             // 4. Economy Use Cases
             ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
@@ -242,26 +278,20 @@ namespace OpticalShop.Adapters.Composition
             CleanGraffitiUseCase = new CleanGraffitiUseCase(RivalRepository, EventBus, AudioPort);
             OvernightRivalTurnUseCase = new ProcessOvernightRivalTurnUseCase(RivalRepository, RandomProvider, EventBus, CatalogProvider);
 
-            // 6. Persistence Use Cases
-            SaveGameUseCase = new SaveGameUseCase(
-                DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
-                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository, Inventory
-            );
-            LoadGameUseCase = new LoadGameUseCase(
-                DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
-                SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository, Inventory
-            );
+            // 6. Persistence & Bed Sequence Use Cases
+            WirePersistenceAndSleepUseCases();
 
-            // 7. Customer Use Cases
+            // 7. Remaining Customer Use Cases
             EvaluatePriceUseCase = new EvaluateCustomerPriceUseCase(CustomerRepository, PricingRepository, ReputationRepository, EventBus, CatalogProvider);
             SpawnCustomerUseCase = new SpawnCustomerUseCase(CustomerRepository, ReputationRepository, DayCycleRepository, EventBus, RandomProvider);
-            TickPatienceUseCase = new TickCustomerPatienceUseCase(CustomerRepository, ReputationRepository, EventBus);
             TransitionCustomerUseCase = new TransitionCustomerStateUseCase(CustomerRepository, EventBus);
 
             // 8. Station Use Cases
             RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
             CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository);
             LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
+
+            EventBus.Subscribe<GameLoadedDomainEvent>(OnGameLoaded);
 
             IsInitialized = true;
             Debug.Log("[GameCompositionRoot] Clean Architecture Core successfully initialized.");
@@ -293,9 +323,204 @@ namespace OpticalShop.Adapters.Composition
             }
         }
 
+        private void WirePersistenceAndSleepUseCases()
+        {
+            SaveGameUseCase = new SaveGameUseCase(
+                DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
+                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository, Inventory
+            );
+            LoadGameUseCase = new LoadGameUseCase(
+                DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
+                SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository, Inventory
+            );
+            SleepAndAdvanceDayUseCase = new SleepAndAdvanceDayUseCase(
+                DayCycleRepository,
+                WalletRepository,
+                ReputationRepository,
+                RivalRepository,
+                ShopProgressionRepository,
+                WorkbenchSafetyService,
+                Inventory,
+                OvernightRivalTurnUseCase,
+                AdvanceDayUseCase,
+                SaveGameUseCase,
+                CatalogProvider,
+                AudioPort,
+                activeRosterCountsProvider: () => ActiveDailyRoster != null
+                    ? (ActiveDailyRoster.ActualSpawnedOpticalCount, ActiveDailyRoster.ActualSpawnedRepairCount)
+                    : ((int optical, int repair)?)null);
+        }
+
+        private void OnGameLoaded(GameLoadedDomainEvent evt)
+        {
+            var wallet = WalletRepository?.GetWallet();
+            var rep = ReputationRepository?.GetReputationEngine();
+            var progression = ShopProgressionRepository?.GetProgression();
+            if (progression != null && CapacityTracker != null)
+            {
+                CapacityTracker.SetPurchasedSeatingExpansions(progression.SeatingExpansions);
+            }
+            SleepAndAdvanceDayUseCase?.ResetDayBaselines(wallet?.History.Count ?? 0, rep?.CurrentXP ?? 0);
+        }
+
+        /// <summary>
+        /// Replaces the persistence storage adapter (e.g. isolated temp folder in tests)
+        /// and rebinds SaveGameUseCase, LoadGameUseCase, and SleepAndAdvanceDayUseCase.
+        /// </summary>
+        public void ConfigureSaveStorage(ISaveStoragePort storagePort)
+        {
+            if (storagePort == null)
+                throw new ArgumentNullException(nameof(storagePort));
+
+            SaveStoragePort = storagePort;
+            WirePersistenceAndSleepUseCases();
+        }
+
+        public void SetActiveDailyRoster(DailyRosterScheduler roster)
+        {
+            ActiveDailyRoster = roster;
+        }
+
         public void InitializeDay1StarterBoxes()
         {
             Inventory?.InitializeDay1StarterBoxes();
+        }
+
+        public int GetActiveUnfinishedCustomerCount()
+        {
+            int domainUnfinished = 0;
+            var activeCustomers = CustomerRepository?.GetActiveCustomers();
+            if (activeCustomers != null)
+            {
+                for (int i = 0; i < activeCustomers.Count; i++)
+                {
+                    if (activeCustomers[i] != null && !activeCustomers[i].IsFinished)
+                        domainUnfinished++;
+                }
+            }
+
+            int sceneActive = _customerManager != null ? _customerManager.ActiveCustomerCount : 0;
+            return Math.Max(domainUnfinished, sceneActive);
+        }
+
+        public bool HasActiveStationInteraction()
+        {
+            if (StationQuery == null)
+                return false;
+
+            foreach (var station in StationQuery.GetActiveStations())
+            {
+                if (station != null && station.LifecycleState == StationLifecycleState.InService)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public bool IsEarlyCloseEligible()
+        {
+            if (!IsInitialized || TriggerEarlyCloseUseCase == null)
+                return false;
+
+            if (ActiveDailyRoster == null || !ActiveDailyRoster.IsRosterFullySpawned)
+                return false;
+
+            var laptop = ResolveLaptopHub();
+            if (laptop != null && laptop.IsVisible)
+                return false;
+
+            int activeCount = GetActiveUnfinishedCustomerCount();
+            int exteriorCount = CapacityTracker?.ExteriorQueueCount ?? 0;
+            bool stationActive = HasActiveStationInteraction();
+
+            return TriggerEarlyCloseUseCase.CanExecute(
+                isRosterFullySpawned: true,
+                activeCustomerCount: activeCount,
+                exteriorQueueCount: exteriorCount,
+                isStationInteractionActive: stationActive);
+        }
+
+        public Result TryTriggerEarlyClose()
+        {
+            if (!IsInitialized || TriggerEarlyCloseUseCase == null)
+                return Result.Failure("GameCompositionRoot is not initialized.");
+
+            bool rosterSpawned = ActiveDailyRoster != null && ActiveDailyRoster.IsRosterFullySpawned;
+            int activeCount = GetActiveUnfinishedCustomerCount();
+            int exteriorCount = CapacityTracker?.ExteriorQueueCount ?? 0;
+            bool stationActive = HasActiveStationInteraction();
+
+            return TriggerEarlyCloseUseCase.Execute(rosterSpawned, activeCount, exteriorCount, stationActive);
+        }
+
+        public Result<SleepAndAdvanceDayResult> SleepInOfficeBed(string slotKey = "save_slot_01")
+        {
+            if (!IsInitialized || SleepAndAdvanceDayUseCase == null)
+                return Result.Failure<SleepAndAdvanceDayResult>("GameCompositionRoot is not initialized.");
+
+            return SleepAndAdvanceDayUseCase.Execute(slotKey, _enableLiveIncomingRivalAttacks);
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (!IsInitialized)
+                return;
+
+            var dayCycle = DayCycleRepository?.GetDayCycle();
+            if (dayCycle == null)
+                return;
+
+            dayCycle.SetPaused(paused);
+            DayCycleRepository.SaveDayCycle(dayCycle);
+            EventBus?.PublishAll(dayCycle.DomainEvents);
+            dayCycle.ClearDomainEvents();
+
+            Time.timeScale = paused ? 0f : 1f;
+
+            var hud = ResolveFpsHud();
+            hud?.SetPauseMenuVisible(paused);
+        }
+
+        public void HandleEscapePressed()
+        {
+            if (!IsInitialized)
+                return;
+
+            var hud = ResolveFpsHud();
+            if (IsPaused)
+            {
+                if (hud != null && hud.IsQuitConfirmationVisible)
+                {
+                    hud.CancelQuitConfirmation();
+                    return;
+                }
+
+                SetPaused(false);
+                return;
+            }
+
+            var laptop = ResolveLaptopHub();
+            if (laptop != null && laptop.IsVisible)
+            {
+                laptop.CloseHub();
+                return;
+            }
+
+            SetPaused(true);
+        }
+
+        private LaptopHubViewAdapter ResolveLaptopHub()
+        {
+            if (_laptopHubView == null)
+                _laptopHubView = FindAnyObjectByType<LaptopHubViewAdapter>(FindObjectsInactive.Include);
+            return _laptopHubView;
+        }
+
+        private FpsHudViewAdapter ResolveFpsHud()
+        {
+            if (_fpsHudView == null)
+                _fpsHudView = FindAnyObjectByType<FpsHudViewAdapter>(FindObjectsInactive.Include);
+            return _fpsHudView;
         }
 
         /// <summary>
@@ -312,7 +537,7 @@ namespace OpticalShop.Adapters.Composition
                     OpenShopUseCase.Execute();
                     break;
                 case DayPhase.Open:
-                    dayCycle.Tick(dayCycle.OperationalTimerRemaining + 1f, 0);
+                    TickClockUseCase.Execute(dayCycle.OperationalTimerRemaining + DayCycle.CLOSING_GRACE_DURATION_SECONDS + 1f, 0);
                     break;
                 case DayPhase.Night:
                     AdvanceDayUseCase.Execute();
@@ -324,17 +549,44 @@ namespace OpticalShop.Adapters.Composition
         {
             if (!IsInitialized) return;
 
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.escapeKey.wasPressedThisFrame)
+                {
+                    HandleEscapePressed();
+                    return;
+                }
+
+                if (!IsPaused && kb.tKey.wasPressedThisFrame && IsEarlyCloseEligible())
+                {
+                    TryTriggerEarlyClose();
+                    return;
+                }
+            }
+#endif
+
+            if (IsPaused)
+                return;
+
             // Automatically ticks the 480s operational timer & 60s closing grace period during Open Phase (GDD Section 2)
-            int activeCustomers = CustomerRepository?.ActiveCount ?? 0;
+            int activeCustomers = GetActiveUnfinishedCustomerCount();
             TickClockUseCase.Execute(Time.deltaTime, activeCustomers);
         }
 
         private void OnDestroy()
         {
+            if (Time.timeScale == 0f)
+            {
+                Time.timeScale = 1f;
+            }
+
             if (Instance == this)
             {
                 Instance = null;
             }
+            EventBus?.Unsubscribe<GameLoadedDomainEvent>(OnGameLoaded);
             Inventory?.Detach();
             EventBus?.Clear();
         }

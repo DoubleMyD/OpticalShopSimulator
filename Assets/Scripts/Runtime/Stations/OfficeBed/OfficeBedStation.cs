@@ -1,24 +1,27 @@
 using Blocks.Gameplay.Core;
-using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Composition;
-using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
+using OpticalShop.Application.UseCases.DayCycle;
+using OpticalShop.Domain.Common;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.OfficeBed
 {
     /// <summary>
-    /// Office bed station located in the backroom/office (GDD Section 2 & 12, Decision D7).
+    /// Office bed station located in the backroom/office (GDD Section 2 &amp; 12, Decision D7/D15).
     /// 
     /// ROLE IN MACRO GAME LOOP:
     /// In the Night Phase, after completing exterior sabotage, inventory ordering, and pricing reviews,
-    /// the player interacts with this bed to sleep. This triggers the daily auto-save and advances
-    /// the simulation to the next day's Morning Phase (incrementing Day count and spawning morning deliveries).
+    /// the player interacts with this bed to sleep. Executes the full Night-to-Morning sequence:
+    /// safety sweep -&gt; rival resolution -&gt; advance day / morning refill -&gt; atomic save.
     /// </summary>
     public class OfficeBedStation : InteractableStationComponent
     {
         [Header("Custom Prompt Texts")]
-        [SerializeField] private string nightSleepPrompt = "Sleep & Save (Advance to Next Day)";
-        [SerializeField] private string dayRestrictedPrompt = "Can only sleep during Night Phase";
+        [SerializeField] private string nightSleepPrompt = UiStringKeys.PromptSleepInBed;
+        [SerializeField] private string dayRestrictedPrompt = UiStringKeys.PromptBedNightOnly;
+
+        public Result<SleepAndAdvanceDayResult> LastSleepResult { get; private set; }
 
         #region StationComponent & IInteractable Overrides
 
@@ -28,11 +31,15 @@ namespace Blocks.Gameplay.Stations.OfficeBed
         protected override bool OnCanBeFocused(GameObject interactor) => true;
 
         /// <summary>
-        /// Sleeping is only permitted during the Night Phase (GDD Section 2).
+        /// Sleeping is only permitted during the Night Phase while unpaused (GDD Section 2).
         /// </summary>
         protected override bool OnCanInteract(GameObject interactor)
         {
-            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
+            var compRoot = GameCompositionRoot.Instance;
+            if (compRoot == null || compRoot.IsPaused)
+                return false;
+
+            var dayCycle = compRoot.DayCycleRepository?.GetDayCycle();
             return dayCycle != null && dayCycle.IsNight;
         }
 
@@ -51,40 +58,29 @@ namespace Blocks.Gameplay.Stations.OfficeBed
         }
 
         /// <summary>
-        /// Handles the sleep interaction: atomic save, advance to the next day's Morning,
-        /// and the SleepSnore audio feedback.
+        /// Handles the sleep interaction via SleepAndAdvanceDayUseCase:
+        /// safety/box sweep -&gt; overnight rival resolution -&gt; advance day &amp; morning refill -&gt; atomic save.
         /// </summary>
         protected override void OnInteract(GameObject interactor)
         {
-            var dayCycle = GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle();
-            if (dayCycle == null || !dayCycle.IsNight)
+            var compRoot = GameCompositionRoot.Instance;
+            var dayCycle = compRoot?.DayCycleRepository?.GetDayCycle();
+            if (compRoot == null || dayCycle == null || !dayCycle.IsNight || compRoot.IsPaused)
             {
                 Debug.LogWarning("[OfficeBedStation] Player can only sleep during the Night Phase.", this);
                 return;
             }
 
-            GameCompositionRoot.Instance.AudioPort.PlayCue(SoundCueId.SleepSnore);
-
-            var compRoot = GameCompositionRoot.Instance;
-            var saveResult = compRoot.SaveGameUseCase.Execute("save_slot_01");
-            if (!saveResult.IsSuccess)
+            LastSleepResult = compRoot.SleepInOfficeBed("save_slot_01");
+            if (LastSleepResult.IsSuccess)
             {
-                Debug.LogWarning($"[OfficeBedStation] Save failed: {saveResult.Error}");
-            }
-            else
-            {
-                Debug.Log($"[OfficeBedStation] Atomic save succeeded (slot {saveResult.Value.SlotKey}, Day {saveResult.Value.InGameDay}).");
-            }
-
-            var advanceResult = compRoot.AdvanceDayUseCase.Execute();
-            if (advanceResult.IsSuccess)
-            {
-                Debug.Log("[OfficeBedStation] Slept in bed -> Advanced to next Morning.");
+                var value = LastSleepResult.Value;
+                Debug.Log($"[OfficeBedStation] Slept in bed -> Advanced Day {value.CompletedDay} -> Day {value.NewDay} ({value.NewPhase}); saved atomically to '{value.SaveMetadata.SlotKey}'.");
                 CompleteInteraction(true);
             }
             else
             {
-                Debug.LogWarning($"[OfficeBedStation] Cannot advance day: {advanceResult.Error}");
+                Debug.LogWarning($"[OfficeBedStation] Sleep & Save failed: {LastSleepResult.Error}");
             }
         }
 

@@ -113,6 +113,20 @@ namespace OpticalShop.Domain.Customers
             }
         }
 
+        public bool IsRosterFullySpawned
+        {
+            get
+            {
+                for (int i = 0; i < _entries.Count; i++)
+                {
+                    var status = _entries[i].Status;
+                    if (status == RosterEntryStatus.Pending || status == RosterEntryStatus.HeldForRepairCap)
+                        return false;
+                }
+                return true;
+            }
+        }
+
         public IReadOnlyList<ScheduledCustomerEntry> Entries => _entries;
         public IReadOnlyList<ScheduledCustomerEntry> LastTickDueEntries => _lastTickDueEntries;
 

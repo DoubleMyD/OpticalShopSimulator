@@ -25,6 +25,7 @@ namespace OpticalShop.Application.UI
         public const string HudEarlyClosePrompt = "All daily customers cleared — Press [T] to Close Shop Early";
         public const string HudGraffitiAlert = "Exterior graffiti active (-5 XP checkout, 1.25x patience decay)";
         public const string HudPromoterAlert = "LuxOptic Promoter outside (-30% optical traffic)";
+        public const string HudPausedIndicator = "PAUSED";
 
         // === Pause Menu & Quit Confirmation ===
         public const string PauseTitle = "Paused";
@@ -142,7 +143,11 @@ namespace OpticalShop.Application.UI
         // === Stations, Inventory & Archetypes ===
         public const string PromptFlipSignOpen = "Flip Sign to OPEN";
         public const string PromptFlipSignClosed = "Flip Sign to CLOSED";
+        public const string PromptDoorSignOpenStatus = "Shop is OPEN";
+        public const string PromptDoorSignNightStatus = "Shop is CLOSED";
         public const string PromptSleepInBed = "Sleep in Office Bed (Save & Next Day)";
+        public const string PromptBedNightOnly = "Can only sleep during Night Phase";
+        public const string PromptGenericInteract = "Press [E] to interact";
         public const string PromptOpenLaptopHub = "Open Laptop Hub [Tab]";
         public const string PromptPickUpDeliveryBox = "Pick Up Delivery Box [F]";
         public const string PromptDropBox = "Drop Box [F]";
@@ -188,6 +193,7 @@ namespace OpticalShop.Application.UI
                 { nameof(HudEarlyClosePrompt), HudEarlyClosePrompt },
                 { nameof(HudGraffitiAlert), HudGraffitiAlert },
                 { nameof(HudPromoterAlert), HudPromoterAlert },
+                { nameof(HudPausedIndicator), HudPausedIndicator },
 
                 { nameof(PauseTitle), PauseTitle },
                 { nameof(PauseResume), PauseResume },
@@ -297,7 +303,11 @@ namespace OpticalShop.Application.UI
 
                 { nameof(PromptFlipSignOpen), PromptFlipSignOpen },
                 { nameof(PromptFlipSignClosed), PromptFlipSignClosed },
+                { nameof(PromptDoorSignOpenStatus), PromptDoorSignOpenStatus },
+                { nameof(PromptDoorSignNightStatus), PromptDoorSignNightStatus },
                 { nameof(PromptSleepInBed), PromptSleepInBed },
+                { nameof(PromptBedNightOnly), PromptBedNightOnly },
+                { nameof(PromptGenericInteract), PromptGenericInteract },
                 { nameof(PromptOpenLaptopHub), PromptOpenLaptopHub },
                 { nameof(PromptPickUpDeliveryBox), PromptPickUpDeliveryBox },
                 { nameof(PromptDropBox), PromptDropBox },

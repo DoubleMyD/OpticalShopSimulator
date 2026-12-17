@@ -784,7 +784,18 @@ namespace OpticalShop.Adapters.Inventory
             progression.SetShelfSlots(GetShelfSlots());
             progression.SetBackroomCounts(_backroom);
             progression.SetImpulseRackSlots(GetImpulseRackSlots());
-            progression.SetPendingOrders(_inTransit);
+
+            // Persist InTransit plus any un-unpacked Morning Boxed units (e.g. when saving at Day N+1 Morning)
+            var pendingAndBoxed = new Dictionary<string, int>(_inTransit, StringComparer.Ordinal);
+            foreach (var kvp in _boxed)
+            {
+                if (string.IsNullOrWhiteSpace(kvp.Key) || kvp.Value <= 0)
+                    continue;
+
+                pendingAndBoxed.TryGetValue(kvp.Key, out int existing);
+                pendingAndBoxed[kvp.Key] = existing + kvp.Value;
+            }
+            progression.SetPendingOrders(pendingAndBoxed);
         }
 
         public void RestoreFromProgression(ShopProgressionState progression)

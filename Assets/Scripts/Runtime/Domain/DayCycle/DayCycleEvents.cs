@@ -58,5 +58,46 @@ namespace OpticalShop.Domain.DayCycle
             IsInGraceWindow = isInGraceWindow;
         }
     }
+
+    public class EarlyCloseTriggeredDomainEvent : IDomainEvent
+    {
+        public int DayNumber { get; }
+        public float RemainingSecondsSkipped { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public EarlyCloseTriggeredDomainEvent(int dayNumber, float remainingSecondsSkipped)
+        {
+            DayNumber = dayNumber;
+            RemainingSecondsSkipped = remainingSecondsSkipped;
+        }
+    }
+
+    public class ForcedCloseTriggeredDomainEvent : IDomainEvent
+    {
+        public int DayNumber { get; }
+        public int RemainingCustomerCount { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public ForcedCloseTriggeredDomainEvent(int dayNumber, int remainingCustomerCount)
+        {
+            DayNumber = dayNumber;
+            RemainingCustomerCount = remainingCustomerCount;
+        }
+    }
+
+    public class GamePauseChangedDomainEvent : IDomainEvent
+    {
+        public bool IsPaused { get; }
+        public DayPhase CurrentPhase { get; }
+        public int DayNumber { get; }
+        public DateTime OccurredOnUtc { get; } = DateTime.UtcNow;
+
+        public GamePauseChangedDomainEvent(bool isPaused, DayPhase currentPhase, int dayNumber)
+        {
+            IsPaused = isPaused;
+            CurrentPhase = currentPhase;
+            DayNumber = dayNumber;
+        }
+    }
 }
 
