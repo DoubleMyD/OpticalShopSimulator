@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace OpticalShop.Application.UI
+{
+    /// <summary>
+    /// Centralized English source strings for HUD, Pause Menu, Laptop Hub (including Limited Mode,
+    /// debt repayment, upgrades, and rival intel), and Station/Inventory prompts per WF-009 and Master GDD §20.14.
+    /// Structured for later EN/IT localization table extraction without changing UI logic.
+    /// </summary>
+    public static class UiStringKeys
+    {
+        // === HUD & Day Cycle ===
+        public const string HudRepLevelFormat = "REP LV. {0} - {1}";
+        public const string HudXpProgressFormat = "{0}/{1} XP";
+        public const string HudCashFormat = "CASH: ${0:F2}";
+        public const string HudDebtFormat = "DEBT: ${0:F2}";
+        public const string HudObjectiveFormat = "OBJECTIVE: {0}";
+        public const string HudDefaultMorningObjective = "Prepare the shop and flip the door sign to OPEN";
+        public const string HudPhaseMorning = "MORNING (PREPARATION)";
+        public const string HudPhaseOpenFormat = "OPEN SHOP - {0:D2}:{1:D2}";
+        public const string HudPhaseNight = "NIGHT (MANAGEMENT / EXPLORATION)";
+        public const string HudClosingGraceWarningFormat = "CLOSING GRACE WINDOW: {0}s (Finish serving remaining customers!)";
+        public const string HudEarlyClosePrompt = "All daily customers cleared — Press [T] to Close Shop Early";
+        public const string HudGraffitiAlert = "Exterior graffiti active (-5 XP checkout, 1.25x patience decay)";
+        public const string HudPromoterAlert = "LuxOptic Promoter outside (-30% optical traffic)";
+
+        // === Pause Menu & Quit Confirmation ===
+        public const string PauseTitle = "Paused";
+        public const string PauseResume = "Resume";
+        public const string PauseSkipGuidedPrompts = "Skip Guided Prompts";
+        public const string PauseQuitToMenu = "Quit to Menu";
+        public const string PauseQuitConfirmTitle = "Unsaved Day Progress";
+        public const string PauseQuitConfirmMessage = "Progress from the current day has not been saved. Quit anyway?";
+        public const string PauseQuitConfirmAccept = "Quit Without Saving";
+        public const string PauseQuitConfirmCancel = "Cancel";
+
+        // === Laptop Hub Shell & Limited Mode ===
+        public const string LaptopTitle = "Optical Shop Laptop Hub";
+        public const string LaptopCashFormat = "CASH: ${0:F2}";
+        public const string LaptopDebtFormat = "DEBT: ${0:F2}";
+        public const string LaptopRepFormat = "LV. {0} ({1}) - {2} XP";
+        public const string LaptopLimitedModeBanner = "LIMITED MODE (SHOP OPEN) — Read-only management. Shady Contact dismissal remains available.";
+        public const string LaptopLimitedModeActionBlocked = "Edits and purchases are disabled while the shop is open.";
+        public const string LaptopCloseButton = "Close";
+        public const string LaptopTabPriceMatrix = "Price Matrix";
+        public const string LaptopTabStockSupplies = "Stock & Supplies";
+        public const string LaptopTabFinancialReports = "Financial Reports";
+        public const string LaptopTabRivalIntel = "Rival Intel";
+        public const string LaptopTabShopUpgrades = "Shop Upgrades";
+
+        // === Price Matrix Tab ===
+        public const string PricePresetSuperDeal = "-10% Super Deal";
+        public const string PricePresetPlus15Margin = "+15% Margin";
+        public const string PriceSensitivitySuperDeal = "Super Deal (+5 XP)";
+        public const string PriceSensitivityFairPrice = "Fair Price";
+        public const string PriceSensitivityAcceptedMarkup = "Accepted Markup";
+        public const string PriceSensitivityOverBudget = "Over Budget (-5 XP)";
+        public const string PriceSensitivityFixedImpulse = "Fixed Impulse Price";
+        public const string PriceRowCostSuggestedFormat = "Cost: ${0:F2} | Suggested: ${1:F2}";
+        public const string PriceRowMarginFormat = "Margin: {0:F1}%";
+        public const string PriceUpdatedFeedbackFormat = "Updated {0} price to ${1:F2}.";
+
+        // === Stock & Supplies Tab ===
+        public const string StockCartEmptyError = "Cart is empty. Select at least one item.";
+        public const string StockInsufficientFundsFormat = "Insufficient funds. Total: ${0:F2}, Cash: ${1:F2}.";
+        public const string StockEmergencyCreditSuccessFormat = "Order completed on emergency credit (Cash: ${0:F2}, Debt added: ${1:F2}). Arriving tomorrow morning.";
+        public const string StockOrderSuccessFormat = "Order placed! Paid ${0:F2}. Delivery boxes arriving tomorrow morning.";
+        public const string StockNightlyCapReached = "Nightly order limit reached (max 50 units per SKU).";
+        public const string StockCutterHeadPrereqRequired = "Requires matching Cutter machine upgrade before buying replacement heads.";
+        public const string StockOnHandTransitFormat = "On Hand: {0} | In Transit: {1}";
+        public const string StockUnlockedTag = "[Unlocked]";
+        public const string StockLockedTag = "[Locked]";
+        public const string StockQuantityLabel = "Quantity";
+        public const string StockOrderTotalFormat = "Order Total: ${0:F2}";
+        public const string StockEmergencyCreditTag = "(Emergency Credit +20% on shortfall)";
+        public const string StockSubmitOrderButton = "Submit Order";
+        public const string StockRepayDebtButton = "Repay Debt";
+        public const string StockDebtRepaidFormat = "Repaid ${0:F2} toward credit debt. Remaining debt: ${1:F2}.";
+
+        // === Financial Reports Tab ===
+        public const string FinanceReportHeaderFormat = "Financial Report — Day {0}";
+        public const string FinanceCoreRevenueFormat = "Core Service Revenue: ${0:F2}";
+        public const string FinanceAncillaryRevenueFormat = "Ancillary Revenue: ${0:F2}";
+        public const string FinanceTargetRevenueFormat = "Daily Target (R_target): ${0:F2}";
+        public const string FinanceStockProcurementFormat = "Stock Procurement: -${0:F2}";
+        public const string FinanceUpgradesFixturesFormat = "Upgrades & Fixtures: -${0:F2}";
+        public const string FinanceSabotageFinesFormat = "Sabotage & Fines: -${0:F2}";
+        public const string FinanceNetProfitFormat = "Net Profit: ${0:F2}";
+        public const string FinanceSalesRepairsXpFormat = "Sales: {0} | Repairs: {1} | XP: {2:+0;-0;0}";
+
+        // === Rival Intel & Sabotage Tab ===
+        public const string RivalNameLuxOptic = "LuxOptic Corp";
+        public const string RivalVitalityFormat = "{0:F1}% Rival Vitality";
+        public const string RivalStateThriving = "Operating at full strength. Aggressive competition and Morning attack risk (Graffiti / Sidewalk Promoter).";
+        public const string RivalStateStruggling = "Under financial pressure. Promoter disabled (Graffiti attacks only).";
+        public const string RivalStateFailing = "Storefront boarded up. Incoming attacks disabled. Critical vitality.";
+        public const string RivalStateBankrupt = "Storefront condemned and closed! Ready for Commercial Buyout ($10,000) at Rep Lv. 6.";
+        public const string RivalStateAcquired = "PERMANENTLY ACQUIRED. Annexed to your optical boutique.";
+        public const string RivalDismissPromoterButtonFormat = "Pay Shady Contact (${0:F2}) to Dismiss Promoter";
+        public const string RivalPromoterDismissedFeedback = "Sidewalk Promoter dismissed!";
+        public const string RivalAuthorizeOperationButton = "Authorize Night Operation";
+        public const string RivalPurchaseBuyoutButton = "Purchase Commercial Buyout Deed ($10,000)";
+        public const string RivalCatchRiskFormat = "{0:F0}% Guard Catch Risk";
+        public const string RivalCatchRiskNone = "No Risk (Legal)";
+        public const string RivalOperationCostDamageFormat = "Cost: ${0:F2} | Vitality Impact: -{1:F0}%";
+        public const string RivalOperationUnlockFormat = "Risk: {0} (Requires Rep Lv. {1})";
+
+        // === Shop Upgrades Tab ===
+        public const string UpgradesInstalledButton = "Installed";
+        public const string UpgradesBuyInstallButton = "Buy & Install";
+        public const string UpgradesAlreadyInstalled = "This upgrade is already installed.";
+        public const string UpgradesInsufficientFundsFormat = "Insufficient funds. Cost: ${0:F2}, Cash: ${1:F2}.";
+        public const string UpgradesInstalledFeedback = "Upgrade installed successfully!";
+        public const string UpgradesPrerequisiteRequired = "Requires prerequisite upgrade.";
+        public const string UpgradesCostLevelFormat = "Cost: ${0:F2} | Required Rep Lv. {1}";
+        public const string UpgradesStoreCapFormat = "Store Capacity: {0} -> {1}";
+
+        // === Stations, Inventory & Archetypes ===
+        public const string PromptFlipSignOpen = "Flip Sign to OPEN";
+        public const string PromptFlipSignClosed = "Flip Sign to CLOSED";
+        public const string PromptSleepInBed = "Sleep in Office Bed (Save & Next Day)";
+        public const string PromptOpenLaptopHub = "Open Laptop Hub [Tab]";
+        public const string PromptPickUpDeliveryBox = "Pick Up Delivery Box [F]";
+        public const string PromptDropBox = "Drop Box [F]";
+        public const string PromptStockShelf = "Stock Shelf [E]";
+        public const string PromptStockImpulseRack = "Stock Impulse Rack [E]";
+        public const string InventoryShelfSlotFull = "Shelf slot is full (max 10 units).";
+        public const string InventoryImpulseSlotFull = "Impulse rack slot is full (max 10 units).";
+        public const string StationSnellenPhase1Sphere = "Snellen Eye Exam — Phase 1: Sphere";
+        public const string StationSnellenPhase2Cylinder = "Snellen Eye Exam — Phase 2: Cylinder";
+        public const string StationSnellenPhase3Axis = "Snellen Eye Exam — Phase 3: Axis";
+        public const string StationSnellenPerfectFit = "Perfect Fit (+15 XP)";
+        public const string StationSnellenSloppyFit = "Sloppy Fit (-10% Discount)";
+        public const string StationCutterHoldSpaceBrake = "Hold [Space] to Brake Stress";
+        public const string StationCutterWornHead = "Worn Cutter Head (<20%)";
+        public const string StationCutterUnderTieredHead = "Under-Tiered Cutter Head (75% Shatter Risk)";
+        public const string StationCutterShatterRetry = "Lens shattered! Drawing spare lens for retry...";
+        public const string StationCutterShatterCancelled = "Lens shattered! No spare lens in stock — order cancelled.";
+        public const string StationRepairAttemptFormat = "Repair Bench — Attempt {0}/2";
+        public const string StationRepairPerfect = "Perfect Repair! (+25% Tip, +5 XP)";
+        public const string StationRepairUltrasonic = "Ultrasonic Deep Clean (+$10.00)";
+        public const string StationRepairFailed = "Repair Failed (-5 XP)";
+        public const string StationCheckoutCash = "Cash Payment";
+        public const string StationCheckoutCardPos = "Card / POS Payment";
+        public const string StationCheckoutSmartRegister = "Smart Register (Exact Change)";
+        public const string StationCheckoutImpulseAddOn = "Impulse Add-On";
+        public const string ArchetypeBudgetConscious = "Budget-Conscious";
+        public const string ArchetypeStandard = "Standard";
+        public const string ArchetypeProfessional = "Professional";
+
+        private static readonly IReadOnlyDictionary<string, string> _allEntries =
+            new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { nameof(HudRepLevelFormat), HudRepLevelFormat },
+                { nameof(HudXpProgressFormat), HudXpProgressFormat },
+                { nameof(HudCashFormat), HudCashFormat },
+                { nameof(HudDebtFormat), HudDebtFormat },
+                { nameof(HudObjectiveFormat), HudObjectiveFormat },
+                { nameof(HudDefaultMorningObjective), HudDefaultMorningObjective },
+                { nameof(HudPhaseMorning), HudPhaseMorning },
+                { nameof(HudPhaseOpenFormat), HudPhaseOpenFormat },
+                { nameof(HudPhaseNight), HudPhaseNight },
+                { nameof(HudClosingGraceWarningFormat), HudClosingGraceWarningFormat },
+                { nameof(HudEarlyClosePrompt), HudEarlyClosePrompt },
+                { nameof(HudGraffitiAlert), HudGraffitiAlert },
+                { nameof(HudPromoterAlert), HudPromoterAlert },
+
+                { nameof(PauseTitle), PauseTitle },
+                { nameof(PauseResume), PauseResume },
+                { nameof(PauseSkipGuidedPrompts), PauseSkipGuidedPrompts },
+                { nameof(PauseQuitToMenu), PauseQuitToMenu },
+                { nameof(PauseQuitConfirmTitle), PauseQuitConfirmTitle },
+                { nameof(PauseQuitConfirmMessage), PauseQuitConfirmMessage },
+                { nameof(PauseQuitConfirmAccept), PauseQuitConfirmAccept },
+                { nameof(PauseQuitConfirmCancel), PauseQuitConfirmCancel },
+
+                { nameof(LaptopTitle), LaptopTitle },
+                { nameof(LaptopCashFormat), LaptopCashFormat },
+                { nameof(LaptopDebtFormat), LaptopDebtFormat },
+                { nameof(LaptopRepFormat), LaptopRepFormat },
+                { nameof(LaptopLimitedModeBanner), LaptopLimitedModeBanner },
+                { nameof(LaptopLimitedModeActionBlocked), LaptopLimitedModeActionBlocked },
+                { nameof(LaptopCloseButton), LaptopCloseButton },
+                { nameof(LaptopTabPriceMatrix), LaptopTabPriceMatrix },
+                { nameof(LaptopTabStockSupplies), LaptopTabStockSupplies },
+                { nameof(LaptopTabFinancialReports), LaptopTabFinancialReports },
+                { nameof(LaptopTabRivalIntel), LaptopTabRivalIntel },
+                { nameof(LaptopTabShopUpgrades), LaptopTabShopUpgrades },
+
+                { nameof(PricePresetSuperDeal), PricePresetSuperDeal },
+                { nameof(PricePresetPlus15Margin), PricePresetPlus15Margin },
+                { nameof(PriceSensitivitySuperDeal), PriceSensitivitySuperDeal },
+                { nameof(PriceSensitivityFairPrice), PriceSensitivityFairPrice },
+                { nameof(PriceSensitivityAcceptedMarkup), PriceSensitivityAcceptedMarkup },
+                { nameof(PriceSensitivityOverBudget), PriceSensitivityOverBudget },
+                { nameof(PriceSensitivityFixedImpulse), PriceSensitivityFixedImpulse },
+                { nameof(PriceRowCostSuggestedFormat), PriceRowCostSuggestedFormat },
+                { nameof(PriceRowMarginFormat), PriceRowMarginFormat },
+                { nameof(PriceUpdatedFeedbackFormat), PriceUpdatedFeedbackFormat },
+
+                { nameof(StockCartEmptyError), StockCartEmptyError },
+                { nameof(StockInsufficientFundsFormat), StockInsufficientFundsFormat },
+                { nameof(StockEmergencyCreditSuccessFormat), StockEmergencyCreditSuccessFormat },
+                { nameof(StockOrderSuccessFormat), StockOrderSuccessFormat },
+                { nameof(StockNightlyCapReached), StockNightlyCapReached },
+                { nameof(StockCutterHeadPrereqRequired), StockCutterHeadPrereqRequired },
+                { nameof(StockOnHandTransitFormat), StockOnHandTransitFormat },
+                { nameof(StockUnlockedTag), StockUnlockedTag },
+                { nameof(StockLockedTag), StockLockedTag },
+                { nameof(StockQuantityLabel), StockQuantityLabel },
+                { nameof(StockOrderTotalFormat), StockOrderTotalFormat },
+                { nameof(StockEmergencyCreditTag), StockEmergencyCreditTag },
+                { nameof(StockSubmitOrderButton), StockSubmitOrderButton },
+                { nameof(StockRepayDebtButton), StockRepayDebtButton },
+                { nameof(StockDebtRepaidFormat), StockDebtRepaidFormat },
+
+                { nameof(FinanceReportHeaderFormat), FinanceReportHeaderFormat },
+                { nameof(FinanceCoreRevenueFormat), FinanceCoreRevenueFormat },
+                { nameof(FinanceAncillaryRevenueFormat), FinanceAncillaryRevenueFormat },
+                { nameof(FinanceTargetRevenueFormat), FinanceTargetRevenueFormat },
+                { nameof(FinanceStockProcurementFormat), FinanceStockProcurementFormat },
+                { nameof(FinanceUpgradesFixturesFormat), FinanceUpgradesFixturesFormat },
+                { nameof(FinanceSabotageFinesFormat), FinanceSabotageFinesFormat },
+                { nameof(FinanceNetProfitFormat), FinanceNetProfitFormat },
+                { nameof(FinanceSalesRepairsXpFormat), FinanceSalesRepairsXpFormat },
+
+                { nameof(RivalNameLuxOptic), RivalNameLuxOptic },
+                { nameof(RivalVitalityFormat), RivalVitalityFormat },
+                { nameof(RivalStateThriving), RivalStateThriving },
+                { nameof(RivalStateStruggling), RivalStateStruggling },
+                { nameof(RivalStateFailing), RivalStateFailing },
+                { nameof(RivalStateBankrupt), RivalStateBankrupt },
+                { nameof(RivalStateAcquired), RivalStateAcquired },
+                { nameof(RivalDismissPromoterButtonFormat), RivalDismissPromoterButtonFormat },
+                { nameof(RivalPromoterDismissedFeedback), RivalPromoterDismissedFeedback },
+                { nameof(RivalAuthorizeOperationButton), RivalAuthorizeOperationButton },
+                { nameof(RivalPurchaseBuyoutButton), RivalPurchaseBuyoutButton },
+                { nameof(RivalCatchRiskFormat), RivalCatchRiskFormat },
+                { nameof(RivalCatchRiskNone), RivalCatchRiskNone },
+                { nameof(RivalOperationCostDamageFormat), RivalOperationCostDamageFormat },
+                { nameof(RivalOperationUnlockFormat), RivalOperationUnlockFormat },
+
+                { nameof(UpgradesInstalledButton), UpgradesInstalledButton },
+                { nameof(UpgradesBuyInstallButton), UpgradesBuyInstallButton },
+                { nameof(UpgradesAlreadyInstalled), UpgradesAlreadyInstalled },
+                { nameof(UpgradesInsufficientFundsFormat), UpgradesInsufficientFundsFormat },
+                { nameof(UpgradesInstalledFeedback), UpgradesInstalledFeedback },
+                { nameof(UpgradesPrerequisiteRequired), UpgradesPrerequisiteRequired },
+                { nameof(UpgradesCostLevelFormat), UpgradesCostLevelFormat },
+                { nameof(UpgradesStoreCapFormat), UpgradesStoreCapFormat },
+
+                { nameof(PromptFlipSignOpen), PromptFlipSignOpen },
+                { nameof(PromptFlipSignClosed), PromptFlipSignClosed },
+                { nameof(PromptSleepInBed), PromptSleepInBed },
+                { nameof(PromptOpenLaptopHub), PromptOpenLaptopHub },
+                { nameof(PromptPickUpDeliveryBox), PromptPickUpDeliveryBox },
+                { nameof(PromptDropBox), PromptDropBox },
+                { nameof(PromptStockShelf), PromptStockShelf },
+                { nameof(PromptStockImpulseRack), PromptStockImpulseRack },
+                { nameof(InventoryShelfSlotFull), InventoryShelfSlotFull },
+                { nameof(InventoryImpulseSlotFull), InventoryImpulseSlotFull },
+                { nameof(StationSnellenPhase1Sphere), StationSnellenPhase1Sphere },
+                { nameof(StationSnellenPhase2Cylinder), StationSnellenPhase2Cylinder },
+                { nameof(StationSnellenPhase3Axis), StationSnellenPhase3Axis },
+                { nameof(StationSnellenPerfectFit), StationSnellenPerfectFit },
+                { nameof(StationSnellenSloppyFit), StationSnellenSloppyFit },
+                { nameof(StationCutterHoldSpaceBrake), StationCutterHoldSpaceBrake },
+                { nameof(StationCutterWornHead), StationCutterWornHead },
+                { nameof(StationCutterUnderTieredHead), StationCutterUnderTieredHead },
+                { nameof(StationCutterShatterRetry), StationCutterShatterRetry },
+                { nameof(StationCutterShatterCancelled), StationCutterShatterCancelled },
+                { nameof(StationRepairAttemptFormat), StationRepairAttemptFormat },
+                { nameof(StationRepairPerfect), StationRepairPerfect },
+                { nameof(StationRepairUltrasonic), StationRepairUltrasonic },
+                { nameof(StationRepairFailed), StationRepairFailed },
+                { nameof(StationCheckoutCash), StationCheckoutCash },
+                { nameof(StationCheckoutCardPos), StationCheckoutCardPos },
+                { nameof(StationCheckoutSmartRegister), StationCheckoutSmartRegister },
+                { nameof(StationCheckoutImpulseAddOn), StationCheckoutImpulseAddOn },
+                { nameof(ArchetypeBudgetConscious), ArchetypeBudgetConscious },
+                { nameof(ArchetypeStandard), ArchetypeStandard },
+                { nameof(ArchetypeProfessional), ArchetypeProfessional }
+            });
+
+        public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;
+
+        public static bool TryGetValue(string key, out string text)
+        {
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                text = null;
+                return false;
+            }
+
+            return _allEntries.TryGetValue(key, out text);
+        }
+    }
+}

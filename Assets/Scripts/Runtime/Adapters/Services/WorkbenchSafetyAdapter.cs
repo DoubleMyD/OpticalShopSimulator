@@ -2,7 +2,6 @@ using System;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.LensCutter;
-using OpticalShop.Adapters.Inventory;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Economy;
 using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
@@ -12,13 +11,13 @@ namespace OpticalShop.Adapters.Services
 {
     /// <summary>
     /// Enforces the Master GDD Section 12 Workbench Safety Rule and Bedtime Box Sweep:
-    /// 1) Ejects any items left in LensCutterStation / CustomerDeskStation slots back into backroom storage.
+    /// 1) Ejects any items left in LensCutterStation / CustomerDeskStation slots or ReservedOrders back into backroom storage.
     /// 2) Unpacks any remaining floor DeliveryBox / boxed inventory units into unlimited backroom storage.
     /// Null-safe when scene stations or boxes are absent (e.g. headless unit/EditMode tests).
     /// </summary>
     public class WorkbenchSafetyAdapter : IWorkbenchSafetyService
     {
-        private readonly InventoryService _inventoryService;
+        private readonly IInventoryService _inventoryService;
         private readonly IShopProgressionRepository _progressionRepository;
 
         public WorkbenchSafetyAdapter() : this(null, null)
@@ -26,7 +25,7 @@ namespace OpticalShop.Adapters.Services
         }
 
         public WorkbenchSafetyAdapter(
-            InventoryService inventoryService,
+            IInventoryService inventoryService,
             IShopProgressionRepository progressionRepository)
         {
             _inventoryService = inventoryService;
@@ -51,14 +50,14 @@ namespace OpticalShop.Adapters.Services
                     {
                         if (string.IsNullOrWhiteSpace(frameId)) continue;
                         clearedFrames++;
-                        progression?.AddToBackroom(frameId, 1);
+                        DepositToBackroom(frameId, 1, progression);
                     }
 
                     foreach (var lensId in ejectedLenses)
                     {
                         if (string.IsNullOrWhiteSpace(lensId)) continue;
                         clearedLenses++;
-                        progression?.AddToBackroom(lensId, 1);
+                        DepositToBackroom(lensId, 1, progression);
                     }
                 }
             }
@@ -80,13 +79,24 @@ namespace OpticalShop.Adapters.Services
                         else if (IsFrameItem(itemId))
                             clearedFrames++;
 
-                        progression?.AddToBackroom(itemId, 1);
+                        DepositToBackroom(itemId, 1, progression);
                     }
+                }
+            }
+
+            if (_inventoryService != null)
+            {
+                int released = _inventoryService.ReleaseAllReservedOrdersToStorage(out int reservedFrames, out int reservedLenses);
+                if (released > 0)
+                {
+                    clearedFrames += reservedFrames;
+                    clearedLenses += reservedLenses;
                 }
             }
 
             if (progression != null && (clearedFrames > 0 || clearedLenses > 0))
             {
+                _inventoryService?.CaptureToProgression(progression);
                 _progressionRepository.SaveProgression(progression);
             }
 
@@ -105,6 +115,7 @@ namespace OpticalShop.Adapters.Services
             var progression = _progressionRepository?.GetProgression();
 
             var floorBoxes = UnityEngine.Object.FindObjectsByType<DeliveryBox>(FindObjectsSortMode.None);
+            bool hadPhysicalBoxes = floorBoxes != null && floorBoxes.Length > 0;
             if (floorBoxes != null)
             {
                 foreach (var box in floorBoxes)
@@ -112,10 +123,12 @@ namespace OpticalShop.Adapters.Services
                     if (box == null) continue;
                     sweptBoxCount++;
 
-                    if (!string.IsNullOrWhiteSpace(box.ContainedItemId) && box.ContainedQuantity > 0)
+                    if (!box.IsTrackedInInventoryBoxedPool
+                        && !string.IsNullOrWhiteSpace(box.ContainedItemId)
+                        && box.ContainedQuantity > 0)
                     {
                         sweptBoxUnits += box.ContainedQuantity;
-                        progression?.AddToBackroom(box.ContainedItemId, box.ContainedQuantity);
+                        DepositToBackroom(box.ContainedItemId, box.ContainedQuantity, progression);
                     }
 
                     DestroySafely(box.gameObject);
@@ -124,24 +137,15 @@ namespace OpticalShop.Adapters.Services
 
             if (_inventoryService != null)
             {
-                var boxedStacks = _inventoryService.DrainBoxedItems();
-                bool hadPhysicalBoxes = floorBoxes != null && floorBoxes.Length > 0;
-
-                foreach (var stack in boxedStacks)
-                {
-                    if (string.IsNullOrWhiteSpace(stack.ItemId) || stack.Quantity <= 0)
-                        continue;
-
-                    sweptBoxUnits += stack.Quantity;
-                    progression?.AddToBackroom(stack.ItemId, stack.Quantity);
-
-                    if (!hadPhysicalBoxes)
-                        sweptBoxCount++;
-                }
+                var boxedSweep = _inventoryService.SweepBoxedToBackroom();
+                sweptBoxUnits += boxedSweep.SweptUnitCount;
+                if (!hadPhysicalBoxes)
+                    sweptBoxCount += boxedSweep.SweptBoxCount;
             }
 
             if (progression != null && (sweptBoxCount > 0 || sweptBoxUnits > 0))
             {
+                _inventoryService?.CaptureToProgression(progression);
                 _progressionRepository.SaveProgression(progression);
             }
 
@@ -151,6 +155,14 @@ namespace OpticalShop.Adapters.Services
             }
 
             return new WorkbenchSafetyResetResult(0, 0, sweptBoxCount, sweptBoxUnits);
+        }
+
+        private void DepositToBackroom(string itemId, int quantity, ShopProgressionState progression)
+        {
+            if (_inventoryService != null)
+                _inventoryService.AddToBackroom(itemId, quantity);
+            else
+                progression?.AddToBackroom(itemId, quantity);
         }
 
         private static bool IsFrameItem(string itemId)

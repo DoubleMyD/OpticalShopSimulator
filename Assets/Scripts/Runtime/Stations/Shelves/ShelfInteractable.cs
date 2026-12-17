@@ -1,5 +1,7 @@
 using Blocks.Gameplay.Core;
+using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.Placement;
+using OpticalShop.Application.Ports;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.Shelves
@@ -23,10 +25,20 @@ namespace Blocks.Gameplay.Stations.Shelves
         [SerializeField] private string _interactionPromptText = "Place Item";
         [SerializeField] private bool _useProximityDetection = false;
 
+        [Header("Inventory Pool Configuration")]
+        [SerializeField] private bool _isImpulseRack = false;
+
         public InteractionTriggerMode TriggerMode => _triggerMode;
         public int Priority => _priority;
         public string InteractionPromptText => _interactionPromptText;
         public bool UseProximityDetection => _useProximityDetection;
+        public bool IsImpulseRack => _isImpulseRack;
+        public string ShelfId => m_receptacle != null && !string.IsNullOrEmpty(m_receptacle.ReceptacleId)
+            ? m_receptacle.ReceptacleId
+            : gameObject.name;
+        public int MaxUnitsPerSlot => _isImpulseRack
+            ? InventoryPoolRules.MAX_UNITS_PER_IMPULSE_SLOT
+            : InventoryPoolRules.MAX_UNITS_PER_SHELF_SLOT;
 
         private ItemReceptacle m_receptacle;
         private RaycastSlotTargeter m_slotTargeter;
@@ -34,6 +46,44 @@ namespace Blocks.Gameplay.Stations.Shelves
 
         public ItemReceptacle Receptacle => m_receptacle;
         public RaycastSlotTargeter SlotTargeter => m_slotTargeter;
+
+        public void ConfigureAsImpulseRack(bool isImpulseRack)
+        {
+            _isImpulseRack = isImpulseRack;
+        }
+
+        public bool TryStockFromBox(IInventoryService inventory, DeliveryBox box, int targetSlotIndex, int quantity = 1)
+        {
+            if (inventory == null || box == null || box.IsEmpty || quantity <= 0 || box.ContainedQuantity < quantity)
+                return false;
+
+            bool stocked;
+            if (_isImpulseRack)
+            {
+                stocked = inventory.TryStockImpulseRack(
+                    box.ContainedItemId,
+                    quantity,
+                    consumeFromBoxed: box.IsTrackedInInventoryBoxedPool);
+            }
+            else
+            {
+                if (targetSlotIndex < 0 || targetSlotIndex >= InventoryPoolRules.SLOTS_PER_SHELF_UNIT)
+                    return false;
+
+                stocked = inventory.TryStockShelfSlot(
+                    ShelfId,
+                    targetSlotIndex,
+                    box.ContainedItemId,
+                    quantity,
+                    consumeFromBoxed: box.IsTrackedInInventoryBoxedPool);
+            }
+
+            if (!stocked)
+                return false;
+
+            box.TryConsumeUnit(quantity);
+            return true;
+        }
 
         private void Awake()
         {

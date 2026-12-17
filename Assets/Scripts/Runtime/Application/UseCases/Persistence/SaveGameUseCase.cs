@@ -27,6 +27,7 @@ namespace OpticalShop.Application.UseCases.Persistence
         private readonly ISaveStoragePort _storagePort;
         private readonly IJsonSerializerPort _serializerPort;
         private readonly IDomainEventBus _eventBus;
+        private readonly IInventoryService _inventoryService;
 
         public SaveGameUseCase(
             IDayCycleRepository dayCycleRepository,
@@ -38,7 +39,8 @@ namespace OpticalShop.Application.UseCases.Persistence
             ISaveStoragePort storagePort,
             IJsonSerializerPort serializerPort,
             IDomainEventBus eventBus,
-            IShopProgressionRepository progressionRepository = null)
+            IShopProgressionRepository progressionRepository = null,
+            IInventoryService inventoryService = null)
         {
             _dayCycleRepository = dayCycleRepository;
             _walletRepository = walletRepository;
@@ -50,6 +52,7 @@ namespace OpticalShop.Application.UseCases.Persistence
             _serializerPort = serializerPort;
             _eventBus = eventBus;
             _progressionRepository = progressionRepository;
+            _inventoryService = inventoryService;
         }
 
         public Result<SaveSlotMetadata> Execute(string slotKey = "save_slot_01")
@@ -79,6 +82,24 @@ namespace OpticalShop.Application.UseCases.Persistence
                 }
             }
 
+            // Fallback safety when called without a scene WorkbenchSafetyService
+            if (_inventoryService != null)
+            {
+                int released = _inventoryService.ReleaseAllReservedOrdersToStorage(out int extraFrames, out int extraLenses);
+                if (released > 0)
+                {
+                    clearedFrames += extraFrames;
+                    clearedLenses += extraLenses;
+                }
+
+                var extraSweep = _inventoryService.SweepBoxedToBackroom();
+                if (extraSweep != null && extraSweep.SweptUnitCount > 0)
+                {
+                    sweptBoxes += extraSweep.SweptBoxCount;
+                    sweptBoxUnits += extraSweep.SweptUnitCount;
+                }
+            }
+
             // 2. Fetch current domain states
             var dayCycle = _dayCycleRepository.GetDayCycle();
             var wallet = _walletRepository.GetWallet();
@@ -86,6 +107,12 @@ namespace OpticalShop.Application.UseCases.Persistence
             var pricing = _pricingRepository.GetPricingMatrix();
             var rival = _rivalRepository.GetRivalShop();
             var progression = _progressionRepository?.GetProgression();
+
+            if (_inventoryService != null && progression != null)
+            {
+                _inventoryService.CaptureToProgression(progression);
+                _progressionRepository.SaveProgression(progression);
+            }
 
             DateTime savedUtc = DateTime.UtcNow;
             float elapsedSeconds = dayCycle.CurrentPhase == DayPhase.Morning
@@ -296,6 +323,47 @@ namespace OpticalShop.Application.UseCases.Persistence
                         PosX = furniture.PosX,
                         PosY = furniture.PosY,
                         PosZ = furniture.PosZ
+                    });
+                }
+            }
+            else if (_inventoryService != null)
+            {
+                foreach (var shelf in _inventoryService.GetShelfSlots())
+                {
+                    saveData.Inventory.ShelfSlots.Add(new ShelfSlotSaveData
+                    {
+                        ShelfId = shelf.ShelfId,
+                        SlotIndex = shelf.SlotIndex,
+                        ItemId = shelf.ItemId,
+                        Quantity = shelf.Quantity
+                    });
+                }
+
+                foreach (var backroom in _inventoryService.GetBackroomQuantities())
+                {
+                    saveData.Inventory.BackroomCounts.Add(new KeyIntEntryDto
+                    {
+                        Key = backroom.Key,
+                        Value = backroom.Value
+                    });
+                }
+
+                foreach (var impulse in _inventoryService.GetImpulseRackSlots())
+                {
+                    saveData.Inventory.ImpulseRackSlots.Add(new ImpulseRackSlotSaveData
+                    {
+                        SlotIndex = impulse.SlotIndex,
+                        ItemId = impulse.ItemId,
+                        Quantity = impulse.Quantity
+                    });
+                }
+
+                foreach (var order in _inventoryService.GetInTransitQuantities())
+                {
+                    saveData.Inventory.PendingOrders.Add(new KeyIntEntryDto
+                    {
+                        Key = order.Key,
+                        Value = order.Value
                     });
                 }
             }

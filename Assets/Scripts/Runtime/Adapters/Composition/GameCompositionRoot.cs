@@ -75,6 +75,7 @@ namespace OpticalShop.Adapters.Composition
 
         /// <summary>Inventory service (wayfinder 08) — replaces the legacy InventoryManager singleton.</summary>
         public InventoryService Inventory { get; private set; }
+        public IInventoryService InventoryPort => Inventory;
 
         /// <summary>SO catalog lookup service (wayfinder 09) — replaces EconomyManager.GetCatalogEntry.</summary>
         public StationCatalog StationCatalog { get; private set; }
@@ -244,11 +245,11 @@ namespace OpticalShop.Adapters.Composition
             // 6. Persistence Use Cases
             SaveGameUseCase = new SaveGameUseCase(
                 DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
-                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository
+                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository, Inventory
             );
             LoadGameUseCase = new LoadGameUseCase(
                 DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
-                SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository
+                SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository, Inventory
             );
 
             // 7. Customer Use Cases
@@ -290,6 +291,11 @@ namespace OpticalShop.Adapters.Composition
                 default: // RepairJob, SabotagePenalty, Other
                     return DomainItemCategory.Special;
             }
+        }
+
+        public void InitializeDay1StarterBoxes()
+        {
+            Inventory?.InitializeDay1StarterBoxes();
         }
 
         /// <summary>

@@ -27,6 +27,7 @@ namespace OpticalShop.Application.UseCases.Persistence
         private readonly ISaveStoragePort _storagePort;
         private readonly IJsonSerializerPort _serializerPort;
         private readonly IDomainEventBus _eventBus;
+        private readonly IInventoryService _inventoryService;
 
         public LoadGameUseCase(
             IDayCycleRepository dayCycleRepository,
@@ -37,7 +38,8 @@ namespace OpticalShop.Application.UseCases.Persistence
             ISaveStoragePort storagePort,
             IJsonSerializerPort serializerPort,
             IDomainEventBus eventBus,
-            IShopProgressionRepository progressionRepository = null)
+            IShopProgressionRepository progressionRepository = null,
+            IInventoryService inventoryService = null)
         {
             _dayCycleRepository = dayCycleRepository;
             _walletRepository = walletRepository;
@@ -48,6 +50,7 @@ namespace OpticalShop.Application.UseCases.Persistence
             _serializerPort = serializerPort;
             _eventBus = eventBus;
             _progressionRepository = progressionRepository;
+            _inventoryService = inventoryService;
         }
 
         public Result<SaveSlotMetadata> Execute(string slotKey = "save_slot_01")
@@ -181,6 +184,13 @@ namespace OpticalShop.Application.UseCases.Persistence
                 var progression = _progressionRepository.GetProgression();
                 RehydrateProgression(progression, saveData);
                 _progressionRepository.SaveProgression(progression);
+                _inventoryService?.RestoreFromProgression(progression);
+            }
+            else if (_inventoryService != null)
+            {
+                var transientProgression = new ShopProgressionState();
+                RehydrateProgression(transientProgression, saveData);
+                _inventoryService.RestoreFromProgression(transientProgression);
             }
 
             // Save rehydrated entities to repositories
