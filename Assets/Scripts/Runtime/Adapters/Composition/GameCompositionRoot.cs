@@ -113,6 +113,7 @@ namespace OpticalShop.Adapters.Composition
         public ProcessSaleTransactionUseCase ProcessSaleUseCase { get; private set; }
         public UpdateProductPriceUseCase UpdatePriceUseCase { get; private set; }
         public GetEconomicStatusUseCase GetEconomicStatusUseCase { get; private set; }
+        public PlaceFurnitureUseCase PlaceFurnitureUseCase { get; private set; }
 
         // Rival & Sabotage Use Cases
         public ExecuteNightSabotageUseCase SabotageUseCase { get; private set; }
@@ -267,6 +268,7 @@ namespace OpticalShop.Adapters.Composition
             ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
             UpdatePriceUseCase = new UpdateProductPriceUseCase(PricingRepository, EventBus);
             GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository, CatalogProvider);
+            PlaceFurnitureUseCase = new PlaceFurnitureUseCase(DayCycleRepository, WalletRepository, ShopProgressionRepository, EventBus);
 
             // 5. Rival & Sabotage Use Cases
             AuthorizeSabotageUseCase = new AuthorizeNightSabotageUseCase(RivalRepository, ReputationRepository, EventBus);

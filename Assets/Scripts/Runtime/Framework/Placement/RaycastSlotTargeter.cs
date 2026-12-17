@@ -29,7 +29,7 @@ namespace Blocks.Gameplay.Stations.Placement
         [SerializeField] private GameObject previewPrefab;
 
         [Tooltip("Maximum raycast distance for targeting slots.")]
-        [SerializeField] private float maxRaycastDistance = 5f;
+        [SerializeField] private float maxRaycastDistance = InteractionAddon.CanonicalRaycastDistance;
 
         [Tooltip("Viewport point for the crosshair raycast (0.5, 0.4 tilts slightly down for tabletop accuracy).")]
         [SerializeField] private Vector2 viewportRaycastPoint = new Vector2(0.5f, 0.4f);
@@ -44,6 +44,7 @@ namespace Blocks.Gameplay.Stations.Placement
         public int Priority => priority;
         public string InteractionPromptText => interactionPromptText;
         public bool UseProximityDetection => useProximityDetection;
+        public float MaxRaycastDistance => maxRaycastDistance;
         public int CurrentTargetSlotIndex => m_currentTargetSlotIndex;
 
         private void Awake()

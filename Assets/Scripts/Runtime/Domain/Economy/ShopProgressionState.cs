@@ -349,6 +349,58 @@ namespace OpticalShop.Domain.Economy
                 _placedFurnitureLayout.Add(record);
         }
 
+        public void UpsertPlacedFurniture(PlacedFurnitureRecord record)
+        {
+            if (record == null || string.IsNullOrWhiteSpace(record.FurnitureId))
+                return;
+
+            if (!string.IsNullOrWhiteSpace(record.InstanceId))
+            {
+                for (int i = 0; i < _placedFurnitureLayout.Count; i++)
+                {
+                    if (string.Equals(_placedFurnitureLayout[i].InstanceId, record.InstanceId, StringComparison.Ordinal))
+                    {
+                        _placedFurnitureLayout[i] = record;
+                        return;
+                    }
+                }
+            }
+
+            _placedFurnitureLayout.Add(record);
+        }
+
+        public bool RemovePlacedFurniture(string instanceId)
+        {
+            if (string.IsNullOrWhiteSpace(instanceId))
+                return false;
+
+            for (int i = 0; i < _placedFurnitureLayout.Count; i++)
+            {
+                if (string.Equals(_placedFurnitureLayout[i].InstanceId, instanceId, StringComparison.Ordinal))
+                {
+                    _placedFurnitureLayout.RemoveAt(i);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public int CountPlacedFurnitureById(string furnitureId)
+        {
+            if (string.IsNullOrWhiteSpace(furnitureId))
+                return 0;
+
+            int count = 0;
+            for (int i = 0; i < _placedFurnitureLayout.Count; i++)
+            {
+                if (string.Equals(_placedFurnitureLayout[i].FurnitureId, furnitureId, StringComparison.Ordinal))
+                    count++;
+            }
+
+            return count;
+        }
+
         public void LoadState(
             IEnumerable<string> unlockedUpgrades,
             int seatingExpansions,

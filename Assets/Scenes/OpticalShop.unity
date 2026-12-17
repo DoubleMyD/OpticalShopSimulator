@@ -17930,6 +17930,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+--- !u!4 &5779204280776775923 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8820919507520054402, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5779204280776775924 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7232668238139081910, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &5779204280776775926 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
@@ -18016,6 +18026,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7464679842830940997}
+    - targetCorrespondingSourceObject: {fileID: 839815646187394558, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7464679842830940999}
   m_SourcePrefab: {fileID: 100100000, guid: 9c7506a4570bc3d448747f98630ee593, type: 3}
 --- !u!1 &7464679842830940996 stripped
 GameObject:
@@ -18037,8 +18050,17 @@ MonoBehaviour:
   placementSurfaceMask:
     serializedVersion: 2
     m_Bits: 256
-  gridSize: 0.25
-  maxPlacementDistance: 5
+  gridSize: 0.5
+  maxPlacementDistance: 2.5
+  rotationStepDegrees: 90
+  navMeshValidator: {fileID: 7464679842830940999}
+  shopEntrance: {fileID: 574289387}
+  checkoutCounter: {fileID: 5779204280776775923}
+  examChair: {fileID: 402312291}
+  waitingSeats:
+  - {fileID: 1694992499}
+  exteriorQueuePoint: {fileID: 5779204280776775924}
+  repairBenchApproach: {fileID: 829276721}
   onRotateFurniturePressed: {fileID: 11400000, guid: 7980b19c34cba49e0ab89edafbc46cce, type: 2}
   onConfirmPlacementPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
   onCancelPlacementPressed: {fileID: 11400000, guid: fa3ed30c3d5aa6c45a2959cbe6422395, type: 2}
@@ -18053,6 +18075,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be5d8ebfda6827e428b16f604862ea9a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CStarterInputHandler
+--- !u!114 &7464679842830940999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7464679842830940996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e222e67d8373504e946c5040ccbc75a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Placement.GridPlacement.PlacementNavMeshValidator
+  shopEntrance: {fileID: 574289387}
+  checkoutCounter: {fileID: 5779204280776775923}
+  examChair: {fileID: 402312291}
+  waitingSeats:
+  - {fileID: 1694992499}
+  exteriorQueuePoint: {fileID: 5779204280776775924}
+  repairBenchApproach: {fileID: 829276721}
 --- !u!1001 &8218768623949419265
 PrefabInstance:
   m_ObjectHideFlags: 0

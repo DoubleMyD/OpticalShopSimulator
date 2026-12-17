@@ -177,6 +177,19 @@ namespace OpticalShop.Application.UI
         public const string ArchetypeStandard = "Standard";
         public const string ArchetypeProfessional = "Professional";
 
+        // === Furniture Placement ===
+        public const string PlacementNightOnly = "Furniture placement is only available during the Night Phase.";
+        public const string PlacementFixedAnchorError = "Fixed shop stations cannot be moved or replaced.";
+        public const string PlacementSeatingAnchorOnly = "Seating expansions snap to predefined floor-plan anchor slots.";
+        public const string PlacementBlockedByObstacle = "Placement blocked by an obstacle or existing furniture.";
+        public const string PlacementBlockedNavigation = "Placement rejected: would block customer access to a shop station.";
+        public const string PlacementInvalidSurface = "Aim at a valid floor or wall surface within 2.5m.";
+        public const string PlacementShelfCapReached = "Maximum display shelf limit reached (6/6 units).";
+        public const string PlacementInsufficientFundsFormat = "Insufficient funds for placement. Cost: ${0:F2}, Cash: ${1:F2}.";
+        public const string PlacementConfirmedFormat = "Placed {0} (-${1:F2}).";
+        public const string PlacementRelocatedFormat = "Moved {0} to new grid position.";
+        public const string PlacementInvalidItem = "Invalid furniture item for placement.";
+
         private static readonly IReadOnlyDictionary<string, string> _allEntries =
             new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -335,7 +348,19 @@ namespace OpticalShop.Application.UI
                 { nameof(StationCheckoutImpulseAddOn), StationCheckoutImpulseAddOn },
                 { nameof(ArchetypeBudgetConscious), ArchetypeBudgetConscious },
                 { nameof(ArchetypeStandard), ArchetypeStandard },
-                { nameof(ArchetypeProfessional), ArchetypeProfessional }
+                { nameof(ArchetypeProfessional), ArchetypeProfessional },
+
+                { nameof(PlacementNightOnly), PlacementNightOnly },
+                { nameof(PlacementFixedAnchorError), PlacementFixedAnchorError },
+                { nameof(PlacementSeatingAnchorOnly), PlacementSeatingAnchorOnly },
+                { nameof(PlacementBlockedByObstacle), PlacementBlockedByObstacle },
+                { nameof(PlacementBlockedNavigation), PlacementBlockedNavigation },
+                { nameof(PlacementInvalidSurface), PlacementInvalidSurface },
+                { nameof(PlacementShelfCapReached), PlacementShelfCapReached },
+                { nameof(PlacementInsufficientFundsFormat), PlacementInsufficientFundsFormat },
+                { nameof(PlacementConfirmedFormat), PlacementConfirmedFormat },
+                { nameof(PlacementRelocatedFormat), PlacementRelocatedFormat },
+                { nameof(PlacementInvalidItem), PlacementInvalidItem }
             });
 
         public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;

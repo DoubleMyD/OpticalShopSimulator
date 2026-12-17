@@ -1066,6 +1066,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5835211177665344659, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7187603803016190562}
+    - targetCorrespondingSourceObject: {fileID: 5835211177665344659, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1393016950767334445}
   m_SourcePrefab: {fileID: 100100000, guid: eba40b33cd75dfc4e86e9604170d19f9, type: 3}
 --- !u!4 &2330565049893840114 stripped
 Transform:
@@ -1093,6 +1096,7 @@ MonoBehaviour:
   _priority: 1
   _interactionPromptText: Place Item
   _useProximityDetection: 0
+  _isImpulseRack: 0
 --- !u!114 &8727678123493444268
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1140,7 +1144,7 @@ MonoBehaviour:
   useProximityDetection: 0
   surfaceCollider: {fileID: 6545627243202775913}
   previewPrefab: {fileID: 5613608009667230484, guid: 3eb955c57a2099641aaed9e155542fcc, type: 3}
-  maxRaycastDistance: 5
+  maxRaycastDistance: 2.5
   viewportRaycastPoint: {x: 0.5, y: 0.4}
 --- !u!114 &7187603803016190562
 MonoBehaviour:
@@ -1154,3 +1158,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963871e332bd28e4c9f158b33934a5f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.Placement.DeliveryBoxUnboxProvider
+  itemCardTemplate: {fileID: 0}
+--- !u!208 &1393016950767334445
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3106362499770662472}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.512436, y: 0.47313008, z: 0.86783826}
+  m_MoveThreshold: 0.05
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.00000011920929, y: 0.47313002, z: -0.000001013279}
+  m_TimeToStationary: 0

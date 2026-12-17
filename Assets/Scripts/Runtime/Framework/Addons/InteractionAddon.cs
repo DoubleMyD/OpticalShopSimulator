@@ -10,6 +10,9 @@ namespace Blocks.Gameplay.Core
     /// </summary>
     public class InteractionAddon : MonoBehaviour, IPlayerAddon
     {
+        private const int MaxRaycastHits = 10;
+        public const float CanonicalRaycastDistance = 2.5f;
+
         private struct RaycastHitComparer : System.Collections.Generic.IComparer<RaycastHit>
         {
             public int Compare(RaycastHit x, RaycastHit y) => x.distance.CompareTo(y.distance);
@@ -24,7 +27,7 @@ namespace Blocks.Gameplay.Core
         [SerializeField] private LayerMask interactionLayer;
 
         [Tooltip("The maximum distance from the camera for raycast-based interactions.")]
-        [SerializeField] private float raycastDistance = 5f;
+        [SerializeField] private float raycastDistance = CanonicalRaycastDistance;
 
         [Tooltip("The radius of the sphere around the player for proximity-based interactions.")]
         [SerializeField] private float proximityRadius = 2f;
@@ -40,6 +43,7 @@ namespace Blocks.Gameplay.Core
         [SerializeField] private GameEvent onInteractPressed;
 
         public bool IsEnabled { get; set; } = true;
+        public float RaycastDistance => raycastDistance;
         public IInteractable CurrentFocusedInteractable => m_CurrentFocusedInteractable;
 
         private Camera m_MainCamera;

@@ -13,7 +13,7 @@ public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
     [SerializeField] private GameEvent onPrimaryActionPressed;
 
     [Header("Raycast Settings")]
-    public float interactionDistance = 10f;
+    public float interactionDistance = InteractionAddon.CanonicalRaycastDistance;
     [Tooltip("Set this to the specific Layer your UI is on (e.g., 'UI')")]
     public LayerMask uiLayerMask;
 

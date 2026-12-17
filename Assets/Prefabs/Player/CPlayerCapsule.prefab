@@ -140,6 +140,7 @@ MonoBehaviour:
   onDragStart: {fileID: 11400000, guid: 68e8d4257fc1c7f47aebc9baa7896c57, type: 2}
   onDragPerformed: {fileID: 11400000, guid: 024b2efff6fc73642923faf3becb9cd5, type: 2}
   onDragEnd: {fileID: 11400000, guid: 87d96a26c7796a64183d06190dd9374b, type: 2}
+  onMinigameScrollWheelInput: {fileID: 0}
   onMinigameSecondaryActionPressed: {fileID: 11400000, guid: dce8cb2f541565a46907390498b83507, type: 2}
   onMinigameSecondaryActionReleased: {fileID: 11400000, guid: 05e69f0a71e484d45b32576c327b45b1, type: 2}
   onMinigameCancelPressed: {fileID: 11400000, guid: dd4ae9c7de2a4b240b118aecde92760c, type: 2}
@@ -203,7 +204,7 @@ MonoBehaviour:
   interactionLayer:
     serializedVersion: 2
     m_Bits: 1
-  raycastDistance: 3.5
+  raycastDistance: 2.5
   proximityRadius: 2
   interactionCooldown: 0.2
   viewportCrosshairPosition: {x: 0.5, y: 0.5}
@@ -251,7 +252,7 @@ MonoBehaviour:
   m_interactionAddon: {fileID: 1123028270825844644}
   crosshairViewport: {x: 0.5, y: 0.315}
   onPrimaryActionPressed: {fileID: 11400000, guid: f48adbe17161042ef8cf65a5a455594a, type: 2}
-  interactionDistance: 3
+  interactionDistance: 2.5
   uiLayerMask:
     serializedVersion: 2
     m_Bits: 32
