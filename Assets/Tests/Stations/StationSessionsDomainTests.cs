@@ -1,109 +1,662 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
+using OpticalShop.Application.Ports;
+using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Application.UseCases.Stations;
+using OpticalShop.Domain.Common;
 using OpticalShop.Domain.Customers;
+using OpticalShop.Domain.DayCycle;
+using OpticalShop.Domain.Economy;
 using OpticalShop.Domain.Stations.CashRegister;
 using OpticalShop.Domain.Stations.Cutter;
 using OpticalShop.Domain.Stations.Repair;
 using OpticalShop.Domain.Stations.Snellen;
+using DayCycleAggregate = OpticalShop.Domain.DayCycle.DayCycle;
 
 namespace OpticalShop.Tests.Stations
 {
     public class StationSessionsDomainTests
     {
-        [Test]
-        public void TestSnellenSloppyFitRule()
+        private sealed class ScriptedRandomProvider : IRandomProvider
         {
-            var targetRx = new Prescription(sphereOD: -1.50f, sphereOS: -2.00f, cylinderOD: 0f, cylinderOS: 0f, axisOD: 0, axisOS: 0);
-            var session = new SnellenExamSession(targetRx, shopRepLevel: 1);
+            private readonly Queue<int> _ints = new Queue<int>();
+            private readonly int _fallbackInt;
 
-            // Phase 1: OD Sphere — exact
-            session.SelectSphere(-1.50f);
-            session.AdvancePhase();
+            public ScriptedRandomProvider(params int[] ints)
+            {
+                if (ints != null && ints.Length > 0)
+                {
+                    foreach (int v in ints) _ints.Enqueue(v);
+                    _fallbackInt = ints[ints.Length - 1];
+                }
+                else
+                {
+                    _fallbackInt = 0;
+                }
+            }
 
-            // Phase 2: OS Sphere — sloppy: delta 0.50 (within SPH_SLOP 0.5, outside perfect 0.25)
-            session.SelectSphere(-2.50f);
-            session.AdvancePhase();
+            public int Next(int minInclusive, int maxExclusive)
+            {
+                int val = _ints.Count > 0 ? _ints.Dequeue() : _fallbackInt;
+                if (val < minInclusive) return minInclusive;
+                if (val >= maxExclusive) return maxExclusive - 1;
+                return val;
+            }
 
-            Assert.AreEqual(ExamPhase.Completed, session.CurrentPhase, "Exam should complete after both spheres.");
-            var rx = session.FinalizePrescription();
-            // D4 Forgiving Fit Rule: customer accepts; fit flagged sloppy, not perfect
-            Assert.IsNotNull(rx, "Prescription must finalize successfully under sloppy fit rule.");
-            Assert.IsTrue(rx.IsSloppyFit, "Sphere delta 0.50 must set IsSloppyFit.");
-            Assert.IsFalse(rx.IsPerfectFit, "Sloppy fit must not qualify as perfect fit.");
+            public double NextDouble() => 0.0;
+            public float Range(float minInclusive, float maxInclusive) => minInclusive;
+        }
+
+        private sealed class InMemoryWalletRepo : IWalletRepository
+        {
+            private Wallet _wallet;
+            public InMemoryWalletRepo(Wallet wallet) => _wallet = wallet;
+            public Wallet GetWallet() => _wallet;
+            public void SaveWallet(Wallet wallet) => _wallet = wallet;
+        }
+
+        private sealed class InMemoryReputationRepo : IReputationRepository
+        {
+            private ReputationEngine _rep;
+            public InMemoryReputationRepo(ReputationEngine rep) => _rep = rep;
+            public ReputationEngine GetReputationEngine() => _rep;
+            public void SaveReputationEngine(ReputationEngine rep) => _rep = rep;
+        }
+
+        private sealed class InMemoryCustomerRepo : ICustomerRepository
+        {
+            private readonly Dictionary<Guid, Customer> _customers = new Dictionary<Guid, Customer>();
+            public void AddCustomer(Customer customer) => _customers[customer.Id] = customer;
+            public void RemoveCustomer(Guid id) => _customers.Remove(id);
+            public Customer GetCustomerById(Guid id) => _customers.TryGetValue(id, out var c) ? c : null;
+            public IReadOnlyList<Customer> GetActiveCustomers() => _customers.Values.Where(c => !c.IsFinished).ToList();
+            public int ActiveCount => _customers.Values.Count(c => !c.IsFinished);
+        }
+
+        private sealed class InMemoryDayCycleRepo : IDayCycleRepository
+        {
+            private DayCycleAggregate _cycle;
+            public InMemoryDayCycleRepo(DayCycleAggregate cycle) => _cycle = cycle;
+            public DayCycleAggregate GetDayCycle() => _cycle;
+            public void SaveDayCycle(DayCycleAggregate dayCycle) => _cycle = dayCycle;
+        }
+
+        [SetUp]
+        public void SetUp()
+        {
+            CatalogRegistry.ResetToDefaults();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            CatalogRegistry.ResetToDefaults();
         }
 
         [Test]
-        public void TestSnellenPerfectFitRule()
+        public void Given_SnellenTargetAndMeasured_When_Axis180Vs10_Then_ShortestMod180ErrorIs10()
         {
-            var targetRx = new Prescription(sphereOD: -1.50f, sphereOS: -2.00f, cylinderOD: -1.00f, cylinderOS: -1.00f, axisOD: 75, axisOS: 75);
-            var session = new SnellenExamSession(targetRx, shopRepLevel: 3);
-            Assert.IsTrue(session.IsAstigmatismRequired, "Rep 3 + cylinder must require the astigmatism phases.");
+            Assert.AreEqual(0, SnellenExamSession.NormalizeAxisMod180(180));
+            Assert.AreEqual(10, SnellenExamSession.ShortestAngularDistanceMod180(180, 10));
+            Assert.AreEqual(5, SnellenExamSession.ShortestAngularDistanceMod180(180, 175));
+            Assert.AreEqual(10, SnellenExamSession.ShortestAngularDistanceMod180(170, 0));
 
-            // Drive all 6 phases with exact values (axis 70 vs target 75 = delta 5, within perfect tolerance)
-            session.SelectSphere(-1.50f); session.AdvancePhase();   // SphereOD -> CylinderOD
-            session.SelectCylinder(-1.00f); session.AdvancePhase(); // CylinderOD -> AxisOD
-            session.RotateAxis(70); session.AdvancePhase();          // AxisOD -> SphereOS
-            session.SelectSphere(-2.00f); session.AdvancePhase();   // SphereOS -> CylinderOS
-            session.SelectCylinder(-1.00f); session.AdvancePhase(); // CylinderOS -> AxisOS
-            session.RotateAxis(70); session.AdvancePhase();          // AxisOS -> Completed
+            // 180° target vs 10° measured has shortest mod-180° distance = 10° (> ±5° Perfect band) -> Sloppy Fit
+            var targetRx = new Prescription(sphereOD: -1.50f, sphereOS: -2.00f, cylinderOD: -1.00f, cylinderOS: -1.00f, axisOD: 180, axisOS: 180);
+            var sloppySession = new SnellenExamSession(targetRx, shopRepLevel: 3);
+            sloppySession.SelectSphere(-1.50f); sloppySession.AdvancePhase();
+            sloppySession.SelectCylinder(-1.00f); sloppySession.AdvancePhase();
+            sloppySession.SelectAxis(10); sloppySession.AdvancePhase();
+            sloppySession.SelectSphere(-2.00f); sloppySession.AdvancePhase();
+            sloppySession.SelectCylinder(-1.00f); sloppySession.AdvancePhase();
+            sloppySession.SelectAxis(10); sloppySession.AdvancePhase();
 
-            Assert.AreEqual(ExamPhase.Completed, session.CurrentPhase, "Exam should complete after all phases.");
-            var rx = session.FinalizePrescription();
-            Assert.IsTrue(rx.IsPerfectFit, "Exact fit must set IsPerfectFit.");
-            Assert.IsFalse(rx.IsSloppyFit, "Perfect fit must not be flagged sloppy.");
+            Assert.AreEqual(ExamPhase.Completed, sloppySession.CurrentPhase);
+            var sloppyRx = sloppySession.FinalizePrescription();
+            Assert.IsFalse(sloppyRx.IsPerfectFit, "Axis 180 vs 10 (10° error mod 180°) must not qualify as Perfect Fit.");
+            Assert.IsTrue(sloppyRx.IsSloppyFit, "Sloppy Fit must never fail the exam.");
+
+            // 180° target vs 0° (or 175° = 5° error) -> Perfect Fit
+            var perfectSession = new SnellenExamSession(targetRx, shopRepLevel: 3);
+            perfectSession.SelectSphere(-1.50f); perfectSession.AdvancePhase();
+            perfectSession.SelectCylinder(-1.00f); perfectSession.AdvancePhase();
+            perfectSession.SelectAxis(0); perfectSession.AdvancePhase();
+            perfectSession.SelectSphere(-2.00f); perfectSession.AdvancePhase();
+            perfectSession.SelectCylinder(-1.00f); perfectSession.AdvancePhase();
+            perfectSession.SelectAxis(175); perfectSession.AdvancePhase();
+
+            var perfectRx = perfectSession.FinalizePrescription();
+            Assert.IsTrue(perfectRx.IsPerfectFit, "Axis 0° and 175° vs 180° (<= 5° mod 180°) must qualify as Perfect Fit.");
+            Assert.IsFalse(perfectRx.IsSloppyFit);
         }
 
         [Test]
-        public void TestLensCutterWearAndSafetyClear()
+        public void Given_SloppyFitFairAndMarkup_When_FinalPriceComputed_Then_ExactChangeAlwaysRepresentableWithoutNickels()
         {
-            var head = new TestinaHead(TestinaType.Steel);
-            Assert.AreEqual(15, head.MaxCuts, "Steel head must have 15 max cuts.");
-            Assert.AreEqual(1.0f, head.WearPercentage, "New head wear percentage must be 1.0.");
+            // Explicit formula verification (GDD §7.1 D16):
+            // Fair: $45 + $30 = $75 Psug, wholesale $25 -> max(25, 75 - 7.50) = $67.50
+            Assert.AreEqual(67.50m, SnellenExamSession.CalculateSloppyFitPrice(75.00m, 75.00m, 25.00m));
+            // SuperDeal ($67 <= $75): max(25, 67 - 7.50) = $59.50
+            Assert.AreEqual(59.50m, SnellenExamSession.CalculateSloppyFitPrice(67.00m, 75.00m, 25.00m));
+            // AcceptedMarkup ($81 > $75): max(25, 0.90 * 81) = $72.90
+            Assert.AreEqual(72.90m, SnellenExamSession.CalculateSloppyFitPrice(81.00m, 75.00m, 25.00m));
+            // Wholesale floor clamp
+            Assert.AreEqual(25.00m, SnellenExamSession.CalculateSloppyFitPrice(26.00m, 75.00m, 25.00m));
 
-            var session = new LensCutterSession(head);
-            session.LoadMaterials("frame_plastic", "lens_clear", materialTier: 1);
-            Assert.IsTrue(session.IsActive, "Session must be active with materials loaded.");
+            var catalog = InMemoryCatalogProvider.CreateDefault();
+            var frames = catalog.GetItemsByCategoryAndMaxLevel(ItemCategory.Frame, ReputationEngine.MAX_LEVEL);
+            var lenses = catalog.GetItemsByCategoryAndMaxLevel(ItemCategory.Lens, ReputationEngine.MAX_LEVEL);
+            decimal[] steps = { 10m, 20m, 50m, 100m };
 
-            // Clear slots on save (Workbench Safety Rule)
-            session.ClearSlotsOnSave();
-            Assert.IsNull(session.InsertedFrameId, "Mounted frame must be cleared on save.");
-            Assert.IsNull(session.InsertedLensId, "Mounted lens must be cleared on save.");
-            Assert.IsFalse(session.IsActive, "Session must deactivate safely on save.");
+            foreach (var frame in frames)
+            {
+                foreach (var lens in lenses)
+                {
+                    decimal pSug = frame.SuggestedRetail + lens.SuggestedRetail;
+                    decimal pWholesale = frame.BaseCost + lens.BaseCost;
+                    decimal superDeal = decimal.Truncate(0.90m * pSug);
+                    decimal maxMarkup = decimal.Truncate(1.15m * pSug);
+
+                    // Check SuperDeal, Fair, and all whole-dollar Accepted Markups
+                    var testPrices = new List<decimal> { superDeal, pSug };
+                    for (decimal p = pSug + 1m; p <= maxMarkup; p += 1m)
+                    {
+                        testPrices.Add(p);
+                    }
+
+                    foreach (decimal pConfigured in testPrices)
+                    {
+                        decimal sloppyTotal = SnellenExamSession.CalculateSloppyFitPrice(pConfigured, pSug, pWholesale);
+                        foreach (decimal step in steps)
+                        {
+                            decimal offer = CashRegisterSession.CalculateCashOffer(sloppyTotal, step);
+                            decimal changeDue = offer - sloppyTotal;
+                            Assert.IsTrue(
+                                CashRegisterSession.TryAssembleExactChange(changeDue, out var coins),
+                                $"Exact change failed for sloppy total ${sloppyTotal:F2}, offer ${offer:F2}, change ${changeDue:F2}");
+                            Assert.AreEqual(changeDue, coins.Sum());
+                        }
+                    }
+                }
+            }
         }
 
         [Test]
-        public void TestRepairBenchSingleAttemptRule()
+        public void Given_SnellenExam_When_TargetGeneratedAndUpgradesApplied_Then_RespectsExactSphereCylNoneAndPresets()
         {
-            var session = new RepairBenchSession(RepairTaskType.LooseScrew);
-            Assert.IsFalse(session.HasAttempted, "Initial attempt flag must be false.");
+            var rng = new DefaultRandomProvider(2026);
 
-            // Attempt 1: In the green zone (0.50f)
-            var outcome = session.AttemptTask(0.50f);
-            Assert.IsTrue(outcome.IsSuccess, "Green zone timing must succeed.");
-            Assert.IsTrue(session.HasAttempted, "Attempt must be marked completed.");
+            // Lv1-2: Sphere 0.50-2.00 D in 0.50 steps, never 0, |OD-OS| <= 1.50 D, Cyl = 0
+            for (int i = 0; i < 40; i++)
+            {
+                var rx = SnellenExamSession.GenerateTargetPrescription(2, rng);
+                Assert.AreNotEqual(0f, rx.SphereOD);
+                Assert.AreNotEqual(0f, rx.SphereOS);
+                Assert.LessOrEqual(Math.Abs(rx.SphereOD), 2.001f);
+                Assert.LessOrEqual(Math.Abs(rx.SphereOS), 2.001f);
+                Assert.LessOrEqual(Math.Abs(rx.SphereOD - rx.SphereOS), 1.501f);
+                Assert.AreEqual(0f, rx.CylinderOD);
+                Assert.AreEqual(0f, rx.CylinderOS);
+            }
 
-            // Attempt 2: Prohibited by Single Attempt Rule
-            var secondOutcome = session.AttemptTask(0.50f);
-            Assert.IsFalse(secondOutcome.IsSuccess, "Second attempt must be rejected under Single Attempt Rule.");
+            // Lv3+: Sphere up to 3.00 D, Cyl 0 or -0.50..-2.00 in 0.25 steps, Axis 10..180
+            bool sawNone = false;
+            bool sawAstig = false;
+            for (int i = 0; i < 60; i++)
+            {
+                var rx = SnellenExamSession.GenerateTargetPrescription(4, rng);
+                Assert.AreNotEqual(0f, rx.SphereOD);
+                Assert.AreNotEqual(0f, rx.SphereOS);
+                Assert.LessOrEqual(Math.Abs(rx.SphereOD), 3.001f);
+                Assert.LessOrEqual(Math.Abs(rx.SphereOS), 3.001f);
+                Assert.LessOrEqual(Math.Abs(rx.SphereOD - rx.SphereOS), 1.501f);
+
+                if (Math.Abs(rx.CylinderOD) < 0.001f) sawNone = true;
+                else
+                {
+                    sawAstig = true;
+                    Assert.GreaterOrEqual(rx.CylinderOD, -2.001f);
+                    Assert.LessOrEqual(rx.CylinderOD, -0.499f);
+                    Assert.GreaterOrEqual(rx.AxisOD, 10);
+                    Assert.LessOrEqual(rx.AxisOD, 180);
+                    Assert.AreEqual(0, rx.AxisOD % 10);
+                }
+            }
+            Assert.IsTrue(sawNone && sawAstig, "Lv3+ generation must produce both None and astigmatism cylinders.");
+
+            // Sphere Perfect Fit requires exact step (0.25 D off is Sloppy, NOT Perfect!)
+            var sphereTarget = new Prescription(-1.50f, -2.00f);
+            var sphereSession = new SnellenExamSession(sphereTarget, shopRepLevel: 1);
+            sphereSession.SelectSphere(-1.50f); sphereSession.AdvancePhase();
+            sphereSession.SelectSphere(-2.25f); sphereSession.AdvancePhase(); // 0.25 D off
+            var sphereMeasured = sphereSession.FinalizePrescription();
+            Assert.IsFalse(sphereMeasured.IsPerfectFit, "Legacy <=0.25 D sphere tolerance is removed; sphere must match exact step.");
+            Assert.IsTrue(sphereMeasured.IsSloppyFit);
+
+            // Lv3+ with target Cyl = 0 (None): Cylinder phases must NOT be skipped, and non-None cylinder breaks Perfect Fit
+            var zeroCylTarget = new Prescription(-1.00f, -1.00f, 0f, -1.00f, 0, 90);
+            var zeroCylSession = new SnellenExamSession(zeroCylTarget, shopRepLevel: 3);
+            Assert.IsTrue(zeroCylSession.IsAstigmatismRequired);
+            zeroCylSession.SelectSphere(-1.00f); zeroCylSession.AdvancePhase();
+            Assert.AreEqual(ExamPhase.CylinderOD, zeroCylSession.CurrentPhase);
+            zeroCylSession.SelectCylinder(-0.50f); zeroCylSession.AdvancePhase(); // Wrong: target is 0 (None)
+            zeroCylSession.SelectAxis(0); zeroCylSession.AdvancePhase();
+            zeroCylSession.SelectSphere(-1.00f); zeroCylSession.AdvancePhase();
+            zeroCylSession.SelectCylinder(-1.00f); zeroCylSession.AdvancePhase();
+            zeroCylSession.SelectAxis(90); zeroCylSession.AdvancePhase();
+            var zeroCylResult = zeroCylSession.FinalizePrescription();
+            Assert.IsFalse(zeroCylResult.IsPerfectFit, "Target Cyl=0 requires None; selecting -0.50 D must be Sloppy Fit.");
+            Assert.IsTrue(zeroCylResult.IsSloppyFit);
+
+            // Auto-Phoropter + Digital Refractor pre-sets via IRandomProvider
+            var presetTarget = new Prescription(0.50f, -3.00f, 0f, -0.75f, 0, 170);
+            var presetSession = new SnellenExamSession(
+                presetTarget,
+                shopRepLevel: 5,
+                hasAutoPhoropter: true,
+                hasDigitalRefractor: true,
+                randomProvider: new DefaultRandomProvider(42));
+
+            Assert.AreEqual(0.50f, Math.Abs(presetSession.SelectedSphereOD - presetTarget.SphereOD), 0.001f, "Digital Refractor must pre-set Sphere 1 step (0.50 D) away.");
+            Assert.AreEqual(0.50f, Math.Abs(presetSession.SelectedSphereOS - presetTarget.SphereOS), 0.001f);
+            Assert.AreEqual(0.50f, Math.Abs(presetSession.SelectedCylinderOD - presetTarget.CylinderOD), 0.001f, "Auto-Phoropter must pre-set Cyl 2 steps (0.50 D) away.");
+            Assert.AreEqual(0.50f, Math.Abs(presetSession.SelectedCylinderOS - presetTarget.CylinderOS), 0.001f);
+            Assert.AreEqual(10, SnellenExamSession.ShortestAngularDistanceMod180(presetSession.SelectedAxisOD, presetTarget.AxisOD), "When Cyl=0, Auto-Phoropter sets Axis 1 step (10°) away.");
+            Assert.AreEqual(20, SnellenExamSession.ShortestAngularDistanceMod180(presetSession.SelectedAxisOS, presetTarget.AxisOS), "When Cyl!=0, Auto-Phoropter sets Axis 2 steps (20°) away.");
         }
 
         [Test]
-        public void TestCashRegisterChangeAndReceipt()
+        public void Given_Tier2And3Cuts_When_Ticked_Then_BrakePrevents100PercentShatterAndEveryAttemptConsumes1Durability()
         {
-            // Sale: $35.00, Tip: $5.00 -> TotalDue: $40.00. Customer gives $50.00 cash -> ChangeDue: $10.00
-            var session = new CashRegisterSession(35.00m, 5.00m, PaymentChannel.Cash, 50.00m);
-            Assert.AreEqual(10.00m, session.ChangeDue, "Change due must be $10.00.");
-            Assert.IsFalse(session.CanPrintReceipt, "Cannot print receipt until change is assembled.");
+            // Head integer uses & wear bands
+            var steel = new TestinaHead(TestinaType.Steel);
+            var carbide = new TestinaHead(TestinaType.Carbide);
+            var diamond = new TestinaHead(TestinaType.Diamond);
+            Assert.AreEqual(15, steel.MaxCuts);
+            Assert.AreEqual(12, carbide.MaxCuts);
+            Assert.AreEqual(10, diamond.MaxCuts);
+            Assert.AreEqual(SpindleLedColor.Green, new TestinaHead(TestinaType.Diamond, 5).LedIndicator);
+            Assert.AreEqual(SpindleLedColor.Yellow, new TestinaHead(TestinaType.Diamond, 4).LedIndicator);
+            Assert.AreEqual(SpindleLedColor.Yellow, new TestinaHead(TestinaType.Diamond, 2).LedIndicator);
+            Assert.AreEqual(SpindleLedColor.Red, new TestinaHead(TestinaType.Diamond, 1).LedIndicator);
+            Assert.IsTrue(new TestinaHead(TestinaType.Diamond, 1).IsWornCritical);
 
-            session.OpenCashDrawer();
-            Assert.IsTrue(session.IsDrawerOpen, "Drawer must open.");
+            // T3 without brake hits 100% stress at 5s -> immediate shatter AND consumes 1 durability
+            var diamondForUnbraked = new TestinaHead(TestinaType.Diamond);
+            var unbrakedT3 = new LensCutterSession(diamondForUnbraked, new ScriptedRandomProvider(99));
+            unbrakedT3.LoadMaterials("frame_acetate_square", 3, "lens_clear", 1);
+            Assert.AreEqual(3, unbrakedT3.MaterialTier, "Material tier must be max(frameTier, lensTier).");
+            Assert.IsTrue(unbrakedT3.StartCut().IsSuccess);
+            unbrakedT3.Tick(5.0f, isBraking: false);
+            Assert.IsTrue(unbrakedT3.IsShattered, "T3 unbraked for 5s reaches 100% stress and shatters immediately.");
+            Assert.IsFalse(unbrakedT3.IsCutComplete);
+            Assert.AreEqual(9, diamondForUnbraked.CutsRemaining, "Every cut attempt including immediate shatter must consume 1 durability.");
 
-            session.AddChange(10.00m);
-            Assert.AreEqual(10.00m, session.AssembledChange, "Assembled change must equal $10.00.");
-            Assert.IsTrue(session.CanPrintReceipt, "Receipt can now be printed.");
+            // T2 with brake stays <= 75% stress and completes safely with 0% shatter risk
+            var carbideHead = new TestinaHead(TestinaType.Carbide);
+            var brakedT2 = new LensCutterSession(carbideHead, new ScriptedRandomProvider(0)); // Roll 0 would shatter if any hazard occurred!
+            brakedT2.LoadMaterials("frame_metal_square", 2, "lens_clear", 1);
+            Assert.IsTrue(brakedT2.StartCut().IsSuccess);
+            brakedT2.Tick(4.0f, isBraking: false); // 4/6 progress, 60% stress
+            brakedT2.Tick(4.0f, isBraking: true);  // +2/6 progress = 1.0, stress drops 60% -> 20%
+            Assert.IsTrue(brakedT2.IsCutComplete);
+            Assert.IsFalse(brakedT2.IsShattered, "Keeping stress <= 75% yields 0% shatter risk.");
+            Assert.AreEqual(11, carbideHead.CutsRemaining);
 
-            var printRes = session.PrintReceipt();
-            Assert.IsTrue(printRes.IsSuccess, "Print receipt must succeed.");
-            Assert.IsTrue(session.IsReceiptPrinted, "Receipt must be marked printed.");
+            // T3 with brake prevents 100% shatter and completes safely with 0% shatter risk
+            var diamondHead = new TestinaHead(TestinaType.Diamond);
+            var brakedT3 = new LensCutterSession(diamondHead, new ScriptedRandomProvider(0));
+            brakedT3.LoadMaterials("frame_acetate_square", 3, "lens_photochromic", 3);
+            Assert.IsTrue(brakedT3.StartCut().IsSuccess);
+            for (int step = 0; step < 30 && brakedT3.IsCutting; step++)
+            {
+                bool shouldBrake = brakedT3.CuttingStress >= 60f;
+                brakedT3.Tick(0.5f, isBraking: shouldBrake);
+            }
+            Assert.IsTrue(brakedT3.IsCutComplete);
+            Assert.IsFalse(brakedT3.IsShattered, "Braked T3 keeping stress <= 75% must complete with 0% shatter risk.");
+            Assert.AreEqual(9, diamondHead.CutsRemaining);
+
+            // Critical worn head (<20%): 0.6x progress speed, stress rate unchanged, and 75% shatter when 0 uses
+            var exhaustedHead = new TestinaHead(TestinaType.Steel, 0);
+            var zeroUsesT1 = new LensCutterSession(exhaustedHead, new ScriptedRandomProvider(74));
+            zeroUsesT1.LoadMaterials("frame_plastic_square", 1, "lens_clear", 1);
+            Assert.IsTrue(zeroUsesT1.StartCut().IsSuccess);
+            zeroUsesT1.Tick(4.0f, isBraking: false); // Only 0.6 progress because SpeedMultiplier == 0.6f
+            Assert.IsTrue(zeroUsesT1.IsCutting);
+            Assert.AreEqual(0.6f, zeroUsesT1.CutProgress, 0.001f);
+            zeroUsesT1.Tick(3.0f, isBraking: false); // Completes and rolls 74 < 75 -> shatter, durability stays clamped at 0
+            Assert.IsTrue(zeroUsesT1.IsShattered);
+            Assert.AreEqual(0, exhaustedHead.CutsRemaining);
+        }
+
+        [Test]
+        public void Given_LensCutterShatter_When_SpareAvailableOrMissing_Then_RetriesOrCancelsToExitNeutralAndTracksAutoFeedClamp()
+        {
+            var head = new TestinaHead(TestinaType.Diamond);
+            var session = new LensCutterSession(head, new ScriptedRandomProvider(0), hasAutoFeedClamp: false);
+            Assert.AreEqual(5.0f, session.LoadUnloadDurationSeconds, 0.001f);
+            session.SetAutoFeedClamp(true);
+            Assert.AreEqual(1.0f, session.LoadUnloadDurationSeconds, 0.001f);
+
+            var useCase = new ProcessLensCutProgressUseCase();
+            session.LoadMaterials("frame_acetate_square", 3, "lens_photochromic", 3);
+            Assert.IsTrue(useCase.StartCut(session).IsSuccess);
+            useCase.Tick(session, 5.0f, isBraking: false); // 100% stress immediate shatter
+            Assert.IsTrue(session.IsShattered);
+            Assert.IsNull(session.InsertedLensId);
+            Assert.AreEqual("frame_acetate_square", session.InsertedFrameId);
+
+            // Spare lens in stock -> retry
+            var retryRes = useCase.ResolveShatter(session, hasSpareLensInStock: true);
+            Assert.IsTrue(retryRes.IsSuccess);
+            Assert.IsTrue(retryRes.Value.RetriedWithSpareLens);
+            Assert.IsFalse(session.IsShattered);
+            Assert.AreEqual("lens_photochromic", session.InsertedLensId);
+            Assert.AreEqual("frame_acetate_square", session.InsertedFrameId);
+
+            // Shatter again, no spare lens -> cancel to stock + customer ExitNeutralState (0 XP)
+            Assert.IsTrue(useCase.StartCut(session).IsSuccess);
+            useCase.Tick(session, 5.0f, isBraking: false);
+            Assert.IsTrue(session.IsShattered);
+
+            var customer = new Customer(
+                Guid.NewGuid(),
+                CustomerArchetype.Standard,
+                new CustomerOrderRequest(CustomerRequestType.PrescriptionGlasses, "frame_acetate_square", "lens_photochromic"));
+            customer.TransitionTo(CustomerStateId.WaitingForGlasses);
+
+            var cancelRes = useCase.ResolveShatter(session, hasSpareLensInStock: false, customer: customer);
+            Assert.IsTrue(cancelRes.IsSuccess);
+            Assert.IsTrue(cancelRes.Value.CancelledToStock);
+            Assert.AreEqual("frame_acetate_square", cancelRes.Value.ReturnedFrameId);
+            Assert.IsTrue(session.IsCancelledToStock);
+            Assert.IsNull(session.InsertedFrameId);
+            Assert.AreEqual(CustomerStateId.ExitNeutral, customer.CurrentState);
+        }
+
+        [Test]
+        public void Given_RepairBench_When_1stMissesAnd2ndSucceeds_Then_SucceedsWithBaseFeeNoBullseyeBonus()
+        {
+            // Loose Screw: 1st attempt misses (0.95 over-torque > 0.85), 2nd attempt hits green non-bullseye (0.65)
+            var screwSession = new RepairBenchSession(RepairTaskType.LooseScrew, hasRepairBenchT2: false);
+            var strike1 = screwSession.AttemptLooseScrew(0.95f);
+            Assert.IsFalse(strike1.IsSuccess);
+            Assert.IsTrue(screwSession.IsActive, "Two-Strike Tolerance must keep session active after 1st miss.");
+            Assert.AreEqual(1, screwSession.AttemptsRemaining);
+            Assert.AreEqual(0, strike1.XPDelta);
+
+            var strike2Success = screwSession.AttemptLooseScrew(0.65f);
+            Assert.IsTrue(strike2Success.IsSuccess);
+            Assert.IsFalse(screwSession.IsActive);
+            Assert.IsFalse(screwSession.IsPerfectRepair, "2nd-attempt success must not grant 1st-attempt bullseye bonus.");
+            Assert.AreEqual(20.00m, screwSession.BaseFeeEarned);
+            Assert.AreEqual(0m, screwSession.PerfectTipEarned);
+            Assert.AreEqual(5, screwSession.XpDelta);
+
+            // Bent Frame: 2 passes per attempt, 2nd pass 15% faster
+            var bentSession = new RepairBenchSession(RepairTaskType.BentFrame, hasRepairBenchT2: false);
+            Assert.AreEqual(1.0f, bentSession.CurrentPassSpeedMultiplier, 0.001f);
+            var pass1 = bentSession.AttemptBentFrame(1.5f); // Inside ±3° bullseye
+            Assert.IsTrue(pass1.IsSuccess);
+            Assert.IsTrue(bentSession.IsActive, "Pass 1 hit must advance to Pass 2 within the same attempt.");
+            Assert.AreEqual(2, bentSession.CurrentBentFramePass);
+            Assert.AreEqual(1.15f, bentSession.CurrentPassSpeedMultiplier, 0.001f, "2nd pass must be 15% faster.");
+            Assert.AreEqual(0, bentSession.AttemptsUsed);
+
+            var pass2 = bentSession.AttemptBentFrame(-2.0f); // Both passes bullseye on 1st attempt!
+            Assert.IsTrue(pass2.IsSuccess);
+            Assert.IsFalse(bentSession.IsActive);
+            Assert.IsTrue(bentSession.IsPerfectRepair);
+            Assert.AreEqual(25.00m, bentSession.BaseFeeEarned);
+            Assert.AreEqual(6.25m, bentSession.PerfectTipEarned); // 25% of $25
+            Assert.AreEqual(10, bentSession.XpDelta); // +5 base +5 Perfect
+
+            // Broken Arm: 6 arms (2 sides x 3 colors), $35, +8 XP (+5 Perfect)
+            var armSession = new RepairBenchSession(
+                RepairTaskType.BrokenArm,
+                hasRepairBenchT2: false,
+                requiredArmSide: TempleArmSide.Right,
+                requiredArmColor: TempleArmColor.Tortoise);
+            var armMiss = armSession.AttemptBrokenArm(TempleArmSide.Left, TempleArmColor.Tortoise);
+            Assert.IsFalse(armMiss.IsSuccess);
+            Assert.IsTrue(armSession.IsActive);
+            var armHit = armSession.AttemptBrokenArm(TempleArmSide.Right, TempleArmColor.Tortoise);
+            Assert.IsTrue(armHit.IsSuccess);
+            Assert.IsFalse(armSession.IsPerfectRepair);
+            Assert.AreEqual(35.00m, armSession.BaseFeeEarned);
+            Assert.AreEqual(8, armSession.XpDelta);
+        }
+
+        [Test]
+        public void Given_RepairBenchT2_When_1stAttemptBullseye_Then_Adds10SurchargeExcludedFrom25PercentTip()
+        {
+            // Verify T2 +30% wider target zones
+            var t2Screw = new RepairBenchSession(RepairTaskType.LooseScrew, hasRepairBenchT2: true);
+            Assert.AreEqual(0.325f, t2Screw.LooseScrewGreenWidth, 0.0001f);
+            Assert.AreEqual(0.130f, t2Screw.LooseScrewBullseyeWidth, 0.0001f);
+
+            var t2Bent = new RepairBenchSession(RepairTaskType.BentFrame, hasRepairBenchT2: true);
+            Assert.AreEqual(10.4f, t2Bent.BentFrameGreenHalfAngle, 0.001f);
+            Assert.AreEqual(3.9f, t2Bent.BentFrameBullseyeHalfAngle, 0.001f);
+
+            // 1st-attempt bullseye on Loose Screw T2: Base $20 + 25% tip ($5) + $10 Ultrasonic = $35 total (NOT $37.50)
+            var outcome = t2Screw.AttemptLooseScrew(0.75f);
+            Assert.IsTrue(outcome.IsSuccess);
+            Assert.IsTrue(t2Screw.IsPerfectRepair);
+            Assert.AreEqual(20.00m, t2Screw.BaseFeeEarned);
+            Assert.AreEqual(5.00m, t2Screw.PerfectTipEarned, "25% tip must apply only to $20 base fee, excluding $10 Ultrasonic surcharge.");
+            Assert.AreEqual(10.00m, t2Screw.UltrasonicSurchargeEarned);
+            Assert.AreEqual(30.00m, t2Screw.TotalCheckoutSubtotal);
+            Assert.AreEqual(35.00m, t2Screw.TotalCheckoutWithTip);
+            Assert.AreEqual(10, t2Screw.XpDelta);
+
+            // Finalize at Cash Register and verify Core Service Revenue excludes both tip and $10 Ultrasonic surcharge
+            var wallet = new Wallet(250.00m);
+            var rep = new ReputationEngine(0);
+            var walletRepo = new InMemoryWalletRepo(wallet);
+            var repRepo = new InMemoryReputationRepo(rep);
+            var customerRepo = new InMemoryCustomerRepo();
+            var dayCycleRepo = new InMemoryDayCycleRepo(new DayCycleAggregate(1));
+
+            var customer = new Customer(
+                Guid.NewGuid(),
+                CustomerArchetype.Standard,
+                new CustomerOrderRequest(CustomerRequestType.GlassesRepair, null, null, repairTaskIndex: 0));
+            customerRepo.AddCustomer(customer);
+
+            var register = CashRegisterSession.CreateForRepairCheckout(
+                t2Screw,
+                ImpulseOverrideMode.Disabled,
+                ForcedPaymentMethod.CardPos,
+                Array.Empty<ProductItem>(),
+                new DefaultRandomProvider(11));
+
+            var saleUseCase = new ProcessSaleTransactionUseCase(walletRepo, repRepo, eventBus: null, dayCycleRepository: dayCycleRepo);
+            var checkoutUseCase = new FinalizeCashRegisterCheckoutUseCase(saleUseCase, customerRepo, dayCycleRepository: dayCycleRepo);
+
+            var checkoutResult = checkoutUseCase.Execute(register, customer.Id, hasActiveGraffiti: false, currentPhase: DayPhase.Night);
+            Assert.IsTrue(checkoutResult.IsSuccess);
+            Assert.AreEqual(35.00m, checkoutResult.Value.TotalCollected);
+            Assert.AreEqual(20.00m, checkoutResult.Value.CoreServiceRevenue);
+            Assert.AreEqual(15.00m, checkoutResult.Value.AncillaryRevenue);
+            Assert.AreEqual(20.00m, EconomicBalanceModel.CalculateCoreServiceRevenue(wallet.History),
+                "Ultrasonic $10 surcharge and $5 tip must be excluded from R_target Core Service Revenue.");
+            Assert.AreEqual(10, rep.CurrentXP);
+            Assert.AreEqual(CustomerStateId.ExitSatisfied, customer.CurrentState);
+        }
+
+        [Test]
+        public void Given_RepairBench_When_SecondAttemptMisses_Then_FailsWithZeroFeeMinus5XpAndExitAngry()
+        {
+            var wallet = new Wallet(250.00m);
+            var rep = new ReputationEngine(100);
+            var walletRepo = new InMemoryWalletRepo(wallet);
+            var repRepo = new InMemoryReputationRepo(rep);
+            var customerRepo = new InMemoryCustomerRepo();
+
+            var customer = new Customer(
+                Guid.NewGuid(),
+                CustomerArchetype.Standard,
+                new CustomerOrderRequest(CustomerRequestType.GlassesRepair, null, null, repairTaskIndex: 0));
+            customer.TransitionTo(CustomerStateId.WaitingForRepair);
+            customerRepo.AddCustomer(customer);
+
+            var session = new RepairBenchSession(RepairTaskType.LooseScrew, hasRepairBenchT2: false);
+            var useCase = new ExecuteRepairMinigameUseCase(walletRepo, repRepo, eventBus: null);
+
+            var firstMiss = useCase.Execute(session, 0.20f, customer, routeToCheckout: true, currentPhase: DayPhase.Open);
+            Assert.IsTrue(firstMiss.IsSuccess);
+            Assert.IsFalse(firstMiss.Value.IsSuccess);
+            Assert.IsTrue(session.IsActive);
+            Assert.AreEqual(100, rep.CurrentXP, "1st strike must not deduct XP.");
+            Assert.AreEqual(CustomerStateId.WaitingForRepair, customer.CurrentState);
+
+            var secondMiss = useCase.Execute(session, 0.95f, customer, routeToCheckout: true, currentPhase: DayPhase.Open);
+            Assert.IsTrue(secondMiss.IsSuccess);
+            Assert.IsFalse(secondMiss.Value.IsSuccess);
+            Assert.IsTrue(session.IsFailed);
+            Assert.AreEqual(0m, secondMiss.Value.FeeEarned);
+            Assert.AreEqual(-5, secondMiss.Value.XPDelta);
+            Assert.AreEqual(95, rep.CurrentXP);
+            Assert.AreEqual(250.00m, wallet.Balance);
+            Assert.AreEqual(CustomerStateId.ExitAngry, customer.CurrentState);
+        }
+
+        [Test]
+        public void Given_CashRegister_When_CashOfferRolled_Then_OfferExceedsTotalAndAssemblesExactChange()
+        {
+            // Step rolls: <50 -> $10, <75 -> $20, <90 -> $50, >=90 -> $100
+            Assert.AreEqual(10.00m, CashRegisterSession.RollCashOfferStep(new ScriptedRandomProvider(49)));
+            Assert.AreEqual(20.00m, CashRegisterSession.RollCashOfferStep(new ScriptedRandomProvider(50)));
+            Assert.AreEqual(50.00m, CashRegisterSession.RollCashOfferStep(new ScriptedRandomProvider(89)));
+            Assert.AreEqual(100.00m, CashRegisterSession.RollCashOfferStep(new ScriptedRandomProvider(90)));
+
+            // Exact multiple of $100 yields $200 offer and $100 change due
+            Assert.AreEqual(200.00m, CashRegisterSession.CalculateCashOffer(100.00m, 100.00m));
+
+            // Tricky cents (30c, 40c, 80c, 90c) must assemble cleanly without naive greedy 25c trap
+            Assert.IsTrue(CashRegisterSession.TryAssembleExactChange(0.30m, out var c30));
+            Assert.AreEqual(0.30m, c30.Sum());
+            Assert.IsTrue(CashRegisterSession.TryAssembleExactChange(0.80m, out var c80));
+            Assert.AreEqual(0.80m, c80.Sum());
+            Assert.IsFalse(CashRegisterSession.TryAssembleExactChange(0.05m, out _), "$0.05 requires a nickel and must be rejected.");
+            Assert.IsFalse(CashRegisterSession.TryAssembleExactChange(0.15m, out _), "$0.15 requires a nickel and must be rejected.");
+
+            // Session cash offer roll + manual tactile assembly + remove-last
+            var cashSession = new CashRegisterSession(67.50m, 0m, PaymentChannel.Cash, randomProvider: new ScriptedRandomProvider(70)); // $20 step -> $80
+            Assert.AreEqual(80.00m, cashSession.CashTenderedByCustomer);
+            Assert.Greater(cashSession.CashTenderedByCustomer, cashSession.TotalDue);
+            Assert.AreEqual(12.50m, cashSession.ChangeDue);
+
+            cashSession.OpenCashDrawer();
+            cashSession.AddChange(10.00m);
+            cashSession.AddChange(5.00m); // Wrong bill
+            Assert.IsTrue(cashSession.TryRemoveLastChange(out decimal removed));
+            Assert.AreEqual(5.00m, removed);
+            cashSession.AddChange(20.00m);
+            cashSession.RemoveChange(20.00m);
+            cashSession.AddChange(1.00m);
+            cashSession.AddChange(1.00m);
+            cashSession.AddChange(0.50m);
+            Assert.IsTrue(cashSession.CanPrintReceipt);
+            Assert.IsTrue(cashSession.PrintReceipt().IsSuccess);
+        }
+
+        [Test]
+        public void Given_CashRegister_When_ImpulseRolledAndCheckoutFinalized_Then_Applies45_65_0ChancesSmartRegisterAndCoreVsAncillarySplit()
+        {
+            var catalog = InMemoryCatalogProvider.CreateDefault();
+            var impulseSlots = new List<ProductItem>
+            {
+                catalog.TryGetItem("acc_microfiber", out var cloth) ? cloth : null,
+                catalog.TryGetItem("acc_spray", out var spray) ? spray : null
+            };
+
+            // 0% on Accepted Markup or empty rack
+            Assert.IsFalse(CashRegisterSession.TryRollImpulsePurchase(
+                false, true, isAcceptedMarkup: true, ImpulseOverrideMode.Normal, impulseSlots, new ScriptedRandomProvider(0), out _));
+            Assert.IsFalse(CashRegisterSession.TryRollImpulsePurchase(
+                false, true, isAcceptedMarkup: false, ImpulseOverrideMode.Normal, Array.Empty<ProductItem>(), new ScriptedRandomProvider(0), out _));
+
+            // 45% base vs 65% Perfect Fit optical
+            Assert.IsFalse(CashRegisterSession.TryRollImpulsePurchase(
+                false, false, false, ImpulseOverrideMode.Normal, impulseSlots, new ScriptedRandomProvider(45), out _));
+            Assert.IsTrue(CashRegisterSession.TryRollImpulsePurchase(
+                false, false, false, ImpulseOverrideMode.Normal, impulseSlots, new ScriptedRandomProvider(44, 1), out var basePicked));
+            Assert.AreEqual("acc_spray", basePicked.Id);
+
+            Assert.IsTrue(CashRegisterSession.TryRollImpulsePurchase(
+                false, true, false, ImpulseOverrideMode.Normal, impulseSlots, new ScriptedRandomProvider(64, 0), out var perfectPicked));
+            Assert.AreEqual("acc_microfiber", perfectPicked.Id);
+            Assert.IsFalse(CashRegisterSession.TryRollImpulsePurchase(
+                false, true, false, ImpulseOverrideMode.Normal, impulseSlots, new ScriptedRandomProvider(65), out _));
+
+            // Full optical checkout with Perfect Fit + Fair Price + Impulse ($8) + Smart Register + Graffiti (-5 XP)
+            // Frame $45 + Lens $30 = $75 Core, +50% Tip = $37.50, +$8 Impulse -> TotalDue = $120.50
+            // Cash offer with $50 step (roll 80): (floor(120.50/50)+1)*50 = $150.00 -> ChangeDue = $29.50
+            var rng = new ScriptedRandomProvider(0, 0, 50, 80); // Impulse roll 0 (<65), slot 0 ($8 cloth), POS roll 50 (>=30 -> Cash), Step roll 80 ($50 step)
+            var register = CashRegisterSession.CreateForOpticalCheckout(
+                configuredFrameAndLensPrice: 75.00m,
+                suggestedFrameAndLensPrice: 75.00m,
+                wholesaleFrameAndLensCost: 25.00m,
+                isSloppyFit: false,
+                isPerfectFit: true,
+                isTipEligible: true,
+                isAcceptedMarkup: false,
+                impulseOverride: ImpulseOverrideMode.Normal,
+                forcedPayment: ForcedPaymentMethod.None,
+                stockedImpulseSlots: impulseSlots,
+                randomProvider: rng,
+                hasSmartRegister: true);
+
+            Assert.AreEqual(PaymentChannel.Cash, register.Channel);
+            Assert.AreEqual(75.00m, register.CoreServiceAmount);
+            Assert.AreEqual(8.00m, register.ImpulseAmount);
+            Assert.AreEqual(37.50m, register.TipAmount);
+            Assert.AreEqual(120.50m, register.TotalDue);
+            Assert.AreEqual(150.00m, register.CashTenderedByCustomer);
+            Assert.AreEqual(29.50m, register.ChangeDue);
+
+            // Smart Register one-click exact change
+            Assert.IsTrue(register.ApplySmartRegisterExactChange().IsSuccess);
+            Assert.AreEqual(29.50m, register.AssembledChange);
+            Assert.IsTrue(register.CanPrintReceipt);
+
+            var wallet = new Wallet(250.00m);
+            var rep = new ReputationEngine(290);
+            var walletRepo = new InMemoryWalletRepo(wallet);
+            var repRepo = new InMemoryReputationRepo(rep);
+            var customerRepo = new InMemoryCustomerRepo();
+            var dayCycleRepo = new InMemoryDayCycleRepo(new DayCycleAggregate(1));
+            dayCycleRepo.GetDayCycle().TransitionToOpen();
+
+            var customer = new Customer(
+                Guid.NewGuid(),
+                CustomerArchetype.Standard,
+                new CustomerOrderRequest(CustomerRequestType.PrescriptionGlasses, "frame_plastic_square", "lens_clear"));
+            customer.EvaluatePriceAtDesk(45.00m, 30.00m);
+            customer.CompleteEyeExam(new Prescription(-1.00f, -1.00f, isMeasured: true, isPerfectFit: true));
+            customer.TransitionTo(CustomerStateId.AtCheckoutRegister);
+            customerRepo.AddCustomer(customer);
+
+            var saleUseCase = new ProcessSaleTransactionUseCase(walletRepo, repRepo, eventBus: null, dayCycleRepository: dayCycleRepo);
+            var checkoutUseCase = new FinalizeCashRegisterCheckoutUseCase(saleUseCase, customerRepo, dayCycleRepository: dayCycleRepo);
+
+            var checkoutResult = checkoutUseCase.Execute(register, customer.Id, hasActiveGraffiti: true);
+            Assert.IsTrue(checkoutResult.IsSuccess);
+            Assert.AreEqual(120.50m, checkoutResult.Value.TotalCollected);
+            Assert.AreEqual(75.00m, checkoutResult.Value.CoreServiceRevenue);
+            Assert.AreEqual(45.50m, checkoutResult.Value.AncillaryRevenue);
+            Assert.AreEqual(75.00m, EconomicBalanceModel.CalculateCoreServiceRevenue(wallet.History),
+                "Only Core Service Revenue ($75) must count toward R_target.");
+            // XP: +10 sale + 15 Perfect Fit - 5 Graffiti = +20 -> 310 XP; Open phase defers Lv2 until Night
+            Assert.AreEqual(310, rep.CurrentXP);
+            Assert.AreEqual(1, rep.CurrentLevel);
+            Assert.AreEqual(2, rep.PendingLevel);
+            Assert.AreEqual(CustomerStateId.ExitSatisfied, customer.CurrentState);
         }
     }
 }

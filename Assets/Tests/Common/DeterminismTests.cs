@@ -131,25 +131,37 @@ namespace OpticalShop.Tests.Common
 
                 var resA = sessionA.StartCut();
                 var resB = sessionB.StartCut();
+                Assert.IsTrue(resA.IsSuccess);
+                Assert.IsTrue(resB.IsSuccess);
 
-                Assert.AreEqual(resA.IsSuccess, resB.IsSuccess, $"StartCut success mismatch at trial {i}.");
+                // Drive T2 cut safely below 75% stress so the single 75% under-tiered shatter roll runs at completion
+                sessionA.Tick(4.0f, isBraking: false);
+                sessionA.Tick(4.0f, isBraking: true);
+                sessionB.Tick(4.0f, isBraking: false);
+                sessionB.Tick(4.0f, isBraking: true);
+
                 Assert.AreEqual(sessionA.IsShattered, sessionB.IsShattered, $"IsShattered mismatch at trial {i}.");
+                Assert.AreEqual(sessionA.IsCutComplete, sessionB.IsCutComplete, $"IsCutComplete mismatch at trial {i}.");
                 Assert.AreEqual(sessionA.IsCutting, sessionB.IsCutting, $"IsCutting mismatch at trial {i}.");
             }
 
             var shatterAt74 = new LensCutterSession(new TestinaHead(TestinaType.Steel), new StubRandomProvider(74));
             shatterAt74.LoadMaterials("frame_metal", "lens_bluecut", materialTier: 2);
-            var shatterResult = shatterAt74.StartCut();
-            Assert.IsTrue(shatterResult.IsFailure);
+            Assert.IsTrue(shatterAt74.StartCut().IsSuccess);
+            shatterAt74.Tick(4.0f, isBraking: false);
+            shatterAt74.Tick(4.0f, isBraking: true);
             Assert.IsTrue(shatterAt74.IsShattered);
+            Assert.IsFalse(shatterAt74.IsCutComplete);
             Assert.IsFalse(shatterAt74.IsCutting);
 
             var surviveAt75 = new LensCutterSession(new TestinaHead(TestinaType.Steel), new StubRandomProvider(75));
             surviveAt75.LoadMaterials("frame_metal", "lens_bluecut", materialTier: 2);
-            var surviveResult = surviveAt75.StartCut();
-            Assert.IsTrue(surviveResult.IsSuccess);
+            Assert.IsTrue(surviveAt75.StartCut().IsSuccess);
+            surviveAt75.Tick(4.0f, isBraking: false);
+            surviveAt75.Tick(4.0f, isBraking: true);
             Assert.IsFalse(surviveAt75.IsShattered);
-            Assert.IsTrue(surviveAt75.IsCutting);
+            Assert.IsTrue(surviveAt75.IsCutComplete);
+            Assert.IsFalse(surviveAt75.IsCutting);
         }
 
         [Test]
@@ -221,9 +233,9 @@ namespace OpticalShop.Tests.Common
             cutter.LoadMaterials("frame_plastic", "lens_clear", materialTier: 1);
             Assert.IsTrue(cutter.StartCut().IsSuccess);
             ISimulationTickable tickCutter = cutter;
-            tickCutter.Tick(2.5f);
+            tickCutter.Tick(2.0f);
             Assert.AreEqual(0.5f, cutter.CutProgress, 0.0001f);
-            tickCutter.Tick(2.5f);
+            tickCutter.Tick(2.0f);
             Assert.IsTrue(cutter.IsCutComplete);
         }
     }

@@ -1,9 +1,24 @@
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Common;
+using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.Stations.Cutter;
 
 namespace OpticalShop.Application.UseCases.Stations
 {
+    public class LensShatterResolutionResult
+    {
+        public bool RetriedWithSpareLens { get; }
+        public bool CancelledToStock { get; }
+        public string ReturnedFrameId { get; }
+
+        public LensShatterResolutionResult(bool retriedWithSpareLens, bool cancelledToStock, string returnedFrameId)
+        {
+            RetriedWithSpareLens = retriedWithSpareLens;
+            CancelledToStock = cancelledToStock;
+            ReturnedFrameId = returnedFrameId;
+        }
+    }
+
     public class ProcessLensCutProgressUseCase
     {
         private readonly IAudioPort _audioPort;
@@ -41,14 +56,54 @@ namespace OpticalShop.Application.UseCases.Stations
 
         public void Tick(LensCutterSession session, float deltaTime)
         {
+            Tick(session, deltaTime, isBraking: false);
+        }
+
+        public void Tick(LensCutterSession session, float deltaTime, bool isBraking)
+        {
             if (session == null || !session.IsCutting) return;
 
-            session.Tick(deltaTime);
+            session.Tick(deltaTime, isBraking);
 
-            if (session.IsCutComplete)
+            if (session.IsShattered)
+            {
+                _audioPort?.PlayCue(SoundCueId.CutterShatter);
+            }
+            else if (session.IsCutComplete)
             {
                 _audioPort?.PlayCue(SoundCueId.FocusPerfectTone);
             }
+        }
+
+        public Result<LensShatterResolutionResult> ResolveShatter(
+            LensCutterSession session,
+            bool hasSpareLensInStock,
+            Customer customer = null,
+            string spareLensId = null)
+        {
+            if (session == null)
+                return Result<LensShatterResolutionResult>.Failure("Session cannot be null.");
+
+            if (!session.IsShattered)
+                return Result<LensShatterResolutionResult>.Failure("Session is not in shattered state.");
+
+            if (hasSpareLensInStock)
+            {
+                var retryResult = session.RetryWithSpareLens(spareLensId);
+                if (retryResult.IsFailure)
+                    return Result<LensShatterResolutionResult>.Failure(retryResult.Error);
+
+                return Result<LensShatterResolutionResult>.Success(
+                    new LensShatterResolutionResult(retriedWithSpareLens: true, cancelledToStock: false, returnedFrameId: null));
+            }
+
+            var cancelResult = session.CancelOrderNoSpareLens(out string returnedFrameId);
+            if (cancelResult.IsFailure)
+                return Result<LensShatterResolutionResult>.Failure(cancelResult.Error);
+
+            customer?.ExitOutOfStock("Lens shattered with no spare lens in stock");
+            return Result<LensShatterResolutionResult>.Success(
+                new LensShatterResolutionResult(retriedWithSpareLens: false, cancelledToStock: true, returnedFrameId: returnedFrameId));
         }
     }
 }

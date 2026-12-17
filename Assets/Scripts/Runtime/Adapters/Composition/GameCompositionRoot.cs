@@ -225,7 +225,7 @@ namespace OpticalShop.Adapters.Composition
             AdvanceDayUseCase = new AdvanceDayUseCase(DayCycleRepository, EventBus);
 
             // 4. Economy Use Cases
-            ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort);
+            ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
             UpdatePriceUseCase = new UpdateProductPriceUseCase(PricingRepository, EventBus);
             GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository, CatalogProvider);
 
@@ -256,8 +256,8 @@ namespace OpticalShop.Adapters.Composition
             TransitionCustomerUseCase = new TransitionCustomerStateUseCase(CustomerRepository, EventBus);
 
             // 8. Station Use Cases
-            RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort);
-            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus);
+            RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
+            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository);
             LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
 
             IsInitialized = true;
