@@ -830,7 +830,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
   _audioSource: {fileID: 1276901776}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _itemCatalog: {fileID: 0}
   _logDomainEvents: 0
+  _useFixedSeed: 0
+  _debugSeed: 0
+  _enableLiveIncomingRivalAttacks: 0
+  _laptopHubView: {fileID: 0}
+  _fpsHudView: {fileID: 0}
+  _customerAnimationAdapterTemplate: {fileID: 0}
 --- !u!82 &1276901776
 AudioSource:
   m_ObjectHideFlags: 0
@@ -973,6 +980,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57e80d6d88c92bd4499ee5452aec6e94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.FpsHudViewAdapter
+  _inputHandler: {fileID: 0}
 --- !u!114 &1411807587
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1020,7 +1028,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1683988310}
-  - component: {fileID: 1683988309}
   m_Layer: 0
   m_Name: '[DayCycleTestRunner]'
   m_TagString: Untagged
@@ -1028,25 +1035,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1683988309
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1683988308}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fbbf7dbf95ab804a9e7eec4bd66c1cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.DayCycleLoop.DayCycleTestRunner
-  _sunLight: {fileID: 762380257}
-  _doorSignRenderer: {fileID: 669262796}
-  _yStart: 250
-  _xStart: 20
-  _yStep: 30
-  _boxWidth: 430
-  _boxHeight: 180
 --- !u!4 &1683988310
 Transform:
   m_ObjectHideFlags: 0

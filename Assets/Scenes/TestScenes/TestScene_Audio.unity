@@ -406,7 +406,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
   _audioSource: {fileID: 186492822}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _itemCatalog: {fileID: 0}
   _logDomainEvents: 1
+  _useFixedSeed: 0
+  _debugSeed: 0
+  _enableLiveIncomingRivalAttacks: 0
+  _laptopHubView: {fileID: 0}
+  _fpsHudView: {fileID: 0}
+  _customerAnimationAdapterTemplate: {fileID: 0}
 --- !u!4 &415907842
 Transform:
   m_ObjectHideFlags: 0
@@ -431,7 +438,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1196779607}
-  - component: {fileID: 1196779606}
   m_Layer: 0
   m_Name: '[AudioTestRunner]'
   m_TagString: Untagged
@@ -439,18 +445,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1196779606
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1196779605}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0af7781648f04d546bde9cd8ad0801ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Audio.AudioTestRunner
 --- !u!4 &1196779607
 Transform:
   m_ObjectHideFlags: 0

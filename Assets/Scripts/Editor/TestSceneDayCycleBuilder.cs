@@ -3,6 +3,7 @@ using OpticalShop.Adapters.Audio;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.DayCycleLoop;
 using OpticalShop.Adapters.UI;
+using OpticalShop.Application.UI;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -111,7 +112,7 @@ namespace OpticalShop.Editor
             doorTrigger.isTrigger = true;
             doorTrigger.size = new Vector3(4f, 3f, 15f); // Comfortable trigger zone
             var doorInteractable = doorSignGo.AddComponent<DayCycleInteractable>();
-            doorInteractable.Configure(DayCycleInteractable.InteractionType.DoorSignOpenShop, "Premi [E] per aprire il negozio (Sign OPEN)", hudAdapter);
+            doorInteractable.Configure(DayCycleInteractable.InteractionType.DoorSignOpenShop, UiStringKeys.PromptFlipSignOpen, hudAdapter);
 
             // 7. Bed Interactable
             var bedGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -122,12 +123,7 @@ namespace OpticalShop.Editor
             bedTrigger.isTrigger = true;
             bedTrigger.size = new Vector3(1.8f, 3f, 2.5f);
             var bedInteractable = bedGo.AddComponent<DayCycleInteractable>();
-            bedInteractable.Configure(DayCycleInteractable.InteractionType.BedSleepAndAdvanceDay, "Premi [E] per dormire e salvare", hudAdapter);
-
-            // 8. Test Runner
-            var testRunnerGo = new GameObject("[DayCycleTestRunner]");
-            var testRunner = testRunnerGo.AddComponent<DayCycleTestRunner>();
-            testRunner.Configure(sunLight, doorSignRenderer);
+            bedInteractable.Configure(DayCycleInteractable.InteractionType.BedSleepAndAdvanceDay, UiStringKeys.PromptSleepInBed, hudAdapter);
 
             EditorSceneManager.SaveScene(scene, scenePath);
             AssetDatabase.SaveAssets();

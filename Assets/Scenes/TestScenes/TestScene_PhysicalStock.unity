@@ -240,7 +240,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
   _audioSource: {fileID: 0}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _itemCatalog: {fileID: 0}
   _logDomainEvents: 0
+  _useFixedSeed: 0
+  _debugSeed: 0
+  _enableLiveIncomingRivalAttacks: 0
+  _laptopHubView: {fileID: 0}
+  _fpsHudView: {fileID: 0}
+  _customerAnimationAdapterTemplate: {fileID: 0}
 --- !u!4 &19408671
 Transform:
   m_ObjectHideFlags: 0
@@ -1791,6 +1798,7 @@ MonoBehaviour:
   _priority: 1
   _interactionPromptText: Place Item
   _useProximityDetection: 0
+  _isImpulseRack: 0
 --- !u!114 &1275807272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1803,6 +1811,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963871e332bd28e4c9f158b33934a5f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.Placement.DeliveryBoxUnboxProvider
+  itemCardTemplate: {fileID: 0}
 --- !u!114 &1275807273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2136,7 +2145,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1503267010}
   - component: {fileID: 1503267009}
-  - component: {fileID: 1503267008}
   m_Layer: 0
   m_Name: PhysicalStockManager
   m_TagString: Untagged
@@ -2144,22 +2152,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1503267008
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1503267007}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f13854e9908175240a90770997d3fb82, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OpticalShop.AgentScripts.PhysicalStockTestDriver
-  stockAdapter: {fileID: 1503267009}
-  shelfReceptacleRoot: {fileID: 1275807270}
-  frameItemId: frame_acetate_round
-  shelfSlotIndex: 0
 --- !u!114 &1503267009
 MonoBehaviour:
   m_ObjectHideFlags: 0
