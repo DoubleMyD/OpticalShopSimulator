@@ -1,12 +1,14 @@
 using Blocks.Gameplay.Customers.Animations;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.LobbyChair
 {
     /// <summary>
-    /// StationComponent for lobby chairs and waiting benches placed in the optical boutique (GDD Section 5 & 6).
-    /// Provides waiting nodes that reduce customer patience decay rate to standard 1.0x (seated)
-    /// compared to 2.0x (standing in queue/aisle).
+    /// StationComponent for lobby chairs and waiting seats in the optical boutique (Master GDD §§6, 20.8).
+    /// Seated customers decay at 1.0 u/s instead of their standing archetype base rate.
+    /// Registers/unregisters on OnEnable/OnDisable so Lounge (+2) and Luxury Sofa (+2) seating expansions
+    /// update StationQueryService immediately when activated.
     /// </summary>
     public class LobbyChairStation : StationComponent
     {
@@ -19,13 +21,23 @@ namespace Blocks.Gameplay.Stations.LobbyChair
         public override Transform GetWaitMinigamePoint() => sitPoint != null ? sitPoint : transform;
         public override StationPose WaitMinigamePose => StationPose.Sitting;
 
+        private void OnEnable()
+        {
+            GameCompositionRoot.Instance?.StationQuery?.Register(this);
+        }
 
+        private void OnDisable()
+        {
+            if (LifecycleState != StationLifecycleState.Available)
+            {
+                ReleaseStation();
+            }
+            GameCompositionRoot.Instance?.StationQuery?.Unregister(this);
+        }
 
         public override void NotifyCustomerArrived(GameObject customer)
         {
             base.NotifyCustomerArrived(customer);
-            Debug.Log($"[LobbyChairStation] Customer '{customer.name}' sat down in chair.");
         }
-
     }
 }

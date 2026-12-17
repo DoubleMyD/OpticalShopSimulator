@@ -1,34 +1,36 @@
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Domain.Customers;
 using UnityEngine;
 using UnityEngine.Events;
+using DomainCustomer = OpticalShop.Domain.Customers.Customer;
+using DomainCustomerPatience = OpticalShop.Domain.Customers.CustomerPatience;
 
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
-    /// Manages the patience value of a customer according to the GDD Section 6 Dynamic Patience Engine.
-    /// 
-    /// DYNAMIC PATIENCE DECAY FORMULA (GDD Section 6):
-    /// D_current = D_base * M_posture * M_graffiti * M_bouncer
-    /// Where:
-    /// - D_base = 2.0 units/sec (Default 50-second patience pool of 100 units).
-    /// - M_posture = 1.0 if Seated in chair, 2.0 if Standing in aisle/queue.
-    /// - M_graffiti = 1.5 if exterior wall has uncleaned rival graffiti, 1.0 if clean.
-    /// - M_bouncer = 1.0 (Bouncers suppress customer spawn volume rather than speed).
+    /// Scene patience component synchronized with OpticalShop.Domain.Customers.CustomerPatience
+    /// per Master GDD §§6 &amp; 8:
+    /// - 100 units max patience
+    /// - Standing: archetype base rate (1.4 / 2.0 / 2.8 u/s); Seated: 1.0 u/s
+    /// - Multiplicative stack: Graffiti 1.25x, Blocked lanes 1.20x, Closing grace 2.00x
+    /// - Cutter interaction freeze (0 u/s) overrides ONLY WaitingForGlassesState
+    /// - Checkout register stops patience decay (0 u/s)
     /// </summary>
     public class CustomerPatience : MonoBehaviour, ICustomerPatience
     {
         [Header("Patience Settings (GDD Section 6)")]
         [Tooltip("Base customer patience pool (100 units per GDD Section 6).")]
-        [SerializeField] private float maxPatience = 100f;
+        [SerializeField] private float maxPatience = DomainCustomerPatience.MAX_PATIENCE;
 
-        [Tooltip("Base decay rate D_base (2.0 units/sec per GDD Section 6, giving 50s baseline).")]
-        [SerializeField] private float baseDecayRate = 2.0f;
+        [Tooltip("Archetype base decay rate (1.4 / 2.0 / 2.8 units/sec per GDD Section 6).")]
+        [SerializeField] private float baseDecayRate = PatienceDecayCalculator.DefaultBaseDecayRate;
 
         [System.Serializable]
         public struct PatienceData
         {
             public float current;
             public float max;
-            public float progress => Mathf.Clamp01(current / max);
+            public float progress => max > 0f ? Mathf.Clamp01(current / max) : 0f;
 
             public PatienceData(float current, float max) : this()
             {
@@ -42,156 +44,343 @@ namespace Blocks.Gameplay.Customers
         public UnityEvent OnPatienceDepleted => onPatienceDepleted;
         public event System.Action<PatienceData> OnPatienceChanged;
 
-        public float CurrentPatience { get; private set; }
-        public bool IsDepleted => CurrentPatience <= 0f;
-        public bool IsPaused => isPaused;
-        public float MaxPatience => maxPatience;
-
-        // Dynamic State (GDD Section 6)
-        private bool m_isSeated = false;
-        private bool m_hasGraffiti = false;
-        private float m_bouncerMultiplier = 1.0f;
-        private bool m_closingAccelerated = false;
-        private float m_customMultiplier = 1.0f;
-
-        /// <summary>
-        /// Real-time composite decay rate (units/sec) calculated via GDD Section 6 formula.
-        /// </summary>
-        public float EffectiveDecayRate => PatienceDecayCalculator.CalculateDecayRate(
-            baseDecayRate,
-            m_isSeated,
-            m_hasGraffiti,
-            m_bouncerMultiplier,
-            m_closingAccelerated,
-            m_customMultiplier);
-
-        private bool isPaused = false;
-        private float m_LastEventProgress = -1f;
+        private DomainCustomer m_domainCustomer;
+        private float m_standalonePatience;
+        private bool m_isSeated;
+        private bool m_hasGraffiti;
+        private bool m_hasBlockedLanes;
+        private bool m_closingAccelerated;
+        private bool m_isFrozen;
+        private bool m_isStandalonePaused;
+        private float m_lastEventProgress = -1f;
         private const float DebounceThreshold = 0.5f;
-        private bool hasFiredDepletion;
+        private bool m_hasFiredDepletion;
+
+        public DomainCustomer BoundDomainCustomer => m_domainCustomer;
+
+        public float CurrentPatience => m_domainCustomer != null
+            ? m_domainCustomer.Patience.CurrentPatience
+            : m_standalonePatience;
+
+        public float MaxPatience => m_domainCustomer != null
+            ? DomainCustomerPatience.MAX_PATIENCE
+            : maxPatience;
+
+        public bool IsDepleted => m_domainCustomer != null
+            ? m_domainCustomer.Patience.IsDepleted
+            : m_standalonePatience <= 0f;
+
+        public bool IsPaused
+        {
+            get
+            {
+                if (m_domainCustomer != null)
+                {
+                    return m_domainCustomer.Patience.IsFrozen
+                        || m_domainCustomer.CurrentState == CustomerStateId.AtCheckoutRegister
+                        || m_domainCustomer.IsFinished;
+                }
+
+                return m_isStandalonePaused || m_isFrozen;
+            }
+        }
+
+        public float EffectiveDecayRate
+        {
+            get
+            {
+                bool hasGraffiti = ResolveGraffitiState();
+                bool isClosingGrace = ResolveClosingGraceState();
+
+                if (m_domainCustomer != null)
+                {
+                    if (m_domainCustomer.IsFinished || m_domainCustomer.CurrentState == CustomerStateId.AtCheckoutRegister)
+                        return 0f;
+
+                    return m_domainCustomer.Patience.CalculateEffectiveDecayRate(
+                        hasGraffiti,
+                        m_hasBlockedLanes,
+                        isClosingGrace);
+                }
+
+                if (m_isStandalonePaused)
+                    return 0f;
+
+                return PatienceDecayCalculator.CalculateDecayRate(
+                    baseDecayRate,
+                    m_isSeated,
+                    hasGraffiti,
+                    m_hasBlockedLanes,
+                    isClosingGrace,
+                    m_isFrozen);
+            }
+        }
 
         private void Awake()
         {
-            ResetPatience();
+            m_standalonePatience = maxPatience;
+            m_hasFiredDepletion = false;
+            m_lastEventProgress = -1f;
         }
 
         private void Update()
         {
-            if (isPaused || IsDepleted) return;
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr != null && gcr.IsPaused)
+                return;
 
-            // Apply GDD Section 6 dynamic decay
-            CurrentPatience -= EffectiveDecayRate * Time.deltaTime;
-
-            float progress = Mathf.Clamp01(CurrentPatience / maxPatience);
-            if (Mathf.Abs(m_LastEventProgress - progress) >= DebounceThreshold / 100f)
+            if (m_domainCustomer != null)
             {
-                m_LastEventProgress = progress;
-                OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
+                // Domain TickCustomerPatienceUseCase in GameCompositionRoot is the single time authority.
+                SyncFromDomain();
+                return;
             }
 
-            if (CurrentPatience <= 0f)
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Binds this component to the authoritative Domain Customer aggregate.
+        /// </summary>
+        public void BindDomainCustomer(DomainCustomer domainCustomer)
+        {
+            m_domainCustomer = domainCustomer;
+            m_hasFiredDepletion = false;
+            m_lastEventProgress = -1f;
+            m_isFrozen = false;
+            m_isStandalonePaused = false;
+
+            if (m_domainCustomer != null)
             {
-                CurrentPatience = 0f;
-                if (!hasFiredDepletion)
-                {
-                    hasFiredDepletion = true;
-                    OnPatienceDepleted?.Invoke();
-                }
+                maxPatience = DomainCustomerPatience.MAX_PATIENCE;
+                baseDecayRate = m_domainCustomer.Archetype.BasePatienceDecayRate;
+                m_isSeated = m_domainCustomer.Patience.IsSeated;
+                m_isFrozen = m_domainCustomer.Patience.IsFrozen;
+            }
+
+            SyncFromDomain();
+        }
+
+        public void UnbindDomainCustomer()
+        {
+            m_domainCustomer = null;
+            m_hasFiredDepletion = false;
+            m_lastEventProgress = -1f;
+            m_isFrozen = false;
+            m_isStandalonePaused = false;
+        }
+
+        /// <summary>
+        /// Explicit simulation tick used when running standalone without a bound DomainCustomer.
+        /// </summary>
+        public void Tick(float deltaTime)
+        {
+            if (m_domainCustomer != null)
+            {
+                SyncFromDomain();
+                return;
+            }
+
+            if (m_isStandalonePaused || m_isFrozen || IsDepleted || deltaTime <= 0f)
+                return;
+
+            m_standalonePatience = Mathf.Max(0f, m_standalonePatience - (EffectiveDecayRate * deltaTime));
+            EmitPatienceChangedIfNeeded(m_standalonePatience, maxPatience);
+
+            if (m_standalonePatience <= 0f && !m_hasFiredDepletion)
+            {
+                m_hasFiredDepletion = true;
+                OnPatienceDepleted?.Invoke();
+            }
+        }
+
+        public void SyncFromDomain()
+        {
+            if (m_domainCustomer == null)
+                return;
+
+            float current = m_domainCustomer.Patience.CurrentPatience;
+            float max = DomainCustomerPatience.MAX_PATIENCE;
+            EmitPatienceChangedIfNeeded(current, max);
+
+            if (m_domainCustomer.Patience.IsDepleted && !m_hasFiredDepletion)
+            {
+                m_hasFiredDepletion = true;
+                OnPatienceDepleted?.Invoke();
+            }
+            else if (!m_domainCustomer.Patience.IsDepleted)
+            {
+                m_hasFiredDepletion = false;
             }
         }
 
         public void PauseDecay()
         {
-            isPaused = true;
+            if (m_domainCustomer != null)
+            {
+                if (m_domainCustomer.CurrentState == CustomerStateId.WaitingForGlasses)
+                {
+                    m_domainCustomer.Patience.SetFrozen(true);
+                    m_isFrozen = true;
+                }
+                return;
+            }
+
+            m_isStandalonePaused = true;
         }
 
         public void StartDecay()
         {
-            isPaused = false;
+            ResumeDecay();
         }
 
         public void ResumeDecay()
         {
-            isPaused = false;
+            if (m_domainCustomer != null)
+            {
+                if (m_domainCustomer.CurrentState != CustomerStateId.WaitingForGlasses
+                    || !(GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsLensCutterOperating))
+                {
+                    m_domainCustomer.Patience.SetFrozen(false);
+                    m_isFrozen = false;
+                }
+                return;
+            }
+
+            m_isStandalonePaused = false;
         }
 
-        /// <summary>
-        /// Sets posture multiplier M_posture: 1.0 if Seated, 2.0 if Standing in aisle/queue (GDD Section 6).
-        /// </summary>
         public void SetPosture(bool isSeated)
         {
             m_isSeated = isSeated;
+            m_domainCustomer?.Patience.SetSeated(isSeated);
         }
 
-        /// <summary>
-        /// Sets graffiti multiplier M_graffiti: 1.5 if exterior wall has uncleaned graffiti, 1.0 if clean (GDD Section 6 & 8).
-        /// </summary>
         public void SetGraffitiPenalty(bool hasGraffiti)
         {
             m_hasGraffiti = hasGraffiti;
         }
 
-        /// <summary>
-        /// Sets bouncer multiplier M_bouncer (GDD Section 6).
-        /// </summary>
-        public void SetBouncerMultiplier(float multiplier)
+        public void SetBlockedLanesPenalty(bool hasBlockedLanes)
         {
-            m_bouncerMultiplier = Mathf.Max(0.1f, multiplier);
+            m_hasBlockedLanes = hasBlockedLanes;
         }
 
-        /// <summary>
-        /// Enables or disables accelerated closing-time decay (2x base rate per GDD Section 6).
-        /// </summary>
+        public void SetFrozen(bool isFrozen)
+        {
+            if (m_domainCustomer != null)
+            {
+                bool allowFreeze = isFrozen && m_domainCustomer.CurrentState == CustomerStateId.WaitingForGlasses;
+                m_domainCustomer.Patience.SetFrozen(allowFreeze);
+                m_isFrozen = allowFreeze;
+                return;
+            }
+
+            m_isFrozen = isFrozen;
+        }
+
         public void SetClosingAccelerated(bool isAccelerated)
         {
             m_closingAccelerated = isAccelerated;
         }
 
-        /// <summary>
-        /// Sets generic additional multiplier.
-        /// </summary>
+        public void SetBouncerMultiplier(float multiplier)
+        {
+            // Retained for ICustomerPatience source compatibility; Promoter affects spawn count, not patience.
+        }
+
         public void SetDecayMultiplier(float multiplier)
         {
-            m_customMultiplier = Mathf.Max(0f, multiplier);
+            // Retained for ICustomerPatience source compatibility; GDD §6 uses fixed 1.25x/1.20x/2.00x modifiers.
         }
 
-        /// <summary>
-        /// Resets the patience value to the maximum (default) or a specified value and restarts the decay.
-        /// </summary>
         public void ResetPatience(float? targetValue = null)
         {
-            CurrentPatience = targetValue ?? maxPatience;
-            hasFiredDepletion = false;
-            m_LastEventProgress = -1f; // Force update next frame
-            isPaused = false;
-            OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
+            if (m_domainCustomer != null)
+            {
+                if (targetValue.HasValue)
+                {
+                    float delta = targetValue.Value - m_domainCustomer.Patience.CurrentPatience;
+                    if (delta > 0f)
+                        m_domainCustomer.Patience.AddPatience(delta);
+                    else if (delta < 0f)
+                        m_domainCustomer.Patience.SubtractPatience(-delta);
+                }
+
+                m_hasFiredDepletion = m_domainCustomer.Patience.IsDepleted;
+                m_lastEventProgress = -1f;
+                SyncFromDomain();
+                return;
+            }
+
+            m_standalonePatience = targetValue.HasValue
+                ? Mathf.Clamp(targetValue.Value, 0f, maxPatience)
+                : maxPatience;
+            m_hasFiredDepletion = m_standalonePatience <= 0f;
+            m_lastEventProgress = -1f;
+            m_isStandalonePaused = false;
+            m_isFrozen = false;
+            EmitPatienceChangedIfNeeded(m_standalonePatience, maxPatience, force: true);
         }
 
-        /// <summary>
-        /// Adds or subtracts patience (clamped between 0 and max).
-        /// Useful for adding a bonus after a perfect minigame.
-        /// </summary>
         public void ModifyPatience(float amount)
         {
-            CurrentPatience = Mathf.Clamp(CurrentPatience + amount, 0f, maxPatience);
-            if (CurrentPatience > 0f) hasFiredDepletion = false;
-            float progress = CurrentPatience / maxPatience;
-            if (Mathf.Abs(m_LastEventProgress - progress) >= DebounceThreshold / 100f)
+            if (m_domainCustomer != null)
             {
-                m_LastEventProgress = progress;
-                OnPatienceChanged?.Invoke(new PatienceData(CurrentPatience, maxPatience));
+                // Domain use cases (EvaluateCustomerPriceUseCase) already mutate DomainCustomer.Patience;
+                // only synchronize visuals without double-applying +/-15 patience units.
+                SyncFromDomain();
+                return;
             }
+
+            m_standalonePatience = Mathf.Clamp(m_standalonePatience + amount, 0f, maxPatience);
+            if (m_standalonePatience > 0f) m_hasFiredDepletion = false;
+            EmitPatienceChangedIfNeeded(m_standalonePatience, maxPatience);
         }
 
         public void SetMaxPatience(float newMaxPatience)
         {
-            maxPatience = newMaxPatience;
+            maxPatience = Mathf.Max(1f, newMaxPatience);
+            if (m_domainCustomer != null)
+            {
+                SyncFromDomain();
+                return;
+            }
+
             ResetPatience();
         }
 
         public void SetDecayRate(float newDecayRate)
         {
-            baseDecayRate = newDecayRate;
+            baseDecayRate = Mathf.Max(0.1f, newDecayRate);
+        }
+
+        private bool ResolveGraffitiState()
+        {
+            if (m_hasGraffiti)
+                return true;
+
+            var gcr = GameCompositionRoot.Instance;
+            return gcr?.RivalRepository?.GetRivalShop()?.Attacks?.HasGraffiti ?? false;
+        }
+
+        private bool ResolveClosingGraceState()
+        {
+            if (m_closingAccelerated)
+                return true;
+
+            var gcr = GameCompositionRoot.Instance;
+            return gcr?.DayCycleRepository?.GetDayCycle()?.IsGraceWindowActive ?? false;
+        }
+
+        private void EmitPatienceChangedIfNeeded(float current, float max, bool force = false)
+        {
+            float progress = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+            if (force || Mathf.Abs(m_lastEventProgress - progress) >= DebounceThreshold / 100f)
+            {
+                m_lastEventProgress = progress;
+                OnPatienceChanged?.Invoke(new PatienceData(current, max));
+            }
         }
     }
 }

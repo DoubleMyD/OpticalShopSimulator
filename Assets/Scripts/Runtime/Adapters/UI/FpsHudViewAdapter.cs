@@ -41,6 +41,7 @@ namespace OpticalShop.Adapters.UI
         private VisualElement _pausePanel;
         private VisualElement _quitConfirmPanel;
         private Label _lblPauseTitle;
+        private Toggle _toggleSkipGuidedPrompts;
         private Button _btnPauseResume;
         private Button _btnPauseQuit;
         private Label _lblQuitConfirmTitle;
@@ -271,10 +272,19 @@ namespace OpticalShop.Adapters.UI
             _btnPauseResume = CreatePauseButton("btn-pause-resume", UiStringKeys.PauseResume, new Color(0.16f, 0.52f, 0.36f));
             _btnPauseResume.style.marginBottom = 10;
 
+            _toggleSkipGuidedPrompts = new Toggle(UiStringKeys.PauseSkipGuidedPrompts) { name = "toggle-pause-skip-guided-prompts" };
+            _toggleSkipGuidedPrompts.style.color = new Color(0.92f, 0.94f, 0.98f);
+            _toggleSkipGuidedPrompts.style.marginBottom = 12;
+            _toggleSkipGuidedPrompts.RegisterValueChangedCallback(evt =>
+            {
+                GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SetSkipGuidedPrompts(evt.newValue);
+            });
+
             _btnPauseQuit = CreatePauseButton("btn-pause-quit", UiStringKeys.PauseQuitToMenu, new Color(0.55f, 0.19f, 0.19f));
 
             _pausePanel.Add(_lblPauseTitle);
             _pausePanel.Add(_btnPauseResume);
+            _pausePanel.Add(_toggleSkipGuidedPrompts);
             _pausePanel.Add(_btnPauseQuit);
 
             _quitConfirmPanel = new VisualElement { name = "pause-quit-confirm-panel" };
@@ -426,6 +436,12 @@ namespace OpticalShop.Adapters.UI
             if (_pausePanel != null)
             {
                 _pausePanel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            if (visible && _toggleSkipGuidedPrompts != null)
+            {
+                bool skipGuided = GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SkipGuidedPrompts ?? false;
+                _toggleSkipGuidedPrompts.SetValueWithoutNotify(skipGuided);
             }
 
             if (_quitConfirmPanel != null)

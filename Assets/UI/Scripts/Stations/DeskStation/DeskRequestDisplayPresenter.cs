@@ -143,34 +143,20 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             string typeString = request.Type switch
             {
-                RequestType.SnellenTest => "Eye Exam",
-                RequestType.FrameSale => "Frame + Lenses",
-                RequestType.RepairJob => "Repair Job",
-                RequestType.AccessoryPurchase => "Accessory",
-                _ => "Unknown"
+                RequestType.FrameSale => UiStringKeys.CustomerServiceOptical,
+                RequestType.RepairJob => UiStringKeys.CustomerServiceRepair,
+                _ => UiStringKeys.CustomerSpeakerDefault
             };
             m_view.SetTypeLabel(typeString);
 
-            int total = request.Type switch
-            {
-                RequestType.FrameSale => 1,
-                RequestType.AccessoryPurchase => 1,
-                _ => 0
-            };
+            int total = request.Type == RequestType.FrameSale ? 1 : 0;
 
             int collected = 0;
-            if (m_bowl != null)
+            if (m_bowl != null && request.Type == RequestType.FrameSale)
             {
-                if (request.Type == RequestType.FrameSale)
-                {
-                    string expectedGlassesId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
-                    bool hasGlasses = m_bowl.CollectedItems.ContainsKey(expectedGlassesId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled");
-                    collected = hasGlasses ? 1 : 0;
-                }
-                else
-                {
-                    collected = m_bowl.CollectedItems.Count;
-                }
+                string expectedGlassesId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
+                bool hasGlasses = m_bowl.CollectedItems.ContainsKey(expectedGlassesId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled");
+                collected = hasGlasses ? 1 : 0;
             }
 
             if (total > 0)
@@ -180,10 +166,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             string detailText = request.Type switch
             {
-                RequestType.SnellenTest => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
                 RequestType.RepairJob => request.RepairCompleted
                     ? $"{UiStringKeys.StationDeskReadyForCheckout} (${request.RepairBaseFee:F2})"
-                    : $"Repair Fee: ${request.RepairBaseFee:F2}",
+                    : string.Format(UiStringKeys.CustomerStatusRepairFeeFormat, request.RepairBaseFee),
                 RequestType.FrameSale => needsExam
                     ? (m_deskStation != null && m_deskStation.IsOrderPreFilledByTablet
                         ? $"{UiStringKeys.StationDeskOrderTabletTag} — {UiStringKeys.StationDeskNeedsExamFirst}"
@@ -194,29 +179,24 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_view.SetPrimaryDetailLabel(detailText);
 
             m_view.ClearItemList();
-            switch (request.Type)
+            if (request.Type == RequestType.FrameSale && !request.IsPendingFrontDeskOrder)
             {
-                case RequestType.FrameSale:
-                    string assembledId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
-                    bool hasGlassesItem = m_bowl != null && (m_bowl.CollectedItems.ContainsKey(assembledId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled"));
-                    m_view.AddItemToView(assembledId, hasGlassesItem);
-                    break;
-                case RequestType.AccessoryPurchase:
-                    m_view.AddItemToView(request.AccessoryItemId, m_bowl != null && m_bowl.CollectedItems.ContainsKey(request.AccessoryItemId));
-                    break;
+                string assembledId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
+                bool hasGlassesItem = m_bowl != null && (m_bowl.CollectedItems.ContainsKey(assembledId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled"));
+                m_view.AddItemToView(assembledId, hasGlassesItem);
             }
 
             if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.CheckoutRegister)
             {
                 m_view.SetActionButton(UiStringKeys.PromptDeskOpenCheckout, true);
             }
-            else if (request.Type == RequestType.SnellenTest || needsExam)
+            else if (needsExam)
             {
-                m_view.SetActionButton("Go to Exam Chair", true);
+                m_view.SetActionButton(UiStringKeys.StationDeskGoToExamButton, true);
             }
             else if (request.Type == RequestType.RepairJob)
             {
-                m_view.SetActionButton("Go to Repair Bench", true);
+                m_view.SetActionButton(UiStringKeys.StationDeskGoToRepairButton, true);
             }
             else
             {
@@ -226,16 +206,15 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private string CheckStockLive(CustomerRequest request)
         {
-            var inv = GameCompositionRoot.Instance?.Inventory;
-            if (inv == null) return request.HasAllStock ? "All Items Available" : "Check Stock Shelves";
+            var inv = GameCompositionRoot.Instance?.InventoryPort;
+            if (inv == null)
+                return request.HasAllStock ? UiStringKeys.StationDeskStockAvailable : UiStringKeys.StationDeskCheckStock;
 
-            bool hasStock = request.Type switch
-            {
-                RequestType.FrameSale => inv.HasStockOnShelf(request.FrameItemId) && inv.HasStockOnShelf(request.LensItemId),
-                RequestType.AccessoryPurchase => inv.HasStockOnShelf(request.AccessoryItemId),
-                _ => true
-            };
-            return hasStock ? "All Items Available" : "Check Stock Shelves";
+            bool hasStock = request.Type != RequestType.FrameSale
+                || (!request.IsPendingFrontDeskOrder
+                    && inv.GetOnHandQuantity(request.FrameItemId) >= 1
+                    && inv.GetOnHandQuantity(request.LensItemId) >= 1);
+            return hasStock ? UiStringKeys.StationDeskStockAvailable : UiStringKeys.StationDeskCheckStock;
         }
 
         private string ShowMeasuredPrescription(CustomerRequest request)

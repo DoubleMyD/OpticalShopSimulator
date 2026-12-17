@@ -268,6 +268,30 @@ namespace OpticalShop.Application.UI
         public const string ArchetypeStandard = "Standard";
         public const string ArchetypeProfessional = "Professional";
 
+        // === Customer Billboard, Dialogue & Desk Dispatch ===
+        public const string CustomerSpeakerDefault = "Customer";
+        public const string CustomerServiceOptical = "Prescription Glasses";
+        public const string CustomerServiceRepair = "Frame Repair";
+        public const string CustomerStatusStockAvailableFormat = "${0:F2} — Stock Available";
+        public const string CustomerStatusOutOfStock = "Out of Stock";
+        public const string CustomerStatusRepairFeeFormat = "Repair Fee: ${0:F2}";
+        public const string CustomerStatusWaitingExterior = "Waiting Outside";
+        public const string CustomerStatusWaitingInterior = "Waiting in Lobby";
+        public const string CustomerDialogueDefaultGreeting = "Hello! How can you help me today?";
+        public const string CustomerDialogueDefaultOptical = "Hi! I would like a pair of {frame} fitted with {lens} lenses.";
+        public const string CustomerDialogueDefaultRepair = "Excuse me, my glasses need a {service}. Could you fix them for me?";
+        public const string CustomerChoiceDispatchExam = "[1] Let's test your vision first. Follow me to the exam chair.";
+        public const string CustomerChoiceDispatchRepair = "[1] Let me take a look at the repair bench.";
+        public const string CustomerChoiceNoStockDisabled = "[1] [Out of Stock] Cannot fulfill";
+        public const string CustomerChoiceDismissNoStock = "[2] I'm sorry, we're currently out of stock.";
+        public const string CustomerChoiceWait = "[2] Please wait a moment.";
+        public const string CustomerChoiceDismissBusy = "[2] We cannot take repairs right now.";
+        public const string CustomerTooltipOutOfStockFormat = "Out of stock: {0}";
+        public const string StationDeskGoToExamButton = "Go to Exam Chair";
+        public const string StationDeskGoToRepairButton = "Go to Repair Bench";
+        public const string StationDeskStockAvailable = "All Items Available";
+        public const string StationDeskCheckStock = "Out of Stock";
+
         // === Furniture Placement ===
         public const string PlacementNightOnly = "Furniture placement is only available during the Night Phase.";
         public const string PlacementFixedAnchorError = "Fixed shop stations cannot be moved or replaced.";
@@ -542,7 +566,30 @@ namespace OpticalShop.Application.UI
                 { nameof(PlacementInsufficientFundsFormat), PlacementInsufficientFundsFormat },
                 { nameof(PlacementConfirmedFormat), PlacementConfirmedFormat },
                 { nameof(PlacementRelocatedFormat), PlacementRelocatedFormat },
-                { nameof(PlacementInvalidItem), PlacementInvalidItem }
+                { nameof(PlacementInvalidItem), PlacementInvalidItem },
+
+                { nameof(CustomerSpeakerDefault), CustomerSpeakerDefault },
+                { nameof(CustomerServiceOptical), CustomerServiceOptical },
+                { nameof(CustomerServiceRepair), CustomerServiceRepair },
+                { nameof(CustomerStatusStockAvailableFormat), CustomerStatusStockAvailableFormat },
+                { nameof(CustomerStatusOutOfStock), CustomerStatusOutOfStock },
+                { nameof(CustomerStatusRepairFeeFormat), CustomerStatusRepairFeeFormat },
+                { nameof(CustomerStatusWaitingExterior), CustomerStatusWaitingExterior },
+                { nameof(CustomerStatusWaitingInterior), CustomerStatusWaitingInterior },
+                { nameof(CustomerDialogueDefaultGreeting), CustomerDialogueDefaultGreeting },
+                { nameof(CustomerDialogueDefaultOptical), CustomerDialogueDefaultOptical },
+                { nameof(CustomerDialogueDefaultRepair), CustomerDialogueDefaultRepair },
+                { nameof(CustomerChoiceDispatchExam), CustomerChoiceDispatchExam },
+                { nameof(CustomerChoiceDispatchRepair), CustomerChoiceDispatchRepair },
+                { nameof(CustomerChoiceNoStockDisabled), CustomerChoiceNoStockDisabled },
+                { nameof(CustomerChoiceDismissNoStock), CustomerChoiceDismissNoStock },
+                { nameof(CustomerChoiceWait), CustomerChoiceWait },
+                { nameof(CustomerChoiceDismissBusy), CustomerChoiceDismissBusy },
+                { nameof(CustomerTooltipOutOfStockFormat), CustomerTooltipOutOfStockFormat },
+                { nameof(StationDeskGoToExamButton), StationDeskGoToExamButton },
+                { nameof(StationDeskGoToRepairButton), StationDeskGoToRepairButton },
+                { nameof(StationDeskStockAvailable), StationDeskStockAvailable },
+                { nameof(StationDeskCheckStock), StationDeskCheckStock }
             });
 
         public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;

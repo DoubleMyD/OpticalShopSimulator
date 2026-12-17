@@ -10,6 +10,7 @@ namespace Blocks.Gameplay.Customers
     /// GDD Section 6:
     /// - Seated patience decays at 1.0 u/s (with active modifiers), EXCEPT it freezes at 0 u/s whenever
     ///   the player is actively operating the Lens Cutter Machine, and resumes upon exit.
+    /// - Closing grace 2.0x and 540s forced cutoff are driven by DayCycle / TickCustomerPatienceUseCase.
     /// </summary>
     public class WaitingForGlassesState : StationCustomerState
     {
@@ -26,14 +27,13 @@ namespace Blocks.Gameplay.Customers
             visuals?.SetPose(StationPose.Standing);
             m_arrived = false;
 
-            workflow?.StartClosingTimeGraceMonitor();
             station.NotifyCustomerArrived(customerObj);
         }
 
         public override void Exit()
         {
             UnsubscribeFromCutterState();
-            workflow?.StopClosingTimeGraceMonitor();
+            patience?.SetFrozen(false);
             base.Exit();
         }
 
@@ -57,7 +57,7 @@ namespace Blocks.Gameplay.Customers
         protected override void OnStationUnbound(StationComponent station)
         {
             UnsubscribeFromCutterState();
-            workflow?.StopClosingTimeGraceMonitor();
+            patience?.SetFrozen(false);
             patience?.ResumeDecay();
         }
 
@@ -104,13 +104,7 @@ namespace Blocks.Gameplay.Customers
 
         private void SyncCutterFreezeState(bool isCutterOperating)
         {
-            if (patience == null) return;
-            if (isCutterOperating)
-                patience.PauseDecay();
-            else
-                patience.ResumeDecay();
+            patience?.SetFrozen(isCutterOperating);
         }
     }
 }
-
-

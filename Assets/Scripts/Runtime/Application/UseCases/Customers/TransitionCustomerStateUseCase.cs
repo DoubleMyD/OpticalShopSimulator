@@ -120,11 +120,15 @@ namespace OpticalShop.Application.UseCases.Customers
 
         private void PublishAndClearEvents(Customer customer)
         {
-            foreach (var ev in customer.DomainEvents)
-            {
-                _eventBus?.Publish(ev);
-            }
+            if (customer == null || customer.DomainEvents.Count == 0)
+                return;
+
+            var eventsToPublish = new List<IDomainEvent>(customer.DomainEvents);
             customer.ClearDomainEvents();
+            for (int i = 0; i < eventsToPublish.Count; i++)
+            {
+                _eventBus?.Publish(eventsToPublish[i]);
+            }
         }
     }
 }

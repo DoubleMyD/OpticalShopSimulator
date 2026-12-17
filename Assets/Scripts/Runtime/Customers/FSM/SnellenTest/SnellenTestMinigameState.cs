@@ -52,7 +52,7 @@ namespace Blocks.Gameplay.Customers
                 m_hasArrived = true;
             }
 
-            // GDD Section 6, 7 & Decision D8/D13: Patience / attention drains in real time during minigames
+            // GDD Section 6, 7: Patience drains in real time during exam/repair (seated 1.0 u/s, never frozen)
             if (patience != null && patience.IsDepleted)
             {
                 workflow?.HandlePatienceDepleted();
@@ -62,31 +62,30 @@ namespace Blocks.Gameplay.Customers
 
     /// <summary>
     /// Active state while customer is undergoing the Snellen Eye Test in the exam chair.
-    /// Handles chair slide animation, attention budget (patience drain in real time per GDD D8/D13),
-    /// and routing back to desk (FrameSale) or departure (SnellenTest).
+    /// Patience remains at seated 1.0 u/s (never frozen). Every optical customer proceeds to WaitingForGlasses.
     /// </summary>
     public class SnellenTestMinigameState : BaseMinigameCustomerState
     {
+        protected override void OnStationBound(StationComponent station)
+        {
+            base.OnStationBound(station);
+            patience?.SetPosture(true);
+            patience?.ResumeDecay();
+        }
+
         protected override void OnInteractionFinished(bool success)
         {
             if (success)
             {
                 workflow?.MarkSnellenTestCompleted();
 
-                if (m_fsm.Request.Type == RequestType.FrameSale)
+                if (m_fsm.ReservedDesk != null)
                 {
-                    if (m_fsm.ReservedDesk != null)
-                    {
-                        workflow?.ReturnToDeskOrFallback(null, null);
-                    }
-                    else
-                    {
-                        m_fsm.TransitionTo<JoinQueueState>();
-                    }
+                    workflow?.ReturnToDeskOrFallback(null, null);
                 }
-                else if (m_fsm.Request.Type == RequestType.SnellenTest)
+                else
                 {
-                    m_fsm.TransitionTo<ExitSatisfiedState>();
+                    m_fsm.TransitionTo<JoinQueueState>();
                 }
             }
             else
@@ -131,4 +130,3 @@ namespace Blocks.Gameplay.Customers
     /// </summary>
     public class WaitMinigameEndState : RepairWorkbenchMinigameState { }
 }
-

@@ -1,8 +1,11 @@
-using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.RepairWorkbench;
+using Blocks.Gameplay.Stations.SnellenTest;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Customers;
+using OpticalShop.Domain.DayCycle;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
@@ -28,7 +31,7 @@ namespace Blocks.Gameplay.Customers
         {
             workflow?.SetLifecycleStage(CustomerLifecycleStage.NavigatingToStation);
             visuals?.SetWalking(true);
-            patience?.PauseDecay();
+            patience?.ResumeDecay();
 
             if (m_fsm.AssignedStation != null)
             {
@@ -46,7 +49,6 @@ namespace Blocks.Gameplay.Customers
             if (navigator != null && navigator.HasReachedDestination())
             {
                 visuals?.SetWalking(false);
-                patience?.ResumeDecay();
                 m_fsm.TransitionTo<WaitAtStationState>();
             }
         }
@@ -56,20 +58,33 @@ namespace Blocks.Gameplay.Customers
     {
         protected override void OnStationBound(StationComponent station)
         {
-            workflow?.SetLifecycleStage(CustomerLifecycleStage.AtStation);
+            bool isRepairBench = station is RepairWorkbenchStation || station.Type == StationType.RepairWorkbench;
+            bool isExamChair = station is SnellenTestStation || station.Type == StationType.SnellenTest;
+
+            if (isRepairBench)
+            {
+                workflow?.SetLifecycleStage(CustomerLifecycleStage.WaitingForRepair);
+                patience?.SetPosture(true); // 1.0 u/s seated (never frozen)
+            }
+            else if (isExamChair)
+            {
+                workflow?.SetLifecycleStage(CustomerLifecycleStage.AtStation);
+                patience?.SetPosture(true); // 1.0 u/s seated (never frozen)
+            }
+            else
+            {
+                workflow?.SetLifecycleStage(CustomerLifecycleStage.AtStation);
+                patience?.SetPosture(station.WaitPose == StationPose.Sitting);
+            }
+
             patience?.StartDecay();
             visuals?.SetPose(station.WaitPose);
-
-            bool isSeated = station.WaitPose == StationPose.Sitting;
-            patience?.SetPosture(isSeated);
-
             station.NotifyCustomerArrived(customerObj);
         }
 
         protected override void OnMinigameStarted()
         {
             SubscribedStation.HandleCustomerRequest(m_fsm.Request);
-            patience?.PauseDecay();
 
             switch (SubscribedStation.Type)
             {
@@ -89,14 +104,13 @@ namespace Blocks.Gameplay.Customers
 
             if (wasSuccessful)
             {
-                patience?.PauseDecay();
                 if (isRepair)
                 {
                     workflow?.RouteRepairCustomerToCheckout();
                 }
                 else
                 {
-                    patience?.ResetPatience();
+                    patience?.PauseDecay();
                     m_fsm.TransitionTo<ExitSatisfiedState>();
                 }
             }
@@ -176,12 +190,15 @@ namespace Blocks.Gameplay.Customers
         public override void Enter()
         {
             workflow?.SetLifecycleStage(CustomerLifecycleStage.DepartingSatisfied);
+            workflow?.ReleaseQueueSlot();
             workflow?.ReleaseAllStationReservations();
 
-            // 14: served event (wayfinder 14 D1). Payment data is clean-side (test-scene-only);
-            // legacy happy-exit publishes zero totals.
-            GameCompositionRoot.Instance?.EventBus?.Publish(
-                new CustomerServedDomainEvent(m_fsm.CustomerId, 0m, 0m, false));
+            var gcr = GameCompositionRoot.Instance;
+            if (m_fsm.DomainCustomer == null)
+            {
+                gcr?.EventBus?.Publish(new CustomerServedDomainEvent(m_fsm.CustomerId, 0m, 0m, false));
+            }
+            gcr?.CustomerManager?.NotifyCustomerExited(customerObj);
 
             if (visuals != null)
             {
@@ -189,8 +206,7 @@ namespace Blocks.Gameplay.Customers
                 visuals.PlayHappyReaction();
             }
 
-            // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
-            var manager = GameCompositionRoot.Instance?.CustomerManager;
+            var manager = gcr?.CustomerManager;
             Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {
@@ -217,20 +233,16 @@ namespace Blocks.Gameplay.Customers
             workflow?.ReleaseQueueSlot();
             workflow?.ReleaseAllStationReservations();
 
+            var gcr = GameCompositionRoot.Instance;
+            gcr?.CustomerManager?.NotifyCustomerExited(customerObj);
+
             if (visuals != null)
             {
                 visuals.SetWalking(true);
                 visuals.PlayAngryReaction();
             }
 
-            // 14: XP penalty stays with the cause sites only (wayfinder 14 D5) — patience
-            // depletion charges −15 in CustomerWorkflowController.HandlePatienceDepleted,
-            // failed repair −5 in CompleteStationInteraction. No penalty here: angry exit
-            // also covers non-penalty paths (queue rejection, failed desk reserve), and a
-            // state-side charge would double-charge the walkout path.
-
-            // 10: spawn orchestrator via composition root (wayfinder 07/08 pattern)
-            var manager = GameCompositionRoot.Instance?.CustomerManager;
+            var manager = gcr?.CustomerManager;
             Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {
@@ -258,12 +270,86 @@ namespace Blocks.Gameplay.Customers
             workflow?.ReleaseAllStationReservations();
             patience?.PauseDecay();
 
+            var gcr = GameCompositionRoot.Instance;
+            gcr?.CustomerManager?.NotifyCustomerExited(customerObj);
+
             if (visuals != null)
             {
                 visuals.SetWalking(true);
             }
 
+            var manager = gcr?.CustomerManager;
+            Transform despawn = manager != null ? manager.DespawnPoint : null;
+            if (despawn != null)
+            {
+                navigator?.MoveTo(despawn.position);
+            }
+        }
+
+        public override void Update()
+        {
+            if (navigator != null && !navigator.HasReachedDestination()) return;
+
             var manager = GameCompositionRoot.Instance?.CustomerManager;
+            if (manager != null) manager.ReturnToPool(customerObj);
+            else GameObject.Destroy(customerObj);
+        }
+    }
+
+    /// <summary>
+    /// Patience walkout or 540s forced close exit state (GDD §§3, 6, 15).
+    /// Applies -15 XP at most once, plays SoundCueId.CustomerWalkout at most once, and notifies CustomerManager.
+    /// </summary>
+    public class ExitWalkoutState : CustomerState
+    {
+        public override void Enter()
+        {
+            base.Enter();
+            workflow?.SetLifecycleStage(CustomerLifecycleStage.DepartingWalkout);
+            workflow?.ReleaseQueueSlot();
+            workflow?.ReleaseAllStationReservations();
+
+            var gcr = GameCompositionRoot.Instance;
+            var domainCustomer = m_fsm.DomainCustomer;
+
+            if (domainCustomer != null)
+            {
+                if (domainCustomer.TryMarkWalkoutPenaltyApplied())
+                {
+                    var rep = gcr?.ReputationRepository?.GetReputationEngine();
+                    if (rep != null)
+                    {
+                        var phase = gcr.DayCycleRepository?.GetDayCycle()?.CurrentPhase ?? DayPhase.Open;
+                        rep.RecordAngryWalkout("Patience depleted", phase);
+                        gcr.ReputationRepository.SaveReputationEngine(rep);
+                    }
+                }
+            }
+            else if (workflow != null && workflow.TryMarkStandaloneWalkoutPenaltyApplied())
+            {
+                var rep = gcr?.ReputationRepository?.GetReputationEngine();
+                if (rep != null)
+                {
+                    var phase = gcr.DayCycleRepository?.GetDayCycle()?.CurrentPhase ?? DayPhase.Open;
+                    rep.RecordAngryWalkout("Patience depleted", phase);
+                    gcr.ReputationRepository.SaveReputationEngine(rep);
+                }
+            }
+
+            if (m_fsm.TryMarkWalkoutAudioPlayed())
+            {
+                gcr?.CustomerManager?.PlayCustomerCue(SoundCueId.CustomerWalkout);
+            }
+
+            gcr?.CustomerManager?.NotifyCustomerExited(customerObj);
+
+            if (visuals != null)
+            {
+                visuals.SetWalking(true);
+                visuals.PlayAngryReaction();
+            }
+
+            var manager = gcr?.CustomerManager;
             Transform despawn = manager != null ? manager.DespawnPoint : null;
             if (despawn != null)
             {

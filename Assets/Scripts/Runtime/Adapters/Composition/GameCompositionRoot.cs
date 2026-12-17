@@ -252,49 +252,12 @@ namespace OpticalShop.Adapters.Composition
             CapacityTracker = new ShopCapacityTracker(ShopProgressionRepository.GetProgression().SeatingExpansions);
 
             // 3. Customer & Day Cycle Use Cases
-            OpenShopUseCase = new OpenShopUseCase(DayCycleRepository, EventBus, AudioPort, ReputationRepository);
-            TickPatienceUseCase = new TickCustomerPatienceUseCase(CustomerRepository, ReputationRepository, EventBus, DayCycleRepository);
-            TickClockUseCase = new TickOperationalClockUseCase(
-                DayCycleRepository,
-                EventBus,
-                CustomerRepository,
-                ReputationRepository,
-                WorkbenchSafetyService,
-                Inventory,
-                AudioPort,
-                TickPatienceUseCase,
-                RivalRepository);
-            AdvanceDayUseCase = new AdvanceDayUseCase(DayCycleRepository, EventBus);
-            TriggerEarlyCloseUseCase = new TriggerEarlyCloseUseCase(DayCycleRepository, EventBus, ReputationRepository, AudioPort, RivalRepository);
-
             // 4. Economy Use Cases
-            ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
-            UpdatePriceUseCase = new UpdateProductPriceUseCase(PricingRepository, EventBus);
-            GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository, CatalogProvider);
-            PlaceFurnitureUseCase = new PlaceFurnitureUseCase(DayCycleRepository, WalletRepository, ShopProgressionRepository, EventBus);
-
             // 5. Rival & Sabotage Use Cases
-            AuthorizeSabotageUseCase = new AuthorizeNightSabotageUseCase(RivalRepository, ReputationRepository, EventBus);
-            CompleteSabotageUseCase = new CompleteNightSabotageUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
-            HandleGuardCatchUseCase = new HandleGuardCatchUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, RandomProvider);
-            PurchaseBuyoutDeedUseCase = new PurchaseBuyoutDeedUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, ShopProgressionRepository);
-            SabotageUseCase = new ExecuteNightSabotageUseCase(RivalRepository, WalletRepository, ReputationRepository, RandomProvider, EventBus, AudioPort);
-            DismissBouncerUseCase = new DismissBouncerUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
-            CleanGraffitiUseCase = new CleanGraffitiUseCase(RivalRepository, EventBus, AudioPort);
-            OvernightRivalTurnUseCase = new ProcessOvernightRivalTurnUseCase(RivalRepository, RandomProvider, EventBus, CatalogProvider);
-
             // 6. Persistence & Bed Sequence Use Cases
-            WirePersistenceAndSleepUseCases();
-
             // 7. Remaining Customer Use Cases
-            EvaluatePriceUseCase = new EvaluateCustomerPriceUseCase(CustomerRepository, PricingRepository, ReputationRepository, EventBus, CatalogProvider);
-            SpawnCustomerUseCase = new SpawnCustomerUseCase(CustomerRepository, ReputationRepository, DayCycleRepository, EventBus, RandomProvider);
-            TransitionCustomerUseCase = new TransitionCustomerStateUseCase(CustomerRepository, EventBus);
-
             // 8. Station Use Cases
-            RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
-            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository, Inventory, DismissBouncerUseCase);
-            LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
+            WireAllUseCases();
 
             EventBus.Subscribe<GameLoadedDomainEvent>(OnGameLoaded);
             EventBus.Subscribe<BouncerDismissedDomainEvent>(OnBouncerDismissed);
@@ -329,6 +292,48 @@ namespace OpticalShop.Adapters.Composition
             }
         }
 
+        private void WireAllUseCases()
+        {
+            OpenShopUseCase = new OpenShopUseCase(DayCycleRepository, EventBus, AudioPort, ReputationRepository);
+            TickPatienceUseCase = new TickCustomerPatienceUseCase(CustomerRepository, ReputationRepository, EventBus, DayCycleRepository);
+            TickClockUseCase = new TickOperationalClockUseCase(
+                DayCycleRepository,
+                EventBus,
+                CustomerRepository,
+                ReputationRepository,
+                WorkbenchSafetyService,
+                Inventory,
+                AudioPort,
+                TickPatienceUseCase,
+                RivalRepository);
+            AdvanceDayUseCase = new AdvanceDayUseCase(DayCycleRepository, EventBus);
+            TriggerEarlyCloseUseCase = new TriggerEarlyCloseUseCase(DayCycleRepository, EventBus, ReputationRepository, AudioPort, RivalRepository);
+
+            ProcessSaleUseCase = new ProcessSaleTransactionUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
+            UpdatePriceUseCase = new UpdateProductPriceUseCase(PricingRepository, EventBus);
+            GetEconomicStatusUseCase = new GetEconomicStatusUseCase(WalletRepository, ReputationRepository, CatalogProvider);
+            PlaceFurnitureUseCase = new PlaceFurnitureUseCase(DayCycleRepository, WalletRepository, ShopProgressionRepository, EventBus);
+
+            AuthorizeSabotageUseCase = new AuthorizeNightSabotageUseCase(RivalRepository, ReputationRepository, EventBus);
+            CompleteSabotageUseCase = new CompleteNightSabotageUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
+            HandleGuardCatchUseCase = new HandleGuardCatchUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, RandomProvider);
+            PurchaseBuyoutDeedUseCase = new PurchaseBuyoutDeedUseCase(RivalRepository, WalletRepository, ReputationRepository, EventBus, AudioPort, ShopProgressionRepository);
+            SabotageUseCase = new ExecuteNightSabotageUseCase(RivalRepository, WalletRepository, ReputationRepository, RandomProvider, EventBus, AudioPort);
+            DismissBouncerUseCase = new DismissBouncerUseCase(RivalRepository, WalletRepository, EventBus, AudioPort);
+            CleanGraffitiUseCase = new CleanGraffitiUseCase(RivalRepository, EventBus, AudioPort);
+            OvernightRivalTurnUseCase = new ProcessOvernightRivalTurnUseCase(RivalRepository, RandomProvider, EventBus, CatalogProvider);
+
+            WirePersistenceAndSleepUseCases();
+
+            EvaluatePriceUseCase = new EvaluateCustomerPriceUseCase(CustomerRepository, PricingRepository, ReputationRepository, EventBus, CatalogProvider);
+            SpawnCustomerUseCase = new SpawnCustomerUseCase(CustomerRepository, ReputationRepository, DayCycleRepository, EventBus, RandomProvider, CatalogProvider, CapacityTracker);
+            TransitionCustomerUseCase = new TransitionCustomerStateUseCase(CustomerRepository, EventBus, ReputationRepository, CatalogProvider);
+
+            RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
+            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository, Inventory, DismissBouncerUseCase);
+            LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
+        }
+
         private void WirePersistenceAndSleepUseCases()
         {
             SaveGameUseCase = new SaveGameUseCase(
@@ -352,21 +357,51 @@ namespace OpticalShop.Adapters.Composition
                 SaveGameUseCase,
                 CatalogProvider,
                 AudioPort,
-                activeRosterCountsProvider: () => ActiveDailyRoster != null
-                    ? (ActiveDailyRoster.ActualSpawnedOpticalCount, ActiveDailyRoster.ActualSpawnedRepairCount)
-                    : ((int optical, int repair)?)null);
+                activeRosterCountsProvider: () =>
+                {
+                    if (ActiveDailyRoster == null)
+                        return null;
+
+                    if (ActiveDailyRoster.IsRosterFullySpawned || ActiveDailyRoster.IsServiceWindowClosed)
+                    {
+                        return (ActiveDailyRoster.ActualSpawnedOpticalCount, ActiveDailyRoster.ActualSpawnedRepairCount);
+                    }
+
+                    return (
+                        Math.Max(0, ActiveDailyRoster.BaselineOpticalCount - ActiveDailyRoster.SuppressedOpticalCount),
+                        Math.Max(0, ActiveDailyRoster.BaselineRepairCount - ActiveDailyRoster.DroppedRepairCount));
+                });
         }
 
         private void OnGameLoaded(GameLoadedDomainEvent evt)
         {
             var wallet = WalletRepository?.GetWallet();
             var rep = ReputationRepository?.GetReputationEngine();
-            var progression = ShopProgressionRepository?.GetProgression();
-            if (progression != null && CapacityTracker != null)
-            {
-                CapacityTracker.SetPurchasedSeatingExpansions(progression.SeatingExpansions);
-            }
+            SyncSeatingCapacityFromProgression();
             SleepAndAdvanceDayUseCase?.ResetDayBaselines(wallet?.History.Count ?? 0, rep?.CurrentXP ?? 0);
+        }
+
+        public System.Collections.Generic.IReadOnlyList<Guid> SyncSeatingCapacityFromProgression()
+        {
+            int expansions = ShopProgressionRepository?.GetProgression()?.SeatingExpansions ?? 0;
+            var promoted = CapacityTracker != null
+                ? CapacityTracker.SetPurchasedSeatingExpansions(expansions)
+                : Array.Empty<Guid>();
+
+            _customerManager?.SyncSeatingExpansions(expansions, promoted);
+            return promoted;
+        }
+
+        public void SetAudioPort(IAudioPort audioPort)
+        {
+            AudioPort = audioPort ?? throw new ArgumentNullException(nameof(audioPort));
+            WireAllUseCases();
+        }
+
+        public void SetRandomProvider(IRandomProvider randomProvider)
+        {
+            RandomProvider = randomProvider ?? throw new ArgumentNullException(nameof(randomProvider));
+            WireAllUseCases();
         }
 
         private void OnBouncerDismissed(BouncerDismissedDomainEvent evt)

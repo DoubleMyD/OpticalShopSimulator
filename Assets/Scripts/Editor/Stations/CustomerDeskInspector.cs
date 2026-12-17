@@ -107,9 +107,7 @@ namespace Blocks.Editor
                 GUI.enabled = true;
                 EditorGUI.EndDisabledGroup();
 
-                if (activeRequest.Type == RequestType.SnellenTest)
-                    DrawEyeExamDetail(desk, activeRequest);
-                else if (activeRequest.Type == RequestType.FrameSale)
+                if (activeRequest.Type == RequestType.FrameSale)
                     DrawFrameSalePrescription(activeRequest);
 
                 // Stock check
@@ -159,10 +157,8 @@ namespace Blocks.Editor
 
         private static string[] GetRequestSteps(RequestType type) => type switch
         {
-            RequestType.SnellenTest => new[] { "Desk", "ExamChair", "ExitSatisfied" },
-            RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "ExitSatisfied" },
-            RequestType.RepairJob => new[] { "Desk", "RepairBench", "BackToDesk", "ExitSatisfied" },
-            RequestType.AccessoryPurchase => new[] { "Desk", "ExitSatisfied" },
+            RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "Checkout", "ExitSatisfied" },
+            RequestType.RepairJob => new[] { "Desk", "RepairBench", "Checkout", "ExitSatisfied" },
             _ => System.Array.Empty<string>()
         };
 
@@ -177,15 +173,20 @@ namespace Blocks.Editor
             {
                 case "ExitSatisfiedState":
                 case "ExitAngryState":
+                case "ExitNeutralState":
+                case "ExitWalkoutState":
                     currentIdx = steps.Length - 1;
                     break;
+                case "CheckoutCashRegisterState":
+                    currentIdx = System.Array.IndexOf(steps, "Checkout");
+                    return currentIdx >= 0 ? currentIdx : 0;
                 case "WaitingForGlassesState":
                     currentIdx = System.Array.IndexOf(steps, "WaitingForGlasses");
                     return currentIdx >= 0 ? currentIdx : 0;
                 case "QueueAtDeskState":
                     if (type == RequestType.RepairJob)
                     {
-                        int idx = System.Array.IndexOf(steps, "BackToDesk");
+                        int idx = System.Array.IndexOf(steps, "Checkout");
                         return idx >= 0 ? idx : 0;
                     }
                     return 0;
@@ -255,10 +256,8 @@ namespace Blocks.Editor
 
         private static Color GetFlowColor(RequestType type) => type switch
         {
-            RequestType.SnellenTest => new(0.4f, 0.75f, 0.85f),
             RequestType.FrameSale => new(0.85f, 0.6f, 0.2f),
             RequestType.RepairJob => new(0.6f, 0.4f, 0.85f),
-            RequestType.AccessoryPurchase => StateGreen,
             _ => Color.gray
         };
 

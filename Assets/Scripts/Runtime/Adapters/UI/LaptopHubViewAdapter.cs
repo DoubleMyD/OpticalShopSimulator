@@ -277,6 +277,7 @@ namespace OpticalShop.Adapters.UI
 
         private void RefreshHeaderSafe()
         {
+            GameCompositionRoot.Instance?.SyncSeatingCapacityFromProgression();
             _presenter?.RefreshHeader();
         }
 

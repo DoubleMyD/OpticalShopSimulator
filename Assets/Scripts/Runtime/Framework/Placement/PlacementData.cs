@@ -258,15 +258,6 @@ namespace Blocks.Gameplay.Stations.Placement
                     rejectionReason = $"FrameSale requires assembled glasses. Use the Lens Cutter to combine Frame '{m_activeRequest.FrameItemId}' and Lens '{m_activeRequest.LensItemId}'. ";
                     return false;
 
-                case RequestType.AccessoryPurchase:
-                    if (itemId == m_activeRequest.AccessoryItemId)
-                    {
-                        rejectionReason = string.Empty;
-                        return true;
-                    }
-                    rejectionReason = $"Request expects Accessory '{m_activeRequest.AccessoryItemId}'.";
-                    return false;
-
                 default:
                     rejectionReason = $"Request type '{m_activeRequest.Type}' does not accept physical item delivery.";
                     return false;

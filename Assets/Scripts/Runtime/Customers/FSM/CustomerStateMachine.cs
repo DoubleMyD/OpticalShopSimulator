@@ -6,15 +6,17 @@ using Blocks.Gameplay.Stations.Queue;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Customers;
 using UnityEngine;
+using DomainCustomer = OpticalShop.Domain.Customers.Customer;
 
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
     /// Executes the Customer Finite State Machine and acts as the runtime entrypoint/facade
-    /// implementing ICustomerController. Business logic and station dispatch workflows
-    /// are delegated to CustomerWorkflowController according to Clean Architecture principles.
+    /// implementing ICustomerController. Synchronizes transitions with OpticalShop.Domain.Customers.Customer
+    /// and notifies DailyRosterScheduler / ShopCapacityTracker.
     /// </summary>
     [RequireComponent(typeof(CustomerNavigator))]
     [RequireComponent(typeof(CustomerPatience))]
@@ -22,8 +24,9 @@ namespace Blocks.Gameplay.Customers
     [RequireComponent(typeof(CustomerWorkflowController))]
     public class CustomerStateMachine : MonoBehaviour, ICustomerController
     {
-        // 14: per-instance identity for clean-side domain events (stable across pooling restarts).
-        public Guid CustomerId { get; } = Guid.NewGuid();
+        public Guid CustomerId { get; private set; } = Guid.NewGuid();
+        public DomainCustomer DomainCustomer =>
+            m_domainCustomer ?? GameCompositionRoot.Instance?.CustomerRepository?.GetCustomerById(CustomerId);
 
         public CustomerNavigator Navigator { get; private set; }
         public CustomerPatience Patience { get; private set; }
@@ -43,6 +46,9 @@ namespace Blocks.Gameplay.Customers
         public CustomerState CurrentState => currentState;
 
         private CustomerState currentState;
+        private DomainCustomer m_domainCustomer;
+        private bool m_walkoutAudioPlayed;
+        private bool m_managerExitNotified;
         private readonly Dictionary<Type, CustomerState> states = new Dictionary<Type, CustomerState>();
 
         private void Awake()
@@ -56,10 +62,11 @@ namespace Blocks.Gameplay.Customers
 
             Workflow.Initialize(this, Navigator, Patience, Visuals);
 
-            // Register all states
             RegisterState(new SpawnState());
             RegisterState(new NavigateToStationState());
             RegisterState(new WaitAtStationState());
+            RegisterState(new ExteriorQueueState());
+            RegisterState(new StandAsideWaitingState());
             RegisterState(new JoinQueueState());
             RegisterState(new QueueState());
             RegisterState(new SeatedQueueState());
@@ -74,6 +81,7 @@ namespace Blocks.Gameplay.Customers
             RegisterState(new ExitSatisfiedState());
             RegisterState(new ExitNeutralState());
             RegisterState(new ExitAngryState());
+            RegisterState(new ExitWalkoutState());
 
             if (Patience != null)
             {
@@ -86,60 +94,158 @@ namespace Blocks.Gameplay.Customers
             currentState?.Update();
         }
 
+        public void BindDomainCustomer(DomainCustomer domainCustomer)
+        {
+            m_domainCustomer = domainCustomer;
+            CustomerId = domainCustomer != null ? domainCustomer.Id : Guid.NewGuid();
+            m_walkoutAudioPlayed = false;
+            m_managerExitNotified = false;
+
+            if (Patience != null)
+            {
+                if (domainCustomer != null)
+                    Patience.BindDomainCustomer(domainCustomer);
+                else
+                    Patience.UnbindDomainCustomer();
+            }
+        }
+
+        public bool TryMarkWalkoutAudioPlayed()
+        {
+            if (m_walkoutAudioPlayed)
+                return false;
+
+            m_walkoutAudioPlayed = true;
+            return true;
+        }
+
+        public bool TryMarkManagerExitNotified()
+        {
+            if (m_managerExitNotified)
+                return false;
+
+            m_managerExitNotified = true;
+            return true;
+        }
+
         #region State Management
 
         public void TransitionTo<T>() where T : CustomerState
         {
             var type = typeof(T);
-            if (states.TryGetValue(type, out var newState))
-            {
-                var previous = currentState;
-                var fromId = MapStateId(previous);
-                currentState?.Exit();
-                currentState = newState;
-                var toId = MapStateId(newState);
-
-                // 14: legacy FSM drives, domain events mirror transitions 1:1 (wayfinder 14 D1/D2).
-                // Publish BEFORE Enter: a nested TransitionTo inside Enter would otherwise leave
-                // currentState moved and publish the wrong event; re-entrancy here means Enter's
-                // transition publishes its own event first, then this outer one lands last.
-                // Skip when both sides map to the same logical state (intermediate states).
-                if (previous != newState && fromId != toId)
-                {
-                    GameCompositionRoot.Instance?.EventBus?.Publish(
-                        new CustomerStateChangedDomainEvent(CustomerId, fromId, toId));
-                }
-
-                currentState.Enter();
-            }
-            else
+            if (!states.TryGetValue(type, out var newState))
             {
                 Debug.LogError($"[CustomerStateMachine] TransitionTo<{typeof(T).Name}>: state NOT registered.");
+                return;
+            }
+
+            var previous = currentState;
+            var fromId = MapStateId(previous);
+            currentState?.Exit();
+            currentState = newState;
+            var toId = MapStateId(newState);
+
+            var gcr = GameCompositionRoot.Instance;
+            var domainCustomer = DomainCustomer;
+
+            if (domainCustomer != null)
+            {
+                if (!domainCustomer.IsFinished && toId != domainCustomer.CurrentState && toId != CustomerStateId.Spawned)
+                {
+                    if (toId == CustomerStateId.ExitWalkout)
+                        domainCustomer.TriggerWalkout("Patience depleted");
+                    else if (toId == CustomerStateId.ExitNeutral)
+                        domainCustomer.ExitOutOfStock("Out of stock");
+                    else
+                        domainCustomer.TransitionTo(toId);
+                }
+
+                if (gcr?.EventBus != null && domainCustomer.DomainEvents.Count > 0)
+                {
+                    gcr.EventBus.PublishAll(domainCustomer.DomainEvents);
+                    domainCustomer.ClearDomainEvents();
+                }
+
+                if (toId == CustomerStateId.WaitingForRepair || toId == CustomerStateId.WaitingForGlasses)
+                {
+                    gcr?.ActiveDailyRoster?.NotifyCustomerStateChanged(domainCustomer);
+                }
+            }
+            else if (previous != newState && fromId != toId)
+            {
+                gcr?.EventBus?.Publish(new CustomerStateChangedDomainEvent(CustomerId, fromId, toId));
+            }
+
+            SyncDomainCapacityTracker(gcr, toId);
+            currentState.Enter();
+        }
+
+        private void SyncDomainCapacityTracker(GameCompositionRoot gcr, CustomerStateId stateId)
+        {
+            var tracker = gcr?.CapacityTracker;
+            if (tracker == null || CustomerId == Guid.Empty)
+                return;
+
+            if (tracker.GetCustomerLocation(CustomerId) == CustomerOccupancyLocation.None)
+                return;
+
+            switch (stateId)
+            {
+                case CustomerStateId.AtFrontDesk:
+                case CustomerStateId.AtCheckoutRegister:
+                    tracker.TryAcquireResource(CustomerId, ShopResourceType.Counter, stateId);
+                    break;
+                case CustomerStateId.AtSnellenExam:
+                    tracker.TryAcquireResource(CustomerId, ShopResourceType.ExamChair, stateId);
+                    break;
+                case CustomerStateId.WaitingForGlasses:
+                    if (AssignedStation is Stations.LobbyChair.LobbyChairStation)
+                        tracker.TryAcquireResource(CustomerId, ShopResourceType.WaitingSeat, stateId);
+                    break;
             }
         }
 
-        /// <summary>
-        /// Maps a legacy FSM state instance onto its clean-side CustomerStateId (wayfinder 14 D1).
-        /// Unmapped/intermediate states (NavigateToStation, WaitAtStation, JoinQueueState) publish as
-        /// unchanged PreviousState, mirroring the clean transition semantics.
-        /// </summary>
-        private static CustomerStateId MapStateId(CustomerState state) => state switch
+        private CustomerStateId MapStateId(CustomerState state)
         {
-            SpawnState => CustomerStateId.Spawned,
-            // Alias subclasses (QueueState, QueueAtLobbyChairState, QueueAtStationState) match
-            // via their base arms — pattern matching is on type, subclasses included.
-            JoinQueueState => CustomerStateId.LobbyQueuing,
-            SeatedQueueState => CustomerStateId.AtFrontDesk,
-            StandingQueueState => CustomerStateId.LobbyQueuing,
-            SnellenTestMinigameState => CustomerStateId.AtSnellenExam,
-            RepairWorkbenchMinigameState => CustomerStateId.WaitingForRepair,
-            WaitingForGlassesState => CustomerStateId.WaitingForGlasses,
-            CheckoutCashRegisterState => CustomerStateId.AtCheckoutRegister,
-            ExitSatisfiedState => CustomerStateId.ExitSatisfied,
-            ExitNeutralState => CustomerStateId.ExitNeutral,
-            ExitAngryState => CustomerStateId.ExitAngry,
-            _ => CustomerStateId.Spawned
-        };
+            switch (state)
+            {
+                case SpawnState:
+                    return CustomerStateId.Spawned;
+                case NavigateToStationState:
+                    if (AssignedStation is SnellenTestStation) return CustomerStateId.AtSnellenExam;
+                    if (AssignedStation is RepairWorkbenchStation) return CustomerStateId.WaitingForRepair;
+                    return DomainCustomer?.CurrentState ?? CustomerStateId.LobbyQueuing;
+                case WaitAtStationState:
+                    if (AssignedStation is SnellenTestStation) return CustomerStateId.AtSnellenExam;
+                    if (AssignedStation is RepairWorkbenchStation) return CustomerStateId.WaitingForRepair;
+                    if (AssignedStation is CustomerDeskStation) return CustomerStateId.AtFrontDesk;
+                    return CustomerStateId.LobbyQueuing;
+                case ExteriorQueueState:
+                case StandAsideWaitingState:
+                case JoinQueueState:
+                case SeatedQueueState:
+                case StandingQueueState:
+                    return CustomerStateId.LobbyQueuing;
+                case SnellenTestMinigameState:
+                    return CustomerStateId.AtSnellenExam;
+                case RepairWorkbenchMinigameState:
+                    return CustomerStateId.WaitingForRepair;
+                case WaitingForGlassesState:
+                    return CustomerStateId.WaitingForGlasses;
+                case CheckoutCashRegisterState:
+                    return CustomerStateId.AtCheckoutRegister;
+                case ExitSatisfiedState:
+                    return CustomerStateId.ExitSatisfied;
+                case ExitNeutralState:
+                    return CustomerStateId.ExitNeutral;
+                case ExitAngryState:
+                    return CustomerStateId.ExitAngry;
+                case ExitWalkoutState:
+                    return CustomerStateId.ExitWalkout;
+                default:
+                    return CustomerStateId.Spawned;
+            }
+        }
 
         private void RegisterState(CustomerState state)
         {
@@ -160,17 +266,11 @@ namespace Blocks.Gameplay.Customers
         }
 
         public void SetAssignedStation(StationComponent station) => Workflow.SetAssignedStation(station);
-
         public void ReleaseAssignedStation() => Workflow.ReleaseAssignedStation();
-
         public void ReleaseAllStationReservations() => Workflow.ReleaseAllStationReservations();
-
         public void ReserveDesk(StationComponent desk) => Workflow.ReserveDesk(desk);
-
         public void ClearReservedDesk() => Workflow.ClearReservedDesk();
-
         public void AssignQueueSlot(IQueueSlot slot) => Workflow.AssignQueueSlot(slot);
-
         public void ReleaseQueueSlot() => Workflow.ReleaseQueueSlot();
 
         public void DispatchToStation(StationComponent target, bool keepCurrentStation)
@@ -210,6 +310,12 @@ namespace Blocks.Gameplay.Customers
                 currentState = null;
             }
 
+            m_domainCustomer = null;
+            CustomerId = Guid.NewGuid();
+            m_walkoutAudioPlayed = false;
+            m_managerExitNotified = false;
+            Patience?.UnbindDomainCustomer();
+
             Workflow.ResetCustomer();
             Workflow.SetAssignedStation(station);
 
@@ -232,9 +338,13 @@ namespace Blocks.Gameplay.Customers
 
         private void HandlePatienceDepleted()
         {
-            // 14: clean side observes depletion on the bus (wayfinder 14 D3).
-            GameCompositionRoot.Instance?.EventBus?.Publish(
-                new CustomerPatienceDepletedDomainEvent(CustomerId, MapStateId(currentState)));
+            var gcr = GameCompositionRoot.Instance;
+            if (DomainCustomer == null)
+            {
+                gcr?.EventBus?.Publish(
+                    new CustomerPatienceDepletedDomainEvent(CustomerId, MapStateId(currentState)));
+            }
+
             Workflow.HandlePatienceDepleted();
         }
 

@@ -4,7 +4,7 @@ using UnityEngine.Events;
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
-    /// Port interface abstracting customer patience tracking according to GDD Section 6.
+    /// Port interface abstracting customer patience tracking according to Master GDD §§6 &amp; 8.
     /// </summary>
     public interface ICustomerPatience
     {
@@ -22,13 +22,15 @@ namespace Blocks.Gameplay.Customers
         void StartDecay();
         void SetPosture(bool isSeated);
         void SetGraffitiPenalty(bool hasGraffiti);
+        void SetBlockedLanesPenalty(bool hasBlockedLanes);
+        void SetFrozen(bool isFrozen);
+        void SetClosingAccelerated(bool isAccelerated);
         void SetBouncerMultiplier(float multiplier);
         void SetDecayMultiplier(float multiplier);
-        void SetClosingAccelerated(bool isAccelerated);
+        void SyncFromDomain();
         void ResetPatience(float? targetValue = null);
         void ModifyPatience(float amount);
         void SetMaxPatience(float newMaxPatience);
         void SetDecayRate(float newDecayRate);
     }
 }
-

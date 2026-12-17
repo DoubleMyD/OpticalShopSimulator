@@ -45,7 +45,7 @@ namespace Blocks.Gameplay.Stations.Queue
         {
             if (npc == null) return null;
 
-            IQueueSlot slot = TryAllocateSeatedSlot() ?? AllocateStandingSlot();
+            IQueueSlot slot = TryAllocateSeatedSlot(npc) ?? AllocateStandingSlot();
             m_entries.Add((npc, slot));
             return slot;
         }
@@ -121,7 +121,7 @@ namespace Blocks.Gameplay.Stations.Queue
 
         // ─── Private Helpers ─────────────────────────────────────────────────────────
 
-        private IQueueSlot TryAllocateSeatedSlot()
+        private IQueueSlot TryAllocateSeatedSlot(GameObject npc)
         {
             var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery == null) return null;
@@ -129,7 +129,7 @@ namespace Blocks.Gameplay.Stations.Queue
             var chair = stationQuery.FindClosestAvailableStation<LobbyChairStation>(transform.position);
             if (chair == null) return null;
 
-            chair.TryReserve();
+            chair.TryReserve(npc);
             return new SeatedQueueSlot(chair);
         }
 

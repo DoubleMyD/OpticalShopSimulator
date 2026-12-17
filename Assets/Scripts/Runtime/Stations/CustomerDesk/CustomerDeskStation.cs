@@ -338,12 +338,85 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
             base.NotifyCustomerArrived(customer);
 
+            DetermineArrivalMode();
+
+            if (m_mode == DeskInteractionMode.FrontDeskOrder && !TryProcessFrontDeskOrderGeneration(customer))
+            {
+                return;
+            }
+
             if (m_currentCustomerFSM != null && m_currentCustomerFSM.HasRequest && transactionManager != null)
             {
                 transactionManager.SetActiveRequest(m_currentCustomerFSM.Request, m_currentCustomerFSM.CustomerId);
             }
 
             DetermineArrivalMode();
+        }
+
+        /// <summary>
+        /// Generates an optical order from unlocked in-stock SKUs when entering FrontDeskOrderState (GDD §§6, 20.2, D9).
+        /// Transitions the customer to ExitNeutralState (0 XP, Lost Sale) if no eligible frame or lens is in stock.
+        /// </summary>
+        public bool TryProcessFrontDeskOrderGeneration(GameObject customer)
+        {
+            if (customer == null || m_currentCustomerFSM == null)
+                return true;
+
+            var domainCustomer = ResolveCurrentDomainCustomer();
+            if (domainCustomer == null
+                || domainCustomer.IsRepairCustomer
+                || domainCustomer.IsFinished
+                || domainCustomer.OrderRequest.HasGeneratedOpticalOrder)
+            {
+                return true;
+            }
+
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || gcr.TransitionCustomerUseCase == null)
+                return true;
+
+            var dayCycle = gcr.DayCycleRepository?.GetDayCycle();
+            int repLevel = dayCycle != null && dayCycle.SnapshottedOpenRepLevel > 0
+                ? dayCycle.SnapshottedOpenRepLevel
+                : (gcr.ReputationRepository?.GetReputationEngine()?.CurrentLevel ?? 1);
+            var phase = dayCycle?.CurrentPhase ?? OpticalShop.Domain.DayCycle.DayPhase.Open;
+
+            var inventory = gcr.InventoryPort;
+            Func<string, int> stockLookup = inventory != null
+                ? (Func<string, int>)(id => inventory.GetOnHandQuantity(id))
+                : null;
+
+            var enterRes = gcr.TransitionCustomerUseCase.ExecuteEnterFrontDesk(
+                domainCustomer.Id,
+                repLevel,
+                gcr.RandomProvider ?? new DefaultRandomProvider(),
+                stockLookup,
+                phase);
+
+            if (enterRes.IsSuccess && !enterRes.Value && domainCustomer.CurrentState == CustomerStateId.ExitNeutral)
+            {
+                var fsm = m_currentCustomerFSM;
+                transactionManager?.ClearRequest();
+                fsm.TransitionTo<ExitNeutralState>();
+                if (m_currentCustomer != null || IsReserved)
+                {
+                    ReleaseStation();
+                }
+                return false;
+            }
+
+            if (enterRes.IsSuccess && enterRes.Value)
+            {
+                var pricing = gcr.PricingRepository?.GetPricingMatrix();
+                var generatedRequest = CustomerRequestGenerator.CreateFromDomainCustomer(
+                    domainCustomer,
+                    pricing,
+                    inventory,
+                    gcr.CatalogProvider);
+                m_currentCustomerFSM.SetRequest(generatedRequest);
+            }
+
+            return true;
         }
 
         public override void ReleaseStation()

@@ -1,8 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
-using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Stations;
-using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
 using OpticalShop.Adapters.Composition;
@@ -12,7 +8,8 @@ namespace Blocks.Gameplay.Customers
 {
     /// <summary>
     /// Adapter component that coordinates station lookups and dispatches for customers.
-    /// Delegates domain workflow transitions directly to the CustomerWorkflowController / CustomerStateMachine.
+    /// Delegates workflow transitions to CustomerWorkflowController / CustomerStateMachine.
+    /// Every optical customer takes the Snellen exam before lens cutting (GDD §6).
     /// </summary>
     public class NPCDispatchHandler : MonoBehaviour
     {
@@ -28,9 +25,6 @@ namespace Blocks.Gameplay.Customers
         private CustomerWorkflowController Workflow => m_workflow != null ? m_workflow : (m_workflow = GetComponent<CustomerWorkflowController>());
         private CustomerStateMachine FSM => m_fsm != null ? m_fsm : (m_fsm = GetComponent<CustomerStateMachine>());
 
-        /// <summary>
-        /// Dispatches NPC to Exam Chair. Delegates station management and state transitions to the workflow controller.
-        /// </summary>
         public void DispatchToExamChair(bool keepDeskReserved)
         {
             var examChair = FindExamChairStation();
@@ -47,9 +41,6 @@ namespace Blocks.Gameplay.Customers
                 FSM?.DispatchToExamChair(examChair, keepDeskReserved);
         }
 
-        /// <summary>
-        /// Dispatches NPC to Repair Workbench.
-        /// </summary>
         public void DispatchToRepairBench()
         {
             var bench = FindRepairWorkbenchStation();
@@ -66,9 +57,6 @@ namespace Blocks.Gameplay.Customers
                 FSM?.DispatchToRepairBench(bench);
         }
 
-        /// <summary>
-        /// Dispatches NPC back to the CustomerDeskStation after exam completion.
-        /// </summary>
         public void DispatchToCustomerDesk()
         {
             if (Workflow != null)
@@ -78,8 +66,9 @@ namespace Blocks.Gameplay.Customers
         }
 
         /// <summary>
-        /// Auto-dispatches NPC based on request type (called from Desk Presenter and BowlComponent).
-        /// Respects GDD Decision D22: fashion frame customers skip the exam and wait for crafting directly.
+        /// Auto-dispatches NPC based on request type per GDD §6:
+        /// - FrameSale: always enters SnellenExamState (keeping desk reserved)
+        /// - RepairJob: enters RepairWorkbench
         /// </summary>
         public void AutoDispatch()
         {
@@ -92,26 +81,8 @@ namespace Blocks.Gameplay.Customers
                     DispatchToRepairBench();
                     break;
 
-                case RequestType.SnellenTest:
-                    // Pure eye exam: moves to chair without retaining desk
-                    DispatchToExamChair(keepDeskReserved: false);
-                    break;
-
                 case RequestType.FrameSale:
-                    if (request.IsFashionFrame)
-                    {
-                        // GDD Decision D22: Fashion frame skips Snellen exam, waits directly for glasses
-                        FSM.TransitionTo<WaitingForGlassesState>();
-                    }
-                    else
-                    {
-                        // Prescription frame sale: requires exam, keeps desk reserved
-                        DispatchToExamChair(keepDeskReserved: true);
-                    }
-                    break;
-
-                case RequestType.AccessoryPurchase:
-                    FSM.TransitionTo<ExitSatisfiedState>();
+                    DispatchToExamChair(keepDeskReserved: true);
                     break;
             }
         }

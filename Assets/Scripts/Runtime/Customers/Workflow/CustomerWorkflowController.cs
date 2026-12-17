@@ -1,29 +1,20 @@
-using System;
-using System.Collections;
-using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.Queue;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest;
 using OpticalShop.Adapters.Composition;
-using OpticalShop.Adapters.DayCycleLoop;
-using OpticalShop.Domain.DayCycle;
+using OpticalShop.Domain.Customers;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
-    /// Core application orchestrator / use-case controller for customer operations.
-    /// Manages the domain lifecycle, station dispatching, GDD patience rules,
-    /// closing-time grace window, and service outcomes.
+    /// Orchestrator for scene customer workflow, station reservations, queue slots,
+    /// stand-aside waiting, and exit routing aligned with Master GDD §6 (zero WaitForSeconds coroutines).
     /// </summary>
     public class CustomerWorkflowController : MonoBehaviour
     {
-        private const float ANGRY_WALKOUT_XP_PENALTY = -15f; // GDD Section 3 & 6 (-15 XP on angry walkout)
-        private const float REPAIR_FAIL_XP_PENALTY = -5f;    // GDD Section 3 & 7 / D21 (-5 XP on failed repair)
-        private const float CLOSING_GRACE_WINDOW_SECONDS = 60f; // GDD Section 6 & D19 (60-second grace window)
-
         private CustomerStateMachine m_fsm;
         private ICustomerNavigator m_navigator;
         private ICustomerPatience m_patience;
@@ -37,11 +28,13 @@ namespace Blocks.Gameplay.Customers
         public StationComponent AssignedStation { get; private set; }
         public StationComponent ReservedDesk { get; private set; }
         public IQueueSlot ActiveQueueSlot { get; private set; }
+        public CustomerStateId DesiredStandAsideTarget { get; private set; } = CustomerStateId.LobbyQueuing;
+        public bool KeepDeskReservedOnStandAside { get; private set; }
 
         private CustomerRequest m_requestData;
         private bool m_requestHasValue;
         private bool m_hasCompletedEyeExam;
-        private Coroutine m_closingGraceCoroutine;
+        private bool m_standaloneWalkoutPenaltyApplied;
 
         public void Initialize(
             CustomerStateMachine fsm,
@@ -58,11 +51,15 @@ namespace Blocks.Gameplay.Customers
         public void SetLifecycleStage(CustomerLifecycleStage stage)
         {
             LifecycleStage = stage;
-            if (stage != CustomerLifecycleStage.WaitingForGlasses && m_closingGraceCoroutine != null)
-            {
-                StopCoroutine(m_closingGraceCoroutine);
-                m_closingGraceCoroutine = null;
-            }
+        }
+
+        public bool TryMarkStandaloneWalkoutPenaltyApplied()
+        {
+            if (m_standaloneWalkoutPenaltyApplied)
+                return false;
+
+            m_standaloneWalkoutPenaltyApplied = true;
+            return true;
         }
 
         #region Request Assignment
@@ -71,16 +68,8 @@ namespace Blocks.Gameplay.Customers
         {
             m_requestData = request;
             m_requestHasValue = true;
-
-            // GDD Decision D22: Fashion frame customers skip Snellen exam; preserve completed state when updating measured Rx.
-            if (request.IsFashionFrame || request.ExamCompleted)
-            {
-                m_hasCompletedEyeExam = true;
-            }
-            else
-            {
-                m_hasCompletedEyeExam = false;
-            }
+            // Every optical customer takes the Snellen exam (fashion frame bypass retired per GDD §6).
+            m_hasCompletedEyeExam = request.ExamCompleted;
         }
 
         public void MarkSnellenTestCompleted()
@@ -105,6 +94,18 @@ namespace Blocks.Gameplay.Customers
         public void ClearReservedDesk()
         {
             ReservedDesk = null;
+        }
+
+        public void SetStandAsideTarget(CustomerStateId targetState, bool keepDeskReserved)
+        {
+            DesiredStandAsideTarget = targetState;
+            KeepDeskReservedOnStandAside = keepDeskReserved;
+        }
+
+        public void ClearStandAsideTarget()
+        {
+            DesiredStandAsideTarget = CustomerStateId.LobbyQueuing;
+            KeepDeskReservedOnStandAside = false;
         }
 
         public void ReleaseAssignedStation()
@@ -160,10 +161,9 @@ namespace Blocks.Gameplay.Customers
         private void OnQueueSlotTurnReady(StationComponent desk)
         {
             ClearReservedDesk();
-            desk.TryReserve();
+            desk.TryReserve(gameObject);
             AssignedStation = desk;
-            m_patience?.ResetPatience();
-            m_patience?.PauseDecay();
+            // GDD §6: Never reset patience on queue promotion; preserve remaining patience units.
             m_fsm.TransitionTo<NavigateToStationState>();
         }
 
@@ -194,13 +194,21 @@ namespace Blocks.Gameplay.Customers
         {
             if (examChair == null) return;
 
-            if (!examChair.TryReserve())
+            if (!examChair.TryReserve(gameObject))
             {
-                m_fsm.CurrentState?.Exit();
-                m_fsm.TransitionTo<ExitAngryState>();
+                // GDD §6: Stand aside inside StoreCap keeping target state until Exam Chair frees.
+                if (keepDeskReserved)
+                {
+                    ReserveDesk(AssignedStation);
+                }
+                SetStandAsideTarget(CustomerStateId.AtSnellenExam, keepDeskReserved);
+                GameCompositionRoot.Instance?.CapacityTracker?.TryAcquireResource(
+                    m_fsm.CustomerId, ShopResourceType.ExamChair, CustomerStateId.AtSnellenExam);
+                m_fsm.TransitionTo<StandAsideWaitingState>();
                 return;
             }
 
+            ClearStandAsideTarget();
             DispatchToStation(examChair, keepDeskReserved);
         }
 
@@ -208,13 +216,16 @@ namespace Blocks.Gameplay.Customers
         {
             if (bench == null) return;
 
-            if (!bench.TryReserve())
+            if (!bench.TryReserve(gameObject))
             {
-                m_fsm.CurrentState?.Exit();
-                m_fsm.TransitionTo<ExitAngryState>();
+                // GDD §6: Stand aside inside StoreCap keeping target state until Repair Bench frees.
+                ReleaseAssignedStation();
+                SetStandAsideTarget(CustomerStateId.WaitingForRepair, keepDeskReserved: false);
+                m_fsm.TransitionTo<StandAsideWaitingState>();
                 return;
             }
 
+            ClearStandAsideTarget();
             DispatchToStation(bench, keepCurrentStation: false);
         }
 
@@ -232,16 +243,15 @@ namespace Blocks.Gameplay.Customers
             {
                 AssignedStation = reserved;
 
-                // Restore active request on desk so UI displays measured prescription
                 if (HasRequest)
                 {
                     var desk = reserved as CustomerDeskStation;
-                    desk?.GetComponent<DeskTransactionManager>()?.SetActiveRequest(Request);
+                    desk?.GetComponent<DeskTransactionManager>()?.SetActiveRequest(Request, m_fsm.CustomerId);
                 }
 
                 m_fsm.TransitionTo<WaitingForGlassesState>();
             }
-            else if (fallbackDesk != null && fallbackDesk.TryReserve())
+            else if (fallbackDesk != null && fallbackDesk.TryReserve(gameObject))
             {
                 AssignedStation = fallbackDesk;
                 m_fsm.TransitionTo<QueueAtStationState>();
@@ -293,59 +303,22 @@ namespace Blocks.Gameplay.Customers
 
         #endregion
 
-        #region Closing-Time Grace Window (GDD Section 6 & D19)
-
-        public void StartClosingTimeGraceMonitor()
-        {
-            if (m_closingGraceCoroutine != null) StopCoroutine(m_closingGraceCoroutine);
-            m_closingGraceCoroutine = StartCoroutine(ClosingTimeGraceRoutine());
-        }
-
-        public void StopClosingTimeGraceMonitor()
-        {
-            if (m_closingGraceCoroutine != null)
-            {
-                StopCoroutine(m_closingGraceCoroutine);
-                m_closingGraceCoroutine = null;
-            }
-            m_patience?.SetClosingAccelerated(false);
-        }
-
-        private IEnumerator ClosingTimeGraceRoutine()
-        {
-            // 10: phase/timer read via DayCycleStateCache (wayfinder 05) — PhaseManager is retired.
-            var cache = FindAnyObjectByType<DayCycleStateCache>();
-            // Wait until shop phase ends or clock hits 0
-            while (cache != null &&
-                   cache.CurrentPhase == DayPhase.Open &&
-                   cache.TimerRemaining > 0f)
-            {
-                yield return new WaitForSeconds(1f);
-            }
-
-            // Shop clock expired: 60-second grace window begins
-            yield return new WaitForSeconds(CLOSING_GRACE_WINDOW_SECONDS);
-
-            // If still waiting for glasses after grace window, resume patience at 2x decay
-            if (LifecycleStage == CustomerLifecycleStage.WaitingForGlasses && m_patience != null)
-            {
-                m_patience.SetClosingAccelerated(true);
-                m_patience.ResumeDecay();
-            }
-        }
-
-        #endregion
-
-        #region Angry Abandon
+        #region Patience Walkout
 
         public void HandlePatienceDepleted()
         {
-            if (m_fsm.CurrentState is ExitAngryState) return;
+            if (m_fsm == null)
+                return;
 
-            // GDD Section 3 & 6: Angry walkout applies -15 XP penalty — 09: clean reputation engine
-            GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine()
-                .RecordAngryWalkout("Patience depleted");
-            m_fsm.TransitionTo<ExitAngryState>();
+            if (m_fsm.CurrentState is ExitWalkoutState
+                || m_fsm.CurrentState is ExitSatisfiedState
+                || m_fsm.CurrentState is ExitNeutralState
+                || m_fsm.CurrentState is ExitAngryState)
+            {
+                return;
+            }
+
+            m_fsm.TransitionTo<ExitWalkoutState>();
         }
 
         #endregion
@@ -354,10 +327,12 @@ namespace Blocks.Gameplay.Customers
 
         public void ResetCustomer()
         {
-            StopClosingTimeGraceMonitor();
             ReleaseQueueSlot();
+            ClearStandAsideTarget();
             m_hasCompletedEyeExam = false;
             m_requestHasValue = false;
+            m_requestData = default;
+            m_standaloneWalkoutPenaltyApplied = false;
             LifecycleStage = CustomerLifecycleStage.Spawned;
             AssignedStation = null;
             ReservedDesk = null;
@@ -365,11 +340,9 @@ namespace Blocks.Gameplay.Customers
 
         private void OnDestroy()
         {
-            StopClosingTimeGraceMonitor();
             ReleaseQueueSlot();
         }
 
         #endregion
     }
 }
-

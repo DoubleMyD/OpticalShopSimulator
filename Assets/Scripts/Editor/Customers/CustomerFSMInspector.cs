@@ -182,8 +182,8 @@ namespace Blocks.Editor
         private static Color GetStateColor(string stateName) => stateName switch
         {
             "ExitSatisfiedState" or "SpawnState" => StateGreen,
-            "NavigateToStationState" or "WaitAtStationState" or "InteractState" or "QueueState" => StateYellow,
-            "ExitAngryState" => StateRed,
+            "NavigateToStationState" or "WaitAtStationState" or "InteractState" or "QueueState" or "StandAsideWaitingState" or "ExteriorQueueState" => StateYellow,
+            "ExitAngryState" or "ExitWalkoutState" => StateRed,
             _ => new(0.45f, 0.45f, 0.45f)
         };
 
@@ -207,18 +207,12 @@ namespace Blocks.Editor
 
             switch (req.Type)
             {
-                case RequestType.SnellenTest:
-                    DrawEyeExamRequest(req);
-                    break;
                 case RequestType.FrameSale:
                     DrawComponents(req.FrameItemId, req.LensItemId);
                     DrawFrameSalePrescription(sm, req);
                     break;
                 case RequestType.RepairJob:
                     DrawRequestDetail("No materials needed — service only");
-                    break;
-                case RequestType.AccessoryPurchase:
-                    DrawRequestDetail(req.AccessoryItemId);
                     break;
             }
 
@@ -392,10 +386,8 @@ namespace Blocks.Editor
 
         private string[] GetRequestSteps(RequestType type) => type switch
         {
-            RequestType.SnellenTest => new[] { "Desk", "ExamChair", "ExitSatisfied" },
-            RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "ExitSatisfied" },
-            RequestType.RepairJob => new[] { "Desk", "RepairBench", "BackToDesk", "ExitSatisfied" },
-            RequestType.AccessoryPurchase => new[] { "Desk", "ExitSatisfied" },
+            RequestType.FrameSale => new[] { "Desk", "ExamChair", "WaitingForGlasses", "Checkout", "ExitSatisfied" },
+            RequestType.RepairJob => new[] { "Desk", "RepairBench", "Checkout", "ExitSatisfied" },
             _ => System.Array.Empty<string>()
         };
 
@@ -404,22 +396,22 @@ namespace Blocks.Editor
             if (sm.CurrentState == null) return -1;
             var state = sm.CurrentState.GetType().Name;
 
-            // ExitSatisfied/ExitAngry → final step completed
-            if (state == "ExitSatisfiedState" || state == "ExitAngryState")
+            if (state == "ExitSatisfiedState" || state == "ExitAngryState" || state == "ExitNeutralState" || state == "ExitWalkoutState")
                 return steps.Length - 1;
 
-            // WaitingForGlasses → step 3 (index 2) for FrameSale
+            if (state == "CheckoutCashRegisterState")
+                return Array.FindIndex(steps, s => s == "Checkout");
+
             if (state == "WaitingForGlassesState")
             {
                 int idx = Array.FindIndex(steps, s => s == "WaitingForGlasses");
                 return idx >= 0 ? idx : -1;
             }
 
-            // QueueAtDeskState → back to desk (RepairJob) or initial desk
             if (state == "QueueAtDeskState")
             {
                 if (sm.Request.Type == RequestType.RepairJob)
-                    return Array.FindIndex(steps, s => s == "BackToDesk");
+                    return Array.FindIndex(steps, s => s == "Checkout");
                 return 0; // Desk
             }
 
@@ -476,10 +468,8 @@ namespace Blocks.Editor
 
         private Color GetFlowColor(RequestType type) => type switch
         {
-            RequestType.SnellenTest => new(0.4f, 0.75f, 0.85f),
             RequestType.FrameSale => new(0.85f, 0.6f, 0.2f),
             RequestType.RepairJob => new(0.6f, 0.4f, 0.85f),
-            RequestType.AccessoryPurchase => StateGreen,
             _ => Color.gray
         };
 

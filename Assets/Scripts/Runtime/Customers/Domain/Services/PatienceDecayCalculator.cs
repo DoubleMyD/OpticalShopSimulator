@@ -1,39 +1,50 @@
 using UnityEngine;
+using DomainCustomerPatience = OpticalShop.Domain.Customers.CustomerPatience;
 
 namespace Blocks.Gameplay.Customers
 {
     /// <summary>
-    /// Pure domain service implementing the GDD Section 6 Dynamic Patience Decay Formula:
-    /// D_current = D_base * M_posture * M_graffiti * M_bouncer * M_closing * M_custom
+    /// Adapter service delegating scene patience rate calculation to Master GDD §§6 &amp; 8
+    /// constants on OpticalShop.Domain.Customers.CustomerPatience:
+    /// - Seated: 1.0 u/s (otherwise archetype base rate: 1.4 / 2.0 / 2.8 u/s)
+    /// - Multiplicative stack: Graffiti 1.25x, Blocked lanes 1.20x, Closing grace 2.00x
+    /// - Cutter freeze overrides all modifiers to 0 (only in WaitingForGlassesState)
     /// </summary>
     public static class PatienceDecayCalculator
     {
-        public const float DefaultBaseDecayRate = 2.0f; // 2.0 units/sec = 50s lifespan on 100 max patience
-        public const float SeatedPostureMultiplier = 1.0f;
-        public const float StandingPostureMultiplier = 2.0f;
-        public const float GraffitiPenaltyMultiplier = 1.5f;
+        public const float DefaultBaseDecayRate = 2.0f; // Standard archetype default
+        public const float SeatedDecayRate = DomainCustomerPatience.SEATED_DECAY_RATE;
+        public const float GraffitiPenaltyMultiplier = DomainCustomerPatience.GRAFFITI_MULTIPLIER;
+        public const float BlockedLaneMultiplier = DomainCustomerPatience.BLOCKED_LANE_MULTIPLIER;
+        public const float ClosingTimeAcceleratedMultiplier = DomainCustomerPatience.CLOSING_GRACE_MULTIPLIER;
         public const float CleanGraffitiMultiplier = 1.0f;
-        public const float ClosingTimeAcceleratedMultiplier = 2.0f;
 
         /// <summary>
-        /// Calculates composite patience decay rate (units/second).
+        /// Calculates composite patience decay rate (units/second) aligned with Domain CustomerPatience.
         /// </summary>
         public static float CalculateDecayRate(
-            float baseRate,
+            float archetypeBaseRate,
             bool isSeated,
             bool hasGraffiti,
-            float bouncerMultiplier = 1.0f,
-            bool isClosingAccelerated = false,
-            float customMultiplier = 1.0f)
+            bool hasBlockedLanes = false,
+            bool isClosingGrace = false,
+            bool isFrozen = false)
         {
-            float mPosture = isSeated ? SeatedPostureMultiplier : StandingPostureMultiplier;
-            float mGraffiti = hasGraffiti ? GraffitiPenaltyMultiplier : CleanGraffitiMultiplier;
-            float mBouncer = Mathf.Max(0.1f, bouncerMultiplier);
-            float mClosing = isClosingAccelerated ? ClosingTimeAcceleratedMultiplier : 1.0f;
-            float mCustom = Mathf.Max(0f, customMultiplier);
+            if (isFrozen)
+                return 0f;
 
-            return baseRate * mPosture * mGraffiti * mBouncer * mClosing * mCustom;
+            float rate = isSeated ? SeatedDecayRate : Mathf.Max(0.1f, archetypeBaseRate);
+
+            if (hasGraffiti)
+                rate *= GraffitiPenaltyMultiplier;
+
+            if (hasBlockedLanes)
+                rate *= BlockedLaneMultiplier;
+
+            if (isClosingGrace)
+                rate *= ClosingTimeAcceleratedMultiplier;
+
+            return rate;
         }
     }
 }
-

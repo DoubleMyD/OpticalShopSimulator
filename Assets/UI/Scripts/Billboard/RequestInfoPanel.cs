@@ -1,11 +1,10 @@
-using Blocks.Gameplay.Core;
-using Blocks.Gameplay.Customers.UI;
+using OpticalShop.Application.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Customers.UI
 {
-    /// <summary>Extends CustomerBillboardRoot to display the NPC's request data on their billboard panel.</summary>
+    /// <summary>Extends CustomerBillboardRoot to display the NPC's request data on their billboard panel using centralized English UiStringKeys.</summary>
     [RequireComponent(typeof(CustomerBillboardRoot))]
     public class RequestInfoPanel : MonoBehaviour
     {
@@ -28,7 +27,6 @@ namespace Blocks.Gameplay.Customers.UI
 
         private void OnDisable()
         {
-            // Clear cached element references so orphaned elements aren't reused across pooling lifecycles
             m_requestContainer = null;
             m_serviceLabel = null;
             m_detailLabel = null;
@@ -77,17 +75,16 @@ namespace Blocks.Gameplay.Customers.UI
             }
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             UpdateDisplay();
         }
 
-        /// <summary>Call every frame (or when request changes) to sync billboard data.</summary>
+        /// <summary>Syncs billboard labels using English UiStringKeys.</summary>
         public void UpdateDisplay()
         {
             if (m_fsm == null || !m_fsm.HasRequest) return;
 
-            // Re-bind if visual elements became detached or invalid
             if (m_requestContainer == null || m_serviceLabel == null || m_detailLabel == null)
             {
                 BindUI();
@@ -98,23 +95,32 @@ namespace Blocks.Gameplay.Customers.UI
 
             string serviceText = req.Type switch
             {
-                RequestType.SnellenTest => "Eye Exam",
-                RequestType.FrameSale => "Frame + Lenses",
-                RequestType.RepairJob => "Repair Job",
-                RequestType.AccessoryPurchase => "Accessory",
-                _ => "Unknown"
+                RequestType.FrameSale => UiStringKeys.CustomerServiceOptical,
+                RequestType.RepairJob => UiStringKeys.CustomerServiceRepair,
+                _ => UiStringKeys.CustomerSpeakerDefault
             };
 
-            string detailText = req.Type switch
+            string detailText;
+            if (m_fsm.LifecycleStage == CustomerLifecycleStage.ExteriorWaiting)
             {
-                RequestType.SnellenTest => $"Target: {-req.TargetPrescriptionValue:F1}D",
-                RequestType.FrameSale when req.HasAllStock => $"{req.ExpectedRevenue:C} — Stock OK",
-                RequestType.FrameSale => "Check shelves",
-                RequestType.RepairJob => $"+{req.ExpectedRevenue:C}",
-                RequestType.AccessoryPurchase when req.HasAllStock => $"{req.ExpectedRevenue:C} — Stock OK",
-                RequestType.AccessoryPurchase => "Check shelves",
-                _ => ""
-            };
+                detailText = UiStringKeys.CustomerStatusWaitingExterior;
+            }
+            else if (req.Type == RequestType.RepairJob)
+            {
+                detailText = string.Format(UiStringKeys.CustomerStatusRepairFeeFormat, req.ExpectedRevenue);
+            }
+            else if (req.IsPendingFrontDeskOrder)
+            {
+                detailText = UiStringKeys.CustomerStatusWaitingInterior;
+            }
+            else if (req.HasAllStock)
+            {
+                detailText = string.Format(UiStringKeys.CustomerStatusStockAvailableFormat, req.ExpectedRevenue);
+            }
+            else
+            {
+                detailText = UiStringKeys.CustomerStatusOutOfStock;
+            }
 
             m_serviceLabel.text = serviceText;
             m_detailLabel.text = detailText;

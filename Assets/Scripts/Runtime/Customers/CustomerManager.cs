@@ -1,105 +1,480 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Blocks.Gameplay.Customers.UI;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
+using Blocks.Gameplay.Stations.LobbyChair;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
+using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
 using UnityEngine;
+using DomainCustomer = OpticalShop.Domain.Customers.Customer;
 
 namespace Blocks.Gameplay.Customers
 {
+    /// <summary>
+    /// Tick-driven customer spawn &amp; pool orchestrator in OpticalShop.unity (Master GDD §§2.1, 6, 7.3, 15, 17 D18, 20.2).
+    /// Replaces legacy WaitForSeconds SpawnRoutine &amp; fixed cap=4 with DailyRosterScheduler + ShopCapacityTracker (4 -> 6 -> 8).
+    /// </summary>
     public class CustomerManager : MonoBehaviour
     {
         [Header("Spawning Settings")]
         [SerializeField] private GameObject customerPrefab;
         [SerializeField] private Transform spawnPoint;
-        [SerializeField] private float baseSpawnInterval = 10f;
-        [Tooltip("GDD Section 6 hard cap (STORE_CUSTOMER_CAP).")]
-        [SerializeField] private int maxConcurrentCustomers = 4;
+        [SerializeField] private Transform exteriorQueuePoint;
+        [SerializeField] private float exteriorQueueSpacing = 1.25f;
+        [SerializeField] private float walkSpeedMetersPerSecond = 1.5f;
 
-
-        [Header("Routing Settings")]
-        [Tooltip("The first station npc discovers is always the deskStation")]
+        [Header("Routing & Seating Capacity (4 -> 6 -> 8)")]
+        [Tooltip("The first station an admitted customer visits is always the CustomerDeskStation.")]
         [SerializeField] private StationComponent[] availableStations;
-        [Tooltip("After a customer completes an interaction, the NPC walks to this position before exiting. Set to empty if no queue is needed.")]
+        [SerializeField] private LobbyChairStation[] starterWaitingSeats;
+        [SerializeField] private LobbyChairStation[] loungeWaitingSeats;
+        [SerializeField] private LobbyChairStation[] luxurySofaWaitingSeats;
+
+        [Tooltip("After a customer completes an interaction, the NPC walks to this position before exiting.")]
         [SerializeField] private Transform departurePoint;
 
         [Header("Customer Settings")]
-        [InspectorDescription("Set global patience settings for all customers when spawned.\nOverrides the Patience Settings on the customer prefab", DescriptionStyle.Prominent)]
         [SerializeField] private float defaultCustomerPatience = 100f;
 
-        [Tooltip("Base decay rate D_base (2.0 units/sec per GDD Section 6).")]
-        [SerializeField] private float patienceDecayRate = 2.0f;
+        private readonly Queue<GameObject> m_pool = new Queue<GameObject>();
+        private readonly Dictionary<Guid, CustomerStateMachine> m_activeByCustomerId = new Dictionary<Guid, CustomerStateMachine>();
+        private readonly List<Guid> m_exteriorOrder = new List<Guid>();
+        private IAudioPort m_audioPortOverride;
 
-        [Header("Debug Settings")]
-        [SerializeField] private List<RequestType> allowedTypes = new List<RequestType>();
-
-        private Coroutine spawnCoroutine;
-        private int m_activeCount;
-        private Queue<GameObject> pool = new Queue<GameObject>();
-
+        public bool AutoTickInUpdate { get; set; } = true;
         public Transform DespawnPoint => departurePoint;
-        public int ActiveCustomerCount => m_activeCount;
+        public Transform ExteriorQueuePoint => exteriorQueuePoint != null ? exteriorQueuePoint : spawnPoint;
+        public DailyRosterScheduler ActiveRoster => GameCompositionRoot.Instance?.ActiveDailyRoster;
+        public ShopCapacityTracker CapacityTracker => GameCompositionRoot.Instance?.CapacityTracker;
+
+        public int StoreCap => CapacityTracker?.StoreCap ?? ShopCapacityTracker.BASE_STORE_CAP;
+        public int InteriorCustomerCount => CapacityTracker?.InteriorCount ?? 0;
+        public int ExteriorQueueCount => CapacityTracker?.ExteriorQueueCount ?? 0;
+        public int ActiveCustomerCount => m_activeByCustomerId.Count;
+
+        public int ActiveWaitingSeatCount
+        {
+            get
+            {
+                int configuredCount = CountActiveSeats(starterWaitingSeats)
+                                    + CountActiveSeats(loungeWaitingSeats)
+                                    + CountActiveSeats(luxurySofaWaitingSeats);
+                if (configuredCount > 0)
+                    return configuredCount;
+
+                var query = GameCompositionRoot.Instance?.StationQuery;
+                if (query == null)
+                    return 0;
+
+                int count = 0;
+                foreach (var station in query.GetStationsOfType<LobbyChairStation>())
+                {
+                    if (station != null && station.gameObject.activeInHierarchy && station.enabled)
+                        count++;
+                }
+                return count;
+            }
+        }
+
+        public bool HasActiveRepairCustomer
+        {
+            get
+            {
+                foreach (var fsm in m_activeByCustomerId.Values)
+                {
+                    if (fsm == null) continue;
+                    var domainCustomer = fsm.DomainCustomer;
+                    if (domainCustomer != null)
+                    {
+                        if (domainCustomer.IsActiveRepairCustomer)
+                            return true;
+                    }
+                    else if (fsm.HasRequest && fsm.Request.Type == RequestType.RepairJob)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        public IReadOnlyCollection<CustomerStateMachine> ActiveCustomers => m_activeByCustomerId.Values;
+
+        public void SetAudioPort(IAudioPort audioPort)
+        {
+            m_audioPortOverride = audioPort;
+        }
+
+        public void PlayCustomerCue(SoundCueId cueId)
+        {
+            ResolveAudioPort()?.PlayCue(cueId);
+        }
 
         private void Start()
         {
-            // 10: phase trigger via domain-event bus (wayfinder 02). GCR created the bus in Awake,
-            // so it exists by Start; subscription survives phase changes until destroy.
-            GameCompositionRoot.Instance?.EventBus?.Subscribe<PhaseChangedDomainEvent>(HandlePhaseChanged);
-
-            // If we start in an active phase, kick off spawning immediately.
-            if (GameCompositionRoot.Instance?.DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open)
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr != null)
             {
-                spawnCoroutine = StartCoroutine(SpawnRoutine());
+                gcr.EventBus?.Subscribe<PhaseChangedDomainEvent>(HandlePhaseChanged);
+                gcr.EventBus?.Subscribe<CustomerStateChangedDomainEvent>(HandleCustomerStateChanged);
+                gcr.EventBus?.Subscribe<CustomerExitedDomainEvent>(HandleCustomerExited);
+
+                gcr.SyncSeatingCapacityFromProgression();
+
+                if (gcr.DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open)
+                {
+                    BeginOpenShopRoster();
+                }
             }
         }
 
         private void OnDestroy()
         {
-            GameCompositionRoot.Instance?.EventBus?.Unsubscribe<PhaseChangedDomainEvent>(HandlePhaseChanged);
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr != null && gcr.EventBus != null)
+            {
+                gcr.EventBus.Unsubscribe<PhaseChangedDomainEvent>(HandlePhaseChanged);
+                gcr.EventBus.Unsubscribe<CustomerStateChangedDomainEvent>(HandleCustomerStateChanged);
+                gcr.EventBus.Unsubscribe<CustomerExitedDomainEvent>(HandleCustomerExited);
+            }
+        }
+
+        private void Update()
+        {
+            if (!AutoTickInUpdate)
+                return;
+
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || !gcr.IsInitialized || gcr.IsPaused)
+                return;
+
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Explicit simulation tick driving finite Baseline Roster spawning and stand-aside progression.
+        /// </summary>
+        public void Tick(float deltaTime)
+        {
+            if (deltaTime <= 0f)
+                return;
+
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || !gcr.IsInitialized || gcr.IsPaused)
+                return;
+
+            var dayCycle = gcr.DayCycleRepository?.GetDayCycle();
+            if (dayCycle == null || dayCycle.CurrentPhase != DayPhase.Open)
+                return;
+
+            var progression = gcr.ShopProgressionRepository?.GetProgression();
+            if (progression != null && CapacityTracker != null && progression.SeatingExpansions != CapacityTracker.PurchasedSeatingExpansions)
+            {
+                gcr.SyncSeatingCapacityFromProgression();
+            }
+
+            if (gcr.ActiveDailyRoster == null)
+            {
+                BeginOpenShopRoster();
+            }
+
+            var roster = gcr.ActiveDailyRoster;
+            if (roster == null)
+                return;
+
+            var dueEntries = roster.Tick(deltaTime, HasActiveRepairCustomer);
+            for (int i = 0; i < dueEntries.Count; i++)
+            {
+                SpawnCustomerFromEntry(dueEntries[i], roster.SnapshottedRepLevel);
+            }
+
+            RefreshStandAsideCustomers();
+        }
+
+        public void BeginOpenShopRoster()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || !gcr.IsInitialized)
+                return;
+
+            gcr.SyncSeatingCapacityFromProgression();
+
+            var dayCycle = gcr.DayCycleRepository?.GetDayCycle();
+            int dayNumber = dayCycle?.CurrentDay ?? 1;
+            int repLevel = dayCycle != null && dayCycle.SnapshottedOpenRepLevel > 0
+                ? dayCycle.SnapshottedOpenRepLevel
+                : (gcr.ReputationRepository?.GetReputationEngine()?.CurrentLevel ?? 1);
+            bool promoterActive = gcr.RivalRepository?.GetRivalShop()?.Attacks?.HasSidewalkPromoter ?? false;
+
+            var roster = new DailyRosterScheduler(
+                dayNumber,
+                repLevel,
+                gcr.RandomProvider,
+                promoterInitiallyActive: promoterActive);
+
+            gcr.SetActiveDailyRoster(roster);
+        }
+
+        public void SyncSeatingExpansions(int expansions, IReadOnlyList<Guid> promotedExteriorIds = null)
+        {
+            SetSeatGroupActive(starterWaitingSeats, true);
+            SetSeatGroupActive(loungeWaitingSeats, expansions >= 1);
+            SetSeatGroupActive(luxurySofaWaitingSeats, expansions >= 2);
+
+            if (promotedExteriorIds != null)
+            {
+                for (int i = 0; i < promotedExteriorIds.Count; i++)
+                {
+                    PromoteExteriorCustomerToInterior(promotedExteriorIds[i]);
+                }
+            }
+        }
+
+        public bool TryGetExteriorQueueSlotTransform(GameObject customerObj, out Vector3 position, out Quaternion rotation)
+        {
+            Transform anchor = ExteriorQueuePoint;
+            if (anchor == null)
+            {
+                position = customerObj != null ? customerObj.transform.position : Vector3.zero;
+                rotation = Quaternion.identity;
+                return false;
+            }
+
+            int index = 0;
+            var fsm = customerObj != null ? customerObj.GetComponent<CustomerStateMachine>() : null;
+            if (fsm != null)
+            {
+                int found = m_exteriorOrder.IndexOf(fsm.CustomerId);
+                if (found >= 0)
+                    index = found;
+            }
+
+            position = anchor.position - (anchor.forward * (index * exteriorQueueSpacing));
+            rotation = anchor.rotation;
+            return true;
+        }
+
+        public void NotifyCustomerExited(GameObject customerObj)
+        {
+            if (customerObj == null)
+                return;
+
+            var fsm = customerObj.GetComponent<CustomerStateMachine>();
+            if (fsm == null || !fsm.TryMarkManagerExitNotified())
+                return;
+
+            Guid customerId = fsm.CustomerId;
+            m_activeByCustomerId.Remove(customerId);
+            if (m_exteriorOrder.Remove(customerId))
+            {
+                RefreshExteriorQueuePositions();
+            }
+
+            Guid? promotedId = CapacityTracker?.ReleaseCustomer(customerId);
+            if (promotedId.HasValue)
+            {
+                PromoteExteriorCustomerToInterior(promotedId.Value);
+            }
+        }
+
+        public void ReturnToPool(GameObject customerObj)
+        {
+            if (customerObj == null)
+                return;
+
+            NotifyCustomerExited(customerObj);
+            customerObj.SetActive(false);
+            m_pool.Enqueue(customerObj);
+        }
+
+        public void ConfigureForTest(
+            GameObject prefab,
+            Transform spawn,
+            Transform departure,
+            Transform exteriorQueue,
+            LobbyChairStation[] starterSeats,
+            LobbyChairStation[] loungeSeats,
+            LobbyChairStation[] luxurySeats)
+        {
+            customerPrefab = prefab;
+            spawnPoint = spawn;
+            departurePoint = departure;
+            exteriorQueuePoint = exteriorQueue;
+            starterWaitingSeats = starterSeats;
+            loungeWaitingSeats = loungeSeats;
+            luxurySofaWaitingSeats = luxurySeats;
         }
 
         private void HandlePhaseChanged(PhaseChangedDomainEvent evt)
         {
-            if (evt.NewPhase == DayPhase.Open && spawnCoroutine == null)
-                spawnCoroutine = StartCoroutine(SpawnRoutine());
-            else if (evt.NewPhase != DayPhase.Open && spawnCoroutine != null)
+            if (evt.NewPhase == DayPhase.Open)
             {
-                StopCoroutine(spawnCoroutine);
-                spawnCoroutine = null;
+                BeginOpenShopRoster();
+                return;
+            }
+
+            var snapshot = m_activeByCustomerId.Values.ToList();
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                var fsm = snapshot[i];
+                if (fsm == null) continue;
+
+                var domainCustomer = fsm.DomainCustomer;
+                if (domainCustomer != null && domainCustomer.CurrentState == CustomerStateId.ExitWalkout
+                    && !(fsm.CurrentState is ExitWalkoutState))
+                {
+                    fsm.TransitionTo<ExitWalkoutState>();
+                }
             }
         }
 
-        private IEnumerator SpawnRoutine()
+        private void HandleCustomerStateChanged(CustomerStateChangedDomainEvent evt)
         {
-            while (true)
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr?.ActiveDailyRoster == null)
+                return;
+
+            var domainCustomer = gcr.CustomerRepository?.GetCustomerById(evt.CustomerId);
+            if (domainCustomer != null)
             {
-                float repLevel = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1f;
-                float interval = baseSpawnInterval / Mathf.Max(1f, repLevel * 0.5f);
-
-                yield return new WaitForSeconds(interval);
-
-                if (m_activeCount < maxConcurrentCustomers) SpawnCustomer();
+                gcr.ActiveDailyRoster.NotifyCustomerStateChanged(domainCustomer);
             }
         }
 
-        private void SpawnCustomer()
+        private void HandleCustomerExited(CustomerExitedDomainEvent evt)
         {
-            var targetDesk = GetAvailableDesk();
-            if (targetDesk == null) return;
+            if (evt.ExitState != CustomerStateId.ExitWalkout)
+                return;
 
-            var customerObj = InstantiateCustomer(out bool isFromPool);
-            if (customerObj == null) return;
+            if (m_activeByCustomerId.TryGetValue(evt.CustomerId, out var fsm)
+                && fsm != null
+                && !(fsm.CurrentState is ExitWalkoutState))
+            {
+                fsm.TransitionTo<ExitWalkoutState>();
+            }
+        }
 
-            m_activeCount++;
-            // 14: clean animation adapter bound to this customer's domain-event identity (wayfinder 14 D6).
-            // No-op when GameCompositionRoot has no adapter template (test scenes).
-            GameCompositionRoot.Instance?.BindCustomerAnimationAdapter(customerObj);
-            InitializeCustomerSystems(customerObj, targetDesk, isFromPool);
-            AssignCustomerRequest(customerObj);
-            RouteCustomerToDesk(customerObj, targetDesk);
+        private void SpawnCustomerFromEntry(ScheduledCustomerEntry entry, int snapshottedRepLevel)
+        {
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr?.SpawnCustomerUseCase == null)
+                return;
+
+            var spawnResult = gcr.SpawnCustomerUseCase.ExecuteFromRosterEntry(
+                entry,
+                snapshottedRepLevel,
+                getOnHandStock: null,
+                deferOrderUntilFrontDesk: true);
+
+            if (spawnResult.IsFailure)
+            {
+                Debug.LogWarning($"[CustomerManager] Roster spawn failed: {spawnResult.Error}");
+                return;
+            }
+
+            DomainCustomer domainCustomer = spawnResult.Value;
+            GameObject customerObj = InstantiateCustomer(out bool isFromPool);
+            if (customerObj == null)
+                return;
+
+            InitializeCustomerSystems(customerObj, domainCustomer, isFromPool);
+
+            var fsm = customerObj.GetComponent<CustomerStateMachine>();
+            if (fsm == null)
+                return;
+
+            m_activeByCustomerId[domainCustomer.Id] = fsm;
+
+            var location = CapacityTracker != null
+                ? CapacityTracker.GetCustomerLocation(domainCustomer.Id)
+                : CustomerOccupancyLocation.InteriorStandAside;
+
+            if (location == CustomerOccupancyLocation.ExteriorQueue)
+            {
+                m_exteriorOrder.Add(domainCustomer.Id);
+                fsm.TransitionTo<ExteriorQueueState>();
+                return;
+            }
+
+            PlayCustomerCue(SoundCueId.DoorBellChime);
+            RouteAdmittedCustomerIntoShop(fsm, GetAvailableDesk());
+        }
+
+        private void PromoteExteriorCustomerToInterior(Guid customerId)
+        {
+            if (m_exteriorOrder.Remove(customerId))
+            {
+                RefreshExteriorQueuePositions();
+            }
+
+            if (!m_activeByCustomerId.TryGetValue(customerId, out var fsm) || fsm == null)
+                return;
+
+            if (fsm.DomainCustomer != null && fsm.DomainCustomer.IsFinished)
+                return;
+
+            PlayCustomerCue(SoundCueId.DoorBellChime);
+            RouteAdmittedCustomerIntoShop(fsm, GetAvailableDesk());
+        }
+
+        private void RouteAdmittedCustomerIntoShop(CustomerStateMachine fsm, CustomerDeskStation targetDesk)
+        {
+            if (fsm == null)
+                return;
+
+            if (targetDesk == null)
+            {
+                fsm.Workflow?.SetStandAsideTarget(CustomerStateId.AtFrontDesk, keepDeskReserved: false);
+                fsm.TransitionTo<StandAsideWaitingState>();
+                return;
+            }
+
+            fsm.SetAssignedStation(targetDesk);
+            if (!targetDesk.IsDeskBusy && targetDesk.TryReserve(fsm.gameObject))
+            {
+                CapacityTracker?.TryAcquireResource(fsm.CustomerId, ShopResourceType.Counter, CustomerStateId.AtFrontDesk);
+                fsm.TransitionTo<NavigateToStationState>();
+            }
+            else
+            {
+                fsm.TransitionTo<QueueState>();
+            }
+        }
+
+        private void RefreshExteriorQueuePositions()
+        {
+            for (int i = 0; i < m_exteriorOrder.Count; i++)
+            {
+                Guid id = m_exteriorOrder[i];
+                if (!m_activeByCustomerId.TryGetValue(id, out var fsm) || fsm == null)
+                    continue;
+
+                if (fsm.CurrentState is ExteriorQueueState extState
+                    && TryGetExteriorQueueSlotTransform(fsm.gameObject, out Vector3 pos, out Quaternion rot))
+                {
+                    extState.RefreshQueuePosition(pos, rot);
+                }
+            }
+        }
+
+        private void RefreshStandAsideCustomers()
+        {
+            if (m_activeByCustomerId.Count == 0)
+                return;
+
+            var snapshot = m_activeByCustomerId.Values.ToList();
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                var fsm = snapshot[i];
+                if (fsm != null && fsm.CurrentState is StandAsideWaitingState standAside)
+                {
+                    standAside.TryAdvanceToTargetResource();
+                }
+            }
         }
 
         private CustomerDeskStation GetAvailableDesk()
@@ -115,114 +490,106 @@ namespace Blocks.Gameplay.Customers
 
         private GameObject InstantiateCustomer(out bool isFromPool)
         {
-            isFromPool = pool.Count > 0;
-            GameObject customerObj;
+            isFromPool = m_pool.Count > 0;
+            Vector3 pos = spawnPoint != null ? spawnPoint.position : transform.position;
+            Quaternion rot = spawnPoint != null ? spawnPoint.rotation : transform.rotation;
 
+            GameObject customerObj;
             if (isFromPool)
             {
-                customerObj = pool.Dequeue();
+                customerObj = m_pool.Dequeue();
                 customerObj.SetActive(true);
 
-                // Warp the agent to the spawn point so NavMeshAgent updates its position
                 var nav = customerObj.GetComponent<CustomerNavigator>();
                 if (nav != null)
-                {
-                    nav.WarpTo(spawnPoint.position, spawnPoint.rotation);
-                }
+                    nav.WarpTo(pos, rot);
                 else
-                {
-                    customerObj.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
-                }
+                    customerObj.transform.SetPositionAndRotation(pos, rot);
             }
             else
             {
-                customerObj = customerPrefab != null ? Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation) : null;
+                customerObj = customerPrefab != null ? Instantiate(customerPrefab, pos, rot) : null;
             }
 
             customerObj?.GetComponent<CustomerVisuals>()?.RandomizePalette();
             return customerObj;
         }
 
-        private void InitializeCustomerSystems(GameObject customerObj, CustomerDeskStation targetDesk, bool isFromPool)
+        private void InitializeCustomerSystems(GameObject customerObj, DomainCustomer domainCustomer, bool isFromPool)
         {
+            var gcr = GameCompositionRoot.Instance;
+
             var visuals = customerObj.GetComponent<CustomerVisuals>();
             var animator = customerObj.GetComponent<Animator>();
             if (visuals != null && animator?.runtimeAnimatorController != null)
                 visuals.Initialize(animator.runtimeAnimatorController);
 
+            var nav = customerObj.GetComponent<CustomerNavigator>();
+            nav?.SetSpeed(walkSpeedMetersPerSecond);
+
             customerObj.GetComponentInChildren<CustomerBillboardRoot>(true)?.Initialize();
 
-            var patience = customerObj.GetComponent<CustomerPatience>();
-            patience.SetDecayRate(patienceDecayRate);
-            patience.SetMaxPatience(defaultCustomerPatience);
-
+            var targetDesk = GetAvailableDesk();
             var fsm = customerObj.GetComponent<CustomerStateMachine>();
             if (fsm != null)
             {
-                if (isFromPool) fsm.Restart(targetDesk, departurePoint);
-                else fsm.InitializeForStation(targetDesk, departurePoint);
-            }
-        }
+                if (isFromPool)
+                    fsm.Restart(targetDesk, departurePoint);
+                else
+                    fsm.InitializeForStation(targetDesk, departurePoint);
 
-        private void AssignCustomerRequest(GameObject customerObj)
-        {
-            var fsm = customerObj.GetComponent<CustomerStateMachine>();
-            if (fsm == null) return;
+                fsm.BindDomainCustomer(domainCustomer);
+                gcr?.BindCustomerAnimationAdapter(customerObj);
 
-            int repLevel = Mathf.Max(1, GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1);  // 10: economy reads move to clean repos
-            CustomerRequest request = allowedTypes.Count > 0
-                ? CustomerRequestGenerator.Generate(repLevel, allowedTypes)
-                : CustomerRequestGenerator.Generate(repLevel);
-
-            EnrichRequestWithStockData(ref request);
-            fsm.SetRequest(request);
-        }
-
-        private void EnrichRequestWithStockData(ref CustomerRequest request)
-        {
-            var inv = GameCompositionRoot.Instance?.Inventory;
-            var pricing = GameCompositionRoot.Instance?.PricingRepository?.GetPricingMatrix();  // 10: economy reads move to clean repos
-
-            switch (request.Type)
-            {
-                case RequestType.FrameSale:
-                    request.HasAllStock = inv != null && inv.HasStockOnShelf(request.FrameItemId) && inv.HasStockOnShelf(request.LensItemId);
-                    request.ExpectedRevenue = pricing != null ? (float)(pricing.GetPrice(request.FrameItemId) + pricing.GetPrice(request.LensItemId)) : 0f;
-                    break;
-                case RequestType.AccessoryPurchase:
-                    request.HasAllStock = inv != null && inv.HasStockOnShelf(request.AccessoryItemId);
-                    request.ExpectedRevenue = pricing != null ? (float)pricing.GetPrice(request.AccessoryItemId) : 0f;
-                    break;
-                case RequestType.RepairJob:
-                    request.ExpectedRevenue = 25f;
-                    break;
-            }
-        }
-
-        private void RouteCustomerToDesk(GameObject customerObj, CustomerDeskStation targetDesk)
-        {
-            var fsm = customerObj.GetComponent<CustomerStateMachine>();
-            if (fsm == null) return;
-
-            if (!targetDesk.IsDeskBusy)
-            {
-                targetDesk.TryReserve();
-                fsm.TransitionTo<NavigateToStationState>();
+                var request = CustomerRequestGenerator.CreateFromDomainCustomer(
+                    domainCustomer,
+                    gcr?.PricingRepository?.GetPricingMatrix(),
+                    gcr?.InventoryPort,
+                    gcr?.CatalogProvider);
+                fsm.SetRequest(request);
             }
             else
             {
-                fsm.TransitionTo<QueueState>();
+                var patience = customerObj.GetComponent<CustomerPatience>();
+                if (patience != null)
+                {
+                    patience.SetMaxPatience(defaultCustomerPatience);
+                    patience.BindDomainCustomer(domainCustomer);
+                }
             }
         }
 
-        /// <summary>
-        /// Called by Exit states to reuse the NPC.
-        /// </summary>
-        public void ReturnToPool(GameObject customerObj)
+        private IAudioPort ResolveAudioPort()
         {
-            m_activeCount--;
-            customerObj.SetActive(false);
-            pool.Enqueue(customerObj);
+            return m_audioPortOverride ?? GameCompositionRoot.Instance?.AudioPort;
+        }
+
+        private static void SetSeatGroupActive(LobbyChairStation[] seats, bool active)
+        {
+            if (seats == null)
+                return;
+
+            for (int i = 0; i < seats.Length; i++)
+            {
+                if (seats[i] != null && seats[i].gameObject.activeSelf != active)
+                {
+                    seats[i].gameObject.SetActive(active);
+                }
+            }
+        }
+
+        private static int CountActiveSeats(LobbyChairStation[] seats)
+        {
+            if (seats == null)
+                return 0;
+
+            int count = 0;
+            for (int i = 0; i < seats.Length; i++)
+            {
+                if (seats[i] != null && seats[i].gameObject.activeInHierarchy && seats[i].enabled)
+                    count++;
+            }
+            return count;
         }
     }
 }

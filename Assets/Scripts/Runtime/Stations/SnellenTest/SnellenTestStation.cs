@@ -449,12 +449,11 @@ namespace Blocks.Gameplay.Stations
         }
 
         /// <summary>
-        /// Handles incoming customer requests. Accepts EyeExam requests and starts a Snellen session
-        /// using the requested target prescription. Other request types are ignored (pass-through).
+        /// Handles incoming customer requests. Accepts optical FrameSale requests.
         /// </summary>
         public override void HandleCustomerRequest(CustomerRequest request)
         {
-            if (request.Type != RequestType.SnellenTest) return;
+            if (request.Type != RequestType.FrameSale) return;
         }
 
         #endregion
