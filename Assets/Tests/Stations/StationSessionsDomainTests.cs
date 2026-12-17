@@ -4,11 +4,13 @@ using System.Linq;
 using NUnit.Framework;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Application.UseCases.Rival;
 using OpticalShop.Application.UseCases.Stations;
 using OpticalShop.Domain.Common;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.Rival;
 using OpticalShop.Domain.Stations.CashRegister;
 using OpticalShop.Domain.Stations.Cutter;
 using OpticalShop.Domain.Stations.Repair;
@@ -89,6 +91,67 @@ namespace OpticalShop.Tests.Stations
             public InMemoryDayCycleRepo(DayCycleAggregate cycle) => _cycle = cycle;
             public DayCycleAggregate GetDayCycle() => _cycle;
             public void SaveDayCycle(DayCycleAggregate dayCycle) => _cycle = dayCycle;
+        }
+
+        private sealed class InMemoryRivalRepo : IRivalShopRepository
+        {
+            private RivalShop _rival;
+            public InMemoryRivalRepo(RivalShop rival) => _rival = rival;
+            public RivalShop GetRivalShop() => _rival;
+            public void SaveRivalShop(RivalShop rivalShop) => _rival = rivalShop;
+        }
+
+        private sealed class StubImpulseInventoryService : IInventoryService
+        {
+            private readonly Dictionary<string, int> _impulse = new Dictionary<string, int>(StringComparer.Ordinal);
+            public void SetImpulseQty(string itemId, int qty) => _impulse[itemId] = qty;
+            public int GetImpulseRackQuantity(string itemId) => _impulse.TryGetValue(itemId, out int q) ? q : 0;
+            public bool TryConsumeImpulseAccessory(string itemId)
+            {
+                if (GetImpulseRackQuantity(itemId) <= 0) return false;
+                _impulse[itemId]--;
+                return true;
+            }
+            public bool OrderItems(string itemId, int quantity) => false;
+            public int GetInTransitQuantity(string itemId) => 0;
+            public int GetRemainingNightlyOrderAllowance(string itemId) => 0;
+            public IReadOnlyDictionary<string, int> GetInTransitQuantities() => new Dictionary<string, int>();
+            public int GetBoxedQuantity(string itemId) => 0;
+            public IReadOnlyDictionary<string, int> GetBoxedQuantities() => new Dictionary<string, int>();
+            public IReadOnlyList<DeliveryBoxManifest> BuildBoxedDeliveryManifests() => Array.Empty<DeliveryBoxManifest>();
+            public int GetTotalBoxCount() => 0;
+            public bool TryTakeFromBoxed(string itemId, int quantity = 1) => false;
+            public bool TryUnpackCutterHeadToRack(string itemId, ShopProgressionState progression) => false;
+            public int GetShelfQuantity(string itemId) => 0;
+            public IReadOnlyList<ShelfSlotRecord> GetShelfSlots() => Array.Empty<ShelfSlotRecord>();
+            public bool TryStockShelf(string itemId) => false;
+            public bool TryStockShelfSlot(string shelfId, int slotIndex, string itemId, int quantity = 1, bool consumeFromBoxed = true) => false;
+            public bool TryAddToShelf(string itemId, int quantity, string shelfId = InventoryPoolRules.DEFAULT_SHELF_ID) => false;
+            public bool HasStockOnShelf(string itemId) => false;
+            public bool ConsumeFromShelf(string itemId) => false;
+            public int GetBackroomQuantity(string itemId) => 0;
+            public IReadOnlyDictionary<string, int> GetBackroomQuantities() => new Dictionary<string, int>();
+            public void AddToBackroom(string itemId, int quantity) { }
+            public bool TryConsumeFromBackroom(string itemId, int quantity = 1) => false;
+            public IReadOnlyList<ImpulseRackSlotRecord> GetImpulseRackSlots() => Array.Empty<ImpulseRackSlotRecord>();
+            public bool TryStockImpulseRack(string itemId, int quantity = 1, bool consumeFromBoxed = true) => false;
+            public int AutoRefillImpulseRackFromBackroom() => 0;
+            public int GetOnHandQuantity(string itemId) => GetImpulseRackQuantity(itemId);
+            public bool HasOnHandStock(string itemId, int requiredQuantity = 1) => GetOnHandQuantity(itemId) >= requiredQuantity;
+            public Result<ReservedOrderStock> ReserveOrderForCutterTray(string orderId, string frameItemId, string lensItemId) => Result.Failure<ReservedOrderStock>("N/A");
+            public bool TryGetReservedOrder(string orderId, out ReservedOrderStock reservation) { reservation = null; return false; }
+            public IReadOnlyDictionary<string, ReservedOrderStock> GetReservedOrders() => new Dictionary<string, ReservedOrderStock>();
+            public Result TryDrawSpareLensForShatter(string orderId) => Result.Failure("N/A");
+            public Result CompleteReservedOrder(string orderId) => Result.Failure("N/A");
+            public Result CancelReservedOrder(string orderId, bool lensAlreadyDestroyed = false) => Result.Failure("N/A");
+            public int ReleaseAllReservedOrdersToStorage(out int releasedFrames, out int releasedLenses) { releasedFrames = 0; releasedLenses = 0; return 0; }
+            public void InitializeDay1StarterBoxes() { }
+            public MorningTransitionResult ProcessMorningTransition() => new MorningTransitionResult(0, 0, 0, Array.Empty<DeliveryBoxManifest>());
+            public void ProcessMorningDeliveries() { }
+            public void ProcessDeliveriesImmediate() { }
+            public BedtimeSweepResult SweepBoxedToBackroom() => new BedtimeSweepResult(0, 0);
+            public void CaptureToProgression(ShopProgressionState progression) { }
+            public void RestoreFromProgression(ShopProgressionState progression) { }
         }
 
         [SetUp]
@@ -752,6 +815,89 @@ namespace OpticalShop.Tests.Stations
             Assert.AreEqual(1, rep.CurrentLevel);
             Assert.AreEqual(2, rep.PendingLevel);
             Assert.AreEqual(CustomerStateId.ExitSatisfied, customer.CurrentState);
+        }
+
+        [Test]
+        public void Given_CashRegisterPosAndSuperDeals_When_TickedAndFinalized_Then_CompletesIn2SecondsDeductsImpulseAndDismissesPromoterAfter3SuperDeals()
+        {
+            var catalog = InMemoryCatalogProvider.CreateDefault();
+            var impulseSlots = new List<ProductItem>
+            {
+                catalog.TryGetItem("acc_spray", out var spray) ? spray : null
+            };
+            var inventory = new StubImpulseInventoryService();
+            inventory.SetImpulseQty("acc_spray", 3);
+
+            var wallet = new Wallet(250.00m);
+            var rep = new ReputationEngine(0);
+            var walletRepo = new InMemoryWalletRepo(wallet);
+            var repRepo = new InMemoryReputationRepo(rep);
+            var customerRepo = new InMemoryCustomerRepo();
+            var dayCycleRepo = new InMemoryDayCycleRepo(new DayCycleAggregate(2));
+            dayCycleRepo.GetDayCycle().TransitionToOpen();
+
+            var rival = new RivalShop();
+            rival.Attacks.DeployPromoter();
+            Assert.IsTrue(rival.Attacks.HasSidewalkPromoter);
+            var rivalRepo = new InMemoryRivalRepo(rival);
+            var audioSpy = new RecordingAudioPort();
+            var dismissBouncerUseCase = new DismissBouncerUseCase(rivalRepo, walletRepo, eventBus: null, audioPort: audioSpy);
+            var saleUseCase = new ProcessSaleTransactionUseCase(walletRepo, repRepo, eventBus: null, audioPort: audioSpy, dayCycleRepository: dayCycleRepo);
+            var checkoutUseCase = new FinalizeCashRegisterCheckoutUseCase(
+                saleUseCase,
+                customerRepo,
+                audioSpy,
+                eventBus: null,
+                dayCycleRepo,
+                inventory,
+                dismissBouncerUseCase);
+
+            for (int i = 0; i < 3; i++)
+            {
+                var customer = new Customer(
+                    Guid.NewGuid(),
+                    CustomerArchetype.Standard,
+                    new CustomerOrderRequest(CustomerRequestType.PrescriptionGlasses, "frame_plastic_square", "lens_clear"));
+                customer.EvaluatePriceAtDesk(40.00m, 27.00m); // $67 <= 0.90 * $75 ($67.50) -> SuperDeal
+                Assert.AreEqual(PriceSensitivityCategory.SuperDeal, customer.EvaluatedPriceSensitivity);
+                customer.CompleteEyeExam(new Prescription(-1.00f, -1.00f, isMeasured: true, isPerfectFit: false, isSloppyFit: false));
+                customer.TransitionTo(CustomerStateId.AtCheckoutRegister);
+                customerRepo.AddCustomer(customer);
+
+                var register = CashRegisterSession.CreateForOpticalCheckout(
+                    configuredFrameAndLensPrice: 67.00m,
+                    suggestedFrameAndLensPrice: 75.00m,
+                    wholesaleFrameAndLensCost: 25.00m,
+                    isSloppyFit: false,
+                    isPerfectFit: false,
+                    isTipEligible: true,
+                    isAcceptedMarkup: false,
+                    impulseOverride: ImpulseOverrideMode.GuaranteedIfInStock,
+                    forcedPayment: ForcedPaymentMethod.CardPos,
+                    stockedImpulseSlots: impulseSlots,
+                    randomProvider: new ScriptedRandomProvider(0),
+                    hasSmartRegister: false,
+                    isSuperDeal: true);
+
+                Assert.AreEqual(PaymentChannel.ContactlessPOS, register.Channel);
+                Assert.IsTrue(register.StartPosApproval().IsSuccess);
+                Assert.IsFalse(register.CanPrintReceipt, "POS cannot complete while 2s approval is in flight.");
+                Assert.IsFalse(register.TickPosApproval(1.0f));
+                Assert.IsTrue(register.TickPosApproval(1.0f), "POS must complete at 2.0s.");
+                Assert.IsTrue(register.IsPosApproved);
+                Assert.IsTrue(register.CanPrintReceipt);
+
+                var res = checkoutUseCase.Execute(register, customer.Id, hasActiveGraffiti: false);
+                Assert.IsTrue(res.IsSuccess);
+                Assert.AreEqual(3 - (i + 1), inventory.GetImpulseRackQuantity("acc_spray"));
+
+                if (i < 2)
+                    Assert.IsTrue(rival.Attacks.HasSidewalkPromoter, "Promoter stays active until 3rd Super Deal checkout.");
+                else
+                    Assert.IsFalse(rival.Attacks.HasSidewalkPromoter, "3rd Super Deal checkout must dismiss Sidewalk Promoter.");
+            }
+
+            CollectionAssert.Contains(audioSpy.PlayedCues, SoundCueId.BouncerLeave);
         }
     }
 }

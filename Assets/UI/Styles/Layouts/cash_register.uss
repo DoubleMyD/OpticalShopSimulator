@@ -1,0 +1,188 @@
+/* Checkout Counter & Cash Register UI Layout (Master GDD §§7.4, 14.4, 20.9) */
+@namespace u url("urn:unity:ui");
+@import url("../_variables.uss");
+
+.cash-register-panel {
+    position: absolute;
+    width: 680px;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    background-color: rgba(22, 26, 34, 0.96);
+    border-width: var(--border-width);
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--size-panel-padding);
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.register-header-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+.register-title {
+    font-size: var(--font-size-lg);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+}
+
+.register-tag {
+    font-size: var(--font-size-xs);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-warning);
+    padding: 4px 8px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-sm);
+}
+
+.register-led-box {
+    background-color: rgba(12, 38, 22, 0.95);
+    border-width: 1px;
+    border-color: rgba(105, 240, 174, 0.5);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    flex-direction: column;
+}
+
+.register-led-line {
+    font-size: var(--font-size-sm);
+    color: rgb(144, 245, 186);
+    margin-bottom: 2px;
+}
+
+.register-led-total {
+    font-size: var(--font-size-lg);
+    -unity-font-style: var(--font-style-bold);
+    color: rgb(105, 240, 174);
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.register-led-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.register-section-box {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    flex-direction: column;
+}
+
+.register-section-header {
+    font-size: var(--font-size-xs);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.denom-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.denom-btn {
+    flex-grow: 1;
+    height: 36px;
+    margin-left: 3px;
+    margin-right: 3px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.25);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    -unity-font-style: var(--font-style-bold);
+    color: var(--color-text-primary);
+}
+
+.denom-btn:hover {
+    background-color: rgba(105, 240, 174, 0.25);
+    border-color: var(--color-success);
+}
+
+.register-action-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: var(--spacing-sm);
+}
+
+.register-btn-ready {
+    background-color: rgba(46, 204, 113, 0.85);
+    border-color: rgb(105, 240, 174);
+    color: rgb(10, 20, 12);
+    -unity-font-style: var(--font-style-bold);
+}
+
+.pos-progress-track {
+    width: 100%;
+    height: 18px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-top: var(--spacing-xs);
+    margin-bottom: var(--spacing-xs);
+}
+
+.pos-progress-fill {
+    width: 0%;
+    height: 100%;
+    background-color: rgb(105, 240, 174);
+}
+
+.impulse-slots-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.impulse-slot-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-primary);
+}
+
+.impulse-bark-label {
+    font-size: var(--font-size-sm);
+    -unity-font-style: var(--font-style-italic);
+    color: var(--color-warning);
+    margin-top: 4px;
+}
+
+.register-status-banner {
+    width: 100%;
+    padding: var(--spacing-sm);
+    margin-top: var(--spacing-xs);
+    border-radius: var(--radius-md);
+    -unity-text-align: middle-center;
+    font-size: var(--font-size-sm);
+    -unity-font-style: var(--font-style-bold);
+}
+
+.register-status-banner--success {
+    background-color: rgba(105, 240, 174, 0.25);
+    color: var(--color-success);
+}
+
+.register-status-banner--fail {
+    background-color: rgba(255, 107, 107, 0.3);
+    color: var(--color-danger);
+}
+
+.register-controls-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-top: var(--spacing-sm);
+    -unity-text-align: middle-center;
+}

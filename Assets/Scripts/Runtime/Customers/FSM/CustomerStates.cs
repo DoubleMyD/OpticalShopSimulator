@@ -112,15 +112,21 @@ namespace Blocks.Gameplay.Customers
 
     /// <summary>
     /// Customer waiting at the Checkout Counter / Cash Register after completing optical or repair service (GDD §§6, 7.3, 7.4).
-    /// Patience decay stops at Checkout; full POS/Cash settlement cutover belongs to IMP-019.
+    /// Patience decay stops at Checkout; arrival notifies CustomerDeskStation when reaching desk approach point.
     /// </summary>
     public class CheckoutCashRegisterState : CustomerState
     {
+        private Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation m_targetDesk;
+        private bool m_notifiedDesk;
+
         public override void Enter()
         {
             workflow?.SetLifecycleStage(CustomerLifecycleStage.AtCheckout);
             patience?.PauseDecay();
             workflow?.ReleaseAssignedStation();
+
+            m_targetDesk = null;
+            m_notifiedDesk = false;
 
             var stationQuery = GameCompositionRoot.Instance?.StationQuery;
             if (stationQuery != null && customerObj != null && navigator != null)
@@ -130,6 +136,7 @@ namespace Blocks.Gameplay.Customers
                 var agent = customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>();
                 if (desk != null && agent != null && agent.isOnNavMesh)
                 {
+                    m_targetDesk = desk;
                     Transform approach = desk.GetApproachPoint();
                     if (approach != null)
                     {
@@ -148,7 +155,19 @@ namespace Blocks.Gameplay.Customers
             if (navigator != null && navigator.HasReachedDestination())
             {
                 visuals?.SetWalking(false);
+                if (m_targetDesk != null && !m_notifiedDesk && !m_targetDesk.IsDeskBusy)
+                {
+                    m_notifiedDesk = true;
+                    m_targetDesk.NotifyCustomerArrived(customerObj);
+                }
             }
+        }
+
+        public override void Exit()
+        {
+            m_targetDesk = null;
+            m_notifiedDesk = false;
+            base.Exit();
         }
     }
 

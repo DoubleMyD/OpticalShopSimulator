@@ -1,5 +1,8 @@
 using Blocks.Gameplay.Stations.CustomerDesk;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace Blocks.Gameplay.Customers.Dialogue
 {
@@ -30,7 +33,8 @@ namespace Blocks.Gameplay.Customers.Dialogue
 
             if (m_transactionManager != null)
             {
-                m_transactionManager.OnPurchaseReady += HandlePurchaseReady;
+                m_transactionManager.OnCheckoutReady += HandleCheckoutReady;
+                m_transactionManager.OnCheckoutSessionStarted += HandleCheckoutSessionStarted;
                 m_transactionManager.OnRequestActiveChanged += HandleRequestActiveChanged;
             }
         }
@@ -42,7 +46,8 @@ namespace Blocks.Gameplay.Customers.Dialogue
 
             if (m_transactionManager != null)
             {
-                m_transactionManager.OnPurchaseReady -= HandlePurchaseReady;
+                m_transactionManager.OnCheckoutReady -= HandleCheckoutReady;
+                m_transactionManager.OnCheckoutSessionStarted -= HandleCheckoutSessionStarted;
                 m_transactionManager.OnRequestActiveChanged -= HandleRequestActiveChanged;
             }
         }
@@ -51,23 +56,27 @@ namespace Blocks.Gameplay.Customers.Dialogue
         {
             if (m_view == null || !m_view.IsOpen) return;
 
-            // Keyboard shortcut support ([1], [2], [3], [E], [Space])
-            if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb == null) return;
+
+            if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame)
             {
                 m_view.SelectChoiceByIndex(0);
             }
-            else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
+            else if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame)
             {
                 m_view.SelectChoiceByIndex(1);
             }
-            else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
+            else if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame)
             {
                 m_view.SelectChoiceByIndex(2);
             }
-            else if (Input.GetKeyDown(KeyCode.Escape))
+            else if (kb.escapeKey.wasPressedThisFrame)
             {
                 CloseDialogue();
             }
+#endif
         }
 
         /// <summary>
@@ -107,7 +116,12 @@ namespace Blocks.Gameplay.Customers.Dialogue
             }
         }
 
-        private void HandlePurchaseReady()
+        private void HandleCheckoutReady()
+        {
+            CloseDialogue();
+        }
+
+        private void HandleCheckoutSessionStarted(OpticalShop.Domain.Stations.CashRegister.CashRegisterSession _)
         {
             CloseDialogue();
         }

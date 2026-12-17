@@ -53,10 +53,15 @@ namespace OpticalShop.Application.UseCases.Customers
             var sensitivity = customer.EvaluatePriceAtDesk(framePrice, lensPrice, 0m, _catalogProvider);
 
             // If over budget, record high price rejection penalty (-5 XP) per GDD Section 3 & 6
-            if (sensitivity == PriceSensitivityCategory.OverBudget)
+            if (sensitivity == PriceSensitivityCategory.OverBudget && reputation != null)
             {
-                reputation?.RecordPriceRejection();
+                reputation.RecordPriceRejection();
                 _reputationRepository?.SaveReputationEngine(reputation);
+                foreach (var ev in reputation.DomainEvents)
+                {
+                    _eventBus?.Publish(ev);
+                }
+                reputation.ClearDomainEvents();
             }
 
             foreach (var ev in customer.DomainEvents)

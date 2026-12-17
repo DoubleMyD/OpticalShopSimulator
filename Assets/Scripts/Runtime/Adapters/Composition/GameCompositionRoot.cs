@@ -16,6 +16,7 @@ using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
 using OpticalShop.Domain.Persistence;
+using OpticalShop.Domain.Rival;
 using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
 using OpticalShop.Application.UseCases.Customers;
 using OpticalShop.Application.UseCases.DayCycle;
@@ -292,10 +293,11 @@ namespace OpticalShop.Adapters.Composition
 
             // 8. Station Use Cases
             RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
-            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository);
+            CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository, Inventory, DismissBouncerUseCase);
             LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
 
             EventBus.Subscribe<GameLoadedDomainEvent>(OnGameLoaded);
+            EventBus.Subscribe<BouncerDismissedDomainEvent>(OnBouncerDismissed);
 
             IsInitialized = true;
             Debug.Log("[GameCompositionRoot] Clean Architecture Core successfully initialized.");
@@ -365,6 +367,11 @@ namespace OpticalShop.Adapters.Composition
                 CapacityTracker.SetPurchasedSeatingExpansions(progression.SeatingExpansions);
             }
             SleepAndAdvanceDayUseCase?.ResetDayBaselines(wallet?.History.Count ?? 0, rep?.CurrentXP ?? 0);
+        }
+
+        private void OnBouncerDismissed(BouncerDismissedDomainEvent evt)
+        {
+            ActiveDailyRoster?.SetPromoterActive(false);
         }
 
         /// <summary>
@@ -620,6 +627,7 @@ namespace OpticalShop.Adapters.Composition
                 Instance = null;
             }
             EventBus?.Unsubscribe<GameLoadedDomainEvent>(OnGameLoaded);
+            EventBus?.Unsubscribe<BouncerDismissedDomainEvent>(OnBouncerDismissed);
             Inventory?.Detach();
             EventBus?.Clear();
         }

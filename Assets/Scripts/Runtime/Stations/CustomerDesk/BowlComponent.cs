@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Stations.Placement;
-using OpticalShop.Adapters.Audio;
-using OpticalShop.Adapters.Composition;
-using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -16,8 +14,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("Interaction Settings")]
         [SerializeField] protected InteractionTriggerMode triggerMode = InteractionTriggerMode.OnButtonPress;
         [SerializeField] protected int priority = 0;
-        [SerializeField] protected string promptText = "Drop Item";
-        [SerializeField] protected string fullPromptText = "Bowl Full";
+        [SerializeField] protected string promptText = UiStringKeys.PromptDeskDropGlasses;
+        [SerializeField] protected string fullPromptText = "Delivery Tray Full";
         [SerializeField] protected bool useProximityDetection = true;
 
         [Header("Sounds")]
@@ -57,7 +55,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (string.IsNullOrEmpty(slot.ItemId)) return;
             m_collectedItems[slot.ItemId] = m_collectedItems.GetValueOrDefault(slot.ItemId) + 1;
-            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.CoinPick, 1f, soundSource.position, null);
             OnItemCollectionChanged?.Invoke(slot.ItemId, true);
         }
 
@@ -73,7 +70,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void HandleWrongItemPlaced(GameObject itemObj, string itemId, string reason)
         {
-            GameCompositionRoot.Instance?.AudioPort.PlayCue(SoundCueId.BillPick, 1f, soundSource.position, null);
         }
 
         public void DestroyItemInSlot(ItemSlot slot)
@@ -96,7 +92,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         #region IInteractable Implementation
         public InteractionTriggerMode TriggerMode => triggerMode;
         public int Priority => priority;
-        public string InteractionPromptText => IsFull ? fullPromptText : promptText;
+        public string InteractionPromptText => IsFull ? fullPromptText : (string.IsNullOrWhiteSpace(promptText) ? UiStringKeys.PromptDeskDropGlasses : promptText);
         public bool UseProximityDetection => useProximityDetection;
 
         public bool CanBeFocused(GameObject interactor)

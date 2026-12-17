@@ -52,11 +52,12 @@ namespace OpticalShop.Domain.Stations.CashRegister
     /// Checkout Counter &amp; Cash Register minigame session matching Master GDD §§3, 7.1, 7.4, 10, 17 (D6/D16/D20), 20.9.
     /// Pure C# domain model.
     /// </summary>
-    public class CashRegisterSession : IStationSession
+    public class CashRegisterSession : IStationSession, ISimulationTickable
     {
         public const int CARD_POS_CHANCE_PERCENT = 30;
         public const int IMPULSE_BASE_CHANCE_PERCENT = 45;
         public const int IMPULSE_PERFECT_OPTICAL_CHANCE_PERCENT = 65;
+        public const float POS_APPROVAL_DURATION_SECONDS = 2.0f;
 
         /// <summary>Exact 8 cash register denominations per GDD §7.4 (no nickels or pennies).</summary>
         public static readonly decimal[] SupportedDenominations =
@@ -83,6 +84,11 @@ namespace OpticalShop.Domain.Stations.CashRegister
         public bool IsRepairCheckout { get; }
         public RepairTaskType RepairTaskType { get; }
         public bool IsFirstAttemptPerfectRepair { get; }
+        public bool IsPerfectFitOptical { get; }
+        public bool IsSloppyFitOptical { get; }
+        public bool IsSuperDealOptical { get; }
+        public bool IsAcceptedMarkupOptical { get; }
+        public bool IsImpulseStockDeducted { get; private set; }
 
         public decimal CashOfferStep { get; }
         public decimal CashTenderedByCustomer { get; }
@@ -94,10 +100,14 @@ namespace OpticalShop.Domain.Stations.CashRegister
 
         public bool IsDrawerOpen { get; private set; }
         public bool IsReceiptPrinted { get; private set; }
+        public bool IsPosProcessing { get; private set; }
+        public bool IsPosApproved { get; private set; }
+        public float PosApprovalElapsed { get; private set; }
+        public float PosApprovalProgress => Math.Max(0f, Math.Min(1f, PosApprovalElapsed / POS_APPROVAL_DURATION_SECONDS));
 
         public bool CanPrintReceipt =>
             IsActive &&
-            (Channel == PaymentChannel.ContactlessPOS ||
+            ((Channel == PaymentChannel.ContactlessPOS && !IsPosProcessing) ||
             (IsDrawerOpen && Math.Abs(AssembledChange - ChangeDue) < 0.005m));
 
         public CashRegisterSession(
@@ -113,7 +123,11 @@ namespace OpticalShop.Domain.Stations.CashRegister
             bool isRepairCheckout = false,
             RepairTaskType repairTaskType = RepairTaskType.LooseScrew,
             bool isFirstAttemptPerfectRepair = false,
-            decimal? coreServiceAmountOverride = null)
+            decimal? coreServiceAmountOverride = null,
+            bool isPerfectFitOptical = false,
+            bool isSloppyFitOptical = false,
+            bool isSuperDealOptical = false,
+            bool isAcceptedMarkupOptical = false)
         {
             CoreServiceAmount = Math.Max(0m, coreServiceAmountOverride ?? totalSaleAmount);
             ImpulseAmount = Math.Max(0m, impulseAmount);
@@ -125,6 +139,10 @@ namespace OpticalShop.Domain.Stations.CashRegister
             IsRepairCheckout = isRepairCheckout;
             RepairTaskType = repairTaskType;
             IsFirstAttemptPerfectRepair = isFirstAttemptPerfectRepair;
+            IsPerfectFitOptical = !isRepairCheckout && isPerfectFitOptical && !isSloppyFitOptical;
+            IsSloppyFitOptical = !isRepairCheckout && isSloppyFitOptical;
+            IsSuperDealOptical = !isRepairCheckout && isSuperDealOptical;
+            IsAcceptedMarkupOptical = !isRepairCheckout && isAcceptedMarkupOptical;
 
             if (channel == PaymentChannel.Cash)
             {
@@ -169,7 +187,8 @@ namespace OpticalShop.Domain.Stations.CashRegister
             ForcedPaymentMethod forcedPayment,
             IReadOnlyList<ProductItem> stockedImpulseSlots,
             IRandomProvider randomProvider,
-            bool hasSmartRegister = false)
+            bool hasSmartRegister = false,
+            bool isSuperDeal = false)
         {
             if (randomProvider == null)
                 throw new ArgumentNullException(nameof(randomProvider));
@@ -206,7 +225,11 @@ namespace OpticalShop.Domain.Stations.CashRegister
                 impulseItemId: pickedImpulse?.Id,
                 ultrasonicSurcharge: 0m,
                 isRepairCheckout: false,
-                coreServiceAmountOverride: coreAmount);
+                coreServiceAmountOverride: coreAmount,
+                isPerfectFitOptical: isPerfectFit && !isSloppyFit,
+                isSloppyFitOptical: isSloppyFit,
+                isSuperDealOptical: isSuperDeal,
+                isAcceptedMarkupOptical: isAcceptedMarkup);
         }
 
         public static CashRegisterSession CreateForRepairCheckout(
@@ -553,6 +576,52 @@ namespace OpticalShop.Domain.Stations.CashRegister
                 sum += _assembledDenominations[i];
             }
             return Math.Round(sum, 2, MidpointRounding.AwayFromZero);
+        }
+
+        public void MarkImpulseStockDeducted()
+        {
+            IsImpulseStockDeducted = true;
+        }
+
+        /// <summary>
+        /// Starts the 2-second contactless POS approval timer per GDD §7.4.
+        /// </summary>
+        public Result StartPosApproval()
+        {
+            if (!IsActive || Channel != PaymentChannel.ContactlessPOS)
+                return Result.Failure("POS approval only applies to active contactless card checkouts.");
+            if (IsPosApproved)
+                return Result.Success();
+            if (IsPosProcessing)
+                return Result.Failure("Contactless POS approval is already in progress.");
+
+            IsPosProcessing = true;
+            PosApprovalElapsed = 0f;
+            return Result.Success();
+        }
+
+        /// <summary>
+        /// Advances the 2-second contactless POS timer; returns true on the tick it completes approval.
+        /// </summary>
+        public bool TickPosApproval(float deltaTime)
+        {
+            if (!IsActive || Channel != PaymentChannel.ContactlessPOS || !IsPosProcessing || deltaTime <= 0f)
+                return false;
+
+            PosApprovalElapsed = Math.Min(POS_APPROVAL_DURATION_SECONDS, PosApprovalElapsed + deltaTime);
+            if (PosApprovalElapsed >= POS_APPROVAL_DURATION_SECONDS)
+            {
+                IsPosProcessing = false;
+                IsPosApproved = true;
+                return true;
+            }
+
+            return false;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            TickPosApproval(deltaTime);
         }
 
         public Result PrintReceipt()

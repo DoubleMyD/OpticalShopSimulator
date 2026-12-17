@@ -742,6 +742,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8648633669659566933, guid: cd87cb73bef3f03439a9449bd63718e5, type: 3}
   m_PrefabInstance: {fileID: 1921443308}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &147587222
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 147587223}
+  m_Layer: 0
+  m_Name: ImpulseSlot_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &147587223
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147587222}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.18, y: 0.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1236274015}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &156364284
 GameObject:
   m_ObjectHideFlags: 0
@@ -5184,6 +5215,136 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5113403946093835550, guid: 3750ffd78952c004fb598f6036dc80d4, type: 3}
   m_PrefabInstance: {fileID: 1235867162}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1236274014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1236274015}
+  - component: {fileID: 1236274020}
+  - component: {fileID: 1236274019}
+  - component: {fileID: 1236274018}
+  - component: {fileID: 1236274017}
+  - component: {fileID: 1236274016}
+  m_Layer: 0
+  m_Name: CountertopImpulseRack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1236274015
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236274014}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.6, y: 0.95, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 147587223}
+  - {fileID: 1281004648}
+  - {fileID: 1963014579}
+  m_Father: {fileID: 5779204280776775925}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1236274016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236274014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4cdfa8c4316eb4680717cffa36049f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.Shelves.ShelfInteractable
+  _triggerMode: 0
+  _priority: 1
+  _interactionPromptText: 'Stock Impulse Rack [E]'
+  _useProximityDetection: 0
+  _isImpulseRack: 1
+--- !u!114 &1236274017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236274014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 963871e332bd28e4c9f158b33934a5f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.Placement.DeliveryBoxUnboxProvider
+  itemCardTemplate: {fileID: 0}
+--- !u!114 &1236274018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236274014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39503bdb10c42134ab15497d3998115a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.Placement.RaycastSlotTargeter
+  triggerMode: 0
+  priority: 1
+  interactionPromptText: 'Stock Impulse Rack [E]'
+  useProximityDetection: 0
+  surfaceCollider: {fileID: 1236274020}
+  previewPrefab: {fileID: 5613608009667230484, guid: 3eb955c57a2099641aaed9e155542fcc, type: 3}
+  maxRaycastDistance: 2.5
+  viewportRaycastPoint: {x: 0.5, y: 0.4}
+--- !u!114 &1236274019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236274014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b72e21ea8455d224ea04bb32bf18e6c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.Placement.ItemReceptacle
+  receptacleId: countertop_impulse_rack
+  initialSlotAnchors:
+  - {fileID: 147587223}
+  - {fileID: 1281004648}
+  - {fileID: 1963014579}
+  maxCapacity: 3
+  receptacleCenter: {fileID: 1236274015}
+  dynamicLayoutRadius: 0.35
+--- !u!65 &1236274020
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236274014}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.55, y: 0.25, z: 0.35}
+  m_Center: {x: 0, y: 0.125, z: 0}
 --- !u!1001 &1271673308
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5250,6 +5411,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5113403946093835550, guid: 3750ffd78952c004fb598f6036dc80d4, type: 3}
   m_PrefabInstance: {fileID: 1271673308}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1281004647
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1281004648}
+  m_Layer: 0
+  m_Name: ImpulseSlot_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1281004648
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281004647}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1236274015}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1296230211
 GameObject:
   m_ObjectHideFlags: 0
@@ -5597,6 +5789,92 @@ Transform:
   m_Children:
   - {fileID: 3417198704731773426}
   m_Father: {fileID: 1855098969}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1359087590
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1359087594}
+  - component: {fileID: 1359087593}
+  - component: {fileID: 1359087592}
+  - component: {fileID: 1359087591}
+  m_Layer: 0
+  m_Name: CashRegisterUIDocument
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1359087591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359087590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bbb23dc61bb6524f8585afad4a637ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.CustomerDesk.UI.CashRegisterPresenter
+  view: {fileID: 1359087592}
+  deskStation: {fileID: 5779204280776775926}
+  transactionManager: {fileID: 5779204280776775927}
+  inputHandler: {fileID: 7464679842830940998}
+--- !u!114 &1359087592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359087590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531a52baa8124d04195b8d35c128d89d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.CustomerDesk.UI.CashRegisterView
+  m_uiDocument: {fileID: 1359087593}
+--- !u!114 &1359087593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359087590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 942a8091f4e38054ba1096df997b98b2, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: d99c09785c0d50642840564b31305fe2, type: 3}
+  m_SortingOrder: 20
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1359087594
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1359087590}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1362976247
 PrefabInstance:
@@ -17195,6 +17473,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1423475694}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1963014578
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1963014579}
+  m_Layer: 0
+  m_Name: ImpulseSlot_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1963014579
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1963014578}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.18, y: 0.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1236274015}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1976220500
 GameObject:
   m_ObjectHideFlags: 0
@@ -18250,13 +18559,24 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: promptText
+      value: 'Confirm Customer Order [E]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4046248426728059735, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: countertopImpulseRack
+      value: 
+      objectReference: {fileID: 1236274016}
     - target: {fileID: 8305713904455527988, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_Name
       value: DeskStation
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3402600363609354333, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1236274015}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
 --- !u!4 &5779204280776775923 stripped
@@ -18267,6 +18587,11 @@ Transform:
 --- !u!4 &5779204280776775924 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7232668238139081910, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5779204280776775925 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3402600363609354333, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
   m_PrefabInstance: {fileID: 5779204280776775922}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &5779204280776775926 stripped
@@ -18280,6 +18605,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e79eff3c9d536e349b4c97154e6149de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation
+--- !u!114 &5779204280776775927 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9003007707321825198, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+  m_PrefabInstance: {fileID: 5779204280776775922}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 044efde5d1333594b8f7dc483a030dfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.DeskTransactionManager
 --- !u!1001 &7464679842830940995
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18669,3 +19005,4 @@ SceneRoots:
   - {fileID: 546812604}
   - {fileID: 4277701362461933275}
   - {fileID: 1837635239}
+  - {fileID: 1359087594}

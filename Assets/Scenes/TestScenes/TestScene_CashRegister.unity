@@ -401,8 +401,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1472011356}
-  - component: {fileID: 1472011357}
-  - component: {fileID: 1472011358}
   m_Layer: 0
   m_Name: CashRegister_Station
   m_TagString: Untagged
@@ -428,33 +426,6 @@ Transform:
   - {fileID: 1357568084}
   m_Father: {fileID: 257602828}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1472011357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1472011355}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5908177c50ecb9488177be767b9905f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Stations.CashRegisterStationBridge
-  _playerInteractionAnchor: {fileID: 0}
-  _stationCameraTarget: {fileID: 0}
-  _cashDrawerAnimator: {fileID: 1324188827}
---- !u!114 &1472011358
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1472011355}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b57241ddd59eb7543ab31509c6a771b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Stations.CashRegisterTestDriver
 --- !u!1 &1552781215
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,7 +472,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
   _audioSource: {fileID: 0}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
+  _itemCatalog: {fileID: 0}
   _logDomainEvents: 0
+  _useFixedSeed: 0
+  _debugSeed: 0
+  _enableLiveIncomingRivalAttacks: 0
+  _laptopHubView: {fileID: 0}
+  _fpsHudView: {fileID: 0}
+  _customerAnimationAdapterTemplate: {fileID: 0}
 --- !u!1 &1709121605
 GameObject:
   m_ObjectHideFlags: 0

@@ -69,12 +69,31 @@ namespace Blocks.Editor
 
             EditorGUI.BeginDisabledGroup(true);
             EditorGUILayout.Toggle("Busy", desk.IsDeskBusy);
+            EditorGUILayout.EnumPopup("Desk Mode", desk.CurrentMode);
+            if (transactionManager != null)
+            {
+                EditorGUILayout.Toggle("Smart Register Owned", transactionManager.HasSmartRegister);
+                EditorGUILayout.Toggle("Order Tablet Owned", transactionManager.HasOrderTablet);
+            }
             if (bowl != null)
             {
-                EditorGUILayout.Toggle("Bowl Full", bowl.IsFull);
+                EditorGUILayout.Toggle("Delivery Tray Full", bowl.IsFull);
             }
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();
+
+            if (transactionManager != null && transactionManager.HasActiveCheckoutSession)
+            {
+                var reg = transactionManager.ActiveCheckoutSession;
+                GUILayout.Space(4f);
+                EditorGUILayout.LabelField("ACTIVE CASH REGISTER SESSION", EditorStyles.miniLabel);
+                EditorGUI.BeginDisabledGroup(true);
+                EditorGUILayout.EnumPopup("Payment Channel", reg.Channel);
+                EditorGUILayout.LabelField($"Core: ${reg.CoreServiceAmount:F2} | Impulse: ${reg.ImpulseAmount:F2} | Tip: ${reg.TipAmount:F2}");
+                EditorGUILayout.LabelField($"Total Due: ${reg.TotalDue:F2} | Tendered: ${reg.CashTenderedByCustomer:F2} | Change Due: ${reg.ChangeDue:F2}");
+                EditorGUILayout.LabelField($"Assembled Change: ${reg.AssembledChange:F2} | Drawer Open: {reg.IsDrawerOpen}");
+                EditorGUI.EndDisabledGroup();
+            }
 
             if (transactionManager != null && transactionManager.HasActiveRequest)
             {
@@ -377,33 +396,14 @@ namespace Blocks.Editor
 
         private static void DrawMeasuredRow(string eye, EyeMeasurement measured, EyeMeasurement target, bool hasAstigmatism)
         {
-            float sphereTol = 1.5f;
-            var rep = GameCompositionRoot.Instance?.ReputationRepository.GetReputationEngine().CurrentLevel ?? 1;  // 09: rep via clean repo (EconomyManager died)
-            if (rep >= 5) sphereTol = 0.5f;
-            else if (rep >= 3) sphereTol = 0.75f;
-
-            string status;
-            bool sphereOk = Mathf.Abs(measured.Sphere - target.Sphere) <= sphereTol;
-
-            if (sphereOk)
-            {
-                bool perfect = Mathf.Abs(measured.Sphere - target.Sphere) <= 0.25f;
-                status = perfect ? "PERFECT" : "PASS";
-            }
-            else
-            {
-                status = "MISSED";
-            }
-
-            if (hasAstigmatism)
-            {
-                float cylTol = 0.5f;
-                status += Mathf.Abs(measured.Cylinder - target.Cylinder) <= cylTol ? "/CYL PASS" : "/CYL MISSED";
-            }
+            var rep = GameCompositionRoot.Instance?.ReputationRepository?.GetReputationEngine()?.CurrentLevel ?? 1;
+            bool spherePerfect = Mathf.Abs(measured.Sphere - target.Sphere) <= 0.01f;
+            bool cylPerfect = !hasAstigmatism || Mathf.Abs(measured.Cylinder - target.Cylinder) <= 0.01f;
+            string status = (spherePerfect && cylPerfect) ? "PERFECT FIT" : "SLOPPY FIT";
 
             EditorGUI.BeginDisabledGroup(true);
             EditorGUILayout.SelectableLabel(
-                $"{eye} Measured: {measured.Sphere:+0.00;-0.00;0.00}  Target: {target.Sphere:+0.00;-0.00;0.00}  [{status}]",
+                $"{eye} Measured: {measured.Sphere:+0.00;-0.00;0.00}  Target: {target.Sphere:+0.00;-0.00;0.00}  (Lv.{rep}) [{status}]",
                 EditorStyles.miniLabel);
             GUI.enabled = true;
             EditorGUI.EndDisabledGroup();

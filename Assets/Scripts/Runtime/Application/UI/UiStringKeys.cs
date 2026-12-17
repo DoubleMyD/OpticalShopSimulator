@@ -223,6 +223,47 @@ namespace OpticalShop.Application.UI
         public const string StationCheckoutCardPos = "Card / POS Payment";
         public const string StationCheckoutSmartRegister = "Smart Register (Exact Change)";
         public const string StationCheckoutImpulseAddOn = "Impulse Add-On";
+        public const string PromptDeskWaitingForCustomer = "Front Desk — Waiting for Customer";
+        public const string PromptDeskConfirmOrder = "Confirm Customer Order [E]";
+        public const string PromptDeskOpenCheckout = "Open Cash Register [E]";
+        public const string PromptDeskResumeCheckout = "Resume Cash Register [E]";
+        public const string PromptDeskDropGlasses = "Place Finished Glasses in Tray [E]";
+        public const string StationDeskOrderTabletTag = "Order Tablet: Pre-Filled";
+        public const string StationDeskPriceSuperDeal = "Super Deal (+15 Patience, +5 XP)";
+        public const string StationDeskPriceFair = "Fair Price";
+        public const string StationDeskPriceMarkup = "Accepted Markup (-15 Patience, No Tips/Impulse)";
+        public const string StationDeskPriceOverBudget = "Over Budget! Customer Angry (-5 XP)";
+        public const string StationDeskNeedsExamFirst = "Requires Snellen Eye Exam First";
+        public const string StationDeskReadyForCheckout = "Ready for Checkout Register";
+        public const string StationCheckoutTitle = "CHECKOUT COUNTER & CASH REGISTER";
+        public const string StationCheckoutOrderLineFormat = "ORDER: ${0:F2}";
+        public const string StationCheckoutImpulseLineFormat = "IMPULSE ({0}): +${1:F2}";
+        public const string StationCheckoutUltrasonicLineFormat = "ULTRASONIC CLEAN: +${0:F2}";
+        public const string StationCheckoutTipLineFormat = "TIP: +${0:F2}";
+        public const string StationCheckoutTotalLineFormat = "TOTAL DUE: ${0:F2}";
+        public const string StationCheckoutReceivedFormat = "RECEIVED: ${0:F2}";
+        public const string StationCheckoutChangeDueFormat = "CHANGE DUE: ${0:F2}";
+        public const string StationCheckoutAssembledChangeFormat = "ASSEMBLED CHANGE: ${0:F2}";
+        public const string StationCheckoutOpenDrawerButton = "Collect Cash & Open Drawer";
+        public const string StationCheckoutDrawerOpenTag = "CASH DRAWER OPEN";
+        public const string StationCheckoutPrintReceiptButton = "Print Receipt [E]";
+        public const string StationCheckoutExitButton = "Exit Register [Q]";
+        public const string StationCheckoutPosTapButton = "Tap Card (Contactless POS)";
+        public const string StationCheckoutPosAmountFormat = "AMOUNT DUE: ${0:F2}";
+        public const string StationCheckoutPosReady = "Ready — Click Tap Card or press [E]";
+        public const string StationCheckoutPosProcessingFormat = "Authorizing Contactless POS... {0:F1}s";
+        public const string StationCheckoutPosApproved = "POS Approved! Completing sale...";
+        public const string StationCheckoutImpulseRackHeader = "COUNTERTOP IMPULSE RACK";
+        public const string StationCheckoutImpulseRackEmpty = "Impulse Rack Empty (0%)";
+        public const string StationCheckoutImpulseSlotFormat = "{0}: ${1:F0} (x{2})";
+        public const string StationCheckoutImpulseBarkFormat = "Customer: \"I'll grab a {0} too!\" (+${1:F2})";
+        public const string StationCheckoutTagPerfectFit = "Perfect Fit (+50% Tip, +15 XP)";
+        public const string StationCheckoutTagSloppyFit = "Sloppy Fit (D16 Discount, $0 Tip)";
+        public const string StationCheckoutTagPerfectRepair = "1st-Attempt Perfect Repair (+25% Tip, +5 XP)";
+        public const string StationCheckoutTagRepairBase = "Repair Service";
+        public const string StationCheckoutControlsCashHint = "[LMB] Add Change | [RMB] Remove Last / Exit | [Q] Exit (Keep Tray) | [E] Print Receipt";
+        public const string StationCheckoutControlsPosHint = "[LMB / E] Tap Contactless Card | [Q / RMB] Exit Register";
+        public const string StationCheckoutReceiptSuccessFormat = "Sale Completed! Collected ${0:F2} (Core ${1:F2} | Ancillary ${2:F2})";
         public const string ArchetypeBudgetConscious = "Budget-Conscious";
         public const string ArchetypeStandard = "Standard";
         public const string ArchetypeProfessional = "Professional";
@@ -446,6 +487,47 @@ namespace OpticalShop.Application.UI
                 { nameof(StationCheckoutCardPos), StationCheckoutCardPos },
                 { nameof(StationCheckoutSmartRegister), StationCheckoutSmartRegister },
                 { nameof(StationCheckoutImpulseAddOn), StationCheckoutImpulseAddOn },
+                { nameof(PromptDeskWaitingForCustomer), PromptDeskWaitingForCustomer },
+                { nameof(PromptDeskConfirmOrder), PromptDeskConfirmOrder },
+                { nameof(PromptDeskOpenCheckout), PromptDeskOpenCheckout },
+                { nameof(PromptDeskResumeCheckout), PromptDeskResumeCheckout },
+                { nameof(PromptDeskDropGlasses), PromptDeskDropGlasses },
+                { nameof(StationDeskOrderTabletTag), StationDeskOrderTabletTag },
+                { nameof(StationDeskPriceSuperDeal), StationDeskPriceSuperDeal },
+                { nameof(StationDeskPriceFair), StationDeskPriceFair },
+                { nameof(StationDeskPriceMarkup), StationDeskPriceMarkup },
+                { nameof(StationDeskPriceOverBudget), StationDeskPriceOverBudget },
+                { nameof(StationDeskNeedsExamFirst), StationDeskNeedsExamFirst },
+                { nameof(StationDeskReadyForCheckout), StationDeskReadyForCheckout },
+                { nameof(StationCheckoutTitle), StationCheckoutTitle },
+                { nameof(StationCheckoutOrderLineFormat), StationCheckoutOrderLineFormat },
+                { nameof(StationCheckoutImpulseLineFormat), StationCheckoutImpulseLineFormat },
+                { nameof(StationCheckoutUltrasonicLineFormat), StationCheckoutUltrasonicLineFormat },
+                { nameof(StationCheckoutTipLineFormat), StationCheckoutTipLineFormat },
+                { nameof(StationCheckoutTotalLineFormat), StationCheckoutTotalLineFormat },
+                { nameof(StationCheckoutReceivedFormat), StationCheckoutReceivedFormat },
+                { nameof(StationCheckoutChangeDueFormat), StationCheckoutChangeDueFormat },
+                { nameof(StationCheckoutAssembledChangeFormat), StationCheckoutAssembledChangeFormat },
+                { nameof(StationCheckoutOpenDrawerButton), StationCheckoutOpenDrawerButton },
+                { nameof(StationCheckoutDrawerOpenTag), StationCheckoutDrawerOpenTag },
+                { nameof(StationCheckoutPrintReceiptButton), StationCheckoutPrintReceiptButton },
+                { nameof(StationCheckoutExitButton), StationCheckoutExitButton },
+                { nameof(StationCheckoutPosTapButton), StationCheckoutPosTapButton },
+                { nameof(StationCheckoutPosAmountFormat), StationCheckoutPosAmountFormat },
+                { nameof(StationCheckoutPosReady), StationCheckoutPosReady },
+                { nameof(StationCheckoutPosProcessingFormat), StationCheckoutPosProcessingFormat },
+                { nameof(StationCheckoutPosApproved), StationCheckoutPosApproved },
+                { nameof(StationCheckoutImpulseRackHeader), StationCheckoutImpulseRackHeader },
+                { nameof(StationCheckoutImpulseRackEmpty), StationCheckoutImpulseRackEmpty },
+                { nameof(StationCheckoutImpulseSlotFormat), StationCheckoutImpulseSlotFormat },
+                { nameof(StationCheckoutImpulseBarkFormat), StationCheckoutImpulseBarkFormat },
+                { nameof(StationCheckoutTagPerfectFit), StationCheckoutTagPerfectFit },
+                { nameof(StationCheckoutTagSloppyFit), StationCheckoutTagSloppyFit },
+                { nameof(StationCheckoutTagPerfectRepair), StationCheckoutTagPerfectRepair },
+                { nameof(StationCheckoutTagRepairBase), StationCheckoutTagRepairBase },
+                { nameof(StationCheckoutControlsCashHint), StationCheckoutControlsCashHint },
+                { nameof(StationCheckoutControlsPosHint), StationCheckoutControlsPosHint },
+                { nameof(StationCheckoutReceiptSuccessFormat), StationCheckoutReceiptSuccessFormat },
                 { nameof(ArchetypeBudgetConscious), ArchetypeBudgetConscious },
                 { nameof(ArchetypeStandard), ArchetypeStandard },
                 { nameof(ArchetypeProfessional), ArchetypeProfessional },

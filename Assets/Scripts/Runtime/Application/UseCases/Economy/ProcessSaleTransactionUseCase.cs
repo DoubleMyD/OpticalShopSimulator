@@ -23,6 +23,7 @@ namespace OpticalShop.Application.UseCases.Economy
         public bool IsFirstAttemptPerfectRepair { get; set; }
         public bool HasActiveGraffiti { get; set; }
         public bool IsCardPayment { get; set; }
+        public bool SuppressCompletionAudio { get; set; }
         public DayPhase? CurrentPhase { get; set; }
         /// <summary>Explicit XP award for non-sale transaction types (e.g. EyeExam). Ignored for sale/repair types.</summary>
         public int XpAmount { get; set; }
@@ -148,14 +149,17 @@ namespace OpticalShop.Application.UseCases.Economy
             reputation.ClearDomainEvents();
 
             // 5. Play acoustic tactile feedback
-            if (request.IsCardPayment)
+            if (!request.SuppressCompletionAudio)
             {
-                _audioPort?.PlayCue(SoundCueId.POSBeep);
-            }
-            else
-            {
-                _audioPort?.PlayCue(SoundCueId.CashDrawerKaChing);
-                _audioPort?.PlayCue(SoundCueId.ReceiptPrint);
+                if (request.IsCardPayment)
+                {
+                    _audioPort?.PlayCue(SoundCueId.POSBeep);
+                }
+                else
+                {
+                    _audioPort?.PlayCue(SoundCueId.CashDrawerKaChing);
+                    _audioPort?.PlayCue(SoundCueId.ReceiptPrint);
+                }
             }
 
             return Result<ProcessSaleTransactionResult>.Success(new ProcessSaleTransactionResult

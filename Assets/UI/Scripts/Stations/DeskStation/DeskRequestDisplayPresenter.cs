@@ -1,6 +1,8 @@
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.UI;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
@@ -18,33 +20,57 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_view = GetComponent<DeskRequestDisplayView>();
             m_deskStation = GetComponent<CustomerDeskStation>();
 
-            m_transactionManager = m_deskStation.GetComponent<DeskTransactionManager>();
-            m_bowl = m_deskStation.GetComponentInChildren<BowlComponent>();
+            m_transactionManager = m_deskStation != null ? m_deskStation.GetComponent<DeskTransactionManager>() : null;
+            m_bowl = m_deskStation != null ? m_deskStation.GetComponentInChildren<BowlComponent>(includeInactive: true) : null;
         }
 
         private void OnEnable()
         {
-            m_view.ActionButtonClicked += OnActionButtonClicked;
+            if (m_view != null)
+                m_view.ActionButtonClicked += OnActionButtonClicked;
 
-            m_bowl.OnItemCollectionChanged += HandleItemCollectionChanged;
-            m_transactionManager.OnPurchaseReady += OnPurchaseReady;
-            m_transactionManager.OnRequestActiveChanged += HandleRequestActiveChanged;
+            if (m_bowl != null)
+                m_bowl.OnItemCollectionChanged += HandleItemCollectionChanged;
+
+            if (m_transactionManager != null)
+            {
+                m_transactionManager.OnCheckoutReady += OnCheckoutReady;
+                m_transactionManager.OnCheckoutCompleted += HandleCheckoutCompleted;
+                m_transactionManager.OnRequestActiveChanged += HandleRequestActiveChanged;
+            }
         }
 
         private void OnDisable()
         {
-            m_view.ActionButtonClicked -= OnActionButtonClicked;
+            if (m_view != null)
+                m_view.ActionButtonClicked -= OnActionButtonClicked;
 
-            m_bowl.OnItemCollectionChanged -= HandleItemCollectionChanged;
-            m_transactionManager.OnPurchaseReady -= OnPurchaseReady;
-            m_transactionManager.OnRequestActiveChanged -= HandleRequestActiveChanged;
+            if (m_bowl != null)
+                m_bowl.OnItemCollectionChanged -= HandleItemCollectionChanged;
+
+            if (m_transactionManager != null)
+            {
+                m_transactionManager.OnCheckoutReady -= OnCheckoutReady;
+                m_transactionManager.OnCheckoutCompleted -= HandleCheckoutCompleted;
+                m_transactionManager.OnRequestActiveChanged -= HandleRequestActiveChanged;
+            }
         }
 
         #region Station & Interaction Handlers
 
-        private void OnPurchaseReady()
+        private void OnCheckoutReady()
         {
-            m_view.Hide();
+            if (m_deskStation != null && m_deskStation.IsDeskBusy)
+            {
+                RenderRequest(m_transactionManager != null && m_transactionManager.HasActiveRequest
+                    ? m_transactionManager.ActiveRequest
+                    : GetActiveRequest());
+            }
+        }
+
+        private void HandleCheckoutCompleted(OpticalShop.Application.UseCases.Economy.ProcessSaleTransactionResult _, OpticalShop.Domain.Stations.CashRegister.CashRegisterSession __)
+        {
+            m_view?.Hide();
         }
 
         private void HandleRequestActiveChanged(CustomerRequest request)
@@ -72,17 +98,30 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnActionButtonClicked()
         {
+            if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.CheckoutRegister)
+            {
+                m_deskStation.OpenCheckoutRegister();
+                return;
+            }
+
+            if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.FrontDeskOrder)
+            {
+                m_deskStation.ConfirmFrontDeskOrder();
+                m_view?.SetActionButton(string.Empty, false);
+                return;
+            }
+
             var fsm = m_deskStation?.CurrentCustomerStateMachine;
             if (fsm?.DispatchHandler == null) return;
 
             fsm.DispatchHandler.AutoDispatch();
             if (fsm.Request.Type == RequestType.FrameSale)
             {
-                m_view.SetActionButton("", false);
+                m_view?.SetActionButton("", false);
             }
             else
             {
-                m_view.Hide();
+                m_view?.Hide();
             }
         }
 
@@ -142,8 +181,14 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             string detailText = request.Type switch
             {
                 RequestType.SnellenTest => $"Target Prescription: {-request.TargetPrescriptionValue:F1}D",
-                RequestType.RepairJob => $"Repair Fee: {request.ExpectedRevenue:C}",
-                RequestType.FrameSale => needsExam ? "Requires Eye Exam First" : ShowMeasuredPrescription(request) ?? CheckStockLive(request),
+                RequestType.RepairJob => request.RepairCompleted
+                    ? $"{UiStringKeys.StationDeskReadyForCheckout} (${request.RepairBaseFee:F2})"
+                    : $"Repair Fee: ${request.RepairBaseFee:F2}",
+                RequestType.FrameSale => needsExam
+                    ? (m_deskStation != null && m_deskStation.IsOrderPreFilledByTablet
+                        ? $"{UiStringKeys.StationDeskOrderTabletTag} — {UiStringKeys.StationDeskNeedsExamFirst}"
+                        : UiStringKeys.StationDeskNeedsExamFirst)
+                    : ShowMeasuredPrescription(request) ?? CheckStockLive(request),
                 _ => CheckStockLive(request)
             };
             m_view.SetPrimaryDetailLabel(detailText);
@@ -161,7 +206,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                     break;
             }
 
-            if (request.Type == RequestType.SnellenTest || needsExam)
+            if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.CheckoutRegister)
+            {
+                m_view.SetActionButton(UiStringKeys.PromptDeskOpenCheckout, true);
+            }
+            else if (request.Type == RequestType.SnellenTest || needsExam)
             {
                 m_view.SetActionButton("Go to Exam Chair", true);
             }

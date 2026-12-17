@@ -1,6 +1,7 @@
 using System;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UseCases.Economy;
+using OpticalShop.Application.UseCases.Rival;
 using OpticalShop.Domain.Common;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
@@ -16,26 +17,33 @@ namespace OpticalShop.Application.UseCases.Stations
         private readonly IAudioPort _audioPort;
         private readonly IDomainEventBus _eventBus;
         private readonly IDayCycleRepository _dayCycleRepository;
+        private readonly IInventoryService _inventoryService;
+        private readonly DismissBouncerUseCase _dismissBouncerUseCase;
 
         public FinalizeCashRegisterCheckoutUseCase(
             ProcessSaleTransactionUseCase processSaleUseCase,
             ICustomerRepository customerRepository,
             IAudioPort audioPort = null,
             IDomainEventBus eventBus = null,
-            IDayCycleRepository dayCycleRepository = null)
+            IDayCycleRepository dayCycleRepository = null,
+            IInventoryService inventoryService = null,
+            DismissBouncerUseCase dismissBouncerUseCase = null)
         {
             _processSaleUseCase = processSaleUseCase;
             _customerRepository = customerRepository;
             _audioPort = audioPort;
             _eventBus = eventBus;
             _dayCycleRepository = dayCycleRepository;
+            _inventoryService = inventoryService;
+            _dismissBouncerUseCase = dismissBouncerUseCase;
         }
 
         public Result<ProcessSaleTransactionResult> Execute(
             CashRegisterSession session,
             Guid customerId,
             bool hasActiveGraffiti,
-            DayPhase? currentPhase = null)
+            DayPhase? currentPhase = null,
+            bool suppressSaleCompletionAudio = false)
         {
             if (session == null)
                 return Result<ProcessSaleTransactionResult>.Failure("Session cannot be null.");
@@ -46,9 +54,9 @@ namespace OpticalShop.Application.UseCases.Stations
 
             var customer = _customerRepository?.GetCustomerById(customerId);
             bool isRepair = session.IsRepairCheckout || (customer?.IsRepairCustomer ?? false);
-            bool isSuperDeal = !isRepair && customer?.EvaluatedPriceSensitivity == PriceSensitivityCategory.SuperDeal;
-            bool isAcceptedMarkup = !isRepair && customer?.EvaluatedPriceSensitivity == PriceSensitivityCategory.AcceptedMarkup;
-            bool isPerfectFit = !isRepair && (customer?.Prescription?.IsPerfectFit ?? false);
+            bool isSuperDeal = !isRepair && ((customer?.EvaluatedPriceSensitivity == PriceSensitivityCategory.SuperDeal) || session.IsSuperDealOptical);
+            bool isAcceptedMarkup = !isRepair && ((customer?.EvaluatedPriceSensitivity == PriceSensitivityCategory.AcceptedMarkup) || session.IsAcceptedMarkupOptical);
+            bool isPerfectFit = !isRepair && ((customer?.Prescription != null ? customer.Prescription.IsPerfectFit : session.IsPerfectFitOptical) && !session.IsSloppyFitOptical);
             string shortId = customerId.ToString("N").Substring(0, 6);
 
             var saleRequest = new ProcessSaleTransactionRequest
@@ -67,12 +75,31 @@ namespace OpticalShop.Application.UseCases.Stations
                 IsAcceptedMarkup = isAcceptedMarkup,
                 HasActiveGraffiti = hasActiveGraffiti,
                 IsCardPayment = session.Channel == PaymentChannel.ContactlessPOS,
+                SuppressCompletionAudio = suppressSaleCompletionAudio,
                 CurrentPhase = currentPhase ?? _dayCycleRepository?.GetDayCycle()?.CurrentPhase
             };
 
             var saleResult = _processSaleUseCase.Execute(saleRequest);
             if (saleResult.IsFailure)
                 return saleResult;
+
+            // Deduct impulse rack slot stock once on checkout finalization (GDD §7.4)
+            if (!string.IsNullOrEmpty(session.ImpulseItemId) && !session.IsImpulseStockDeducted && _inventoryService != null)
+            {
+                _inventoryService.TryConsumeImpulseAccessory(session.ImpulseItemId);
+                session.MarkImpulseStockDeducted();
+            }
+
+            // GDD §8: 3 Super Deal checkouts dismiss an active Sidewalk Promoter
+            if (isSuperDeal && _dismissBouncerUseCase != null)
+            {
+                _dismissBouncerUseCase.RecordSuperDealCheckout();
+            }
+
+            if (suppressSaleCompletionAudio && session.Channel == PaymentChannel.Cash)
+            {
+                _audioPort?.PlayCue(SoundCueId.ReceiptPrint);
+            }
 
             // Transition customer to ExitSatisfied
             customer?.TransitionTo(CustomerStateId.ExitSatisfied);
