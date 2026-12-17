@@ -38,6 +38,27 @@ namespace OpticalShop.Domain.Economy
             Description = description;
             BalanceAfter = balanceAfter;
         }
+
+        /// <summary>
+        /// Restores a persisted wallet transaction with its original ID and UTC timestamp.
+        /// </summary>
+        public WalletTransaction(
+            Guid transactionId,
+            DateTime timestampUtc,
+            decimal amount,
+            TransactionType type,
+            string description,
+            decimal balanceAfter)
+        {
+            TransactionId = transactionId == Guid.Empty ? Guid.NewGuid() : transactionId;
+            TimestampUtc = timestampUtc.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(timestampUtc, DateTimeKind.Utc)
+                : timestampUtc.ToUniversalTime();
+            Amount = amount;
+            Type = type;
+            Description = description;
+            BalanceAfter = balanceAfter;
+        }
     }
 }
 

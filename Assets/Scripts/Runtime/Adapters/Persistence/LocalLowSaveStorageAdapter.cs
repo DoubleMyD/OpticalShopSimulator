@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Persistence;
 using UnityEngine;
@@ -8,18 +9,22 @@ using UnityEngine;
 namespace OpticalShop.Adapters.Persistence
 {
     /// <summary>
-    /// Storage adapter persisting JSON saves to %APPDATA%/LocalLow/[Studio]/OpticalShopSimulator/Saves
-    /// with atomic .tmp file swap semantics to prevent partial write corruptions (GDD Section 12 & 15.3).
+    /// Storage adapter persisting JSON saves directly to Application.persistentDataPath/save_slot_01.json
+    /// (or an injected basePath for isolated tests) with atomic .tmp -> File.Replace + .bak recovery
+    /// semantics per Master GDD Sections 12 and 20.10.
     /// </summary>
     public class LocalLowSaveStorageAdapter : ISaveStoragePort
     {
+        private static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         private readonly string _saveDirectory;
 
-        public LocalLowSaveStorageAdapter(string customDirectory = null)
+        public string SaveDirectory => _saveDirectory;
+
+        public LocalLowSaveStorageAdapter(string basePath = null)
         {
-            _saveDirectory = !string.IsNullOrEmpty(customDirectory)
-                ? customDirectory
-                : Path.Combine(UnityEngine.Application.persistentDataPath, "Saves");
+            _saveDirectory = !string.IsNullOrEmpty(basePath)
+                ? basePath
+                : UnityEngine.Application.persistentDataPath;
 
             if (!Directory.Exists(_saveDirectory))
             {
@@ -27,61 +32,129 @@ namespace OpticalShop.Adapters.Persistence
             }
         }
 
-        private string GetFilePath(string slotKey)
+        public string GetPrimaryFilePath(string slotKey)
         {
-            string cleanKey = Path.GetFileNameWithoutExtension(slotKey);
+            string cleanKey = SanitizeSlotKey(slotKey);
             return Path.Combine(_saveDirectory, $"{cleanKey}.json");
         }
 
-        public void SaveAtomic(string slotKey, string payload)
+        public string GetBackupFilePath(string slotKey)
+        {
+            return GetPrimaryFilePath(slotKey) + ".bak";
+        }
+
+        public string GetTempFilePath(string slotKey)
+        {
+            return GetPrimaryFilePath(slotKey) + ".tmp";
+        }
+
+        private static string SanitizeSlotKey(string slotKey)
         {
             if (string.IsNullOrWhiteSpace(slotKey))
                 throw new ArgumentException("Slot key cannot be empty.", nameof(slotKey));
 
-            string targetPath = GetFilePath(slotKey);
-            string tempPath = targetPath + ".tmp";
+            string cleanKey = Path.GetFileNameWithoutExtension(slotKey.Trim());
+            if (string.IsNullOrWhiteSpace(cleanKey))
+                throw new ArgumentException("Slot key must contain a valid file name.", nameof(slotKey));
 
-            // 1. Write to temporary file with explicit flush
-            using (var fileStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
-            using (var writer = new StreamWriter(fileStream))
+            return cleanKey;
+        }
+
+        public void SaveAtomic(string slotKey, string payload)
+        {
+            if (payload == null)
+                throw new ArgumentNullException(nameof(payload));
+
+            if (!Directory.Exists(_saveDirectory))
             {
-                writer.Write(payload);
-                writer.Flush();
-                fileStream.Flush(true);
+                Directory.CreateDirectory(_saveDirectory);
             }
 
-            // 2. Atomic swap
-            if (File.Exists(targetPath))
-            {
-                File.Delete(targetPath);
-            }
-            File.Move(tempPath, targetPath);
+            string targetPath = GetPrimaryFilePath(slotKey);
+            string tempPath = GetTempFilePath(slotKey);
+            string backupPath = GetBackupFilePath(slotKey);
 
-            Debug.Log($"[SaveStorageAdapter] Atomically saved slot '{slotKey}' to {targetPath}");
+            try
+            {
+                // 1. Write to temporary .tmp file and flush OS buffers to disk
+                using (var fileStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(fileStream, Utf8NoBom))
+                {
+                    writer.Write(payload);
+                    writer.Flush();
+                    fileStream.Flush(true);
+                }
+
+                // 2. Atomically replace existing save (creating .bak) or move on initial save
+                if (File.Exists(targetPath))
+                {
+                    File.Replace(tempPath, targetPath, backupPath, ignoreMetadataErrors: true);
+                }
+                else
+                {
+                    File.Move(tempPath, targetPath);
+                }
+
+                Debug.Log($"[SaveStorageAdapter] Atomically saved slot '{slotKey}' to {targetPath}");
+            }
+            catch
+            {
+                try
+                {
+                    if (File.Exists(tempPath))
+                        File.Delete(tempPath);
+                }
+                catch
+                {
+                    // Best-effort cleanup of failed .tmp file
+                }
+
+                throw;
+            }
         }
 
         public string Load(string slotKey)
         {
-            string targetPath = GetFilePath(slotKey);
+            string targetPath = GetPrimaryFilePath(slotKey);
             if (!File.Exists(targetPath))
-                throw new FileNotFoundException($"Save file not found for slot '{slotKey}' at {targetPath}");
+                throw new FileNotFoundException($"Save file not found for slot '{slotKey}' at {targetPath}", targetPath);
 
-            return File.ReadAllText(targetPath);
+            return File.ReadAllText(targetPath, Encoding.UTF8);
         }
 
         public bool Exists(string slotKey)
         {
-            string targetPath = GetFilePath(slotKey);
+            string targetPath = GetPrimaryFilePath(slotKey);
             return File.Exists(targetPath);
+        }
+
+        public bool BackupExists(string slotKey)
+        {
+            string backupPath = GetBackupFilePath(slotKey);
+            return File.Exists(backupPath);
+        }
+
+        public string LoadBackup(string slotKey)
+        {
+            string backupPath = GetBackupFilePath(slotKey);
+            if (!File.Exists(backupPath))
+                throw new FileNotFoundException($"Backup save file not found for slot '{slotKey}' at {backupPath}", backupPath);
+
+            return File.ReadAllText(backupPath, Encoding.UTF8);
         }
 
         public void Delete(string slotKey)
         {
-            string targetPath = GetFilePath(slotKey);
+            string targetPath = GetPrimaryFilePath(slotKey);
+            string backupPath = GetBackupFilePath(slotKey);
+            string tempPath = GetTempFilePath(slotKey);
+
             if (File.Exists(targetPath))
-            {
                 File.Delete(targetPath);
-            }
+            if (File.Exists(backupPath))
+                File.Delete(backupPath);
+            if (File.Exists(tempPath))
+                File.Delete(tempPath);
         }
 
         public IReadOnlyList<SaveSlotMetadata> GetAvailableSlots()

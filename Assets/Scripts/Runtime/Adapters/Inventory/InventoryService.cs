@@ -96,6 +96,14 @@ namespace OpticalShop.Adapters.Inventory
 
         public int GetBoxedQuantity(string itemId) => _boxed.TryGetValue(itemId, out int qty) ? qty : 0;
 
+        /// <summary>Drains all boxed stacks (used by bedtime floor-box safety sweep).</summary>
+        public List<InventoryPoolStack> DrainBoxedItems()
+        {
+            var drained = _boxed.Select(kvp => new InventoryPoolStack(kvp.Key, kvp.Value)).ToList();
+            _boxed.Clear();
+            return drained;
+        }
+
         /// <summary>Moves one boxed unit onto the shelf.</summary>
         public bool TryStockShelf(string itemId)
         {

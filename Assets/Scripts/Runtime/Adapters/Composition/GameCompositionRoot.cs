@@ -60,6 +60,7 @@ namespace OpticalShop.Adapters.Composition
         public IPricingRepository PricingRepository { get; private set; }
         public IRivalShopRepository RivalRepository { get; private set; }
         public ICustomerRepository CustomerRepository { get; private set; }
+        public IShopProgressionRepository ShopProgressionRepository { get; private set; }
 
         // Ports
         public UnityDomainEventBus EventBus { get; private set; }
@@ -163,7 +164,6 @@ namespace OpticalShop.Adapters.Composition
             SaveStoragePort = new LocalLowSaveStorageAdapter();
             JsonSerializerPort = new JsonSerializerAdapter();
             RandomProvider = _useFixedSeed ? new DefaultRandomProvider(_debugSeed) : new DefaultRandomProvider();
-            WorkbenchSafetyService = new WorkbenchSafetyAdapter();
 
             // 09 / WF-002: SO catalog is the single source of truth for retail SKUs. Populate() BEFORE
             // any repository constructs (PricingMatrix ctor seeds prices from CatalogProvider). SO ids
@@ -218,6 +218,8 @@ namespace OpticalShop.Adapters.Composition
             PricingRepository = new InMemoryPricingRepository(catalogProvider: CatalogProvider);
             RivalRepository = new InMemoryRivalShopRepository();
             CustomerRepository = new InMemoryCustomerRepository();
+            ShopProgressionRepository = new InMemoryShopProgressionRepository();
+            WorkbenchSafetyService = new WorkbenchSafetyAdapter(Inventory, ShopProgressionRepository);
 
             // 3. Day Cycle Use Cases
             OpenShopUseCase = new OpenShopUseCase(DayCycleRepository, EventBus, AudioPort);
@@ -242,11 +244,11 @@ namespace OpticalShop.Adapters.Composition
             // 6. Persistence Use Cases
             SaveGameUseCase = new SaveGameUseCase(
                 DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
-                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus
+                WorkbenchSafetyService, SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository
             );
             LoadGameUseCase = new LoadGameUseCase(
                 DayCycleRepository, WalletRepository, ReputationRepository, PricingRepository, RivalRepository,
-                SaveStoragePort, JsonSerializerPort, EventBus
+                SaveStoragePort, JsonSerializerPort, EventBus, ShopProgressionRepository
             );
 
             // 7. Customer Use Cases

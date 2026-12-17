@@ -4,22 +4,31 @@ namespace OpticalShop.Application.Ports
     {
         public int ClearedLenses { get; }
         public int ClearedFrames { get; }
+        public int SweptBoxCount { get; }
+        public int SweptBoxUnits { get; }
         public int TotalCleared => ClearedLenses + ClearedFrames;
 
-        public WorkbenchSafetyResetResult(int clearedLenses, int clearedFrames)
+        public WorkbenchSafetyResetResult(
+            int clearedLenses,
+            int clearedFrames,
+            int sweptBoxCount = 0,
+            int sweptBoxUnits = 0)
         {
             ClearedLenses = clearedLenses;
             ClearedFrames = clearedFrames;
+            SweptBoxCount = sweptBoxCount;
+            SweptBoxUnits = sweptBoxUnits;
         }
     }
 
     /// <summary>
-    /// Port enforcing the Workbench Safety Rule per GDD Section 12:
-    /// Active item slots in Lens Cutter clear back to storage shelves upon saving
-    /// to prevent physics or state desync corruption on load.
+    /// Port enforcing the Workbench Safety &amp; Bedtime Box Sweep rules per GDD Section 12:
+    /// 1) Active item slots in Lens Cutter / Customer Desk clear back to storage upon saving.
+    /// 2) Any unpacked floor delivery boxes at bedtime are swept into unlimited backroom storage.
     /// </summary>
     public interface IWorkbenchSafetyService
     {
         WorkbenchSafetyResetResult EjectActiveSlotsToShelves();
+        WorkbenchSafetyResetResult SweepBedtimeFloorBoxes();
     }
 }

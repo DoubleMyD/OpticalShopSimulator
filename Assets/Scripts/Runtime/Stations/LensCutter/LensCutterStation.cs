@@ -121,6 +121,79 @@ namespace Blocks.Gameplay.Stations.LensCutter
             Debug.Log($"[LensCutterStation] Upgraded machine to Tier {machineTier}.");
         }
 
+        /// <summary>
+        /// Ejects any frames, raw lenses, prescription tickets, or assembled glasses remaining in
+        /// cutter slots back to storage before saving (GDD §12 Workbench Safety Rule).
+        /// </summary>
+        public (List<string> ejectedFrameIds, List<string> ejectedLensIds) EjectAllLoadedItemsForSafety()
+        {
+            var ejectedFrames = new List<string>();
+            var ejectedLenses = new List<string>();
+
+            if (HasFrame || m_loadedFrameObj != null)
+            {
+                string frameId = m_loadedFrameItemId;
+                if (string.IsNullOrEmpty(frameId) && m_loadedFrameObj != null)
+                {
+                    frameId = ItemReceptacle.GetItemIdFromObject(m_loadedFrameObj).itemId;
+                }
+                if (!string.IsNullOrEmpty(frameId))
+                    ejectedFrames.Add(frameId);
+
+                DestroySafetyObject(m_loadedFrameObj);
+                m_loadedFrameObj = null;
+                m_loadedFrameItemId = null;
+            }
+
+            if (HasLens || m_loadedLensObj != null)
+            {
+                string lensId = m_loadedLensItemId;
+                if (string.IsNullOrEmpty(lensId) && m_loadedLensObj != null)
+                {
+                    lensId = ItemReceptacle.GetItemIdFromObject(m_loadedLensObj).itemId;
+                }
+                if (!string.IsNullOrEmpty(lensId))
+                    ejectedLenses.Add(lensId);
+
+                DestroySafetyObject(m_loadedLensObj);
+                m_loadedLensObj = null;
+                m_loadedLensItemId = null;
+            }
+
+            if (HasTicket || m_loadedTicketObj != null)
+            {
+                DestroySafetyObject(m_loadedTicketObj);
+                m_loadedTicketObj = null;
+                m_loadedTicketData = null;
+            }
+
+            if (m_finishedGlassesObj != null)
+            {
+                var glasses = m_finishedGlassesObj.GetComponent<GlassesItem>();
+                if (glasses != null)
+                {
+                    if (!string.IsNullOrEmpty(glasses.Data.FrameItemId))
+                        ejectedFrames.Add(glasses.Data.FrameItemId);
+                    if (!string.IsNullOrEmpty(glasses.Data.LensItemId))
+                        ejectedLenses.Add(glasses.Data.LensItemId);
+                }
+
+                DestroySafetyObject(m_finishedGlassesObj);
+                m_finishedGlassesObj = null;
+            }
+
+            return (ejectedFrames, ejectedLenses);
+        }
+
+        private static void DestroySafetyObject(GameObject obj)
+        {
+            if (obj == null) return;
+            if (Application.isPlaying)
+                Destroy(obj);
+            else
+                DestroyImmediate(obj);
+        }
+
         #region StationComponent & IInteractable Overrides
 
         protected override bool OnCanBeFocused(GameObject interactor) => true;

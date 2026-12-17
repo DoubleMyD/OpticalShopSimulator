@@ -255,6 +255,27 @@ namespace OpticalShop.Domain.Economy
             CurrentLevel = CalculateLevelForXP(CurrentXP);
             PendingLevel = CurrentLevel;
         }
+
+        /// <summary>
+        /// Restores full reputation state including persisted level and pending deferred level-up.
+        /// </summary>
+        public void LoadState(int currentXP, int currentLevel, int pendingLevel)
+        {
+            CurrentXP = Math.Max(0, currentXP);
+            int calculatedLevel = CalculateLevelForXP(CurrentXP);
+            CurrentLevel = currentLevel >= 1 && currentLevel <= MAX_LEVEL
+                ? currentLevel
+                : calculatedLevel;
+
+            if (CurrentXP < Levels[CurrentLevel - 1].XPRequired)
+                CurrentXP = Levels[CurrentLevel - 1].XPRequired;
+
+            int effectivePending = pendingLevel >= CurrentLevel && pendingLevel <= MAX_LEVEL
+                ? pendingLevel
+                : Math.Max(CurrentLevel, calculatedLevel);
+
+            PendingLevel = Math.Max(CurrentLevel, Math.Min(MAX_LEVEL, effectivePending));
+        }
     }
 }
 

@@ -2,15 +2,17 @@ using System;
 using System.Collections.Generic;
 using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Common;
+using OpticalShop.Domain.DayCycle;
+using OpticalShop.Domain.Economy;
 using OpticalShop.Domain.Persistence;
 
 namespace OpticalShop.Application.UseCases.Persistence
 {
     /// <summary>
-    /// Coordinates full atomic game persistence per GDD Section 12 & 15.3.
+    /// Coordinates full atomic game persistence per GDD Section 12 &amp; 20.10.
     /// Triggered when the player sleeps in the Office Bed during the Night Phase.
-    /// Guarantees the Workbench Safety Rule by clearing active Lens Cutter slots to storage shelves
-    /// before serializing multi-subsystem states.
+    /// Enforces Workbench Safety ejection and Bedtime Box Sweep before capturing the Schema v1 snapshot,
+    /// and excludes transient sabotage authorization flags (Decision D26).
     /// Pure C# application service.
     /// </summary>
     public class SaveGameUseCase
@@ -20,6 +22,7 @@ namespace OpticalShop.Application.UseCases.Persistence
         private readonly IReputationRepository _reputationRepository;
         private readonly IPricingRepository _pricingRepository;
         private readonly IRivalShopRepository _rivalRepository;
+        private readonly IShopProgressionRepository _progressionRepository;
         private readonly IWorkbenchSafetyService _workbenchSafetyService;
         private readonly ISaveStoragePort _storagePort;
         private readonly IJsonSerializerPort _serializerPort;
@@ -34,7 +37,8 @@ namespace OpticalShop.Application.UseCases.Persistence
             IWorkbenchSafetyService workbenchSafetyService,
             ISaveStoragePort storagePort,
             IJsonSerializerPort serializerPort,
-            IDomainEventBus eventBus)
+            IDomainEventBus eventBus,
+            IShopProgressionRepository progressionRepository = null)
         {
             _dayCycleRepository = dayCycleRepository;
             _walletRepository = walletRepository;
@@ -45,6 +49,7 @@ namespace OpticalShop.Application.UseCases.Persistence
             _storagePort = storagePort;
             _serializerPort = serializerPort;
             _eventBus = eventBus;
+            _progressionRepository = progressionRepository;
         }
 
         public Result<SaveSlotMetadata> Execute(string slotKey = "save_slot_01")
@@ -52,14 +57,26 @@ namespace OpticalShop.Application.UseCases.Persistence
             if (string.IsNullOrWhiteSpace(slotKey))
                 return Result.Failure<SaveSlotMetadata>("Slot key cannot be empty.");
 
-            // 1. Enforce Lens Cutter Workbench Safety Rule (GDD Section 12)
+            // 1. Enforce Lens Cutter / Desk Safety Ejection & Bedtime Floor Box Sweep BEFORE snapshot (GDD §12)
             int clearedLenses = 0;
             int clearedFrames = 0;
+            int sweptBoxes = 0;
+            int sweptBoxUnits = 0;
             if (_workbenchSafetyService != null)
             {
                 var safetyResult = _workbenchSafetyService.EjectActiveSlotsToShelves();
-                clearedLenses = safetyResult.ClearedLenses;
-                clearedFrames = safetyResult.ClearedFrames;
+                if (safetyResult != null)
+                {
+                    clearedLenses = safetyResult.ClearedLenses;
+                    clearedFrames = safetyResult.ClearedFrames;
+                }
+
+                var sweepResult = _workbenchSafetyService.SweepBedtimeFloorBoxes();
+                if (sweepResult != null)
+                {
+                    sweptBoxes = sweepResult.SweptBoxCount;
+                    sweptBoxUnits = sweepResult.SweptBoxUnits;
+                }
             }
 
             // 2. Fetch current domain states
@@ -68,52 +85,81 @@ namespace OpticalShop.Application.UseCases.Persistence
             var reputation = _reputationRepository.GetReputationEngine();
             var pricing = _pricingRepository.GetPricingMatrix();
             var rival = _rivalRepository.GetRivalShop();
+            var progression = _progressionRepository?.GetProgression();
 
-            // 3. Assemble GameStateSaveData DTO
+            DateTime savedUtc = DateTime.UtcNow;
+            float elapsedSeconds = dayCycle.CurrentPhase == DayPhase.Morning
+                ? 0f
+                : (dayCycle.CurrentPhase == DayPhase.Night
+                    ? dayCycle.OpenDurationConfigured
+                    : Math.Max(0f, dayCycle.OpenDurationConfigured - dayCycle.OperationalTimerRemaining));
+
+            bool buyoutComplete = rival.BuyoutComplete || (progression != null && progression.BuyoutComplete);
+
+            // 3. Assemble Schema v1 GameStateSaveData DTO
             var saveData = new GameStateSaveData
             {
-                SchemaVersion = 1,
+                SchemaVersion = GameStateSaveData.CURRENT_SCHEMA_VERSION,
                 SaveSlotKey = slotKey,
-                SavedTimestampUtc = DateTime.UtcNow,
+                SavedTimestampUtc = SaveDataFormat.FormatUtcTimestamp(savedUtc),
+                BuyoutComplete = buyoutComplete,
                 DayCycle = new DayCycleSaveData
                 {
                     CurrentDay = dayCycle.CurrentDay,
                     CurrentPhase = dayCycle.CurrentPhase.ToString(),
+                    ElapsedTimeSeconds = elapsedSeconds,
                     OperationalTimerRemaining = dayCycle.OperationalTimerRemaining,
-                    ClosingGraceTimerRemaining = dayCycle.ClosingGraceTimerRemaining
+                    ClosingGraceTimerRemaining = dayCycle.ClosingGraceTimerRemaining,
+                    IsGraceWindowActive = dayCycle.IsGraceWindowActive
                 },
                 Wallet = new WalletSaveData
                 {
-                    Balance = wallet.Balance,
+                    Balance = SaveDataFormat.FormatDecimal(wallet.Balance),
+                    OutstandingCreditDebt = SaveDataFormat.FormatDecimal(wallet.OutstandingCreditDebt),
                     Transactions = new List<WalletTransactionSaveData>()
                 },
                 Reputation = new ReputationSaveData
                 {
+                    CurrentLevel = reputation.CurrentLevel,
                     CurrentXP = reputation.CurrentXP,
-                    CurrentLevel = reputation.CurrentLevel
+                    PendingLevel = reputation.PendingLevel
                 },
                 Pricing = new PricingSaveData
                 {
                     CustomPrices = new List<ProductPriceSaveData>()
                 },
+                Progression = new ProgressionSaveData(),
+                Inventory = new InventorySaveData(),
+                CutterHeads = new CutterHeadsSaveData(),
                 RivalShop = new RivalShopSaveData
                 {
                     Id = rival.Id,
                     ShopName = rival.ShopName,
                     Vitality = rival.Vitality,
                     State = rival.State.ToString(),
-                    IsAcquired = rival.IsAcquired,
+                    LastIncomingAttackDay = rival.LastIncomingAttackDay,
                     HasGraffiti = rival.Attacks.HasGraffiti,
-                    GraffitiCount = rival.Attacks.GraffitiCount,
-                    HasRivalBouncer = rival.Attacks.HasRivalBouncer
+                    ActiveGraffitiCount = rival.Attacks.GraffitiCount,
+                    HasSidewalkPromoter = rival.Attacks.HasSidewalkPromoter,
+                    SabotageCompleted = new List<string>()
                 },
+                FinancialReportHistory = new List<FinancialReportSaveData>(),
+                PlacedFurnitureLayout = new List<PlacedFurnitureSaveData>(),
                 WorkbenchSafety = new WorkbenchSafetySaveData
                 {
                     ClearedLensCount = clearedLenses,
                     ClearedFrameCount = clearedFrames,
+                    SweptBoxCount = sweptBoxes,
+                    SweptBoxItemUnits = sweptBoxUnits,
                     SafetyResetPerformed = true
                 }
             };
+
+            // Map completed one-time sabotage flags (never transient SabotageAuthorizedTonight or SabotageCompletedToday)
+            foreach (var completed in rival.CompletedSabotages)
+            {
+                saveData.RivalShop.SabotageCompleted.Add(completed.ToString());
+            }
 
             // Map Wallet transactions (most recent 50)
             int txStart = Math.Max(0, wallet.History.Count - 50);
@@ -123,11 +169,11 @@ namespace OpticalShop.Application.UseCases.Persistence
                 saveData.Wallet.Transactions.Add(new WalletTransactionSaveData
                 {
                     TransactionId = tx.TransactionId.ToString(),
-                    TimestampUtc = tx.TimestampUtc,
-                    Amount = tx.Amount,
+                    TimestampUtc = SaveDataFormat.FormatUtcTimestamp(tx.TimestampUtc),
+                    Amount = SaveDataFormat.FormatDecimal(tx.Amount),
                     Type = tx.Type.ToString(),
-                    Description = tx.Description,
-                    BalanceAfter = tx.BalanceAfter
+                    Description = tx.Description ?? string.Empty,
+                    BalanceAfter = SaveDataFormat.FormatDecimal(tx.BalanceAfter)
                 });
             }
 
@@ -137,8 +183,121 @@ namespace OpticalShop.Application.UseCases.Persistence
                 saveData.Pricing.CustomPrices.Add(new ProductPriceSaveData
                 {
                     ProductId = kvp.Key,
-                    RetailPrice = kvp.Value
+                    RetailPrice = SaveDataFormat.FormatDecimal(kvp.Value)
                 });
+            }
+
+            // Map ShopProgressionState (upgrades, seating, Day 1 flags, inventory pools, TestinaHeads, reports, furniture)
+            if (progression != null)
+            {
+                foreach (var upgrade in progression.UnlockedUpgrades)
+                {
+                    saveData.Progression.UnlockedUpgrades.Add(upgrade);
+                }
+
+                saveData.Progression.SeatingExpansions = progression.SeatingExpansions;
+                saveData.Progression.SkipGuidedPrompts = progression.SkipGuidedPrompts;
+
+                foreach (var flag in progression.Day1TutorialFlags)
+                {
+                    saveData.Progression.Day1TutorialFlags.Add(new KeyBoolEntryDto
+                    {
+                        Key = flag.Key,
+                        Value = flag.Value
+                    });
+                }
+
+                foreach (var shelf in progression.ShelfSlots)
+                {
+                    saveData.Inventory.ShelfSlots.Add(new ShelfSlotSaveData
+                    {
+                        ShelfId = shelf.ShelfId,
+                        SlotIndex = shelf.SlotIndex,
+                        ItemId = shelf.ItemId,
+                        Quantity = shelf.Quantity
+                    });
+                }
+
+                foreach (var backroom in progression.BackroomCounts)
+                {
+                    saveData.Inventory.BackroomCounts.Add(new KeyIntEntryDto
+                    {
+                        Key = backroom.Key,
+                        Value = backroom.Value
+                    });
+                }
+
+                foreach (var impulse in progression.ImpulseRackSlots)
+                {
+                    saveData.Inventory.ImpulseRackSlots.Add(new ImpulseRackSlotSaveData
+                    {
+                        SlotIndex = impulse.SlotIndex,
+                        ItemId = impulse.ItemId,
+                        Quantity = impulse.Quantity
+                    });
+                }
+
+                foreach (var order in progression.PendingOrders)
+                {
+                    saveData.Inventory.PendingOrders.Add(new KeyIntEntryDto
+                    {
+                        Key = order.Key,
+                        Value = order.Value
+                    });
+                }
+
+                if (progression.InstalledCutterHead != null)
+                {
+                    saveData.CutterHeads.InstalledHead = new TestinaHeadSaveData
+                    {
+                        HeadType = progression.InstalledCutterHead.Type.ToString(),
+                        UsesRemaining = progression.InstalledCutterHead.CutsRemaining
+                    };
+                }
+
+                foreach (var spare in progression.SpareCutterHeads)
+                {
+                    saveData.CutterHeads.SpareHeads.Add(new TestinaHeadSaveData
+                    {
+                        HeadType = spare.Type.ToString(),
+                        UsesRemaining = spare.CutsRemaining
+                    });
+                }
+
+                foreach (var report in progression.FinancialReportHistory)
+                {
+                    saveData.FinancialReportHistory.Add(new FinancialReportSaveData
+                    {
+                        Day = report.Day,
+                        CoreServiceRevenue = SaveDataFormat.FormatDecimal(report.CoreServiceRevenue),
+                        AncillaryRevenue = SaveDataFormat.FormatDecimal(report.AncillaryRevenue),
+                        TargetGrossRevenue = SaveDataFormat.FormatDecimal(report.TargetGrossRevenue),
+                        StockProcurementExpenses = SaveDataFormat.FormatDecimal(report.StockProcurementExpenses),
+                        UpgradeAndFixtureExpenses = SaveDataFormat.FormatDecimal(report.UpgradeAndFixtureExpenses),
+                        SabotageAndFineExpenses = SaveDataFormat.FormatDecimal(report.SabotageAndFineExpenses),
+                        NetProfit = SaveDataFormat.FormatDecimal(report.NetProfit),
+                        CompletedSalesCount = report.CompletedSalesCount,
+                        CompletedRepairsCount = report.CompletedRepairsCount,
+                        XpEarned = report.XpEarned,
+                        EndingBalance = SaveDataFormat.FormatDecimal(report.EndingBalance),
+                        EndingCreditDebt = SaveDataFormat.FormatDecimal(report.EndingCreditDebt)
+                    });
+                }
+
+                foreach (var furniture in progression.PlacedFurnitureLayout)
+                {
+                    saveData.PlacedFurnitureLayout.Add(new PlacedFurnitureSaveData
+                    {
+                        InstanceId = furniture.InstanceId,
+                        FurnitureId = furniture.FurnitureId,
+                        GridX = furniture.GridX,
+                        GridZ = furniture.GridZ,
+                        RotationDegrees = furniture.RotationDegrees,
+                        PosX = furniture.PosX,
+                        PosY = furniture.PosY,
+                        PosZ = furniture.PosZ
+                    });
+                }
             }
 
             // 4. Serialize to JSON
@@ -146,6 +305,8 @@ namespace OpticalShop.Application.UseCases.Persistence
             try
             {
                 json = _serializerPort.Serialize(saveData);
+                if (string.IsNullOrWhiteSpace(json))
+                    return Result.Failure<SaveSlotMetadata>("Failed to serialize game state: serialized output was empty.");
             }
             catch (Exception ex)
             {
@@ -165,12 +326,12 @@ namespace OpticalShop.Application.UseCases.Persistence
             // 6. Create Metadata & Dispatch Domain Event
             var metadata = new SaveSlotMetadata(
                 slotKey,
-                $"Giorno {dayCycle.CurrentDay} - Livello {reputation.CurrentLevel}",
+                $"Day {dayCycle.CurrentDay} - Level {reputation.CurrentLevel}",
                 dayCycle.CurrentDay,
                 wallet.Balance,
                 reputation.CurrentLevel,
                 reputation.CurrentXP,
-                saveData.SavedTimestampUtc
+                savedUtc
             );
 
             _eventBus?.Publish(new GameSavedDomainEvent(slotKey, dayCycle.CurrentDay, clearedLenses + clearedFrames));

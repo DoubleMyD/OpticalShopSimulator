@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations.Queue;
@@ -99,6 +100,52 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             if (m_currentCustomer != npcObj) return;
 
             m_currentCustomerFSM?.DispatchHandler?.AutoDispatch();
+        }
+
+        public void ResyncCollectedItems() => bowlField?.ResyncCollectedItems();
+
+        /// <summary>
+        /// Ejects any items remaining in the customer desk bowl back to storage before saving (GDD §12).
+        /// </summary>
+        public List<string> EjectBowlItemsForSafety()
+        {
+            var ejectedIds = new List<string>();
+            if (bowlField == null || bowlField.Receptacle == null)
+                return ejectedIds;
+
+            var slots = bowlField.Receptacle.Slots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                var slot = slots[i];
+                if (slot == null || !slot.IsOccupied)
+                    continue;
+
+                GameObject obj = slot.PlacedObject;
+                var glasses = obj != null ? obj.GetComponent<Blocks.Gameplay.Stations.LensCutter.GlassesItem>() : null;
+                if (glasses != null)
+                {
+                    if (!string.IsNullOrEmpty(glasses.Data.FrameItemId))
+                        ejectedIds.Add(glasses.Data.FrameItemId);
+                    if (!string.IsNullOrEmpty(glasses.Data.LensItemId))
+                        ejectedIds.Add(glasses.Data.LensItemId);
+                }
+                else if (!string.IsNullOrEmpty(slot.ItemId))
+                {
+                    ejectedIds.Add(slot.ItemId);
+                }
+
+                slot.Clear();
+                if (obj != null)
+                {
+                    if (Application.isPlaying)
+                        Destroy(obj);
+                    else
+                        DestroyImmediate(obj);
+                }
+            }
+
+            bowlField.ResyncCollectedItems();
+            return ejectedIds;
         }
 
         public override void NotifyCustomerArrived(GameObject customer)

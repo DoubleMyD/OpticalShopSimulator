@@ -12,7 +12,7 @@
   <Project Path="Unity.StarterAssets.csproj" />
   <Project Path="Boxophobic.SkyboxCubemapExtended.Editor.csproj" />
   <Project Path="OpticalShop.PlayMode.Tests.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="OpticalShop.Adapters.Tests.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="URPWizard.csproj" />
 </Solution>

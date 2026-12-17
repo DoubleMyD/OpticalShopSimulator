@@ -189,6 +189,23 @@ namespace OpticalShop.Domain.Economy
             Balance = Math.Max(0.00m, balance);
             OutstandingCreditDebt = Math.Max(0.00m, outstandingCreditDebt);
         }
+
+        /// <summary>
+        /// Restores full wallet state including transaction history from persistence.
+        /// </summary>
+        public void LoadState(decimal balance, decimal outstandingCreditDebt, IEnumerable<WalletTransaction> transactions)
+        {
+            LoadBalance(balance, outstandingCreditDebt);
+            _history.Clear();
+            if (transactions == null)
+                return;
+
+            foreach (var tx in transactions)
+            {
+                if (tx != null)
+                    _history.Add(tx);
+            }
+        }
     }
 }
 

@@ -6,6 +6,15 @@ namespace Blocks.Gameplay.Inventory
 {
     public class DeliveryBox : PickableObject
     {
+        public string ContainedItemId { get; private set; }
+        public int ContainedQuantity { get; private set; }
+
+        public void AssignContents(string itemId, int quantity)
+        {
+            ContainedItemId = itemId;
+            ContainedQuantity = Mathf.Max(0, quantity);
+        }
+
         public override GameObject OnPickup(Transform holdPosition)
         {
             // Call base to handle the physical parenting and held state

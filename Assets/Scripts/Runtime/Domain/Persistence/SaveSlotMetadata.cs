@@ -14,6 +14,8 @@ namespace OpticalShop.Domain.Persistence
         public int ReputationLevel { get; }
         public int ReputationXP { get; }
         public DateTime SavedTimestampUtc { get; }
+        public bool RecoveredFromBackup { get; }
+        public string RecoveryDiagnostic { get; }
 
         public SaveSlotMetadata(
             string slotKey,
@@ -22,7 +24,9 @@ namespace OpticalShop.Domain.Persistence
             decimal walletBalance,
             int reputationLevel,
             int reputationXP,
-            DateTime savedTimestampUtc)
+            DateTime savedTimestampUtc,
+            bool recoveredFromBackup = false,
+            string recoveryDiagnostic = null)
         {
             SlotKey = slotKey;
             DisplayName = displayName;
@@ -31,6 +35,8 @@ namespace OpticalShop.Domain.Persistence
             ReputationLevel = reputationLevel;
             ReputationXP = reputationXP;
             SavedTimestampUtc = savedTimestampUtc;
+            RecoveredFromBackup = recoveredFromBackup;
+            RecoveryDiagnostic = recoveryDiagnostic ?? string.Empty;
         }
     }
 }
