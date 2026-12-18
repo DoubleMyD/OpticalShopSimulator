@@ -20,6 +20,8 @@ namespace OpticalShop.Adapters.UI
         private UIDocument _uiDocument;
         private FpsHudPresenter _presenter;
         private bool _isUiWired;
+        private UiFocusService _activeFocusService;
+        private UiFocusService _fallbackFocusService;
 
         // Visual Element references
         private Label _lblRepLevel;
@@ -516,28 +518,46 @@ namespace OpticalShop.Adapters.UI
 #endif
         }
 
-        private void AcquireUiFocus()
+        private void HandlePauseEscape()
         {
-            if (_inputHandler == null)
+            if (IsQuitConfirmationVisible)
             {
-                _inputHandler = FindAnyObjectByType<CInputHandler>();
+                CancelQuitConfirmation();
+                return;
             }
 
-            _inputHandler?.SwitchToUIInputMap();
-            UnityEngine.Cursor.lockState = CursorLockMode.None;
-            UnityEngine.Cursor.visible = true;
+            ResumeFromPause();
+        }
+
+        private UiFocusService ResolveFocusService()
+        {
+            var service = GameCompositionRoot.Instance?.UiFocusService;
+            if (service != null)
+            {
+                return service;
+            }
+
+            if (_fallbackFocusService == null)
+            {
+                _fallbackFocusService = new UiFocusService(
+                    _inputHandler,
+                    () => _inputHandler != null ? _inputHandler : (_inputHandler = FindAnyObjectByType<CInputHandler>()));
+            }
+
+            return _fallbackFocusService;
+        }
+
+        private void AcquireUiFocus()
+        {
+            _activeFocusService = ResolveFocusService();
+            _activeFocusService.PushFocus(this, CInputHandler.InputState.UI, HandlePauseEscape);
         }
 
         private void ReleaseUiFocus()
         {
-            if (_inputHandler == null)
-            {
-                _inputHandler = FindAnyObjectByType<CInputHandler>();
-            }
-
-            _inputHandler?.SwitchToPlayerInputMap();
-            UnityEngine.Cursor.lockState = CursorLockMode.Locked;
-            UnityEngine.Cursor.visible = false;
+            var service = _activeFocusService ?? GameCompositionRoot.Instance?.UiFocusService ?? _fallbackFocusService;
+            service?.PopFocus(this);
+            _activeFocusService = null;
         }
     }
 }

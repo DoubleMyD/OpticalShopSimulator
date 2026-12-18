@@ -67,6 +67,7 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
 
     public enum InputState { Player, UI, Minigame }
     private InputState _currentState = InputState.Player;
+    public InputState CurrentState => _currentState;
 
     #region Unity Lifecycle
 
@@ -92,7 +93,7 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
 
     private void OnDisable()
     {
-        m_InputActions.Disable();
+        m_InputActions?.Disable();
 
         onSwitchToMinigameInputMap.UnregisterListener(SwitchToMinigameInputMap);
         onSwitchToPlayerInputMap.UnregisterListener(SwitchToPlayerInputMap);
@@ -109,6 +110,7 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     private void SetCursorLocked(bool newState)
     {
         Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !newState;
         cursorLocked = newState;
     }
 
@@ -118,24 +120,27 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
     public void SwitchToPlayerInputMap() => SwitchInputState(InputState.Player);
     public void SwitchToUIInputMap() => SwitchInputState(InputState.UI);
 
-    private void SwitchInputState(InputState newState)
+    public void SwitchInputState(InputState newState)
     {
         _currentState = newState;
-        m_InputActions.Disable();
+        if (m_InputActions != null)
+        {
+            m_InputActions.Disable();
+        }
 
         switch (newState)
         {
             case InputState.Player:
-                m_InputActions.Player.Enable();
-                m_InputActions.UI.Enable();
+                m_InputActions?.Player.Enable();
+                m_InputActions?.UI.Enable();
                 SetCursorLocked(true);
                 break;
             case InputState.UI:
-                m_InputActions.UI.Enable();
+                m_InputActions?.UI.Enable();
                 SetCursorLocked(false);
                 break;
             case InputState.Minigame:
-                m_InputActions.Minigame.Enable();
+                m_InputActions?.Minigame.Enable();
                 SetCursorLocked(false);
                 break;
         }

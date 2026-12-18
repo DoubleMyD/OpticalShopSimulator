@@ -1,4 +1,6 @@
 using Blocks.Gameplay.Stations.CustomerDesk;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.UI;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -17,6 +19,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
         private CustomerDeskStation m_deskStation;
         private DeskTransactionManager m_transactionManager;
         private CustomerDialogueController m_controller;
+        private UiFocusService _activeFocusService;
 
         private void Awake()
         {
@@ -50,11 +53,14 @@ namespace Blocks.Gameplay.Customers.Dialogue
                 m_transactionManager.OnCheckoutSessionStarted -= HandleCheckoutSessionStarted;
                 m_transactionManager.OnRequestActiveChanged -= HandleRequestActiveChanged;
             }
+
+            ReleaseEscapeFocus();
         }
 
         private void Update()
         {
             if (m_view == null || !m_view.IsOpen) return;
+            if (GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused) return;
 
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
@@ -72,7 +78,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
             {
                 m_view.SelectChoiceByIndex(2);
             }
-            else if (kb.escapeKey.wasPressedThisFrame)
+            else if (kb.escapeKey.wasPressedThisFrame && GameCompositionRoot.Instance?.UiFocusService == null)
             {
                 CloseDialogue();
             }
@@ -97,12 +103,25 @@ namespace Blocks.Gameplay.Customers.Dialogue
             if (data != null)
             {
                 m_view.RenderDialogue(data);
+                if (m_view != null && m_view.IsOpen)
+                {
+                    _activeFocusService = GameCompositionRoot.Instance?.UiFocusService;
+                    _activeFocusService?.PushFocus(this, CInputHandler.InputState.Player, CloseDialogue);
+                }
             }
         }
 
         public void CloseDialogue()
         {
+            ReleaseEscapeFocus();
             m_view?.Hide();
+        }
+
+        private void ReleaseEscapeFocus()
+        {
+            var service = _activeFocusService ?? GameCompositionRoot.Instance?.UiFocusService;
+            service?.PopFocus(this);
+            _activeFocusService = null;
         }
 
         private void HandleChoiceSelected(DialogueChoice choice)

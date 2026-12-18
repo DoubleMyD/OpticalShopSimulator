@@ -1,4 +1,5 @@
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.UI;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UI;
 using OpticalShop.Application.UseCases.Economy;
@@ -25,6 +26,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
 
         private float m_hideTimerRemaining;
         private bool m_hasUiFocus;
+        private UiFocusService m_activeFocusService;
+        private UiFocusService m_fallbackFocusService;
 
         private void Awake()
         {
@@ -110,6 +113,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
             }
 
             if (transactionManager == null || !transactionManager.IsCheckoutViewOpen)
+                return;
+
+            if (GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused)
                 return;
 
 #if ENABLE_INPUT_SYSTEM
@@ -255,25 +261,36 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
             view.RenderSession(session, inv, catalog);
         }
 
+        private UiFocusService ResolveFocusService()
+        {
+            var service = GameCompositionRoot.Instance?.UiFocusService;
+            if (service != null)
+                return service;
+
+            if (m_fallbackFocusService == null)
+            {
+                m_fallbackFocusService = new UiFocusService(
+                    inputHandler,
+                    () => inputHandler != null ? inputHandler : (inputHandler = FindAnyObjectByType<CInputHandler>()));
+            }
+
+            return m_fallbackFocusService;
+        }
+
         private void AcquireUiFocus()
         {
             if (m_hasUiFocus) return;
-            if (inputHandler == null)
-                inputHandler = FindAnyObjectByType<CInputHandler>();
-
-            inputHandler?.SwitchToUIInputMap();
-            UnityEngine.Cursor.lockState = CursorLockMode.None;
-            UnityEngine.Cursor.visible = true;
+            m_activeFocusService = ResolveFocusService();
+            m_activeFocusService.PushFocus(this, CInputHandler.InputState.UI, onEscape: null);
             m_hasUiFocus = true;
         }
 
         private void RestorePlayerFocus()
         {
             if (!m_hasUiFocus) return;
-            if (inputHandler == null)
-                inputHandler = FindAnyObjectByType<CInputHandler>();
-
-            inputHandler?.SwitchToPlayerInputMap();
+            var service = m_activeFocusService ?? GameCompositionRoot.Instance?.UiFocusService ?? m_fallbackFocusService;
+            service?.PopFocus(this);
+            m_activeFocusService = null;
             m_hasUiFocus = false;
         }
     }

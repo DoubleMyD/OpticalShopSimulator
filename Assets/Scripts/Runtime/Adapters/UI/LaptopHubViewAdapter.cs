@@ -43,6 +43,8 @@ namespace OpticalShop.Adapters.UI
         private bool _isUiWired;
         private bool _isVisible;
         private DayPhase? _lastRenderedPhase;
+        private UiFocusService _activeFocusService;
+        private UiFocusService _fallbackFocusService;
 
         public LaptopHubPresenter Presenter => _presenter;
         public bool IsInitialized { get; private set; }
@@ -411,28 +413,35 @@ namespace OpticalShop.Adapters.UI
             }
         }
 
-        private void AcquireUiFocus()
+        private UiFocusService ResolveFocusService()
         {
-            if (_inputHandler == null)
+            var service = GameCompositionRoot.Instance?.UiFocusService;
+            if (service != null)
             {
-                _inputHandler = FindAnyObjectByType<CInputHandler>();
+                return service;
             }
 
-            _inputHandler?.SwitchToUIInputMap();
-            UnityEngine.Cursor.lockState = CursorLockMode.None;
-            UnityEngine.Cursor.visible = true;
+            if (_fallbackFocusService == null)
+            {
+                _fallbackFocusService = new UiFocusService(
+                    _inputHandler,
+                    () => _inputHandler != null ? _inputHandler : (_inputHandler = FindAnyObjectByType<CInputHandler>()));
+            }
+
+            return _fallbackFocusService;
+        }
+
+        private void AcquireUiFocus()
+        {
+            _activeFocusService = ResolveFocusService();
+            _activeFocusService.PushFocus(this, CInputHandler.InputState.UI, CloseHub);
         }
 
         private void ReleaseUiFocus()
         {
-            if (_inputHandler == null)
-            {
-                _inputHandler = FindAnyObjectByType<CInputHandler>();
-            }
-
-            _inputHandler?.SwitchToPlayerInputMap();
-            UnityEngine.Cursor.lockState = CursorLockMode.Locked;
-            UnityEngine.Cursor.visible = false;
+            var service = _activeFocusService ?? GameCompositionRoot.Instance?.UiFocusService ?? _fallbackFocusService;
+            service?.PopFocus(this);
+            _activeFocusService = null;
         }
     }
 }

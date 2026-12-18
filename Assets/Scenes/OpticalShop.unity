@@ -2610,7 +2610,6 @@ GameObject:
   m_Component:
   - component: {fileID: 564486852}
   - component: {fileID: 564486850}
-  - component: {fileID: 564486853}
   - component: {fileID: 564486854}
   - component: {fileID: 564486855}
   - component: {fileID: 564486856}
@@ -2689,22 +2688,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &564486853
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 564486849}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53b845c663d7eda46988b70b927bf5b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIWorldSpaceDebugger
-  interactionDistance: 10
-  uiLayerMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!114 &564486854
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -83,6 +83,7 @@ namespace OpticalShop.Adapters.Composition
         public IRandomProvider RandomProvider { get; private set; }
         public ICatalogProvider CatalogProvider { get; private set; }
         public IWorkbenchSafetyService WorkbenchSafetyService { get; private set; }
+        public UiFocusService UiFocusService { get; private set; }
         /// <summary>Station discovery service (wayfinder 07).</summary>
         public StationQueryService StationQuery { get; private set; }
 
@@ -234,6 +235,7 @@ namespace OpticalShop.Adapters.Composition
             }
 
             StationQuery = new StationQueryService();
+            UiFocusService = new UiFocusService(inputHandlerResolver: () => FindAnyObjectByType<CInputHandler>());
 
             // InventoryService (08): created here, subscribes PhaseChanged itself;
             // released when the bus is cleared in OnDestroy.
@@ -546,7 +548,18 @@ namespace OpticalShop.Adapters.Composition
             Time.timeScale = paused ? 0f : 1f;
 
             var hud = ResolveFpsHud();
-            hud?.SetPauseMenuVisible(paused);
+            if (hud != null)
+            {
+                hud.SetPauseMenuVisible(paused);
+            }
+            else if (paused)
+            {
+                UiFocusService?.PushFocus(this, CInputHandler.InputState.UI, () => SetPaused(false));
+            }
+            else
+            {
+                UiFocusService?.PopFocus(this);
+            }
         }
 
         public void HandleEscapePressed()
@@ -554,23 +567,14 @@ namespace OpticalShop.Adapters.Composition
             if (!IsInitialized)
                 return;
 
-            var hud = ResolveFpsHud();
-            if (IsPaused)
+            if (UiFocusService != null && UiFocusService.TryHandleEscape())
             {
-                if (hud != null && hud.IsQuitConfirmationVisible)
-                {
-                    hud.CancelQuitConfirmation();
-                    return;
-                }
-
-                SetPaused(false);
                 return;
             }
 
-            var laptop = ResolveLaptopHub();
-            if (laptop != null && laptop.IsVisible)
+            if (IsPaused)
             {
-                laptop.CloseHub();
+                SetPaused(false);
                 return;
             }
 
@@ -656,6 +660,8 @@ namespace OpticalShop.Adapters.Composition
             {
                 Time.timeScale = 1f;
             }
+
+            UiFocusService?.Clear();
 
             if (Instance == this)
             {
