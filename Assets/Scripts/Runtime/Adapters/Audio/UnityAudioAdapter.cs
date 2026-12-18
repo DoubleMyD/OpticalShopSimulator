@@ -258,7 +258,7 @@ namespace OpticalShop.Adapters.Audio
             followGo.transform.localPosition = Vector3.zero;
             var source = followGo.AddComponent<AudioSource>();
             source.clip = clip;
-            source.loop = true;
+            source.loop = false;
             source.volume = finalVolume;
             source.spatialBlend = 1f;
             source.outputAudioMixerGroup = targetGroup;
