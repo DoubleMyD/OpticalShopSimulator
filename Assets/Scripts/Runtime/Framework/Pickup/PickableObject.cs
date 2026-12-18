@@ -14,7 +14,7 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     [Header("Interaction Settings")]
     [SerializeField] private InteractionTriggerMode _triggerMode = InteractionTriggerMode.OnButtonPress;
     [SerializeField] private int _priority = 0;
-    [SerializeField] private string _interactionPromptText = "Pick Up";
+    [SerializeField] private string _interactionPromptText = "[F] Pick Up";
     [SerializeField] private bool _canBePickedUp = true;
     [SerializeField] private float _throwForceMultiplier = 1f;
     [SerializeField] private bool _useProximityDetection = false;

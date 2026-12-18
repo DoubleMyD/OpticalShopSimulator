@@ -228,7 +228,6 @@ namespace Blocks.Gameplay.Core
             {
                 if (!IsEnabled) Debug.Log("[InteractionAddon.TryInteract] IsEnabled=false");
                 else if (m_CooldownTimer > 0) Debug.Log($"[InteractionAddon.TryInteract] cooldown={m_CooldownTimer:F2}s remaining");
-                //else Debug.Log("[InteractionAddon.TryInteract] no focused target");
                 return;
             }
 
@@ -238,8 +237,12 @@ namespace Blocks.Gameplay.Core
                 return;
             }
 
+            if (m_CurrentFocusedInteractable is Blocks.Gameplay.Pickup.IPickableItem)
+            {
+                return; // Pickable objects use [F] (PickupAddon.HandleDropAction) per GDD §5
+            }
+
             bool canInteract = m_CurrentFocusedInteractable.CanInteract(gameObject);
-            //Debug.Log($"[InteractionAddon.TryInteract] target={(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}, CanInteract={canInteract}");
 
             if (!canInteract)
             {
@@ -249,7 +252,6 @@ namespace Blocks.Gameplay.Core
             }
 
             m_CurrentFocusedInteractable.Interact(gameObject);
-            //Debug.Log($"[InteractionAddon.TryInteract] -> Interact() called on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
             m_CooldownTimer = interactionCooldown;
         }
 

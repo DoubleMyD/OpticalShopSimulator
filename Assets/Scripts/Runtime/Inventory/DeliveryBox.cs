@@ -26,7 +26,7 @@ namespace Blocks.Gameplay.Inventory
                     displayName = product.DisplayName;
                 }
 
-                return $"Pick Up Box: {displayName} (x{ContainedQuantity})";
+                return $"[F] Pick Up Box: {displayName} (x{ContainedQuantity})";
             }
         }
 

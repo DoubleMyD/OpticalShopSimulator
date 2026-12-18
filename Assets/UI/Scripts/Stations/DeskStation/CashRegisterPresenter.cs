@@ -24,6 +24,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
         [SerializeField] private DeskTransactionManager transactionManager;
         [SerializeField] private CInputHandler inputHandler;
 
+        private int m_openedFrame = -1;
         private float m_hideTimerRemaining;
         private bool m_hasUiFocus;
         private UiFocusService m_activeFocusService;
@@ -116,6 +117,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
                 return;
 
             if (GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused)
+                return;
+
+            if (Time.frameCount == m_openedFrame)
                 return;
 
 #if ENABLE_INPUT_SYSTEM
@@ -280,6 +284,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
         private void AcquireUiFocus()
         {
             if (m_hasUiFocus) return;
+            m_openedFrame = Time.frameCount;
             m_activeFocusService = ResolveFocusService();
             m_activeFocusService.PushFocus(this, CInputHandler.InputState.UI, onEscape: null);
             m_hasUiFocus = true;

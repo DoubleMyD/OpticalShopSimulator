@@ -61,6 +61,8 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
         private bool m_isScrewdriverAudioPlaying;
         private BrokenArmCaddyOption[] m_armCaddyOptions = Array.Empty<BrokenArmCaddyOption>();
         private int m_selectedArmIndex = -1;
+        private int m_startedFrame = -1;
+        private bool m_awaitingInteractKeyRelease;
 
         public DomainRepairSession DomainSession { get; private set; }
         public DomainRepairTaskType TaskType => DomainSession != null ? DomainSession.TaskType : DomainRepairTaskType.LooseScrew;
@@ -114,6 +116,12 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
                 return;
 
             m_isActive = true;
+            m_startedFrame = Time.frameCount;
+#if ENABLE_INPUT_SYSTEM
+            m_awaitingInteractKeyRelease = Keyboard.current != null && Keyboard.current.eKey.isPressed;
+#else
+            m_awaitingInteractKeyRelease = false;
+#endif
             OnRepairStarted?.Invoke(DomainSession.TaskType, DomainSession.AttemptsRemaining, DomainSession.HasRepairBenchT2);
             BroadcastInitialTaskState();
         }
@@ -159,6 +167,9 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
         private void HandleLiveInput()
         {
 #if ENABLE_INPUT_SYSTEM
+            if (Time.frameCount == m_startedFrame)
+                return;
+
             var kb = Keyboard.current;
             var mouse = Mouse.current;
 
@@ -172,13 +183,25 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
             if (kb == null)
                 return;
 
+            bool interactKeyBlocked = false;
+            if (m_awaitingInteractKeyRelease)
+            {
+                if (!kb.eKey.isPressed)
+                    m_awaitingInteractKeyRelease = false;
+                else
+                    interactKeyBlocked = true;
+            }
+
             switch (DomainSession.TaskType)
             {
                 case DomainRepairTaskType.LooseScrew:
-                    if (kb.eKey.wasPressedThisFrame)
-                        SetHoldingScrew(true);
-                    else if (kb.eKey.wasReleasedThisFrame && m_isHoldingScrew)
-                        ReleaseLooseScrew();
+                    if (!interactKeyBlocked)
+                    {
+                        if (kb.eKey.wasPressedThisFrame)
+                            SetHoldingScrew(true);
+                        else if (kb.eKey.wasReleasedThisFrame && m_isHoldingScrew)
+                            ReleaseLooseScrew();
+                    }
                     break;
 
                 case DomainRepairTaskType.BentFrame:
@@ -196,7 +219,7 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench
                         }
                     }
 
-                    if (kb.eKey.wasPressedThisFrame && m_selectedArmIndex >= 0)
+                    if (!interactKeyBlocked && kb.eKey.wasPressedThisFrame && m_selectedArmIndex >= 0)
                         PinSelectedArm();
                     break;
             }

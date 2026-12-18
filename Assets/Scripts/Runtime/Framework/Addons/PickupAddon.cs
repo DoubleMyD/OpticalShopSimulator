@@ -126,8 +126,20 @@ namespace Blocks.Gameplay.Pickup
 
         private void HandleDropAction()
         {
-            if (heldObj == null) return;
-            DoDropObject(0f); // Drop with 0 force
+            if (heldObj != null)
+            {
+                DoDropObject(0f); // Drop with 0 force
+                return;
+            }
+
+            // Hands empty: [F] picks up the currently focused pickable object (GDD §5)
+            IInteractable focused = interactionAddon?.CurrentFocusedInteractable;
+            if (focused is IPickableItem pickable &&
+                pickable.CanBePickedUp &&
+                pickable.CanInteract(gameObject))
+            {
+                TryPickUp(pickable);
+            }
         }
 
         /// <summary>
