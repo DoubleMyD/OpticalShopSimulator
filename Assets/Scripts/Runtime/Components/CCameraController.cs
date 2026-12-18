@@ -17,10 +17,13 @@ public class CCameraController : MonoBehaviour
     [SerializeField] private float bottomClamp = -89.0f;
 
     public float CurrentYaw => _yaw;
+    public float CurrentPitch => _pitch;
+    public bool IsInputEnabled => _inputEnabled;
 
     private float _pitch;
     private float _yaw;
     private float _yMultiplier = 1f;
+    private bool _inputEnabled = true;
     private PlayerInput _playerInput;
 
     private const float Threshold = 0.01f;
@@ -35,7 +38,7 @@ public class CCameraController : MonoBehaviour
                        _playerInput.currentControlScheme == "Keyboard&Mouse";
             }
 
-            return Mouse.current != null;
+            return Mouse.current != null || !Application.isPlaying;
         }
     }
 
@@ -48,10 +51,7 @@ public class CCameraController : MonoBehaviour
 
     private void OnEnable()
     {
-        if (onLookInput != null)
-        {
-            onLookInput.RegisterListener(HandleLookInput);
-        }
+        SyncLookListenerRegistration();
     }
 
     private void OnDisable()
@@ -76,18 +76,15 @@ public class CCameraController : MonoBehaviour
     {
         if (onLookInput != lookInputEvent)
         {
-            if (isActiveAndEnabled && onLookInput != null)
+            if (onLookInput != null)
             {
                 onLookInput.UnregisterListener(HandleLookInput);
             }
 
             onLookInput = lookInputEvent;
-
-            if (isActiveAndEnabled && onLookInput != null)
-            {
-                onLookInput.RegisterListener(HandleLookInput);
-            }
         }
+
+        SyncLookListenerRegistration();
 
         cinemachineCameraTarget = cameraTarget;
         rotationSpeed = sensitivity;
@@ -97,14 +94,49 @@ public class CCameraController : MonoBehaviour
         SetInvertYAxis(invertYAxis);
     }
 
+    /// <summary>Enables or disables camera look input processing and listener registration.</summary>
+    public void SetInputEnabled(bool enabled)
+    {
+        if (_inputEnabled == enabled)
+        {
+            SyncLookListenerRegistration();
+            return;
+        }
+
+        _inputEnabled = enabled;
+        SyncLookListenerRegistration();
+    }
+
     public void SetInvertYAxis(bool value)
     {
         invertYAxis = value;
         _yMultiplier = value ? -1f : 1f;
     }
 
+    private void SyncLookListenerRegistration()
+    {
+        if (onLookInput == null)
+        {
+            return;
+        }
+
+        if (_inputEnabled && isActiveAndEnabled)
+        {
+            onLookInput.RegisterListener(HandleLookInput);
+        }
+        else
+        {
+            onLookInput.UnregisterListener(HandleLookInput);
+        }
+    }
+
     private void HandleLookInput(Vector2 lookInput)
     {
+        if (!_inputEnabled)
+        {
+            return;
+        }
+
         bool isMouse = IsCurrentDeviceMouse;
 
         // Fixed: Mice do not have analog stick drift, so they should completely bypass the deadzone threshold.

@@ -25,9 +25,6 @@ using OpticalShop.Application.UseCases.Persistence;
 using OpticalShop.Application.UseCases.Rival;
 using OpticalShop.Application.UseCases.Stations;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace OpticalShop.Adapters.Composition
 {
@@ -160,6 +157,13 @@ namespace OpticalShop.Adapters.Composition
             Instance = this;
             _customerManager = UnityEngine.Object.FindAnyObjectByType<CustomerManager>();
             InitializeCompositionRoot();
+
+            var hotkeyRouter = GetComponent<GlobalHotkeyRouter>();
+            if (hotkeyRouter == null)
+            {
+                hotkeyRouter = gameObject.AddComponent<GlobalHotkeyRouter>();
+            }
+            hotkeyRouter.Bind(this);
         }
 
         /// <summary>Typed accessor for the CustomerManager registered in Awake (wayfinder 10).</summary>
@@ -620,24 +624,6 @@ namespace OpticalShop.Adapters.Composition
         private void Update()
         {
             if (!IsInitialized) return;
-
-#if ENABLE_INPUT_SYSTEM
-            var kb = Keyboard.current;
-            if (kb != null)
-            {
-                if (kb.escapeKey.wasPressedThisFrame)
-                {
-                    HandleEscapePressed();
-                    return;
-                }
-
-                if (!IsPaused && kb.tKey.wasPressedThisFrame && IsEarlyCloseEligible())
-                {
-                    TryTriggerEarlyClose();
-                    return;
-                }
-            }
-#endif
 
             if (IsPaused)
                 return;

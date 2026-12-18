@@ -65,6 +65,11 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     private bool _inputEnabled = true;
 
+    public bool IsInputEnabled => _inputEnabled;
+    public Vector2 CurrentMoveInput => _moveVector;
+    public bool IsSprinting => _isSprinting;
+    public bool IsJumpRequested => _jumpRequested;
+
     [Header("Cinemachine")]
     public GameObject CinemachineCameraTarget;
     public float TopClamp = 89.0f;
@@ -99,12 +104,14 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         {
             _cameraController = gameObject.AddComponent<CCameraController>();
         }
+        _cameraController.SetInputEnabled(_inputEnabled);
     }
 
     private void Start()
     {
         _controller = GetComponent<CharacterController>();
         _cameraController.Configure(onLookInput, CinemachineCameraTarget, RotationSpeed, InvertYAxis, TopClamp, BottomClamp);
+        _cameraController.SetInputEnabled(_inputEnabled);
 
         _jumpTimeoutDelta = JumpTimeout;
         _fallTimeoutDelta = FallTimeout;
@@ -119,16 +126,16 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     private void OnEnable()
     {
-        if (onMoveInput != null) onMoveInput.RegisterListener(HandleMoveInput);
-        if (onJumpPressed != null) onJumpPressed.RegisterListener(HandleJumpPressed);
-        if (onSprintStateChanged != null) onSprintStateChanged.RegisterListener(HandleSprintState);
+        if (_inputEnabled)
+        {
+            RegisterInputListeners();
+        }
     }
 
     private void OnDisable()
     {
-        if (onMoveInput != null) onMoveInput.UnregisterListener(HandleMoveInput);
-        if (onJumpPressed != null) onJumpPressed.UnregisterListener(HandleJumpPressed);
-        if (onSprintStateChanged != null) onSprintStateChanged.UnregisterListener(HandleSprintState);
+        UnregisterInputListeners();
+        ResetBufferedInputs();
     }
 
     private void Update()
@@ -147,10 +154,22 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     #region SO Event Callbacks
 
-    private void HandleMoveInput(Vector2 value) => _moveVector = value;
-    private void HandleSprintState(bool value) => _isSprinting = value;
+    private void HandleMoveInput(Vector2 value)
+    {
+        if (!_inputEnabled) return;
+        _moveVector = value;
+    }
+
+    private void HandleSprintState(bool value)
+    {
+        if (!_inputEnabled) return;
+        _isSprinting = value;
+    }
+
     private void HandleJumpPressed()
     {
+        if (!_inputEnabled) return;
+
         if (_jumpTimeoutDelta <= 0.0f && (Grounded || (Time.time - _timeLastGrounded <= CoyoteTime)))
         {
             _jumpRequested = true;
@@ -198,27 +217,105 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     /// <summary>Cancels any active smooth move or teleport animation.</summary>
     public void CancelSmoothMove()
     {
-        if (_activeMoveCoroutine != null) { StopCoroutine(_activeMoveCoroutine); _activeMoveCoroutine = null; }
+        if (_activeMoveCoroutine != null)
+        {
+            StopCoroutine(_activeMoveCoroutine);
+            _activeMoveCoroutine = null;
+            _isTeleporting = false;
+            SetInputEnabled(true);
+        }
+    }
+
+    /// <summary>Configures player and camera SO input channels programmatically.</summary>
+    public void ConfigureInputEvents(
+        Vector2Event moveInput,
+        Vector2Event lookInput,
+        GameEvent jumpPressed,
+        BoolEvent sprintStateChanged,
+        GameObject cameraTarget = null)
+    {
+        UnregisterInputListeners();
+        onMoveInput = moveInput;
+        onLookInput = lookInput;
+        onJumpPressed = jumpPressed;
+        onSprintStateChanged = sprintStateChanged;
+        if (cameraTarget != null)
+        {
+            CinemachineCameraTarget = cameraTarget;
+        }
+
+        if (_inputEnabled && isActiveAndEnabled)
+        {
+            RegisterInputListeners();
+        }
+
+        if (_cameraController == null)
+        {
+            _cameraController = GetComponent<CCameraController>() ?? gameObject.AddComponent<CCameraController>();
+        }
+
+        _cameraController.Configure(onLookInput, CinemachineCameraTarget, RotationSpeed, InvertYAxis, TopClamp, BottomClamp);
+        _cameraController.SetInputEnabled(_inputEnabled);
     }
 
     // IPlayerInputLocking
     public void SetInputEnabled(bool enabled)
     {
-        if (_inputEnabled == enabled) return;
+        if (_cameraController == null)
+        {
+            _cameraController = GetComponent<CCameraController>();
+        }
+
+        if (_inputEnabled == enabled)
+        {
+            _cameraController?.SetInputEnabled(enabled);
+            return;
+        }
+
         _inputEnabled = enabled;
-        if (!enabled && onMoveInput != null)
-            onMoveInput.UnregisterListener(HandleMoveInput);
-        else if (enabled && onMoveInput != null)
-            onMoveInput.RegisterListener(HandleMoveInput);
+
+        if (!enabled)
+        {
+            UnregisterInputListeners();
+            ResetBufferedInputs();
+        }
+        else if (isActiveAndEnabled)
+        {
+            RegisterInputListeners();
+        }
+
+        _cameraController?.SetInputEnabled(enabled);
     }
 
     #endregion
 
     #region Private Methods
 
+    private void RegisterInputListeners()
+    {
+        if (onMoveInput != null) onMoveInput.RegisterListener(HandleMoveInput);
+        if (onJumpPressed != null) onJumpPressed.RegisterListener(HandleJumpPressed);
+        if (onSprintStateChanged != null) onSprintStateChanged.RegisterListener(HandleSprintState);
+    }
+
+    private void UnregisterInputListeners()
+    {
+        if (onMoveInput != null) onMoveInput.UnregisterListener(HandleMoveInput);
+        if (onJumpPressed != null) onJumpPressed.UnregisterListener(HandleJumpPressed);
+        if (onSprintStateChanged != null) onSprintStateChanged.UnregisterListener(HandleSprintState);
+    }
+
+    private void ResetBufferedInputs()
+    {
+        _moveVector = Vector2.zero;
+        _isSprinting = false;
+        _jumpRequested = false;
+        _speed = 0f;
+    }
+
     private void SyncBodyYawWithCamera()
     {
-        if (_cameraController == null || _isTeleporting)
+        if (_cameraController == null || _isTeleporting || !_inputEnabled)
         {
             return;
         }
@@ -303,6 +400,11 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     private void JumpAndGravity()
     {
+        if (!_inputEnabled)
+        {
+            _jumpRequested = false;
+        }
+
         if (Grounded)
         {
             _fallTimeoutDelta = FallTimeout;
@@ -312,7 +414,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
                 _verticalVelocity = -2f;
             }
 
-            if (_jumpRequested)
+            if (_jumpRequested && _inputEnabled)
             {
                 _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
                 _jumpRequested = false; // Reset request immediately upon consumption
@@ -365,7 +467,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
 
     private IEnumerator MoveToSmoothImpl(Vector3 target, Quaternion lookRotation, float duration, bool ignoreY)
     {
-        _inputEnabled = false;
+        SetInputEnabled(false);
 
         Vector3 startPos = transform.position;
         float elapsed = 0f;
@@ -386,7 +488,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
         }
         transform.SetPositionAndRotation(target, lookRotation);
 
-        _inputEnabled = true;
+        SetInputEnabled(true);
         _activeMoveCoroutine = null;
     }
 
@@ -394,7 +496,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     {
         _isTeleporting = true;
 
-        _inputEnabled = false;
+        SetInputEnabled(false);
 
         if (easingCurve == null) easingCurve = (t) => Mathf.SmoothStep(0f, 1f, t);
 
@@ -416,7 +518,7 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
             _cameraController.SetYaw(lookRotation.eulerAngles.y);
         }
 
-        _inputEnabled = true;
+        SetInputEnabled(true);
         _activeMoveCoroutine = null;
         _isTeleporting = false;
     }
