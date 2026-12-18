@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Inventory;
+using Blocks.Gameplay.Pickup;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.Inventory;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,57 +10,28 @@ namespace Blocks.Gameplay.UI.BoxInterface
     [RequireComponent(typeof(UIDocument))]
     public class BoxInterfaceController : MonoBehaviour
     {
-        // 12: singleton dead (wayfinder 12 Q2) — consumers resolve via FindFirstObjectByType.
         public string SelectedItemId { get; private set; }
+
         private DeliveryBox _activeBox;
-
-
-        [SerializeField] private Vector2Event onPlayerScrollWheel;
-
-
         private UIDocument _uiDocument;
-        private List<InventoryStack> _currentBoxedItems;
-        private int _currentIndex = 0;
+        private Label _itemLabel;
+        private Label _hintLabel;
+
+        private bool HasTypedActiveBox =>
+            _activeBox != null && !string.IsNullOrEmpty(_activeBox.ContainedItemId);
 
         private void Awake()
         {
             _uiDocument = GetComponent<UIDocument>();
-            _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
-        }
-
-        private void OnEnable()
-        {
-            onPlayerScrollWheel.RegisterListener(OnPlayerScrollWheel);
-        }
-
-        private void OnDisable()
-        {
-            onPlayerScrollWheel.UnregisterListener(OnPlayerScrollWheel);
-        }
-
-        private void OnPlayerScrollWheel(Vector2 input)
-        {
-            if (_activeBox == null || _currentBoxedItems == null || _currentBoxedItems.Count == 0) return;
-
-            float scroll = input.y;
-            if (Mathf.Abs(scroll) > 0.1f)
-            {
-                if (scroll > 0)
-                    _currentIndex--;
-                else
-                    _currentIndex++;
-
-                if (_currentIndex < 0) _currentIndex = _currentBoxedItems.Count - 1;
-                if (_currentIndex >= _currentBoxedItems.Count) _currentIndex = 0;
-
-                SelectStockItem(_currentBoxedItems[_currentIndex].ItemId);
-            }
+            BindHudElements();
+            SetHudVisible(false);
         }
 
         public void OpenBoxInterface(DeliveryBox box)
         {
             _activeBox = box;
-            _uiDocument.rootVisualElement.style.display = DisplayStyle.Flex;
+            BindHudElements();
+            SetHudVisible(true);
             RefreshUI();
         }
 
@@ -68,8 +39,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
         {
             _activeBox = null;
             SelectedItemId = null;
-            if (_uiDocument != null && _uiDocument.rootVisualElement != null)
-                _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
+            SetHudVisible(false);
         }
 
         public void RefreshUI()
@@ -77,57 +47,116 @@ namespace Blocks.Gameplay.UI.BoxInterface
             var inv = GameCompositionRoot.Instance?.Inventory;
             if (inv == null) return;
 
-            _currentBoxedItems = inv.GetBoxedItems().ConvertAll(s => new InventoryStack(s.ItemId, s.Quantity));
-
-            if (_currentBoxedItems.Count > 0)
+            if (HasTypedActiveBox)
             {
-                // Auto-select first item if nothing is selected yet
-                if (string.IsNullOrEmpty(SelectedItemId))
-                {
-                    _currentIndex = 0;
-                }
-
-                // Ensure index is valid after potential reset
-                if (_currentIndex >= _currentBoxedItems.Count)
-                    _currentIndex = 0;
-
-                SelectStockItem(_currentBoxedItems[_currentIndex].ItemId);
+                int remaining = GetActiveTypedBoxRemaining(inv);
+                SelectedItemId = remaining > 0 ? _activeBox.ContainedItemId : null;
             }
             else
             {
-                SelectedItemId = null;
+                // Fallback for manually instantiated untyped test boxes.
+                var boxedItems = inv.GetBoxedItems();
+                SelectedItemId = boxedItems.Count > 0 ? boxedItems[0].ItemId : null;
             }
+
+            UpdateHudVisuals(inv);
         }
 
-        public void SelectStockItem(string itemId)
-        {
-            SelectedItemId = itemId;
-        }
-
-
-        public void ConsumeSelectedItem()
+        public void ConsumeSelectedItem(bool toImpulseRack = false)
         {
             if (string.IsNullOrEmpty(SelectedItemId)) return;
 
+            var inv = GameCompositionRoot.Instance?.Inventory;
+            if (inv == null) return;
 
-            if (GameCompositionRoot.Instance?.Inventory?.TryStockShelf(SelectedItemId) == true)
+            bool stocked = toImpulseRack
+                ? inv.TryStockImpulseRack(SelectedItemId, 1, consumeFromBoxed: true)
+                : inv.TryStockShelf(SelectedItemId);
+
+            if (!stocked) return;
+
+            if (HasTypedActiveBox)
             {
-                RefreshUI();
-
-                // If box is empty after stocking, we could drop it or destroy it
-
-                if (_currentBoxedItems == null || _currentBoxedItems.Count == 0)
-                {
-                    // Find the player PickupAddon and force drop (or just destroy the box)
-                    var pickupAddon = FindAnyObjectByType<Blocks.Gameplay.Pickup.PickupAddon>();
-                    if (pickupAddon != null && pickupAddon.HeldItem == _activeBox as Blocks.Gameplay.Pickup.IPickableItem)
-                    {
-                        pickupAddon.OnItemUsedSuccessfully(); // This drops and hides it
-                        Destroy(_activeBox.gameObject);
-                    }
-                    CloseBoxInterface();
-                }
+                _activeBox.TryConsumeUnit(1);
             }
+
+            RefreshUI();
+
+            bool isBoxDepleted = HasTypedActiveBox
+                ? GetActiveTypedBoxRemaining(inv) <= 0
+                : string.IsNullOrEmpty(SelectedItemId);
+
+            if (isBoxDepleted)
+            {
+                var pickupAddon = FindAnyObjectByType<PickupAddon>();
+                if (pickupAddon != null && _activeBox != null &&
+                    pickupAddon.HeldItem == _activeBox as IPickableItem)
+                {
+                    pickupAddon.OnItemUsedSuccessfully();
+                    Destroy(_activeBox.gameObject);
+                }
+                CloseBoxInterface();
+            }
+        }
+
+        private int GetActiveTypedBoxRemaining(InventoryService inv)
+        {
+            if (!HasTypedActiveBox || inv == null)
+                return 0;
+
+            if (_activeBox.IsTrackedInInventoryBoxedPool)
+                return Mathf.Min(_activeBox.ContainedQuantity, inv.GetBoxedQuantity(_activeBox.ContainedItemId));
+
+            return _activeBox.ContainedQuantity;
+        }
+
+        private void BindHudElements()
+        {
+            if (_uiDocument == null)
+                _uiDocument = GetComponent<UIDocument>();
+
+            var root = _uiDocument != null ? _uiDocument.rootVisualElement : null;
+            if (root == null) return;
+
+            root.pickingMode = PickingMode.Ignore;
+            _itemLabel = root.Q<Label>("delivery-box-item-label");
+            _hintLabel = root.Q<Label>("delivery-box-hint-label");
+        }
+
+        private void SetHudVisible(bool visible)
+        {
+            if (_uiDocument != null && _uiDocument.rootVisualElement != null)
+            {
+                _uiDocument.rootVisualElement.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
+        private void UpdateHudVisuals(InventoryService inv)
+        {
+            if (_itemLabel == null) return;
+
+            if (string.IsNullOrEmpty(SelectedItemId) || inv == null)
+            {
+                _itemLabel.text = "Empty Box";
+                if (_hintLabel != null)
+                    _hintLabel.text = "[F] Drop Box";
+                return;
+            }
+
+            string displayName = SelectedItemId;
+            var catalog = GameCompositionRoot.Instance?.CatalogProvider;
+            if (catalog != null && catalog.TryGetItem(SelectedItemId, out var product) && product != null)
+            {
+                displayName = product.DisplayName;
+            }
+
+            int qty = HasTypedActiveBox
+                ? GetActiveTypedBoxRemaining(inv)
+                : inv.GetBoxedQuantity(SelectedItemId);
+
+            _itemLabel.text = $"{displayName}  (x{qty} left)";
+            if (_hintLabel != null)
+                _hintLabel.text = "[E] Place on Shelf  |  [F] Drop Box";
         }
     }
 }

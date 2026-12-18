@@ -683,5 +683,12 @@ namespace OpticalShop.Adapters.Composition
             Inventory.AutoRefillImpulseRackFromBackroom();
             Debug.Log("[GameCompositionRoot] Day 1 starter stock placed directly on shelf/impulse.");
         }
+
+        [ContextMenu("Debug: Spawn Day 1 Starter Boxes")]
+        private void DebugSpawnDay1StarterBoxes()
+        {
+            InitializeDay1StarterBoxes();
+            Debug.Log("[GameCompositionRoot] Day 1 starter boxes initialized & spawned.");
+        }
     }
 }

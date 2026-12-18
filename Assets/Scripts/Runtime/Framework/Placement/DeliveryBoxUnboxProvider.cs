@@ -78,8 +78,11 @@ namespace Blocks.Gameplay.Stations.Placement
                 return false;
             }
 
+            var shelf = GetComponent<Blocks.Gameplay.Stations.Shelves.ShelfInteractable>();
+            bool isImpulseRack = shelf != null && shelf.IsImpulseRack;
+
             // Consume one unit from the box
-            boxInterface.ConsumeSelectedItem();
+            boxInterface.ConsumeSelectedItem(isImpulseRack);
             int newStock = inv.GetBoxedQuantity(itemId);
 
             if (newStock < currentStock)

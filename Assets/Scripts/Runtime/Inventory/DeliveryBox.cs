@@ -1,6 +1,6 @@
-using UnityEngine;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.UI.BoxInterface;
+using UnityEngine;
 
 namespace Blocks.Gameplay.Inventory
 {
@@ -11,6 +11,24 @@ namespace Blocks.Gameplay.Inventory
         public bool IsCutterHeadBox { get; private set; }
         public bool IsTrackedInInventoryBoxedPool { get; private set; }
         public bool IsEmpty => ContainedQuantity <= 0 || string.IsNullOrEmpty(ContainedItemId);
+
+        public override string InteractionPromptText
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(ContainedItemId) || ContainedQuantity <= 0)
+                    return base.InteractionPromptText;
+
+                string displayName = ContainedItemId;
+                var catalog = OpticalShop.Adapters.Composition.GameCompositionRoot.Instance?.CatalogProvider;
+                if (catalog != null && catalog.TryGetItem(ContainedItemId, out var product) && product != null)
+                {
+                    displayName = product.DisplayName;
+                }
+
+                return $"Pick Up Box: {displayName} (x{ContainedQuantity})";
+            }
+        }
 
         public void AssignContents(
             string itemId,
