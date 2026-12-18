@@ -102,7 +102,7 @@ NavMeshSettings:
   m_BuildSettings:
     serializedVersion: 3
     agentTypeID: 0
-    agentRadius: 0.5
+    agentRadius: 0.3
     agentHeight: 2
     agentSlope: 45
     agentClimb: 0.4
@@ -164,7 +164,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.16666667
+  m_VoxelSize: 0.1
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: dd7894a14ddb3814ba3192f8fcb2e566, type: 2}
   m_BuildHeightMesh: 0
@@ -2613,6 +2613,7 @@ GameObject:
   - component: {fileID: 564486853}
   - component: {fileID: 564486854}
   - component: {fileID: 564486855}
+  - component: {fileID: 564486856}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2716,7 +2717,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2eafac154659494fa0ae3cd760167a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.Composition.GameCompositionRoot
-  _audioSource: {fileID: 0}
+  _audioSource: {fileID: 564486856}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
   _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
   _logDomainEvents: 0
@@ -2738,6 +2739,103 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7f3c9d2e1b4856092c3d4e5f6071829, type: 3}
   m_Name: 
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.DayCycleLoop.DayCycleStateCache
+--- !u!82 &564486856
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 564486849}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &574289386
 GameObject:
   m_ObjectHideFlags: 0
@@ -5926,7 +6024,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963871e332bd28e4c9f158b33934a5f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.Placement.DeliveryBoxUnboxProvider
-  itemCardTemplate: {fileID: 0}
 --- !u!114 &1236274018
 MonoBehaviour:
   m_ObjectHideFlags: 0

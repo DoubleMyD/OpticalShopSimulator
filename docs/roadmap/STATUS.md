@@ -1,6 +1,6 @@
 # Project Status — Optical Shop Simulator
 
-**Last updated:** 2026-12-17  
+**Last updated:** 2026-12-18  
 **Current branch:** `Clean-Architecture-Unification`  
 **Phase:** Core Loop Stabilization Complete (Phase 3 / Checkpoint C Reached — `IMP-001` through `IMP-021` complete)
 
@@ -161,6 +161,16 @@
   - Recompile (`unity command recompile` + `recompile_status` + `console_status`): `compilationFailed: false`, `0` compile errors, `0` new compiler warnings (`consoleErrors: 0`, `consoleWarnings: 0` in post-compile status).
   - Routine EditMode (`unity command run_tests --mode editor --async_tests true --format json` + `test_status`): **111/111 passed, 0 failed, 0 skipped** (`9.25s` — `OpticalShop.Tests`: **86/86 passed** (`7.54s`, 1 `[Explicit]` 75,000-day simulation excluded from default filter and unchanged at its `7e1a26b6` baseline); `OpticalShop.Adapters.Tests`: **25/25 passed** (`0.41s`)).
   - PlayMode (`unity command run_tests --mode playmode --async_tests true --format json` + `test_status`): **34/34 passed, 0 failed, 0 skipped** (`19.77s` — `OpticalShop.PlayMode.Tests`: `PlayModeAssemblySmokeTests` **1/1**, `LaptopHubIntegrationTests` **2/2**, `DayCycleAndBedSavePlayModeTests` **3/3**, `PlacementNavMeshValidationTests` **4/4**, `SnellenStationPlayModeTests` **3/3**, `LensCutterStationPlayModeTests` **4/4**, `RepairBenchStationPlayModeTests` **4/4**, `CashRegisterCheckoutPlayModeTests` **5/5**, `CustomerRosterAndCapacityPlayModeTests` **6/6**, `FullDayCoreLoopSmokeTests` **2/2**).
+
+## Technical Debt Cleanup (`CLN-001`–`CLN-003`)
+- **`CLN-001` (`eaddd39e`, 2026-12-18):** Removed `Assets/_Quarantine~/` (186 legacy files), `Assets/_Recovery/` crash-recovery scenes, orphaned `StationBridgeBase.cs`, legacy HUD data structs (`MoneyData.cs`, `RepData.cs`), orphan Shop UXML/USS files (and `@import` lines in `GameTheme.tss`), broken `OnReloadStarted.asset`, and dead `Type.GetType("ItemCardElement, Assembly-CSharp")` reflection in `DeliveryBoxUnboxProvider.cs`.
+- **`CLN-002` (`d3a9e406`, 2026-12-18):** Eliminated all 19 project compiler warnings (`CS8632` nullable annotations, `FindFirstObjectByType` -> `FindAnyObjectByType`, `FindObjectsByType` sort mode), migrated rival `SoundCueId` call sites to canonical GDD §15 cues (`GraffitiScrub`, `SecurityWhistle`, `SabotageSpray`/`Glue`/`LabelSwap`, `LevelUp`), and injected `ICatalogProvider` into `WorkbenchSafetyAdapter` and `InventoryPoolRules.IsCutterHeadItem`.
+- **`CLN-003` (pending commit, 2026-12-18):**
+  - Pre-populated `Assets/Resources/Fonts & Materials/Kenney_Future_SDF.asset` (`Static`, `101` characters covering ASCII `32..126` + `¢`, `—`, `…`, `×`, `°`, `•`, `–`; `–` `U+2013` absent in `Kenney Future.ttf`) and removed the redundant self-reference to `Kenney_Future_SDF` in `Assets/UI/Panel Text Settings.asset` (`m_FallbackFontAssets`); verified post-PlayMode `IsDirty == false` and unchanged SHA256.
+  - Added persistent 2D `AudioSource` (`playOnAwake = false`, `spatialBlend = 0f`) on `/GameManager` wired to `GameCompositionRoot._audioSource` in `Assets/Scenes/OpticalShop.unity`.
+  - Aligned `Humanoid` (`agentTypeID = 0`) `agentRadius` to `0.3m` (GDD §20.8) across `ProjectSettings/NavMeshAreas.asset` (`cellSize = 0.1`), `Assets/Prefabs/Customers/Ccasual_Female_K.prefab` (`NavMeshAgent.radius = 0.3`), and `Assets/Scenes/OpticalShop.unity`, and rebaked `NavMesh Surface` in place (`Assets/Scenes/OpticalShop/NavMesh-NavMesh Surface.asset`, GUID `dd7894a14ddb3814ba3192f8fcb2e566`).
+  - Removed the 4 empty zero-component stub GameObjects (`/[AudioTestRunner]`, `/[DayCycleTestRunner]`, `/[SnellenTester]`, `/RepairBench_Station`) from `TestScene_Audio.unity`, `TestScene_DayCycle.unity`, `TestScene_Snellen.unity`, and `TestScene_RepairBench.unity`, and verified **0 missing scripts** across `OpticalShop.unity` and all 9 `TestScene_*.unity` scenes.
+  - Verified post-cleanup baseline via `unity-cli`: `0` compile errors, `0` project compiler warnings, **111/111** routine EditMode (`9.2s`), and **34/34** PlayMode (`13.83s`).
 
 ## Frontier Tickets (Available Next)
 _None. All 9 Wayfinder decision and research tickets are resolved and closed._
