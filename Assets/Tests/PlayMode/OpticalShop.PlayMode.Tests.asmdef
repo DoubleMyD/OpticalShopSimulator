@@ -3,6 +3,7 @@
     "rootNamespace": "OpticalShop.PlayMode.Tests",
     "references": [
         "UnityEngine.TestRunner",
+        "Unity.InputSystem",
         "OpticalShop.Domain",
         "OpticalShop.Application",
         "OpticalShop.Adapters"

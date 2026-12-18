@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Linq;
+using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Inventory;
+using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.RepairWorkbench;
@@ -14,10 +16,14 @@ using OpticalShop.Application.UI;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.Placement;
 using OpticalShop.Domain.Stations.CashRegister;
+using OpticalShop.Domain.Stations.Repair;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using DomainRepairTaskType = OpticalShop.Domain.Stations.Repair.RepairTaskType;
 
 namespace OpticalShop.PlayMode.Tests
 {
@@ -259,6 +265,144 @@ namespace OpticalShop.PlayMode.Tests
             Assert.IsTrue(station.LastCompletedTicket.Value.PerfectFit, "Matching both target spheres must yield Perfect Fit.");
             Assert.AreEqual(CInputHandler.InputState.Player, gcr.UiFocusService.CurrentInputState);
             Assert.IsTrue(gcr.UiFocusService.IsCursorLocked, "Cursor must re-lock after exam completion.");
+        }
+
+        [UnityTest]
+        public IEnumerator Given_GddInputBindings_When_PickingUpBoxWithFAndOpeningRepairBenchWithE_Then_EnforcesKeySplitAndSameFrameGuard()
+        {
+            yield return LoadOpticalShopScene();
+
+            // 1. Verify GameplayInputSystem_Actions bindings match Master GDD §5 with no [RMB] cancel conflict
+            using (var actions = new GameplayInputSystem_Actions())
+            {
+                Assert.IsTrue(actions.Player.PrimaryAction.bindings.Any(b => b.effectivePath == "<Keyboard>/e"),
+                    "BUG-004: Player/PrimaryAction must be bound to [E].");
+                Assert.IsFalse(actions.Player.PrimaryAction.bindings.Any(b => b.effectivePath == "<Mouse>/leftButton"),
+                    "BUG-004: Player/PrimaryAction must not remain bound to [LMB].");
+                Assert.IsTrue(actions.Player.Drop.bindings.Any(b => b.effectivePath == "<Keyboard>/f"),
+                    "BUG-004: Player/Drop (pickup/drop) must be bound to [F].");
+                Assert.IsTrue(actions.Minigame.Cancel.bindings.Any(b => b.effectivePath == "<Keyboard>/q"),
+                    "BUG-004: Minigame/Cancel must be bound to [Q].");
+                Assert.IsFalse(actions.Minigame.Cancel.bindings.Any(b => b.effectivePath == "<Mouse>/rightButton"),
+                    "BUG-004: Minigame/Cancel must not conflict with Minigame/SecondaryAction on [RMB].");
+                Assert.IsTrue(actions.Minigame.SecondaryAction.bindings.Any(b => b.effectivePath == "<Mouse>/rightButton"),
+                    "BUG-004: Minigame/SecondaryAction must remain bound to [RMB].");
+            }
+
+            var gcr = GameCompositionRoot.Instance;
+            var player = UnityEngine.Object.FindAnyObjectByType<CPlayerController>();
+            var interactionAddon = player.GetComponent<InteractionAddon>();
+            var pickupAddon = player.GetComponent<PickupAddon>();
+            var customerManager = UnityEngine.Object.FindAnyObjectByType<CustomerManager>();
+            var repairBench = UnityEngine.Object.FindAnyObjectByType<RepairWorkbenchStation>();
+
+            Assert.IsNotNull(gcr);
+            Assert.IsNotNull(player);
+            Assert.IsNotNull(interactionAddon);
+            Assert.IsNotNull(pickupAddon);
+            Assert.IsNotNull(customerManager);
+            Assert.IsNotNull(repairBench);
+
+            Keyboard testKb = null;
+            try
+            {
+                testKb = InputSystem.AddDevice<Keyboard>();
+                testKb.MakeCurrent();
+
+                // 2. Spawn Day 1 box, place on crosshair ray, verify [F] prompt, [E] ignored, [F] picks up and drops
+                gcr.InitializeDay1StarterBoxes();
+                yield return null;
+
+                var frameBox = UnityEngine.Object.FindObjectsByType<DeliveryBox>()
+                    .FirstOrDefault(b => b.ContainedItemId == InventoryPoolRules.DAY1_STARTER_FRAME_ID);
+                Assert.IsNotNull(frameBox);
+                StringAssert.StartsWith("[F]", frameBox.InteractionPromptText,
+                    "BUG-004: DeliveryBox prompt must advertise [F] pickup key.");
+
+                var cam = Camera.main;
+                Assert.IsNotNull(cam);
+                var vp = interactionAddon.ViewportCrosshairPosition;
+                Ray ray = cam.ViewportPointToRay(new Vector3(vp.x, vp.y, 0f));
+
+                var rb = frameBox.GetComponent<Rigidbody>();
+                if (rb != null) rb.isKinematic = true;
+                frameBox.transform.position = ray.GetPoint(1.0f);
+                Physics.SyncTransforms();
+                yield return null;
+
+                Assert.AreSame(frameBox, interactionAddon.CurrentFocusedInteractable,
+                    "Precondition: DeliveryBox must be focused by InteractionAddon raycast.");
+
+                // Press [E] -> must NOT pick up DeliveryBox
+                InputSystem.QueueStateEvent(testKb, new KeyboardState(Key.E));
+                InputSystem.Update();
+                InputSystem.QueueStateEvent(testKb, new KeyboardState());
+                InputSystem.Update();
+                Assert.IsNull(pickupAddon.HeldItem, "BUG-004: [E] must not pick up DeliveryBox.");
+
+                // Press [F] -> picks up DeliveryBox
+                InputSystem.QueueStateEvent(testKb, new KeyboardState(Key.F));
+                InputSystem.Update();
+                InputSystem.QueueStateEvent(testKb, new KeyboardState());
+                InputSystem.Update();
+                Assert.AreSame(frameBox, pickupAddon.HeldItem, "BUG-004: [F] must pick up focused DeliveryBox.");
+
+                // Press [F] again -> drops DeliveryBox
+                InputSystem.QueueStateEvent(testKb, new KeyboardState(Key.F));
+                InputSystem.Update();
+                InputSystem.QueueStateEvent(testKb, new KeyboardState());
+                InputSystem.Update();
+                Assert.IsNull(pickupAddon.HeldItem, "BUG-004: Pressing [F] while holding must drop DeliveryBox.");
+
+                // 3. Open Repair Workbench (Day 1 C1 LooseScrew) while [E] is held -> must not charge or misfire on release
+                interactionAddon.ClearFocus();
+                customerManager.AutoTickInUpdate = false;
+                Assert.IsTrue(gcr.OpenShopUseCase.Execute().IsSuccess);
+                customerManager.BeginOpenShopRoster();
+                customerManager.Tick(11f);
+                yield return null;
+
+                var c1 = customerManager.ActiveCustomers.FirstOrDefault();
+                Assert.IsNotNull(c1);
+                c1.Workflow.DispatchToRepairBench(repairBench);
+                repairBench.NotifyCustomerArrived(c1.gameObject);
+
+                InputSystem.QueueStateEvent(testKb, new KeyboardState(Key.E));
+                InputSystem.Update();
+                repairBench.Interact(player.gameObject);
+
+                var repairSession = UnityEngine.Object.FindAnyObjectByType<RepairWorkbenchSession>();
+                Assert.IsNotNull(repairSession.DomainSession);
+                Assert.AreEqual(DomainRepairTaskType.LooseScrew, repairSession.DomainSession.TaskType);
+                Assert.AreEqual(RepairBenchSession.MAX_ATTEMPTS, repairSession.DomainSession.AttemptsRemaining);
+
+                // Keep [E] held for a frame -> torque must stay at 0
+                yield return null;
+                Assert.AreEqual(0f, repairSession.DomainSession.TorqueProgress, 0.0001f,
+                    "BUG-004: Holding the opening [E] key must not charge LooseScrew torque.");
+
+                // Release [E] -> must clear latch without triggering a failed attempt
+                InputSystem.QueueStateEvent(testKb, new KeyboardState());
+                yield return null;
+                Assert.IsTrue(repairSession.IsActive);
+                Assert.AreEqual(0f, repairSession.DomainSession.TorqueProgress, 0.0001f);
+                Assert.AreEqual(RepairBenchSession.MAX_ATTEMPTS, repairSession.DomainSession.AttemptsRemaining,
+                    "BUG-004: Releasing the opening [E] key must not consume an attempt.");
+
+                // Press [Q] -> cleanly cancels session
+                InputSystem.QueueStateEvent(testKb, new KeyboardState(Key.Q));
+                yield return null;
+                InputSystem.QueueStateEvent(testKb, new KeyboardState());
+                yield return null;
+                Assert.IsFalse(repairSession.IsActive, "BUG-004: [Q] must cancel RepairWorkbenchSession.");
+            }
+            finally
+            {
+                if (testKb != null && testKb.added)
+                {
+                    InputSystem.RemoveDevice(testKb);
+                }
+            }
         }
     }
 }
