@@ -42,6 +42,13 @@ namespace Blocks.Gameplay.Stations
             _hasAstigPowerProp = _material.HasProperty(astigmatismPowerName);
             _hasAstigAngleProp = _material.HasProperty(astigmatismAngleName);
 
+            if (!_material.HasProperty(blurPropertyName))
+            {
+                Debug.LogWarning($"[SnellenChartBlur] Material '{_material.name}' (shader '{_material.shader.name}') on '{gameObject.name}' does not expose '{blurPropertyName}'. Wall chart blur will not update until a compatible blur shader is assigned.", this);
+            }
+
+            ResetShaderProperties();
+
             _currentBlurAmount = startBlurAmount;
             if (_material.HasProperty(blurPropertyName))
             {
@@ -61,6 +68,11 @@ namespace Blocks.Gameplay.Stations
             {
                 _boundSession.OnStepChanged += UpdateFromStep;
                 _boundSession.OnValueChanged += UpdateFromValue;
+
+                if (_boundSession.IsActive && _boundSession.DomainSession != null)
+                {
+                    UpdateFromStep(_boundSession.CurrentStep);
+                }
             }
         }
 
@@ -72,6 +84,21 @@ namespace Blocks.Gameplay.Stations
                 _boundSession.OnValueChanged -= UpdateFromValue;
                 _boundSession = null;
             }
+
+            ResetShaderProperties();
+        }
+
+        private void ResetShaderProperties()
+        {
+            _currentBlurAmount = 0f;
+            if (_material == null) return;
+
+            if (_material.HasProperty(blurPropertyName))
+                _material.SetFloat(blurPropertyName, 0f);
+            if (_hasAstigPowerProp)
+                _material.SetFloat(astigmatismPowerName, 0f);
+            if (_hasAstigAngleProp)
+                _material.SetFloat(astigmatismAngleName, 0f);
         }
 
         private void OnDestroy()
@@ -87,52 +114,52 @@ namespace Blocks.Gameplay.Stations
             {
                 case ExamPhase.OD_Sphere:
                 case ExamPhase.OS_Sphere:
-                {
-                    float normalizedBlur = _boundSession?.DomainSession != null
-                        ? Mathf.Clamp01(_boundSession.DomainSession.GetSphereBlurRadiusFraction() / 0.06f)
-                        : Mathf.Clamp01(Mathf.Abs(step.CurrentValue - step.TargetValue) / 2.0f);
-                    _currentBlurAmount = normalizedBlur;
-                    if (_material.HasProperty(blurPropertyName))
-                        _material.SetFloat(blurPropertyName, _currentBlurAmount);
-                    break;
-                }
+                    {
+                        float normalizedBlur = _boundSession?.DomainSession != null
+                            ? Mathf.Clamp01(_boundSession.DomainSession.GetSphereBlurRadiusFraction() / 0.06f)
+                            : Mathf.Clamp01(Mathf.Abs(step.CurrentValue - step.TargetValue) / 2.0f);
+                        _currentBlurAmount = normalizedBlur;
+                        if (_material.HasProperty(blurPropertyName))
+                            _material.SetFloat(blurPropertyName, _currentBlurAmount);
+                        break;
+                    }
 
                 case ExamPhase.OD_Cylinder:
                 case ExamPhase.OS_Cylinder:
-                {
-                    float cylDiff = Mathf.Abs(step.CurrentValue - step.TargetValue);
-                    float cylFactor = Mathf.Clamp01(cylDiff / 2.0f);
-                    if (_hasAstigPowerProp)
                     {
-                        _material.SetFloat(astigmatismPowerName, cylFactor);
+                        float cylDiff = Mathf.Abs(step.CurrentValue - step.TargetValue);
+                        float cylFactor = Mathf.Clamp01(cylDiff / 2.0f);
+                        if (_hasAstigPowerProp)
+                        {
+                            _material.SetFloat(astigmatismPowerName, cylFactor);
+                        }
+                        else if (_material.HasProperty(blurPropertyName))
+                        {
+                            _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.4f, cylFactor));
+                        }
+                        break;
                     }
-                    else if (_material.HasProperty(blurPropertyName))
-                    {
-                        _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.4f, cylFactor));
-                    }
-                    break;
-                }
 
                 case ExamPhase.OD_Axis:
                 case ExamPhase.OS_Axis:
-                {
-                    int angularDist = step.NoCylinderTarget
-                        ? 0
-                        : SnellenExamSession.ShortestAngularDistanceMod180(
-                            Mathf.RoundToInt(step.CurrentValue),
-                            Mathf.RoundToInt(step.TargetValue));
-                    float axisFactor = Mathf.Clamp01(angularDist / 90f);
+                    {
+                        int angularDist = step.NoCylinderTarget
+                            ? 0
+                            : SnellenExamSession.ShortestAngularDistanceMod180(
+                                Mathf.RoundToInt(step.CurrentValue),
+                                Mathf.RoundToInt(step.TargetValue));
+                        float axisFactor = Mathf.Clamp01(angularDist / 90f);
 
-                    if (_hasAstigAngleProp)
-                    {
-                        _material.SetFloat(astigmatismAngleName, step.CurrentValue);
+                        if (_hasAstigAngleProp)
+                        {
+                            _material.SetFloat(astigmatismAngleName, step.CurrentValue);
+                        }
+                        else if (_material.HasProperty(blurPropertyName))
+                        {
+                            _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.3f, axisFactor * 0.8f));
+                        }
+                        break;
                     }
-                    else if (_material.HasProperty(blurPropertyName))
-                    {
-                        _material.SetFloat(blurPropertyName, Mathf.Max(_currentBlurAmount * 0.3f, axisFactor * 0.8f));
-                    }
-                    break;
-                }
             }
         }
 

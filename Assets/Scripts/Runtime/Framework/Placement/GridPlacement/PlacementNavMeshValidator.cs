@@ -86,7 +86,10 @@ namespace Blocks.Gameplay.Placement.GridPlacement
                 checkoutCounter = FindTransform("/DeskStation/AnchorPoints/DeskWaitPoint") ?? FindTransform("/DeskStation");
 
             if (examChair == null)
-                examChair = FindTransform("/ExamChairStation/Anchors/NpcApproachPos") ?? FindTransform("/ExamChairStation");
+                examChair = FindTransform("/SnellenTestStation/Anchors/NpcApproachPos")
+                    ?? FindTransform("/SnellenTestStation")
+                    ?? FindTransform("/ExamChairStation/Anchors/NpcApproachPos")
+                    ?? FindTransform("/ExamChairStation");
 
             if (exteriorQueuePoint == null)
                 exteriorQueuePoint = FindTransform("/DeskStation/AnchorPoints/QueueMarker");

@@ -56,6 +56,7 @@ namespace OpticalShop.Domain.Placement
             "examchair",
             "snellenexam",
             "snellenstation",
+            "snellenteststation",
             "snellenwallchart",
             "lenscutter",
             "cutterstation",

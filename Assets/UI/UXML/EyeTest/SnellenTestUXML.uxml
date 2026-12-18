@@ -5,13 +5,91 @@
     <Style src="project://database/Assets/UI/Styles/Components/indicators.uss?fileID=7433441132597879392&amp;guid=bad5721e548db73469c26b4993254934&amp;type=3#indicators"/>
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/eye_test.uss?fileID=7433441132597879392&amp;guid=416d8411129eb7345ac28364e7a77b80&amp;type=3#eye_test"/>
-    <Style src="project://database/Assets/UI/Styles/Layouts/game_hud.uss?fileID=7433441132597879392&amp;guid=4e3dc71fb1c0ca64fbb02b31130f17b3&amp;type=3#game_hud"/>
-    <ui:VisualElement name="eyeTestPanel" enabled="true" class="panel-center-dock">
-        <ui:Label name="lensValue" text="-5.0 D" class="tolerance-label"/>
-        <ui:VisualElement class="ring-status ring-status--success" style="display: none;"/>
-        <ui:VisualElement name="bottomRow" class="layout-button-row">
-            <ui:Button name="confirmButton" text="Confirm" class="btn btn--primary"/>
-            <ui:Button name="stopButton" text="Stop" class="btn btn--secondary"/>
+
+    <ui:VisualElement name="snellenRoot" picking-mode="Ignore" class="snellen-root is-hidden">
+        <!-- Bottom-docked Trial Frame Panel: leaves Snellen wall chart & NPC patience bar unobstructed -->
+        <ui:VisualElement name="eyeTestPanel" picking-mode="Position" class="snellen-panel">
+            <!-- Header Row: Eye + Phase + Trial Frame Occluder Status -->
+            <ui:VisualElement class="snellen-header-row">
+                <ui:VisualElement class="snellen-header-left">
+                    <ui:Label name="examTitleLabel" text="EYE EXAM — RIGHT EYE (OD)" class="snellen-title"/>
+                    <ui:Label name="examPhaseLabel" text="Phase 1: Sphere Adjustment" class="snellen-phase"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="snellen-trial-frame">
+                    <ui:VisualElement name="odEyeBox" class="snellen-eye-box snellen-eye-box--active">
+                        <ui:Label name="odEyeTitleLabel" text="OD (Right)" class="snellen-eye-title"/>
+                        <ui:Label name="odEyeStateLabel" text="ACTIVE" class="snellen-eye-state"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="osEyeBox" class="snellen-eye-box snellen-eye-box--occluded">
+                        <ui:Label name="osEyeTitleLabel" text="OS (Left)" class="snellen-eye-title"/>
+                        <ui:Label name="osEyeStateLabel" text="OCCLUDED" class="snellen-eye-state"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Readout + Customer Feedback Row -->
+            <ui:VisualElement class="snellen-status-row">
+                <ui:Label name="lensValue" text="No Lens" class="snellen-value-pill"/>
+                <ui:Label name="customerFeedbackLabel" text="Customer: &quot;Far away is blurry...&quot;" class="snellen-feedback-label"/>
+            </ui:VisualElement>
+
+            <!-- Phase 1: Spherical Lens Case (GDD §7.1 & §20.3) -->
+            <ui:VisualElement name="sphereRackContainer" class="snellen-rack-section">
+                <ui:VisualElement class="snellen-lens-row">
+                    <ui:Label name="sphereRedHeaderLabel" text="(+) RED — Convex" class="snellen-rack-label snellen-rack-label--red"/>
+                    <ui:VisualElement class="snellen-lens-buttons">
+                        <ui:Button name="sphereBtn_p050" text="+0.50" class="snellen-lens-btn snellen-lens-btn--red"/>
+                        <ui:Button name="sphereBtn_p100" text="+1.00" class="snellen-lens-btn snellen-lens-btn--red"/>
+                        <ui:Button name="sphereBtn_p150" text="+1.50" class="snellen-lens-btn snellen-lens-btn--red"/>
+                        <ui:Button name="sphereBtn_p200" text="+2.00" class="snellen-lens-btn snellen-lens-btn--red"/>
+                        <ui:Button name="sphereBtn_p250" text="+2.50" class="snellen-lens-btn snellen-lens-btn--red is-hidden"/>
+                        <ui:Button name="sphereBtn_p300" text="+3.00" class="snellen-lens-btn snellen-lens-btn--red is-hidden"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="snellen-lens-row">
+                    <ui:Label name="sphereBlueHeaderLabel" text="(-) BLUE — Concave" class="snellen-rack-label snellen-rack-label--blue"/>
+                    <ui:VisualElement class="snellen-lens-buttons">
+                        <ui:Button name="sphereBtn_m050" text="-0.50" class="snellen-lens-btn snellen-lens-btn--blue"/>
+                        <ui:Button name="sphereBtn_m100" text="-1.00" class="snellen-lens-btn snellen-lens-btn--blue"/>
+                        <ui:Button name="sphereBtn_m150" text="-1.50" class="snellen-lens-btn snellen-lens-btn--blue"/>
+                        <ui:Button name="sphereBtn_m200" text="-2.00" class="snellen-lens-btn snellen-lens-btn--blue"/>
+                        <ui:Button name="sphereBtn_m250" text="-2.50" class="snellen-lens-btn snellen-lens-btn--blue is-hidden"/>
+                        <ui:Button name="sphereBtn_m300" text="-3.00" class="snellen-lens-btn snellen-lens-btn--blue is-hidden"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Phase 2: Cylindrical Lenses (Rep 3+, GDD §20.3) -->
+            <ui:VisualElement name="cylinderRackContainer" class="snellen-rack-section is-hidden">
+                <ui:Label name="cylinderHeaderLabel" text="CYLINDRICAL LENSES (Rep 3+)" class="snellen-rack-label"/>
+                <ui:VisualElement class="snellen-lens-buttons">
+                    <ui:Button name="cylBtn_none" text="None" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m050" text="-0.50" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m075" text="-0.75" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m100" text="-1.00" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m125" text="-1.25" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m150" text="-1.50" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m175" text="-1.75" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Button name="cylBtn_m200" text="-2.00" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Phase 3: Axis Graduated Dial (Rep 3+, 10° steps mod 180°) -->
+            <ui:VisualElement name="axisDialContainer" class="snellen-rack-section is-hidden">
+                <ui:Label name="axisHeaderLabel" text="AXIS DIAL (0°-180° — 10° Steps)" class="snellen-rack-label"/>
+                <ui:VisualElement class="snellen-axis-row">
+                    <ui:Button name="axisDecButton" text="-10°" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                    <ui:Label name="axisReadoutLabel" text="0°" class="snellen-axis-readout"/>
+                    <ui:Button name="axisIncButton" text="+10°" class="snellen-lens-btn snellen-lens-btn--cyl"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Action Buttons + Controls Hint -->
+            <ui:VisualElement name="bottomRow" class="snellen-action-row">
+                <ui:Button name="confirmButton" text="Confirm Step [E]" class="btn btn--primary"/>
+                <ui:Button name="stopButton" text="Exit Exam [RMB]" class="btn btn--secondary"/>
+            </ui:VisualElement>
+            <ui:Label name="controlsHintLabel" text="[Click / Wheel] Select Lens  |  [E] Confirm Step  |  [RMB] Exit Exam  |  [Esc] Pause" class="snellen-controls-hint"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1246,6 +1246,7 @@ MonoBehaviour:
   chairTransform: {fileID: 430437139}
   approachPoint: {fileID: 402312291}
   sitPoint: {fileID: 1399793496}
+  snellenChartBlur: {fileID: 292853437}
   ticketSpawnAnchor: {fileID: 1455034899}
   defaultTicketPrefab: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
   morningOnly: 0
@@ -4952,7 +4953,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1092994682}
   m_Layer: 0
-  m_Name: ExamChairStation
+  m_Name: SnellenTestStation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17985,7 +17986,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de48ed16fe405514683510c38356d479, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.UI.BoxInterface.BoxInterfaceController
-  onPlayerScrollWheel: {fileID: 11400000, guid: de464ba1f7365ea42b8709cb980678dd, type: 2}
 --- !u!114 &1812482633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18128,13 +18128,15 @@ GameObject:
   m_Component:
   - component: {fileID: 1851327859}
   - component: {fileID: 1851327858}
+  - component: {fileID: 1851327861}
+  - component: {fileID: 1851327860}
   m_Layer: 0
   m_Name: SnellentestUIDocument
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1851327858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18173,6 +18175,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1851327860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851327856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06e23adf50c247e4086944ccef00ea30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.SnellenTest.UI.SnellenTestPresenter
+  view: {fileID: 1851327861}
+  station: {fileID: 292853441}
+--- !u!114 &1851327861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851327856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25228216eff11c24497fd8b51a618d4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::Blocks.Gameplay.Stations.SnellenTest.UI.SnellenTestView
+  m_uiDocument: {fileID: 1851327858}
 --- !u!1 &1855098968
 GameObject:
   m_ObjectHideFlags: 0

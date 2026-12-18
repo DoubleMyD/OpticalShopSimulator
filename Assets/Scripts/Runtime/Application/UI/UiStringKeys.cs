@@ -160,6 +160,31 @@ namespace OpticalShop.Application.UI
         public const string StationSnellenPhase3Axis = "Snellen Eye Exam — Phase 3: Axis";
         public const string StationSnellenPerfectFit = "Perfect Fit (+15 XP)";
         public const string StationSnellenSloppyFit = "Sloppy Fit (-10% Discount)";
+        public const string StationSnellenTitleFormat = "EYE EXAM — {0}";
+        public const string StationSnellenRightEye = "RIGHT EYE (OD)";
+        public const string StationSnellenLeftEye = "LEFT EYE (OS)";
+        public const string StationSnellenPhaseSphere = "Phase 1: Sphere Adjustment";
+        public const string StationSnellenPhaseCylinder = "Phase 2: Cylinder (Astigmatism)";
+        public const string StationSnellenPhaseAxis = "Phase 3: Axis Alignment (0°-180°)";
+        public const string StationSnellenEyeActive = "ACTIVE";
+        public const string StationSnellenEyeOccluded = "OCCLUDED";
+        public const string StationSnellenTrialOdLabel = "OD (Right)";
+        public const string StationSnellenTrialOsLabel = "OS (Left)";
+        public const string StationSnellenHintFarBlurry = "Customer: \"Far away is blurry...\"";
+        public const string StationSnellenHintNearBlurry = "Customer: \"Can't read close up...\"";
+        public const string StationSnellenHintCylinder = "Customer: \"Lines look uneven...\"";
+        public const string StationSnellenHintAxis = "Customer: \"Still slanted — rotate the dial.\"";
+        public const string StationSnellenFeedbackFormat = "Customer: \"{0}\"";
+        public const string StationSnellenSelectSphereFirst = "Select a spherical lens (+ or -) before confirming.";
+        public const string StationSnellenSphereRedHeader = "(+) RED — Convex";
+        public const string StationSnellenSphereBlueHeader = "(-) BLUE — Concave";
+        public const string StationSnellenCylinderHeader = "CYLINDRICAL LENSES (Rep 3+)";
+        public const string StationSnellenAxisHeader = "AXIS DIAL (0°-180° — 10° Steps)";
+        public const string StationSnellenNoneValue = "None";
+        public const string StationSnellenNoLensValue = "No Lens";
+        public const string StationSnellenConfirmButton = "Confirm Step [E]";
+        public const string StationSnellenExitButton = "Exit Exam [RMB]";
+        public const string StationSnellenControlsHint = "[Click / Wheel] Select Lens  |  [E] Confirm Step  |  [RMB] Exit Exam  |  [Esc] Pause";
         public const string StationCutterHoldSpaceBrake = "Hold [Space] to Brake Stress";
         public const string StationCutterWornHead = "Worn Cutter Head (<20%)";
         public const string StationCutterUnderTieredHead = "Under-Tiered Cutter Head (75% Shatter Risk)";
@@ -448,6 +473,31 @@ namespace OpticalShop.Application.UI
                 { nameof(StationSnellenPhase3Axis), StationSnellenPhase3Axis },
                 { nameof(StationSnellenPerfectFit), StationSnellenPerfectFit },
                 { nameof(StationSnellenSloppyFit), StationSnellenSloppyFit },
+                { nameof(StationSnellenTitleFormat), StationSnellenTitleFormat },
+                { nameof(StationSnellenRightEye), StationSnellenRightEye },
+                { nameof(StationSnellenLeftEye), StationSnellenLeftEye },
+                { nameof(StationSnellenPhaseSphere), StationSnellenPhaseSphere },
+                { nameof(StationSnellenPhaseCylinder), StationSnellenPhaseCylinder },
+                { nameof(StationSnellenPhaseAxis), StationSnellenPhaseAxis },
+                { nameof(StationSnellenEyeActive), StationSnellenEyeActive },
+                { nameof(StationSnellenEyeOccluded), StationSnellenEyeOccluded },
+                { nameof(StationSnellenTrialOdLabel), StationSnellenTrialOdLabel },
+                { nameof(StationSnellenTrialOsLabel), StationSnellenTrialOsLabel },
+                { nameof(StationSnellenHintFarBlurry), StationSnellenHintFarBlurry },
+                { nameof(StationSnellenHintNearBlurry), StationSnellenHintNearBlurry },
+                { nameof(StationSnellenHintCylinder), StationSnellenHintCylinder },
+                { nameof(StationSnellenHintAxis), StationSnellenHintAxis },
+                { nameof(StationSnellenFeedbackFormat), StationSnellenFeedbackFormat },
+                { nameof(StationSnellenSelectSphereFirst), StationSnellenSelectSphereFirst },
+                { nameof(StationSnellenSphereRedHeader), StationSnellenSphereRedHeader },
+                { nameof(StationSnellenSphereBlueHeader), StationSnellenSphereBlueHeader },
+                { nameof(StationSnellenCylinderHeader), StationSnellenCylinderHeader },
+                { nameof(StationSnellenAxisHeader), StationSnellenAxisHeader },
+                { nameof(StationSnellenNoneValue), StationSnellenNoneValue },
+                { nameof(StationSnellenNoLensValue), StationSnellenNoLensValue },
+                { nameof(StationSnellenConfirmButton), StationSnellenConfirmButton },
+                { nameof(StationSnellenExitButton), StationSnellenExitButton },
+                { nameof(StationSnellenControlsHint), StationSnellenControlsHint },
                 { nameof(StationCutterHoldSpaceBrake), StationCutterHoldSpaceBrake },
                 { nameof(StationCutterWornHead), StationCutterWornHead },
                 { nameof(StationCutterUnderTieredHead), StationCutterUnderTieredHead },

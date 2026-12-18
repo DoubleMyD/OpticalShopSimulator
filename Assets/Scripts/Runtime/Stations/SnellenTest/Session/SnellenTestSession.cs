@@ -3,10 +3,14 @@ using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Stations.SnellenTest;
 using Blocks.Gameplay.Stations.SnellenTest.Data;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.UI;
 using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
 using OpticalShop.Domain.Stations.Snellen;
 using UnityEngine;
 using DomainPrescription = OpticalShop.Domain.Customers.Prescription;
+
 
 namespace Blocks.Gameplay.Stations
 {
@@ -87,6 +91,7 @@ namespace Blocks.Gameplay.Stations
         private bool _isActive;
         private bool _isSubscribed;
         private bool _tornDown;
+        private UiFocusService _activeFocusService;
 
         // ── Initialization ────────────────────────────────────────────────────
 
@@ -173,8 +178,15 @@ namespace Blocks.Gameplay.Stations
                     easing);
             }
 
-            if (_config != null && _config.onSwitchToMinigameInputMap != null)
+            _activeFocusService = GameCompositionRoot.Instance?.UiFocusService;
+            if (_activeFocusService != null)
+            {
+                _activeFocusService.PushFocus(this, CInputHandler.InputState.Minigame, onEscape: null);
+            }
+            else if (_config != null && _config.onSwitchToMinigameInputMap != null)
+            {
                 _config.onSwitchToMinigameInputMap.Raise();
+            }
 
             _stepRunner?.BeginSession();
         }
@@ -208,6 +220,27 @@ namespace Blocks.Gameplay.Stations
             _stepRunner.ConfirmCurrentStep();
         }
 
+        /// <summary>
+        /// Confirms the current step from live player interaction ([E] or UI button).
+        /// Rejects Sphere confirmation when no lens (0.00 D) is inserted per GDD §20.3.
+        /// </summary>
+        public bool TryConfirmInteractiveStep()
+        {
+            if (!_isActive || _stepRunner == null)
+                return false;
+
+            ExamStepInfo step = _stepRunner.CurrentStep;
+            bool isSpherePhase = step.Phase == ExamPhase.OD_Sphere || step.Phase == ExamPhase.OS_Sphere;
+            if (isSpherePhase && Mathf.Abs(step.CurrentValue) < 0.001f)
+            {
+                OnAudioCue?.Invoke(UiStringKeys.StationSnellenSelectSphereFirst);
+                return false;
+            }
+
+            _stepRunner.ConfirmCurrentStep();
+            return true;
+        }
+
         /// <summary>Sets the current dial value directly (PhoropterDial drag or tests).</summary>
         public void UpdateCurrentValue(float newValue)
         {
@@ -237,6 +270,7 @@ namespace Blocks.Gameplay.Stations
                 _wheelInput.OnDetentScrolled += HandleDetentScrolled;
                 _wheelInput.OnConfirmPressed += HandleConfirmPressed;
                 _wheelInput.OnCancelPressed += HandleCancelPressed;
+                _wheelInput.OnInteractiveConfirmPressed += HandleInteractiveConfirmPressed;
             }
 
             if (_customerPatience != null)
@@ -265,6 +299,7 @@ namespace Blocks.Gameplay.Stations
                 _wheelInput.OnDetentScrolled -= HandleDetentScrolled;
                 _wheelInput.OnConfirmPressed -= HandleConfirmPressed;
                 _wheelInput.OnCancelPressed -= HandleCancelPressed;
+                _wheelInput.OnInteractiveConfirmPressed -= HandleInteractiveConfirmPressed;
             }
 
             if (_customerPatience != null)
@@ -278,6 +313,7 @@ namespace Blocks.Gameplay.Stations
         private void HandleStepChanged(ExamStepInfo step) => OnStepChanged?.Invoke(step);
         private void HandleDetentScrolled(int delta) => _stepRunner?.HandleScrollDelta(delta);
         private void HandleConfirmPressed() => _stepRunner?.ConfirmCurrentStep();
+        private void HandleInteractiveConfirmPressed() => TryConfirmInteractiveStep();
 
         // ── Session event handlers ────────────────────────────────────────────
 
@@ -292,9 +328,6 @@ namespace Blocks.Gameplay.Stations
         {
             if (!_isActive) return;
             _isActive = false;
-
-            if (_customerPatience != null && _config != null)
-                _customerPatience.ModifyPatience(-_customerPatience.MaxPatience * _config.cancelPatiencePercentage);
 
             OnSessionCancelled?.Invoke();
             if (onCancelMinigame != null)
@@ -327,8 +360,16 @@ namespace Blocks.Gameplay.Stations
             UnbindSubComponentEvents();
             _stepRunner?.Terminate();
 
-            if (_config != null && _config.onSwitchToPlayerInputMap != null)
+            var focusService = _activeFocusService ?? GameCompositionRoot.Instance?.UiFocusService;
+            if (focusService != null)
+            {
+                focusService.PopFocus(this);
+                _activeFocusService = null;
+            }
+            else if (_config != null && _config.onSwitchToPlayerInputMap != null)
+            {
                 _config.onSwitchToPlayerInputMap.Raise();
+            }
 
             if (_dialParent != null && _phoropterTargetPosition != null)
                 _dialParent.SetPositionAndRotation(_dialOriginalPosition, _dialOriginalRotation);
@@ -347,6 +388,7 @@ namespace Blocks.Gameplay.Stations
                 _wheelInput?.SetActive(false);
                 UnbindSubComponentEvents();
                 _stepRunner?.Terminate();
+                _activeFocusService?.PopFocus(this); _activeFocusService = null;
             }
         }
     }

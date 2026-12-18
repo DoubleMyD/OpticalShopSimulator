@@ -5,19 +5,23 @@ using Blocks.Gameplay.Stations.SnellenTest.Data;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.Ports;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
+#endif
 
 namespace Blocks.Gameplay.Stations.SnellenTest
 {
     /// <summary>
     /// Processes mouse wheel input into discrete quantized clicks (detents),
     /// routes cancel/confirm events, applies optional per-click patience cost,
-    /// and handles step confirmation [E] and cancellation [RMB/Esc].
+    /// and handles interactive step confirmation [E] and cancellation [RMB].
+    /// [Esc] is reserved for UiFocusService / Pause Menu per GDD §14.2 & D24.
     /// </summary>
     public class WheelDetentInput : MonoBehaviour
     {
         public event Action<int> OnDetentScrolled;
         public event Action OnConfirmPressed;
+        public event Action OnInteractiveConfirmPressed;
         public event Action OnCancelPressed;
 
         [SerializeField] private GameEvent onConfirmValue;
@@ -28,6 +32,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
         private CustomerPatience _targetPatience;
         private IAudioPort _audioPort;
         private bool _isActive;
+        private int _activatedFrame = -1;
 
         private float _scrollAccumulator = 0f;
 
@@ -51,6 +56,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
             if (active)
             {
+                _activatedFrame = Time.frameCount;
                 if (onConfirmValue != null)
                     onConfirmValue.RegisterListener(OnConfirmValue);
                 if (onCancelMinigame != null)
@@ -60,6 +66,7 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             }
             else
             {
+                _activatedFrame = -1;
                 if (onConfirmValue != null)
                     onConfirmValue.UnregisterListener(OnConfirmValue);
                 if (onCancelMinigame != null)
@@ -74,17 +81,24 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
         private void Update()
         {
-            if (!_isActive)
+            if (!_isActive || Time.frameCount <= _activatedFrame)
                 return;
 
             if (GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused)
                 return;
 
 #if ENABLE_INPUT_SYSTEM
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.rightButton.wasPressedThisFrame)
+            {
+                TriggerCancel();
+                return;
+            }
+
             var kb = Keyboard.current;
             if (kb != null && kb.eKey.wasPressedThisFrame)
             {
-                TriggerConfirm();
+                TriggerInteractiveConfirm();
             }
 #endif
         }
@@ -94,10 +108,12 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             if (!_isActive)
                 return;
 
+            if (GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused)
+                return;
+
             float rawScroll = value.y;
             if (Mathf.Abs(rawScroll) < 0.01f) return;
 
-            // Handle both normalized (-1..1) and raw (-120..120) scroll values from different OS/mice
             float effectiveScroll = Mathf.Abs(rawScroll) >= 10f ? rawScroll / 120f : rawScroll;
             _scrollAccumulator += effectiveScroll;
 
@@ -132,6 +148,14 @@ namespace Blocks.Gameplay.Stations.SnellenTest
             OnConfirmPressed?.Invoke();
         }
 
+        public void TriggerInteractiveConfirm()
+        {
+            if (!_isActive)
+                return;
+
+            OnInteractiveConfirmPressed?.Invoke();
+        }
+
         public void TriggerCancel()
         {
             if (!_isActive)
@@ -148,6 +172,11 @@ namespace Blocks.Gameplay.Stations.SnellenTest
 
         private void OnCancelMinigame()
         {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+                return; // [Esc] opens Pause Menu via UiFocusService, never cancels the exam
+#endif
             TriggerCancel();
         }
 

@@ -141,6 +141,7 @@ public class CInputHandler : MonoBehaviour, GameplayInputSystem_Actions.IPlayerA
                 break;
             case InputState.Minigame:
                 m_InputActions?.Minigame.Enable();
+                m_InputActions?.UI.Enable();
                 SetCursorLocked(false);
                 break;
         }

@@ -37,6 +37,7 @@ namespace Blocks.Gameplay.Stations
         [SerializeField] private Transform chairTransform;
         [SerializeField] private Transform approachPoint;
         [SerializeField] private Transform sitPoint;
+        [SerializeField] private SnellenChartBlur snellenChartBlur;
 
         [Header("Ticket Spawn")]
         [SerializeField] private Transform ticketSpawnAnchor;
@@ -247,7 +248,12 @@ namespace Blocks.Gameplay.Stations
             }
 
             _activeSession = session;
-            var chartBlur = GetComponent<SnellenChartBlur>();
+            var chartBlur = snellenChartBlur != null
+                ? snellenChartBlur
+                : GetComponent<SnellenChartBlur>()
+                  ?? GetComponentInChildren<SnellenChartBlur>(true)
+                  ?? GetComponentInParent<SnellenChartBlur>()
+                  ?? FindAnyObjectByType<SnellenChartBlur>();
             var phoropterDial = phoropterTransform != null ? phoropterTransform.GetComponent<PhoropterDial>() : null;
 
             session.Initialize(
@@ -393,7 +399,7 @@ namespace Blocks.Gameplay.Stations
             CompleteExam(false);
             CompleteInteraction(false);
 
-            // Customer remains seated with 10% patience penalty
+            // Customer remains seated; real-time seated patience decay (1.0 u/s) continues per GDD §6.
             Debug.Log("[ExamChairStation] Exam cancelled. Customer remains seated.");
         }
 

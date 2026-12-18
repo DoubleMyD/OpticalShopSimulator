@@ -29,6 +29,8 @@ namespace OpticalShop.Adapters.UI
         private UiFocusService _fallbackFocusService;
         private StringEvent _subscribedFocusEnter;
         private GameEvent _subscribedFocusExit;
+        private const float PauseOverlaySortingOrder = 100f;
+        private float _defaultSortingOrder = 10f;
 
         // Visual Element references
         private Label _lblRepLevel;
@@ -70,6 +72,10 @@ namespace OpticalShop.Adapters.UI
         private void Awake()
         {
             _uiDocument = GetComponent<UIDocument>();
+            if (_uiDocument != null)
+            {
+                _defaultSortingOrder = _uiDocument.sortingOrder;
+            }
         }
 
         private void OnEnable()
@@ -88,6 +94,10 @@ namespace OpticalShop.Adapters.UI
                 ReleaseUiFocus();
                 IsPauseMenuVisible = false;
                 IsQuitConfirmationVisible = false;
+                if (_uiDocument != null)
+                {
+                    _uiDocument.sortingOrder = _defaultSortingOrder;
+                }
             }
         }
 
@@ -426,6 +436,11 @@ namespace OpticalShop.Adapters.UI
         public void SetPauseMenuVisible(bool visible)
         {
             EnsureInitialized();
+
+            if (_uiDocument != null)
+            {
+                _uiDocument.sortingOrder = visible ? PauseOverlaySortingOrder : _defaultSortingOrder;
+            }
 
             bool wasVisible = IsPauseMenuVisible;
             IsPauseMenuVisible = visible;
