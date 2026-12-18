@@ -6234,6 +6234,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.FpsHudViewAdapter
   _inputHandler: {fileID: 7464679842830940998}
+  _onCursorFocusEnter: {fileID: 11400000, guid: 9238c6683a23b6441ac35f1185a8f1b9, type: 2}
+  _onCursorFocusExit: {fileID: 11400000, guid: 1db86db376ba9c045ba74e0732d07883, type: 2}
 --- !u!1001 &1299405517
 PrefabInstance:
   m_ObjectHideFlags: 0

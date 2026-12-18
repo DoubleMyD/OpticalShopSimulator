@@ -41,3 +41,112 @@
     flex-direction: column;
     align-items: center;
 }
+
+.hud-early-close-banner {
+    background-color: rgba(15, 92, 61, 0.92);
+    padding: 8px 18px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.hud-early-close-label {
+    color: rgb(219, 255, 235);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.pause-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(10, 18, 31, 0.78);
+    justify-content: center;
+    align-items: center;
+}
+
+.pause-panel {
+    width: 360px;
+    padding: 24px;
+    background-color: rgba(23, 33, 56, 0.96);
+    border-radius: 10px;
+    align-items: stretch;
+}
+
+.pause-panel--confirm {
+    width: 420px;
+    background-color: rgba(31, 26, 41, 0.98);
+}
+
+.pause-panel__title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(242, 247, 255);
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.pause-toggle {
+    color: rgb(235, 240, 250);
+    margin-bottom: 12px;
+}
+
+.pause-toggle .unity-toggle__label {
+    color: rgb(235, 240, 250);
+    font-size: 14px;
+}
+
+.pause-btn {
+    height: 40px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 6px;
+    -unity-text-align: middle-center;
+}
+
+.pause-btn:hover {
+    opacity: 0.9;
+}
+
+.pause-btn:active {
+    scale: 0.98;
+}
+
+.pause-btn--spaced {
+    margin-bottom: 10px;
+}
+
+.pause-btn--resume {
+    background-color: rgb(41, 133, 92);
+}
+
+.pause-btn--quit {
+    background-color: rgb(140, 48, 48);
+}
+
+.pause-btn--danger {
+    background-color: rgb(173, 46, 46);
+}
+
+.pause-btn--neutral {
+    background-color: rgb(61, 74, 97);
+}
+
+.pause-confirm__title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 115);
+    -unity-text-align: middle-center;
+    margin-bottom: 10px;
+}
+
+.pause-confirm__message {
+    font-size: 14px;
+    color: rgb(235, 240, 250);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}

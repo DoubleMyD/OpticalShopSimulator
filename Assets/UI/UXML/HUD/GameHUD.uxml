@@ -10,33 +10,50 @@
         <ui:VisualElement picking-mode="Ignore" style="flex-direction: row; justify-content: space-between; align-items: flex-start; flex-grow: 1; flex-shrink: 1;">
             <ui:VisualElement picking-mode="Ignore" style="align-items: center;">
                 <ui:VisualElement picking-mode="Ignore" style="background-color: rgba(15, 23, 42, 0.85); padding: 10px 22px; border-radius: 8px; margin-bottom: 8px;">
-                    <ui:Label name="lbl-phase-clock" text="MATTINA (PREPARAZIONE)" picking-mode="Ignore" style="color: rgb(56, 189, 248); font-size: 18px; -unity-font-style: bold;"/>
+                    <ui:Label name="lbl-phase-clock" text="" picking-mode="Ignore" style="color: rgb(56, 189, 248); font-size: 18px; -unity-font-style: bold;"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="grace-warning-banner" picking-mode="Ignore" style="display: none; background-color: rgba(220, 38, 38, 0.9); padding: 8px 18px; border-radius: 6px; margin-bottom: 6px;">
-                    <ui:Label name="lbl-grace-timer" text="TEMPO DI GRAZIA CHIUSURA: 60s" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 15px; -unity-font-style: bold;"/>
+                    <ui:Label name="lbl-grace-timer" text="" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 15px; -unity-font-style: bold;"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="early-close-banner" picking-mode="Ignore" class="hud-early-close-banner is-hidden">
+                    <ui:Label name="lbl-early-close" text="" picking-mode="Ignore" class="hud-early-close-label"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="graffiti-alert" picking-mode="Ignore" style="display: none; background-color: rgba(234, 88, 12, 0.9); padding: 6px 14px; border-radius: 6px; margin-bottom: 4px;">
-                    <ui:Label text="ALLERTA: Graffiti presenti sulla vetrina!" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 13px; -unity-font-style: bold;"/>
+                    <ui:Label text="" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 13px; -unity-font-style: bold;"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="bouncer-alert" picking-mode="Ignore" style="display: none; background-color: rgba(185, 28, 28, 0.9); padding: 6px 14px; border-radius: 6px;">
-                    <ui:Label text="ALLERTA: Buttafuori rivale all&apos;ingresso!" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 13px; -unity-font-style: bold;"/>
+                    <ui:Label text="" picking-mode="Ignore" style="color: rgb(255, 255, 255); font-size: 13px; -unity-font-style: bold;"/>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="repZone" picking-mode="Ignore" class="zone-left" style="background-color: rgba(15, 23, 42, 0.78); padding: 12px 16px; border-radius: 8px; min-width: 280px; width: auto; top: 72px; left: 1px; align-items: stretch; position: absolute;">
-                <ui:Label name="lbl-rep-level" text="REP LIV. 1 - APPRENDISTA" picking-mode="Ignore" class="label-heading label--large" style="color: rgb(248, 250, 252); font-size: 16px; -unity-font-style: bold; margin-bottom: 4px;"/>
-                <ui:ProgressBar name="pb-rep-xp" value="0" title="0/100 XP" picking-mode="Ignore" style="margin-bottom: 6px; height: auto;"/>
-                <ui:Label name="lbl-objective" text="OBIETTIVO: Prepara il negozio e apri la saracinesca" picking-mode="Ignore" style="color: rgb(148, 163, 184); font-size: 13px;"/>
+                <ui:Label name="lbl-rep-level" text="" picking-mode="Ignore" class="label-heading label--large" style="color: rgb(248, 250, 252); font-size: 16px; -unity-font-style: bold; margin-bottom: 4px;"/>
+                <ui:ProgressBar name="pb-rep-xp" value="0" title="" picking-mode="Ignore" style="margin-bottom: 6px; height: auto;"/>
+                <ui:Label name="lbl-objective" text="" picking-mode="Ignore" style="color: rgb(148, 163, 184); font-size: 13px;"/>
             </ui:VisualElement>
             <ui:VisualElement name="moneyZone" picking-mode="Ignore" class="zone-right" style="background-color: rgba(15, 23, 42, 0.78); padding: 12px 18px; border-radius: 8px;">
-                <ui:Label name="lbl-cash-balance" text="CASSA: $0.00" picking-mode="Ignore" class="label-label label--success label--large" style="color: rgb(74, 222, 128); font-size: 20px; -unity-font-style: bold;"/>
+                <ui:Label name="lbl-cash-balance" text="" picking-mode="Ignore" class="label-label label--success label--large" style="color: rgb(74, 222, 128); font-size: 20px; -unity-font-style: bold;"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="cursorZone" picking-mode="Ignore" class="zone-center" style="align-items: center; justify-content: center;">
             <ui:Image name="cursorPointer" source="project://database/Resources/unity_builtin_extra?fileID=10912&amp;guid=0000000000000000f000000000000000&amp;type=0#Knob" enabled="true" tint-color="rgb(255, 255, 255)" picking-mode="Ignore" class="cursor-pointer" style="width: 8px; height: 8px; margin-bottom: 12px;"/>
             <ui:VisualElement name="prompt-container" picking-mode="Ignore" style="display: none; background-color: rgba(15, 23, 42, 0.85); padding: 8px 16px; border-radius: 6px;">
-                <ui:Label name="lbl-prompt" text="Premi [E] per interagire" picking-mode="Ignore" class="label-caption cursor-prompt-box" style="color: rgb(248, 250, 252); font-size: 14px;"/>
+                <ui:Label name="lbl-prompt" text="" picking-mode="Ignore" class="label-caption cursor-prompt-box" style="color: rgb(248, 250, 252); font-size: 14px;"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement picking-mode="Ignore" style="height: 20px;"/>
+        <ui:VisualElement name="pause-menu-overlay" picking-mode="Position" class="pause-overlay is-hidden">
+            <ui:VisualElement name="pause-panel" class="pause-panel">
+                <ui:Label name="lbl-pause-title" text="" class="pause-panel__title"/>
+                <ui:Button name="btn-pause-resume" text="" class="pause-btn pause-btn--resume pause-btn--spaced"/>
+                <ui:Toggle name="toggle-pause-skip-guided-prompts" label="" class="pause-toggle"/>
+                <ui:Button name="btn-pause-quit" text="" class="pause-btn pause-btn--quit"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="pause-quit-confirm-panel" class="pause-panel pause-panel--confirm is-hidden">
+                <ui:Label name="lbl-pause-quit-title" text="" class="pause-confirm__title"/>
+                <ui:Label name="lbl-pause-quit-message" text="" class="pause-confirm__message"/>
+                <ui:Button name="btn-pause-quit-confirm" text="" class="pause-btn pause-btn--danger pause-btn--spaced"/>
+                <ui:Button name="btn-pause-quit-cancel" text="" class="pause-btn pause-btn--neutral"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

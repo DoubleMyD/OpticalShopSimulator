@@ -5,11 +5,10 @@ using UnityEngine;
 namespace OpticalShop.Adapters.UI
 {
     /// <summary>
-    /// 13 checklist 2: adapter-side bridge for cursor focus events.
+    /// Instance-scoped adapter-side bridge for cursor focus events with no static mutable event state.
     /// Lives in OpticalShop.Adapters alongside StringEvent/GameEvent SO types.
-    /// InteractionAddon raises the SO events; FpsHudViewAdapter subscribes directly to
-    /// the C# events below, keeping the HUD decoupled from the legacy SO event layer.
-    /// Wire _onCursorFocusEnter/_onCursorFocusExit in the Inspector from InteractionAddon.
+    /// Currently unused after REF-002 moved focus event wiring directly onto FpsHudViewAdapter,
+    /// awaiting explicit deletion approval.
     /// </summary>
     public class CursorPromptBridge : MonoBehaviour
     {
@@ -18,8 +17,8 @@ namespace OpticalShop.Adapters.UI
         [Tooltip("GameEvent from InteractionAddon (focus exit).")]
         [SerializeField] private GameEvent _onCursorFocusExit;
 
-        public static event Action<string> FocusEnter;
-        public static event Action FocusExit;
+        public event Action<string> FocusEnter;
+        public event Action FocusExit;
 
         private void OnEnable()
         {

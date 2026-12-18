@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Stations.OfficeBed;
 using NUnit.Framework;
@@ -20,6 +21,7 @@ using OpticalShop.Domain.Rival;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace OpticalShop.PlayMode.Tests
 {
@@ -351,6 +353,101 @@ namespace OpticalShop.PlayMode.Tests
             var dayCycle = gcr.DayCycleRepository.GetDayCycle();
             Assert.AreEqual(DayPhase.Night, dayCycle.CurrentPhase);
             Assert.AreEqual(2, rep.CurrentLevel, "Deferred level-up must apply upon Night entry.");
+        }
+
+        [UnityTest]
+        public IEnumerator Given_OpticalShopScene_When_PauseOverlayQueriedAndInteractionFocusRaised_Then_UsesDeclarativeUxmlAndUpdatesHudPrompt()
+        {
+            yield return LoadOpticalShopSceneAsync();
+
+            var gcr = GameCompositionRoot.Instance;
+            Assert.IsNotNull(gcr);
+            var hud = UnityEngine.Object.FindAnyObjectByType<FpsHudViewAdapter>(FindObjectsInactive.Include);
+            Assert.IsNotNull(hud, "FpsHudViewAdapter must exist in OpticalShop.unity.");
+            hud.EnsureInitialized();
+
+            var uiDoc = hud.GetComponent<UIDocument>();
+            Assert.IsNotNull(uiDoc);
+            var root = uiDoc.rootVisualElement;
+            Assert.IsNotNull(root);
+
+            var pauseOverlay = root.Q<VisualElement>("pause-menu-overlay");
+            var pausePanel = root.Q<VisualElement>("pause-panel");
+            var quitConfirmPanel = root.Q<VisualElement>("pause-quit-confirm-panel");
+            var skipToggle = root.Q<Toggle>("toggle-pause-skip-guided-prompts");
+            var earlyCloseBanner = root.Q<VisualElement>("early-close-banner");
+            var lblPauseTitle = root.Q<Label>("lbl-pause-title");
+            var lblEarlyClose = root.Q<Label>("lbl-early-close");
+            var lblPrompt = root.Q<Label>("lbl-prompt");
+
+            Assert.IsNotNull(pauseOverlay);
+            Assert.IsNotNull(pausePanel);
+            Assert.IsNotNull(quitConfirmPanel);
+            Assert.IsNotNull(skipToggle);
+            Assert.IsNotNull(earlyCloseBanner);
+            Assert.IsNotNull(lblPauseTitle);
+            Assert.IsNotNull(lblEarlyClose);
+            Assert.IsNotNull(lblPrompt);
+
+            Assert.AreEqual(UiStringKeys.PauseTitle, lblPauseTitle.text);
+            Assert.AreEqual(UiStringKeys.HudEarlyClosePrompt, lblEarlyClose.text);
+            Assert.AreEqual(UiStringKeys.PauseSkipGuidedPrompts, skipToggle.label);
+            Assert.IsTrue(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
+
+            // Open Pause via [Esc]
+            gcr.HandleEscapePressed();
+            yield return null;
+            Assert.IsTrue(gcr.IsPaused);
+            Assert.IsTrue(hud.IsPauseMenuVisible);
+            Assert.IsFalse(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+            // Toggle SkipGuidedPrompts from UXML Toggle
+            skipToggle.value = true;
+            Assert.IsTrue(gcr.ShopProgressionRepository.GetProgression().SkipGuidedPrompts);
+            skipToggle.value = false;
+            Assert.IsFalse(gcr.ShopProgressionRepository.GetProgression().SkipGuidedPrompts);
+
+            // Quit Confirmation panel swaps with Pause panel and [Esc] returns to Pause first
+            hud.ShowQuitConfirmation();
+            Assert.IsTrue(hud.IsQuitConfirmationVisible);
+            Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsFalse(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+            gcr.HandleEscapePressed();
+            yield return null;
+            Assert.IsTrue(gcr.IsPaused);
+            Assert.IsTrue(hud.IsPauseMenuVisible);
+            Assert.IsFalse(hud.IsQuitConfirmationVisible);
+            Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+            gcr.HandleEscapePressed();
+            yield return null;
+            Assert.IsFalse(gcr.IsPaused);
+            Assert.IsFalse(hud.IsPauseMenuVisible);
+            Assert.IsTrue(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
+
+            // InteractionAddon focus events update HUD prompt directly without static bridge
+            var interactionAddon = UnityEngine.Object.FindAnyObjectByType<InteractionAddon>(FindObjectsInactive.Include);
+            Assert.IsNotNull(interactionAddon, "InteractionAddon must exist in OpticalShop.unity.");
+            Assert.IsNotNull(interactionAddon.OnFocusEnter);
+            Assert.IsNotNull(interactionAddon.OnFocusExit);
+
+            interactionAddon.OnFocusEnter.Raise("Test Interact [E]");
+            Assert.IsTrue(hud.IsInteractionPromptVisible);
+            Assert.AreEqual("Test Interact [E]", hud.CurrentInteractionPromptText);
+            Assert.AreEqual("Test Interact [E]", lblPrompt.text);
+
+            interactionAddon.OnFocusExit.Raise();
+            Assert.IsFalse(hud.IsInteractionPromptVisible);
+
+            // Disabling adapter unsubscribes in OnDisable and re-enabling restores subscription
+            hud.enabled = false;
+            interactionAddon.OnFocusEnter.Raise("Ignored While Disabled");
+            Assert.IsFalse(hud.IsInteractionPromptVisible);
+            hud.enabled = true;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using Blocks.Gameplay.Core;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.UI;
 using UnityEngine;
@@ -8,8 +9,8 @@ namespace OpticalShop.Adapters.UI
 {
     /// <summary>
     /// Unity UI Toolkit adapter binding UIDocument visual elements to the pure C# IFpsHudView contract.
-    /// Also hosts the [T] Early Close prompt banner and basic [Esc] Pause overlay with unsaved-day
-    /// quit confirmation (Master GDD §§2, 5, 14.1, 20.10, WF-009).
+    /// Queries declarative UXML elements for the [T] Early Close banner and [Esc] Pause / Quit-Confirmation
+    /// overlay (Master GDD §§2, 5, 14.1, 20.10, WF-009).
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class FpsHudViewAdapter : MonoBehaviour, IFpsHudView
@@ -17,11 +18,17 @@ namespace OpticalShop.Adapters.UI
         [Header("Input & Focus")]
         [SerializeField] private CInputHandler _inputHandler;
 
+        [Header("Interaction Prompts")]
+        [SerializeField] private StringEvent _onCursorFocusEnter;
+        [SerializeField] private GameEvent _onCursorFocusExit;
+
         private UIDocument _uiDocument;
         private FpsHudPresenter _presenter;
         private bool _isUiWired;
         private UiFocusService _activeFocusService;
         private UiFocusService _fallbackFocusService;
+        private StringEvent _subscribedFocusEnter;
+        private GameEvent _subscribedFocusExit;
 
         // Visual Element references
         private Label _lblRepLevel;
@@ -52,6 +59,8 @@ namespace OpticalShop.Adapters.UI
         private Button _btnQuitConfirmCancel;
 
         public FpsHudPresenter Presenter => _presenter;
+        public bool IsInteractionPromptVisible { get; private set; }
+        public string CurrentInteractionPromptText { get; private set; } = string.Empty;
         public bool IsEarlyClosePromptVisible { get; private set; }
         public bool IsPauseMenuVisible { get; private set; }
         public bool IsQuitConfirmationVisible { get; private set; }
@@ -65,14 +74,14 @@ namespace OpticalShop.Adapters.UI
 
         private void OnEnable()
         {
-            CursorPromptBridge.FocusEnter += OnCursorFocusEnter;
-            CursorPromptBridge.FocusExit += OnCursorFocusExit;
+            SubscribeCursorPromptEvents();
         }
 
         private void OnDisable()
         {
-            CursorPromptBridge.FocusEnter -= OnCursorFocusEnter;
-            CursorPromptBridge.FocusExit -= OnCursorFocusExit;
+            UnsubscribeCursorPromptEvents();
+            UnbindPauseControls();
+            _isUiWired = false;
 
             if (IsPauseMenuVisible)
             {
@@ -80,6 +89,47 @@ namespace OpticalShop.Adapters.UI
                 IsPauseMenuVisible = false;
                 IsQuitConfirmationVisible = false;
             }
+        }
+
+        public void BindCursorPromptEvents(StringEvent onFocusEnter, GameEvent onFocusExit)
+        {
+            UnsubscribeCursorPromptEvents();
+            _onCursorFocusEnter = onFocusEnter;
+            _onCursorFocusExit = onFocusExit;
+
+            if (isActiveAndEnabled)
+            {
+                SubscribeCursorPromptEvents();
+            }
+        }
+
+        private void SubscribeCursorPromptEvents()
+        {
+            UnsubscribeCursorPromptEvents();
+
+            if (_onCursorFocusEnter == null && _onCursorFocusExit == null)
+            {
+                var interactionAddon = FindAnyObjectByType<InteractionAddon>();
+                if (interactionAddon != null)
+                {
+                    _onCursorFocusEnter = interactionAddon.OnFocusEnter;
+                    _onCursorFocusExit = interactionAddon.OnFocusExit;
+                }
+            }
+
+            _subscribedFocusEnter = _onCursorFocusEnter;
+            _subscribedFocusExit = _onCursorFocusExit;
+
+            _subscribedFocusEnter?.RegisterListener(OnCursorFocusEnter);
+            _subscribedFocusExit?.RegisterListener(OnCursorFocusExit);
+        }
+
+        private void UnsubscribeCursorPromptEvents()
+        {
+            _subscribedFocusEnter?.UnregisterListener(OnCursorFocusEnter);
+            _subscribedFocusExit?.UnregisterListener(OnCursorFocusExit);
+            _subscribedFocusEnter = null;
+            _subscribedFocusExit = null;
         }
 
         private void OnCursorFocusEnter(string promptText)
@@ -105,7 +155,7 @@ namespace OpticalShop.Adapters.UI
                 _uiDocument = GetComponent<UIDocument>();
             }
 
-            if (!_isUiWired)
+            if (!_isUiWired && _uiDocument != null && _uiDocument.rootVisualElement != null)
             {
                 QueryVisualElements();
             }
@@ -129,13 +179,30 @@ namespace OpticalShop.Adapters.UI
 
         private void Update()
         {
+            if (!_isUiWired && _uiDocument != null && _uiDocument.rootVisualElement != null)
+            {
+                QueryVisualElements();
+            }
+
             _presenter?.RefreshView();
         }
 
         private void QueryVisualElements()
         {
             var root = _uiDocument != null ? _uiDocument.rootVisualElement : null;
-            if (root == null) return;
+            BindVisualTree(root);
+        }
+
+        public void BindVisualTree(VisualElement root)
+        {
+            UnbindPauseControls();
+
+            if (root == null)
+            {
+                ClearVisualElementReferences();
+                _isUiWired = false;
+                return;
+            }
 
             _lblRepLevel = root.Q<Label>("lbl-rep-level");
             _pbRepXP = root.Q<ProgressBar>("pb-rep-xp");
@@ -146,9 +213,65 @@ namespace OpticalShop.Adapters.UI
             _lblPrompt = root.Q<Label>("lbl-prompt");
             _graceWarningBanner = root.Q<VisualElement>("grace-warning-banner");
             _lblGraceTimer = root.Q<Label>("lbl-grace-timer");
+            _earlyCloseBanner = root.Q<VisualElement>("early-close-banner");
+            _lblEarlyClosePrompt = root.Q<Label>("lbl-early-close");
             _graffitiAlert = root.Q<VisualElement>("graffiti-alert");
             _bouncerAlert = root.Q<VisualElement>("bouncer-alert");
 
+            _pauseOverlay = root.Q<VisualElement>("pause-menu-overlay");
+            _pausePanel = _pauseOverlay?.Q<VisualElement>("pause-panel");
+            _quitConfirmPanel = _pauseOverlay?.Q<VisualElement>("pause-quit-confirm-panel");
+            _lblPauseTitle = _pauseOverlay?.Q<Label>("lbl-pause-title");
+            _toggleSkipGuidedPrompts = _pauseOverlay?.Q<Toggle>("toggle-pause-skip-guided-prompts");
+            _btnPauseResume = _pauseOverlay?.Q<Button>("btn-pause-resume");
+            _btnPauseQuit = _pauseOverlay?.Q<Button>("btn-pause-quit");
+            _lblQuitConfirmTitle = _pauseOverlay?.Q<Label>("lbl-pause-quit-title");
+            _lblQuitConfirmMessage = _pauseOverlay?.Q<Label>("lbl-pause-quit-message");
+            _btnQuitConfirmAccept = _pauseOverlay?.Q<Button>("btn-pause-quit-confirm");
+            _btnQuitConfirmCancel = _pauseOverlay?.Q<Button>("btn-pause-quit-cancel");
+
+            ApplyStaticStringKeys();
+            BindPauseControls();
+
+            SetElementVisible(_earlyCloseBanner, IsEarlyClosePromptVisible);
+            SetElementVisible(_pauseOverlay, IsPauseMenuVisible);
+            SetElementVisible(_pausePanel, IsPauseMenuVisible && !IsQuitConfirmationVisible);
+            SetElementVisible(_quitConfirmPanel, IsPauseMenuVisible && IsQuitConfirmationVisible);
+
+            _isUiWired = true;
+        }
+
+        private void ClearVisualElementReferences()
+        {
+            _lblRepLevel = null;
+            _pbRepXP = null;
+            _lblPhaseClock = null;
+            _lblCashBalance = null;
+            _lblObjective = null;
+            _promptContainer = null;
+            _lblPrompt = null;
+            _graceWarningBanner = null;
+            _lblGraceTimer = null;
+            _earlyCloseBanner = null;
+            _lblEarlyClosePrompt = null;
+            _graffitiAlert = null;
+            _bouncerAlert = null;
+
+            _pauseOverlay = null;
+            _pausePanel = null;
+            _quitConfirmPanel = null;
+            _lblPauseTitle = null;
+            _toggleSkipGuidedPrompts = null;
+            _btnPauseResume = null;
+            _btnPauseQuit = null;
+            _lblQuitConfirmTitle = null;
+            _lblQuitConfirmMessage = null;
+            _btnQuitConfirmAccept = null;
+            _btnQuitConfirmCancel = null;
+        }
+
+        private void ApplyStaticStringKeys()
+        {
             var graffitiLabel = _graffitiAlert?.Q<Label>();
             if (graffitiLabel != null)
             {
@@ -161,200 +284,78 @@ namespace OpticalShop.Adapters.UI
                 bouncerLabel.text = UiStringKeys.HudPromoterAlert;
             }
 
-            EnsureEarlyCloseBanner(root);
-            EnsurePauseOverlay(root);
-
-            _isUiWired = true;
-        }
-
-        private void EnsureEarlyCloseBanner(VisualElement root)
-        {
-            _earlyCloseBanner = root.Q<VisualElement>("early-close-banner");
-            _lblEarlyClosePrompt = root.Q<Label>("lbl-early-close");
-
-            if (_earlyCloseBanner == null)
-            {
-                _earlyCloseBanner = new VisualElement
-                {
-                    name = "early-close-banner",
-                    pickingMode = PickingMode.Ignore
-                };
-                _earlyCloseBanner.style.display = DisplayStyle.None;
-                _earlyCloseBanner.style.backgroundColor = new Color(0.06f, 0.36f, 0.24f, 0.92f);
-                _earlyCloseBanner.style.paddingLeft = 18;
-                _earlyCloseBanner.style.paddingRight = 18;
-                _earlyCloseBanner.style.paddingTop = 8;
-                _earlyCloseBanner.style.paddingBottom = 8;
-                _earlyCloseBanner.style.borderTopLeftRadius = 6;
-                _earlyCloseBanner.style.borderTopRightRadius = 6;
-                _earlyCloseBanner.style.borderBottomLeftRadius = 6;
-                _earlyCloseBanner.style.borderBottomRightRadius = 6;
-                _earlyCloseBanner.style.marginBottom = 6;
-
-                _lblEarlyClosePrompt = new Label(UiStringKeys.HudEarlyClosePrompt)
-                {
-                    name = "lbl-early-close",
-                    pickingMode = PickingMode.Ignore
-                };
-                _lblEarlyClosePrompt.style.color = new Color(0.86f, 1f, 0.92f);
-                _lblEarlyClosePrompt.style.fontSize = 15;
-                _lblEarlyClosePrompt.style.unityFontStyleAndWeight = FontStyle.Bold;
-                _earlyCloseBanner.Add(_lblEarlyClosePrompt);
-
-                var bannerHost = _graceWarningBanner?.parent ?? root;
-                if (_graceWarningBanner != null && _graceWarningBanner.parent != null)
-                {
-                    int idx = _graceWarningBanner.parent.IndexOf(_graceWarningBanner);
-                    _graceWarningBanner.parent.Insert(idx + 1, _earlyCloseBanner);
-                }
-                else
-                {
-                    bannerHost.Add(_earlyCloseBanner);
-                }
-            }
-            else if (_lblEarlyClosePrompt != null)
+            if (_lblEarlyClosePrompt != null)
             {
                 _lblEarlyClosePrompt.text = UiStringKeys.HudEarlyClosePrompt;
             }
-        }
 
-        private void EnsurePauseOverlay(VisualElement root)
-        {
-            _pauseOverlay = root.Q<VisualElement>("pause-menu-overlay");
-            if (_pauseOverlay != null)
+            if (_lblPauseTitle != null)
             {
-                _pausePanel = _pauseOverlay.Q<VisualElement>("pause-panel");
-                _quitConfirmPanel = _pauseOverlay.Q<VisualElement>("pause-quit-confirm-panel");
-                _lblPauseTitle = _pauseOverlay.Q<Label>("lbl-pause-title");
-                _btnPauseResume = _pauseOverlay.Q<Button>("btn-pause-resume");
-                _btnPauseQuit = _pauseOverlay.Q<Button>("btn-pause-quit");
-                _lblQuitConfirmTitle = _pauseOverlay.Q<Label>("lbl-pause-quit-title");
-                _lblQuitConfirmMessage = _pauseOverlay.Q<Label>("lbl-pause-quit-message");
-                _btnQuitConfirmAccept = _pauseOverlay.Q<Button>("btn-pause-quit-confirm");
-                _btnQuitConfirmCancel = _pauseOverlay.Q<Button>("btn-pause-quit-cancel");
-                BindPauseButtons();
-                return;
+                _lblPauseTitle.text = UiStringKeys.PauseTitle;
             }
 
-            _pauseOverlay = new VisualElement
+            if (_btnPauseResume != null)
             {
-                name = "pause-menu-overlay",
-                pickingMode = PickingMode.Position
-            };
-            _pauseOverlay.style.position = Position.Absolute;
-            _pauseOverlay.style.left = 0;
-            _pauseOverlay.style.right = 0;
-            _pauseOverlay.style.top = 0;
-            _pauseOverlay.style.bottom = 0;
-            _pauseOverlay.style.backgroundColor = new Color(0.04f, 0.07f, 0.12f, 0.78f);
-            _pauseOverlay.style.justifyContent = Justify.Center;
-            _pauseOverlay.style.alignItems = Align.Center;
-            _pauseOverlay.style.display = DisplayStyle.None;
+                _btnPauseResume.text = UiStringKeys.PauseResume;
+            }
 
-            _pausePanel = new VisualElement { name = "pause-panel" };
-            _pausePanel.style.width = 360;
-            _pausePanel.style.paddingLeft = 24;
-            _pausePanel.style.paddingRight = 24;
-            _pausePanel.style.paddingTop = 24;
-            _pausePanel.style.paddingBottom = 24;
-            _pausePanel.style.backgroundColor = new Color(0.09f, 0.13f, 0.22f, 0.96f);
-            _pausePanel.style.borderTopLeftRadius = 10;
-            _pausePanel.style.borderTopRightRadius = 10;
-            _pausePanel.style.borderBottomLeftRadius = 10;
-            _pausePanel.style.borderBottomRightRadius = 10;
-            _pausePanel.style.alignItems = Align.Stretch;
-
-            _lblPauseTitle = new Label(UiStringKeys.PauseTitle) { name = "lbl-pause-title" };
-            _lblPauseTitle.style.fontSize = 24;
-            _lblPauseTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _lblPauseTitle.style.color = new Color(0.95f, 0.97f, 1f);
-            _lblPauseTitle.style.unityTextAlign = TextAnchor.MiddleCenter;
-            _lblPauseTitle.style.marginBottom = 18;
-
-            _btnPauseResume = CreatePauseButton("btn-pause-resume", UiStringKeys.PauseResume, new Color(0.16f, 0.52f, 0.36f));
-            _btnPauseResume.style.marginBottom = 10;
-
-            _toggleSkipGuidedPrompts = new Toggle(UiStringKeys.PauseSkipGuidedPrompts) { name = "toggle-pause-skip-guided-prompts" };
-            _toggleSkipGuidedPrompts.style.color = new Color(0.92f, 0.94f, 0.98f);
-            _toggleSkipGuidedPrompts.style.marginBottom = 12;
-            _toggleSkipGuidedPrompts.RegisterValueChangedCallback(evt =>
+            if (_toggleSkipGuidedPrompts != null)
             {
-                GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SetSkipGuidedPrompts(evt.newValue);
-            });
+                _toggleSkipGuidedPrompts.label = UiStringKeys.PauseSkipGuidedPrompts;
+            }
 
-            _btnPauseQuit = CreatePauseButton("btn-pause-quit", UiStringKeys.PauseQuitToMenu, new Color(0.55f, 0.19f, 0.19f));
+            if (_btnPauseQuit != null)
+            {
+                _btnPauseQuit.text = UiStringKeys.PauseQuitToMenu;
+            }
 
-            _pausePanel.Add(_lblPauseTitle);
-            _pausePanel.Add(_btnPauseResume);
-            _pausePanel.Add(_toggleSkipGuidedPrompts);
-            _pausePanel.Add(_btnPauseQuit);
+            if (_lblQuitConfirmTitle != null)
+            {
+                _lblQuitConfirmTitle.text = UiStringKeys.PauseQuitConfirmTitle;
+            }
 
-            _quitConfirmPanel = new VisualElement { name = "pause-quit-confirm-panel" };
-            _quitConfirmPanel.style.width = 420;
-            _quitConfirmPanel.style.paddingLeft = 24;
-            _quitConfirmPanel.style.paddingRight = 24;
-            _quitConfirmPanel.style.paddingTop = 24;
-            _quitConfirmPanel.style.paddingBottom = 24;
-            _quitConfirmPanel.style.backgroundColor = new Color(0.12f, 0.10f, 0.16f, 0.98f);
-            _quitConfirmPanel.style.borderTopLeftRadius = 10;
-            _quitConfirmPanel.style.borderTopRightRadius = 10;
-            _quitConfirmPanel.style.borderBottomLeftRadius = 10;
-            _quitConfirmPanel.style.borderBottomRightRadius = 10;
-            _quitConfirmPanel.style.alignItems = Align.Stretch;
-            _quitConfirmPanel.style.display = DisplayStyle.None;
+            if (_lblQuitConfirmMessage != null)
+            {
+                _lblQuitConfirmMessage.text = UiStringKeys.PauseQuitConfirmMessage;
+            }
 
-            _lblQuitConfirmTitle = new Label(UiStringKeys.PauseQuitConfirmTitle) { name = "lbl-pause-quit-title" };
-            _lblQuitConfirmTitle.style.fontSize = 20;
-            _lblQuitConfirmTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _lblQuitConfirmTitle.style.color = new Color(1f, 0.84f, 0.45f);
-            _lblQuitConfirmTitle.style.unityTextAlign = TextAnchor.MiddleCenter;
-            _lblQuitConfirmTitle.style.marginBottom = 10;
+            if (_btnQuitConfirmAccept != null)
+            {
+                _btnQuitConfirmAccept.text = UiStringKeys.PauseQuitConfirmAccept;
+            }
 
-            _lblQuitConfirmMessage = new Label(UiStringKeys.PauseQuitConfirmMessage) { name = "lbl-pause-quit-message" };
-            _lblQuitConfirmMessage.style.fontSize = 14;
-            _lblQuitConfirmMessage.style.color = new Color(0.92f, 0.94f, 0.98f);
-            _lblQuitConfirmMessage.style.whiteSpace = WhiteSpace.Normal;
-            _lblQuitConfirmMessage.style.unityTextAlign = TextAnchor.MiddleCenter;
-            _lblQuitConfirmMessage.style.marginBottom = 18;
-
-            _btnQuitConfirmAccept = CreatePauseButton("btn-pause-quit-confirm", UiStringKeys.PauseQuitConfirmAccept, new Color(0.68f, 0.18f, 0.18f));
-            _btnQuitConfirmAccept.style.marginBottom = 10;
-
-            _btnQuitConfirmCancel = CreatePauseButton("btn-pause-quit-cancel", UiStringKeys.PauseQuitConfirmCancel, new Color(0.24f, 0.29f, 0.38f));
-
-            _quitConfirmPanel.Add(_lblQuitConfirmTitle);
-            _quitConfirmPanel.Add(_lblQuitConfirmMessage);
-            _quitConfirmPanel.Add(_btnQuitConfirmAccept);
-            _quitConfirmPanel.Add(_btnQuitConfirmCancel);
-
-            _pauseOverlay.Add(_pausePanel);
-            _pauseOverlay.Add(_quitConfirmPanel);
-            root.Add(_pauseOverlay);
-
-            BindPauseButtons();
+            if (_btnQuitConfirmCancel != null)
+            {
+                _btnQuitConfirmCancel.text = UiStringKeys.PauseQuitConfirmCancel;
+            }
         }
 
-        private static Button CreatePauseButton(string elementName, string label, Color backgroundColor)
-        {
-            var button = new Button { name = elementName, text = label };
-            button.style.height = 40;
-            button.style.fontSize = 15;
-            button.style.unityFontStyleAndWeight = FontStyle.Bold;
-            button.style.backgroundColor = backgroundColor;
-            button.style.color = Color.white;
-            button.style.borderTopLeftRadius = 6;
-            button.style.borderTopRightRadius = 6;
-            button.style.borderBottomLeftRadius = 6;
-            button.style.borderBottomRightRadius = 6;
-            return button;
-        }
-
-        private void BindPauseButtons()
+        private void BindPauseControls()
         {
             if (_btnPauseResume != null) _btnPauseResume.clicked += ResumeFromPause;
             if (_btnPauseQuit != null) _btnPauseQuit.clicked += ShowQuitConfirmation;
             if (_btnQuitConfirmAccept != null) _btnQuitConfirmAccept.clicked += ConfirmQuitWithoutSaving;
             if (_btnQuitConfirmCancel != null) _btnQuitConfirmCancel.clicked += CancelQuitConfirmation;
+            _toggleSkipGuidedPrompts?.RegisterValueChangedCallback(OnSkipGuidedPromptsChanged);
+        }
+
+        private void UnbindPauseControls()
+        {
+            if (_btnPauseResume != null) _btnPauseResume.clicked -= ResumeFromPause;
+            if (_btnPauseQuit != null) _btnPauseQuit.clicked -= ShowQuitConfirmation;
+            if (_btnQuitConfirmAccept != null) _btnQuitConfirmAccept.clicked -= ConfirmQuitWithoutSaving;
+            if (_btnQuitConfirmCancel != null) _btnQuitConfirmCancel.clicked -= CancelQuitConfirmation;
+            _toggleSkipGuidedPrompts?.UnregisterValueChangedCallback(OnSkipGuidedPromptsChanged);
+        }
+
+        private static void OnSkipGuidedPromptsChanged(ChangeEvent<bool> evt)
+        {
+            GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SetSkipGuidedPrompts(evt.newValue);
+        }
+
+        private static void SetElementVisible(VisualElement element, bool visible)
+        {
+            element?.EnableInClassList(UIConstants.HiddenClass, !visible);
         }
 
         public void Render(FpsHudViewModel vm)
@@ -390,14 +391,14 @@ namespace OpticalShop.Adapters.UI
                 _bouncerAlert.style.display = vm.HasBouncerWarningActive ? DisplayStyle.Flex : DisplayStyle.None;
 
             IsEarlyClosePromptVisible = vm.IsEarlyClosePromptVisible;
-            if (_earlyCloseBanner != null)
-            {
-                _earlyCloseBanner.style.display = vm.IsEarlyClosePromptVisible ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+            SetElementVisible(_earlyCloseBanner, vm.IsEarlyClosePromptVisible);
         }
 
         public void SetInteractionPrompt(bool visible, string promptText)
         {
+            IsInteractionPromptVisible = visible;
+            CurrentInteractionPromptText = visible ? (promptText ?? string.Empty) : string.Empty;
+
             if (_promptContainer != null)
                 _promptContainer.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -430,25 +431,14 @@ namespace OpticalShop.Adapters.UI
             IsPauseMenuVisible = visible;
             IsQuitConfirmationVisible = false;
 
-            if (_pauseOverlay != null)
-            {
-                _pauseOverlay.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            }
-
-            if (_pausePanel != null)
-            {
-                _pausePanel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+            SetElementVisible(_pauseOverlay, visible);
+            SetElementVisible(_pausePanel, visible);
+            SetElementVisible(_quitConfirmPanel, false);
 
             if (visible && _toggleSkipGuidedPrompts != null)
             {
                 bool skipGuided = GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SkipGuidedPrompts ?? false;
                 _toggleSkipGuidedPrompts.SetValueWithoutNotify(skipGuided);
-            }
-
-            if (_quitConfirmPanel != null)
-            {
-                _quitConfirmPanel.style.display = DisplayStyle.None;
             }
 
             if (visible && !wasVisible)
@@ -480,15 +470,15 @@ namespace OpticalShop.Adapters.UI
                 return;
 
             IsQuitConfirmationVisible = true;
-            if (_pausePanel != null) _pausePanel.style.display = DisplayStyle.None;
-            if (_quitConfirmPanel != null) _quitConfirmPanel.style.display = DisplayStyle.Flex;
+            SetElementVisible(_pausePanel, false);
+            SetElementVisible(_quitConfirmPanel, true);
         }
 
         public void CancelQuitConfirmation()
         {
             IsQuitConfirmationVisible = false;
-            if (_quitConfirmPanel != null) _quitConfirmPanel.style.display = DisplayStyle.None;
-            if (_pausePanel != null) _pausePanel.style.display = IsPauseMenuVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            SetElementVisible(_quitConfirmPanel, false);
+            SetElementVisible(_pausePanel, IsPauseMenuVisible);
         }
 
         public void ConfirmQuitWithoutSaving()
