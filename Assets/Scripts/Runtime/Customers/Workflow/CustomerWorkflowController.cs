@@ -177,13 +177,12 @@ namespace Blocks.Gameplay.Customers
 
             ReleaseQueueSlot();
 
-            if (keepCurrentStation)
+            StationComponent previousStation = AssignedStation;
+            ReleaseAssignedStation();
+
+            if (keepCurrentStation && previousStation != null)
             {
-                ReserveDesk(AssignedStation);
-            }
-            else
-            {
-                ReleaseAssignedStation();
+                ReserveDesk(previousStation);
             }
 
             AssignedStation = target;
@@ -197,9 +196,11 @@ namespace Blocks.Gameplay.Customers
             if (!examChair.TryReserve(gameObject))
             {
                 // GDD §6: Stand aside inside StoreCap keeping target state until Exam Chair frees.
-                if (keepDeskReserved)
+                StationComponent previousDesk = AssignedStation;
+                ReleaseAssignedStation();
+                if (keepDeskReserved && previousDesk != null)
                 {
-                    ReserveDesk(AssignedStation);
+                    ReserveDesk(previousDesk);
                 }
                 SetStandAsideTarget(CustomerStateId.AtSnellenExam, keepDeskReserved);
                 GameCompositionRoot.Instance?.CapacityTracker?.TryAcquireResource(
@@ -243,10 +244,13 @@ namespace Blocks.Gameplay.Customers
             {
                 AssignedStation = reserved;
 
-                if (HasRequest)
+                var desk = reserved as CustomerDeskStation;
+                if (desk != null && (desk.IsOccupiedBy(gameObject) || (!desk.IsDeskBusy && desk.TryReserve(gameObject))))
                 {
-                    var desk = reserved as CustomerDeskStation;
-                    desk?.GetComponent<DeskTransactionManager>()?.SetActiveRequest(Request, m_fsm.CustomerId);
+                    if (HasRequest)
+                    {
+                        desk.GetComponent<DeskTransactionManager>()?.SetActiveRequest(Request, m_fsm.CustomerId);
+                    }
                 }
 
                 m_fsm.TransitionTo<WaitingForGlassesState>();

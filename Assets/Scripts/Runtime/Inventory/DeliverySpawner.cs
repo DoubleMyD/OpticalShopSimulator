@@ -10,12 +10,12 @@ namespace Blocks.Gameplay.Inventory
         [SerializeField] private DeliveryBox _deliveryBoxPrefab;
         [SerializeField] private Transform _spawnPoint;
 
-        private void Start()
+        private void OnEnable()
         {
             GameCompositionRoot.Instance?.EventBus?.Subscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             GameCompositionRoot.Instance?.EventBus?.Unsubscribe<DeliveryArrivedDomainEvent>(OnDeliveryArrived);
         }

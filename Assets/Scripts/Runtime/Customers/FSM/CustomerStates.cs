@@ -131,6 +131,7 @@ namespace Blocks.Gameplay.Customers
     public class CheckoutCashRegisterState : CustomerState
     {
         private Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation m_targetDesk;
+        private bool m_isMovingToDesk;
         private bool m_notifiedDesk;
 
         public override void Enter()
@@ -140,36 +141,32 @@ namespace Blocks.Gameplay.Customers
             workflow?.ReleaseAssignedStation();
 
             m_targetDesk = null;
+            m_isMovingToDesk = false;
             m_notifiedDesk = false;
 
-            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
-            if (stationQuery != null && customerObj != null && navigator != null)
-            {
-                var desk = stationQuery.FindClosestAvailableStation<Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation>(
-                    customerObj.transform.position);
-                var agent = customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                if (desk != null && agent != null && agent.isOnNavMesh)
-                {
-                    m_targetDesk = desk;
-                    Transform approach = desk.GetApproachPoint();
-                    if (approach != null)
-                    {
-                        visuals?.SetWalking(true);
-                        navigator.MoveTo(approach.position, approach.rotation);
-                        return;
-                    }
-                }
-            }
+            visuals?.SetPose(StationPose.Standing);
+            EnsureAgentOnNavMesh();
 
-            visuals?.SetWalking(false);
+            if (!TryAcquireAndMoveToDesk())
+            {
+                visuals?.SetWalking(false);
+            }
         }
 
         public override void Update()
         {
-            if (navigator != null && navigator.HasReachedDestination())
+            if (m_targetDesk == null)
             {
+                TryAcquireAndMoveToDesk();
+                return;
+            }
+
+            if (m_isMovingToDesk && navigator != null && navigator.HasReachedDestination())
+            {
+                m_isMovingToDesk = false;
                 visuals?.SetWalking(false);
-                if (m_targetDesk != null && !m_notifiedDesk && !m_targetDesk.IsDeskBusy)
+
+                if (!m_notifiedDesk)
                 {
                     m_notifiedDesk = true;
                     m_targetDesk.NotifyCustomerArrived(customerObj);
@@ -179,9 +176,80 @@ namespace Blocks.Gameplay.Customers
 
         public override void Exit()
         {
-            m_targetDesk = null;
+            if (m_targetDesk != null)
+            {
+                m_targetDesk.OnLifecycleChanged -= HandleDeskLifecycleChanged;
+                m_targetDesk = null;
+            }
+
+            m_isMovingToDesk = false;
             m_notifiedDesk = false;
             base.Exit();
+        }
+
+        private void HandleDeskLifecycleChanged(StationLifecycleEventArgs args)
+        {
+            if (args.Customer != null && args.Customer != customerObj)
+                return;
+
+            if (args.NewState == StationLifecycleState.Completed)
+            {
+                if (args.Success)
+                    m_fsm.TransitionTo<ExitSatisfiedState>();
+                else
+                    m_fsm.TransitionTo<ExitAngryState>();
+            }
+        }
+
+        private void EnsureAgentOnNavMesh()
+        {
+            if (customerObj == null || navigator == null)
+                return;
+
+            navigator.SetEnabled(true);
+            var agent = customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (agent != null && !agent.isOnNavMesh)
+            {
+                if (UnityEngine.AI.NavMesh.SamplePosition(
+                        customerObj.transform.position,
+                        out UnityEngine.AI.NavMeshHit hit,
+                        2.5f,
+                        UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    navigator.WarpTo(hit.position, customerObj.transform.rotation);
+                }
+            }
+        }
+
+        private bool TryAcquireAndMoveToDesk()
+        {
+            var stationQuery = GameCompositionRoot.Instance?.StationQuery;
+            if (stationQuery == null || customerObj == null || navigator == null)
+                return false;
+
+            var desk = stationQuery.FindClosestAvailableStation<Blocks.Gameplay.Stations.CustomerDesk.CustomerDeskStation>(
+                customerObj.transform.position);
+            if (desk == null || desk.IsDeskBusy)
+                return false;
+
+            var agent = customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (agent == null || !agent.isOnNavMesh)
+                return false;
+
+            Transform approach = desk.GetApproachPoint();
+            if (approach == null)
+                return false;
+
+            if (!desk.IsOccupiedBy(customerObj) && !desk.TryReserve(customerObj))
+                return false;
+
+            m_targetDesk = desk;
+            m_targetDesk.OnLifecycleChanged += HandleDeskLifecycleChanged;
+            workflow?.SetAssignedStation(desk);
+            m_isMovingToDesk = true;
+            visuals?.SetWalking(true);
+            navigator.MoveTo(approach.position, approach.rotation);
+            return true;
         }
     }
 

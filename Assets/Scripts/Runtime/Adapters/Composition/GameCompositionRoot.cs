@@ -11,20 +11,20 @@ using OpticalShop.Adapters.Repositories;
 using OpticalShop.Adapters.Services;
 using OpticalShop.Adapters.UI;
 using OpticalShop.Application.Ports;
-using OpticalShop.Domain.Common;
-using OpticalShop.Domain.Customers;
-using OpticalShop.Domain.DayCycle;
-using OpticalShop.Domain.Economy;
-using OpticalShop.Domain.Persistence;
-using OpticalShop.Domain.Rival;
-using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
 using OpticalShop.Application.UseCases.Customers;
 using OpticalShop.Application.UseCases.DayCycle;
 using OpticalShop.Application.UseCases.Economy;
 using OpticalShop.Application.UseCases.Persistence;
 using OpticalShop.Application.UseCases.Rival;
 using OpticalShop.Application.UseCases.Stations;
+using OpticalShop.Domain.Common;
+using OpticalShop.Domain.Customers;
+using OpticalShop.Domain.DayCycle;
+using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.Persistence;
+using OpticalShop.Domain.Rival;
 using UnityEngine;
+using DomainItemCategory = OpticalShop.Domain.Economy.ItemCategory;
 
 namespace OpticalShop.Adapters.Composition
 {
@@ -54,6 +54,7 @@ namespace OpticalShop.Adapters.Composition
         [SerializeField] private int _debugSeed = 0;
 
         [Header("Day Cycle & UI References (IMP-013)")]
+        [SerializeField] private bool _autoInitializeDay1StarterBoxesOnStart = false;
         [Tooltip("WF-009 stabilization gate: keep false until 3D Graffiti/Sponge & Sidewalk Promoter scenes are implemented.")]
         [SerializeField] private bool _enableLiveIncomingRivalAttacks = false;
         [SerializeField] private LaptopHubViewAdapter _laptopHubView;
@@ -164,6 +165,16 @@ namespace OpticalShop.Adapters.Composition
                 hotkeyRouter = gameObject.AddComponent<GlobalHotkeyRouter>();
             }
             hotkeyRouter.Bind(this);
+        }
+
+        private void Start()
+        {
+            if (_autoInitializeDay1StarterBoxesOnStart
+                && DayCycleRepository?.GetDayCycle()?.CurrentDay == 1
+                && DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Morning)
+            {
+                InitializeDay1StarterBoxes();
+            }
         }
 
         /// <summary>Typed accessor for the CustomerManager registered in Awake (wayfinder 10).</summary>
@@ -657,6 +668,20 @@ namespace OpticalShop.Adapters.Composition
             EventBus?.Unsubscribe<BouncerDismissedDomainEvent>(OnBouncerDismissed);
             Inventory?.Detach();
             EventBus?.Clear();
+        }
+
+
+
+
+        [ContextMenu("Debug: Stock Day 1 Starter On Shelf & Impulse")]
+        private void DebugStockDay1StarterDirectly()
+        {
+            if (Inventory == null) return;
+            Inventory.TryAddToShelf(InventoryPoolRules.DAY1_STARTER_FRAME_ID, InventoryPoolRules.DAY1_STARTER_FRAME_QTY);
+            Inventory.TryAddToShelf(InventoryPoolRules.DAY1_STARTER_LENS_ID, InventoryPoolRules.DAY1_STARTER_LENS_QTY);
+            Inventory.AddToBackroom(InventoryPoolRules.DAY1_STARTER_ACCESSORY_ID, InventoryPoolRules.DAY1_STARTER_ACCESSORY_QTY);
+            Inventory.AutoRefillImpulseRackFromBackroom();
+            Debug.Log("[GameCompositionRoot] Day 1 starter stock placed directly on shelf/impulse.");
         }
     }
 }

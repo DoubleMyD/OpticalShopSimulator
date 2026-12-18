@@ -13,6 +13,7 @@ namespace Blocks.Gameplay.Customers
     {
         private NavMeshAgent agent;
         private Coroutine moveCoroutine;
+        private Coroutine smoothMoveCoroutine;
         private bool isAligningRotation = false; // Tracks if we are currently performing the final rotation
 
         public bool IsWalking => agent.velocity.sqrMagnitude > 0.01f;
@@ -154,7 +155,8 @@ namespace Blocks.Gameplay.Customers
         public Coroutine SmoothMoveToTarget(Transform targetTransform, float duration, Action onCompleted = null)
         {
             CancelAlignment();
-            return StartCoroutine(SmoothMoveAndRotateRoutine(targetTransform, duration, onCompleted));
+            smoothMoveCoroutine = StartCoroutine(SmoothMoveAndRotateRoutine(targetTransform, duration, onCompleted));
+            return smoothMoveCoroutine;
         }
 
         /// <summary>
@@ -237,6 +239,11 @@ namespace Blocks.Gameplay.Customers
             {
                 StopCoroutine(moveCoroutine);
                 moveCoroutine = null;
+            }
+            if (smoothMoveCoroutine != null)
+            {
+                StopCoroutine(smoothMoveCoroutine);
+                smoothMoveCoroutine = null;
             }
             isAligningRotation = false;
 

@@ -104,7 +104,7 @@ namespace Blocks.Gameplay.Stations.Shelves
                     if (anchor != null)
                     {
                         var preview = anchor.GetComponent<ShelfSlotPreview>();
-                        if (preview != null && preview.testItemPrefab != null)
+                        if (preview != null && preview.SpawnTestItemOnStart && preview.testItemPrefab != null)
                         {
                             var inst = Instantiate(preview.testItemPrefab, anchor.position, anchor.rotation, anchor);
                             m_receptacle.TryPlaceItem(inst, i);

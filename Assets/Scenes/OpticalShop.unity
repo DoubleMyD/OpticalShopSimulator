@@ -2387,6 +2387,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: AccCase
       objectReference: {fileID: 0}
+    - target: {fileID: 7824476795748654208, guid: 5ac132064f7eb8d4b92723a9e94e567c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2707,6 +2711,7 @@ MonoBehaviour:
   _logDomainEvents: 0
   _useFixedSeed: 0
   _debugSeed: 0
+  _autoInitializeDay1StarterBoxesOnStart: 0
   _enableLiveIncomingRivalAttacks: 0
   _laptopHubView: {fileID: 117443226}
   _fpsHudView: {fileID: 1296230216}
@@ -19434,6 +19439,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CCardboard Box (Closed)
       objectReference: {fileID: 0}
+    - target: {fileID: 1846358039617364971, guid: 01eb5c558741d9f40a93997186879bfd, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8949370673924809282, guid: 01eb5c558741d9f40a93997186879bfd, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -19535,6 +19544,10 @@ PrefabInstance:
     - target: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
       propertyPath: m_Name
       value: PrescriptionTicket
+      objectReference: {fileID: 0}
+    - target: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20008,6 +20021,7 @@ SceneRoots:
   - {fileID: 1812482634}
   - {fileID: 869867321}
   - {fileID: 1322139352}
+  - {fileID: 1359087594}
   - {fileID: 378644511}
   - {fileID: 8275008289498377762}
   - {fileID: 1669267033714749333}
@@ -20036,4 +20050,3 @@ SceneRoots:
   - {fileID: 546812604}
   - {fileID: 4277701362461933275}
   - {fileID: 1837635239}
-  - {fileID: 1359087594}

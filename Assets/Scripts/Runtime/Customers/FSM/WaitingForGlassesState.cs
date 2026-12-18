@@ -1,5 +1,6 @@
 using Blocks.Gameplay.Customers.Animations;
 using Blocks.Gameplay.Stations;
+using Blocks.Gameplay.Stations.CustomerDesk;
 using OpticalShop.Adapters.Composition;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ namespace Blocks.Gameplay.Customers
     /// </summary>
     public class WaitingForGlassesState : StationCustomerState
     {
+        private bool m_claimedStation;
+        private bool m_startedWalking;
         private bool m_arrived;
         private bool m_subscribedToCutter;
 
@@ -25,9 +28,13 @@ namespace Blocks.Gameplay.Customers
             SubscribeToCutterState();
             visuals?.SetWalking(false);
             visuals?.SetPose(StationPose.Standing);
+
+            m_claimedStation = false;
+            m_startedWalking = false;
             m_arrived = false;
 
-            station.NotifyCustomerArrived(customerObj);
+            EnsureAgentOnNavMesh();
+            TryClaimStationAndWalk(station);
         }
 
         public override void Exit()
@@ -39,15 +46,14 @@ namespace Blocks.Gameplay.Customers
 
         public override void Update()
         {
-            if (!m_arrived)
+            if (!m_claimedStation)
             {
-                visuals?.SetWalking(true);
+                TryClaimStationAndWalk(SubscribedStation);
+                return;
+            }
 
-                Vector3 walkTarget = SubscribedStation != null
-                    ? SubscribedStation.GetApproachPoint().position
-                    : Vector3.zero;
-
-                navigator?.MoveTo(walkTarget, Quaternion.identity);
+            if (m_startedWalking && !m_arrived && navigator != null && navigator.HasReachedDestination())
+            {
                 m_arrived = true;
                 visuals?.SetWalking(false);
                 visuals?.SetPose(StationPose.Standing);
@@ -73,6 +79,66 @@ namespace Blocks.Gameplay.Customers
             else
             {
                 m_fsm.TransitionTo<ExitAngryState>();
+            }
+        }
+
+        private void TryClaimStationAndWalk(StationComponent station)
+        {
+            if (station == null)
+                return;
+
+            if (station is CustomerDeskStation desk)
+            {
+                if (!desk.IsOccupiedBy(customerObj))
+                {
+                    if (desk.IsDeskBusy || !desk.TryReserve(customerObj))
+                        return;
+                }
+
+                if (m_fsm != null && m_fsm.HasRequest)
+                {
+                    desk.GetComponent<DeskTransactionManager>()?.SetActiveRequest(m_fsm.Request, m_fsm.CustomerId);
+                }
+            }
+
+            m_claimedStation = true;
+            station.NotifyCustomerArrived(customerObj);
+
+            Transform approach = station.GetApproachPoint();
+            if (approach != null && navigator != null)
+            {
+                var agent = customerObj != null ? customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>() : null;
+                if (agent != null && agent.isOnNavMesh)
+                {
+                    m_startedWalking = true;
+                    visuals?.SetWalking(true);
+                    navigator.MoveTo(approach.position, approach.rotation);
+                    return;
+                }
+            }
+
+            m_arrived = true;
+            visuals?.SetWalking(false);
+            visuals?.SetPose(StationPose.Standing);
+        }
+
+        private void EnsureAgentOnNavMesh()
+        {
+            if (customerObj == null || navigator == null)
+                return;
+
+            navigator.SetEnabled(true);
+            var agent = customerObj.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (agent != null && !agent.isOnNavMesh)
+            {
+                if (UnityEngine.AI.NavMesh.SamplePosition(
+                        customerObj.transform.position,
+                        out UnityEngine.AI.NavMeshHit hit,
+                        2.5f,
+                        UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    navigator.WarpTo(hit.position, customerObj.transform.rotation);
+                }
             }
         }
 
