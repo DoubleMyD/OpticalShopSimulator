@@ -180,7 +180,7 @@
 - **`REF-002` (`eaaf69e1`, 2026-12-18):** Migrated Pause, Quit-Confirmation, and Early-Close HUD overlays from procedural C# into declarative `GameHUD.uxml` & `game_hud.uss` driven by `UiStringKeys`; moved cursor focus event wiring (`_onCursorFocusEnter`/`_onCursorFocusExit`) directly onto `FpsHudViewAdapter` in `OpticalShop.unity` and removed static events from `CursorPromptBridge`; added 3 EditMode tests (`FpsHudViewAdapterTests`) and 1 PlayMode regression test (`DayCycleAndBedSavePlayModeTests`) (`123/123` EditMode, `35/35` PlayMode).
 - **`REF-003` (committed, 2026-12-18):** Extracted `[Esc]`/`[T]` keyboard polling out of `GameCompositionRoot` into `GlobalHotkeyRouter` (wired on `/GameManager` in `OpticalShop.unity` via `unity-cli`, with auto-attach fallback in `GameCompositionRoot.Awake`); fixed `CPlayerController.SetInputEnabled(false/true)` and `CCameraController.SetInputEnabled(false/true)` to disable/re-enable movement, jump, sprint, and look controls cleanly while clearing buffered input without affecting `CInputHandler` or station camera locks; retired unused `CursorPromptBridge.cs` (+ `.meta`) via `unity-cli` `delete_asset`; added 5 EditMode tests (`PlayerInputLockingTests` 3/3, `GlobalHotkeyRouterTests` 2/2); verified **0** compile errors, **0** project warnings, **128/128** routine EditMode (`9.58s` — `OpticalShop.Tests`: `86/86`, `OpticalShop.Adapters.Tests`: `42/42`), and **35/35** PlayMode (`22.95s`).
 
-#### Manual Playtest Bugfixing (`BUG-001`–`BUG-003`)
+#### Manual Playtest Bugfixing (`BUG-001`–`BUG-004`)
 
 - **`BUG-002` (committed, 2026-12-18) — Repair NPC checkout routing, Desk release on Snellen dispatch, and exit on receipt print:**
   - Tracked and canceled `smoothMoveCoroutine` in `CustomerNavigator.CancelAlignment()` so `SmoothMoveToTarget` cannot override post-minigame locomotion.
@@ -194,7 +194,7 @@
   - Created declarative `Assets/UI/UXML/BoxInterface/DeliveryBoxHud.uxml` + `Assets/UI/Styles/Layouts/delivery_box_hud.uss` wired onto `/DeliveryBoxUIDocument` in `OpticalShop.unity`.
   - Refactored `BoxInterfaceController` and `DeliveryBoxUnboxProvider` to remove legacy `onPlayerScrollWheel`, lock selection to the held box's `ContainedItemId`, route `ShelfInteractable.IsImpulseRack` units to the `ImpulseRack` pool, and destroy depleted boxes automatically.
 - - **PlayMode Regression Suite (committed, 2026-12-18):**
-  - Expanded `Assets/Tests/PlayMode/CoreLoopRegressionPlayModeTests.cs` (`3/3` PlayMode tests locking `BUG-001`, `BUG-002`, and `BUG-003`); verified **0** compile errors, **0** project warnings, **128/128** routine EditMode (`OpticalShop.Tests` 86/86, `OpticalShop.Adapters.Tests` 42/42), and **38/38** PlayMode (`OpticalShop.PlayMode.Tests`).
+  - Expanded `Assets/Tests/PlayMode/CoreLoopRegressionPlayModeTests.cs` (`4/4` PlayMode tests locking `BUG-001`, `BUG-002`, `BUG-003`, and `BUG-004`; added `Unity.InputSystem` to `OpticalShop.PlayMode.Tests.asmdef` while keeping `OpticalShop.Tests.asmdef` at `noEngineReferences: true`); verified **0** compile errors, **0** project warnings, **128/128** routine EditMode (`OpticalShop.Tests` 86/86, `OpticalShop.Adapters.Tests` 42/42), and **39/39** PlayMode (`OpticalShop.PlayMode.Tests`).
 
   - **`BUG-003` (committed, 2026-12-18) — Snellen Eye Test declarative 3-phase UI, `UiFocusService` integration, interactive input guards, and `SnellenTestStation` scene rename:**
   - Replaced legacy prototype `SnellenTestUXML.uxml` + `eye_test.uss` with a bottom-docked declarative 3-Phase Trial Frame overlay (OD/OS occluder indicators, Red `+` / Blue `-` spherical lens case, Rep 3+ cylindrical rack with `None`, Rep 3+ `10°` axis dial, live customer feedback, and English `UiStringKeys` constants registered in `_allEntries`).
@@ -204,11 +204,16 @@
   - Added serialized `SnellenChartBlur` wiring + fallback lookup in `SnellenTestStation` and shader reset on `UnbindSession()`.
   - Renamed `/ExamChairStation` to `/SnellenTestStation` in `OpticalShop.unity` and synchronized `FurniturePlacementPolicy`, `PlacementNavMeshValidator`, and `PlacementNavMeshValidationTests`.
 
+  - **`BUG-004` (committed, 2026-12-18) — Input Map / Keybinding alignment with Master GDD §5 & station `[E]` bleed-through guards:**
+  - Rebound `GameplayInputSystem_Actions` (`Player/PrimaryAction` → `[E]`, `Player/Drop` → `[F]`, `Minigame/Cancel` → `[Q]` only, removing the `[RMB]` conflict with `Minigame/SecondaryAction`).
+  - Split `[E]` world/station interaction from `[F]` physical pickup/drop across `InteractionAddon` and `PickupAddon`, and updated `DeliveryBox` / `PickableObject` prompts to `[F]`.
+  - Added same-frame and `[E]` key-release guards in `RepairWorkbenchSession` plus a same-frame guard in `CashRegisterPresenter` so opening a station with `[E]` never misfires the first minigame/checkout action.
+  - Kept `UIWorldSpaceCrosshairInteractor` strictly event-driven (no `Update()` polling); deferred full hybrid-input unification into Action Maps to post-MVP / key-rebinding work (`DECISIONS.md`).
+
 #### Active Playtest Bugfix Backlog
 
-- **`BUG-004` (Next):** Input Map / Keybinding alignment with Master GDD §5 (`GameplayInputSystem_Actions` LMB vs `[E]`/`[F]` prompts).
+- **`BUG-005` (Next):** Focus / Collider conflict on `DeskStation` vs `BowlComponent` (`AreaDropTargeter` proximity detection) and world-space UI interaction.
 
-- **`BUG-005`:** Focus / Collider conflict on `DeskStation` vs `BowlComponent` (`AreaDropTargeter` proximity detection) and world-space UI interaction.
 - **Deferred to `UI-002` (Pause / Settings):** Extract `pause-menu-overlay` out of `GameHUD.uxml` (`Sort Order = 10`) into a dedicated `/PauseMenuUIDocument` (`Sort Order = 100` in Inspector) so Pause renders cleanly above all station overlays (`Sort Order = 20`) without mutating `sortingOrder` in C#.
 
 ## Frontier Tickets (Available Next)
@@ -217,4 +222,4 @@ _None. All 9 Wayfinder decision and research tickets are resolved and closed._
 
 #### Next Step
 
-Continue manual playtest bugfixing one bug at a time starting with **`BUG-004` (Input Map / Keybinding Alignment)** on top of the verified **128/128 EditMode + 38/38 PlayMode** baseline. `REF-004` is skipped and new UI feature development (`UI-001` Title Screen, Settings, End-of-Day) remains paused until the core loop in `OpticalShop.unity` is bug-free, while all deferred Section 7 / `WF-009` milestones remain untouched.
+Continue manual playtest bugfixing one bug at a time starting with **`BUG-005` (DeskStation vs BowlComponent Focus / Collider Conflict)** on top of the verified **128/128 EditMode + 39/39 PlayMode** baseline. `REF-004` is skipped and new UI feature development (`UI-001` Title Screen, Settings, End-of-Day) remains paused until the core loop in `OpticalShop.unity` is bug-free, while all deferred Section 7 / `WF-009` milestones remain untouched.

@@ -3,6 +3,7 @@
 All design rules and baseline parameters originate from the authoritative Master GDD (`docs/optical_shop_simulator_master_gdd_v5_2_personas_audit.md`, Section 17 Decision Log D1–D26 and Section 20).
 
 ## Approved Wayfinder Decisions
+
 - **2026-12-13 — [WF-001 — Unify clean architecture domain layer with scene runtime stations and customer FSM](../wayfinder/tickets/WF-001-dual-architecture-unification-strategy.md):**
   - Keep existing `OpticalShop.unity` scene `MonoBehaviour`s (`SnellenTestStation`, `LensCutterStation`, `RepairWorkbenchStation`, `CustomerDeskStation`, `CustomerManager`, `CustomerStateMachine`) as thin presentation/lifecycle wrappers delegating rules to pure C# `OpticalShop.Domain` / `OpticalShop.Application` classes, retiring unused `*StationBridge` duplicates per station.
   - Eliminate `Type.GetType` reflection and `object` casts in `GameCompositionRoot` / `FpsHudViewAdapter` via compile-time asmdef wiring while keeping `OpticalShop.Domain` and `OpticalShop.Application` at `noEngineReferences: true`.
@@ -37,3 +38,9 @@ All design rules and baseline parameters originate from the authoritative Master
 - **2026-12-16 — [WF-008 — Investigate Level 4 organic rival target hit-rate and catalog-derived simulation](../wayfinder/tickets/WF-008-level-4-balance-and-catalog-simulation.md):**
   - Verified Master GDD §20.16 across 5 seeds × 15,000 days/level (`f5718182`): Level 4 (`50.9%`) and Level 5 (`58.1%`) miss the `65–80%` target in the 95%-served / 20%-Sloppy-Fit case because Acetate (`$160`) receives `25.50%` runtime share vs `33.33%` in the uniform benchmark; recorded Candidate A2 (`45/35/20`, `25/45/30`, `10/35/55` 3-tier frame weights -> `65.2% / 70.1% / 79.1%`) and Candidate C (`F = 0.85`) as verified tuning options.
   - Keep GDD §20.2 baseline weights and `F = 0.90` unchanged during code stabilization (asserting the verified GDD §20.16 baseline in `EconomyBalanceSimulationTests`), and defer balance retuning until prototype playtests per Master GDD Addendum v5.2.
+
+  #### Playtest Stabilization Decisions
+
+* **[2026-12-18 — `BUG-004` — Retain hybrid Input Action Map + guarded station polling during MVP stabilization]:**
+  - Keep `GameplayInputSystem_Actions` (`CInputHandler` + `GameEvent`) for movement, camera, world `[E]` interaction, physical `[F]` pickup/drop, minigame drag/cancel, and UI Toolkit click routing, while retaining guarded `Keyboard.current` / `Mouse.current` polling (with pause checks and same-frame / key-release latches) in `GlobalHotkeyRouter`, `LaptopHubViewAdapter`, `WheelDetentInput`, `RepairWorkbenchSession`, and `CashRegisterPresenter` for fixed PC GDD §5 keybindings.
+  - Defer full unification of all hotkeys and station inputs into a single Action-Map-only `InputService` to post-MVP (or whenever key rebinding / gamepad support is scoped into Settings `UI-002`), avoiding speculative architecture churn during core-loop stabilization.
