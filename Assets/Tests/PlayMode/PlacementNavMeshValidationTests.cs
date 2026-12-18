@@ -358,7 +358,7 @@ namespace OpticalShop.PlayMode.Tests
             string[] fixedSceneObjects =
             {
                 "/DeskStation",
-                "/ExamChairStation",
+                "/SnellenTestStation",
                 "/LensCutterStation",
                 "/RepairWorkbenchStation",
                 "/PcDesk/(Prb)PC",

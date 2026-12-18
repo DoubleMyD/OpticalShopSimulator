@@ -2,13 +2,17 @@ using System.Collections;
 using System.Linq;
 using Blocks.Gameplay.Customers;
 using Blocks.Gameplay.Inventory;
+using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
 using Blocks.Gameplay.Stations.RepairWorkbench;
+using Blocks.Gameplay.Stations.SnellenTest.UI;
 using Blocks.Gameplay.UI.BoxInterface;
 using NUnit.Framework;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
 using OpticalShop.Domain.Customers;
+using OpticalShop.Domain.Placement;
 using OpticalShop.Domain.Stations.CashRegister;
 using UnityEngine;
 using UnityEngine.AI;
@@ -171,6 +175,90 @@ namespace OpticalShop.PlayMode.Tests
 
             Assert.IsInstanceOf<ExitSatisfiedState>(c1.CurrentState,
                 "BUG-002: Completing checkout / printing receipt must transition Repair customer to ExitSatisfiedState.");
+        }
+
+        [UnityTest]
+        public IEnumerator Given_SnellenExamStartedInOpticalShop_When_InteractiveConfirmTestedCancelledAndCompleted_Then_EnforcesFocusGuardAndViewLifecycle()
+        {
+            yield return LoadOpticalShopScene();
+
+            var gcr = GameCompositionRoot.Instance;
+            var station = UnityEngine.Object.FindAnyObjectByType<SnellenTestStation>();
+            var view = UnityEngine.Object.FindAnyObjectByType<SnellenTestView>();
+            var presenter = UnityEngine.Object.FindAnyObjectByType<SnellenTestPresenter>();
+            var player = UnityEngine.Object.FindAnyObjectByType<CPlayerController>();
+            var inputHandler = UnityEngine.Object.FindAnyObjectByType<CInputHandler>();
+
+            Assert.IsNotNull(gcr, "GameCompositionRoot must exist in OpticalShop.unity.");
+            Assert.IsNotNull(station, "SnellenTestStation must exist in OpticalShop.unity.");
+            Assert.IsNotNull(view, "BUG-003: SnellenTestView must be active and wired on /SnellentestUIDocument.");
+            Assert.IsNotNull(presenter, "BUG-003: SnellenTestPresenter must be active and wired on /SnellentestUIDocument.");
+            Assert.IsNotNull(player, "CPlayerController must exist in OpticalShop.unity.");
+            Assert.IsNotNull(inputHandler, "CInputHandler must exist in OpticalShop.unity.");
+            Assert.IsTrue(FurniturePlacementPolicy.IsFixedAnchor("SnellenTestStation"),
+                "BUG-003: Renamed /SnellenTestStation must remain protected as a fixed anchor.");
+            Assert.IsFalse(view.IsVisible, "SnellenTestView must start hidden before an exam begins.");
+
+            Assert.IsTrue(gcr.OpenShopUseCase.Execute().IsSuccess, "Shop must open cleanly.");
+            station.SetCustomerSeated(true);
+
+            // 1. Start exam -> pushes UiFocusService(Minigame), unlocks cursor, shows declarative Trial Frame view
+            station.Interact(player.gameObject);
+            yield return null;
+
+            var session = station.ActiveSession;
+            Assert.IsNotNull(session, "BUG-003: Interacting with seated SnellenTestStation must start a session.");
+            Assert.IsTrue(session.IsActive);
+            Assert.IsTrue(view.IsVisible, "BUG-003: SnellenTestPresenter must show SnellenTestView on exam start.");
+            Assert.AreEqual(CInputHandler.InputState.Minigame, gcr.UiFocusService.CurrentInputState);
+            Assert.AreEqual(CInputHandler.InputState.Minigame, inputHandler.CurrentState);
+            Assert.IsFalse(gcr.UiFocusService.IsCursorLocked, "BUG-003: Cursor must be unlocked for Trial Frame buttons.");
+            Assert.AreEqual(ExamPhase.OD_Sphere, session.CurrentStep.Phase);
+
+            // 2. Interactive confirm at 0.00 D must be rejected with warning cue (prevents unintended Sloppy Fit)
+            string lastCue = null;
+            session.OnAudioCue += cue => lastCue = cue;
+
+            Assert.IsFalse(session.TryConfirmInteractiveStep(),
+                "BUG-003: Confirming OD Sphere at 0.00 D must be blocked.");
+            Assert.AreEqual(ExamPhase.OD_Sphere, session.CurrentStep.Phase);
+            Assert.AreEqual(UiStringKeys.StationSnellenSelectSphereFirst, lastCue);
+
+            // 3. Cancel [RMB] -> pops UiFocusService back to Player, hides view, produces no ticket, keeps customer seated
+            session.Cancel();
+            yield return null;
+
+            Assert.IsFalse(station.HasActiveSession);
+            Assert.IsFalse(view.IsVisible, "BUG-003: Cancelling exam must hide SnellenTestView.");
+            Assert.IsFalse(station.LastCompletedTicket.HasValue, "Cancelling exam must not generate a ticket.");
+            Assert.IsTrue(station.IsCustomerSeated, "Customer must remain seated after manual exam cancel.");
+            Assert.AreEqual(CInputHandler.InputState.Player, gcr.UiFocusService.CurrentInputState);
+            Assert.IsTrue(gcr.UiFocusService.IsCursorLocked, "BUG-003: Cursor must re-lock on exam exit.");
+
+            // 4. Re-enter exam and complete OD -> OS interactively with valid target lenses -> Perfect Fit ticket & focus restored
+            station.Interact(player.gameObject);
+            yield return null;
+
+            session = station.ActiveSession;
+            Assert.IsNotNull(session);
+            Assert.IsTrue(view.IsVisible);
+
+            session.UpdateCurrentValue(session.CurrentStep.TargetValue);
+            Assert.IsTrue(session.TryConfirmInteractiveStep(), "Valid OD Sphere lens must confirm and advance to OS.");
+            Assert.AreEqual(ExamPhase.OS_Sphere, session.CurrentStep.Phase);
+            Assert.IsFalse(session.TryConfirmInteractiveStep(),
+                "BUG-003: Confirming OS Sphere at 0.00 D must also be blocked.");
+
+            session.UpdateCurrentValue(session.CurrentStep.TargetValue);
+            Assert.IsTrue(session.TryConfirmInteractiveStep(), "Valid OS Sphere lens must finalize the exam.");
+            yield return null;
+
+            Assert.IsFalse(station.HasActiveSession);
+            Assert.IsFalse(view.IsVisible, "Completing exam must hide SnellenTestView.");
+            Assert.IsTrue(station.LastCompletedTicket.HasValue, "Completing exam must generate a PrescriptionTicket.");
+            Assert.IsTrue(station.LastCompletedTicket.Value.PerfectFit, "Matching both target spheres must yield Perfect Fit.");
+            Assert.AreEqual(CInputHandler.InputState.Player, gcr.UiFocusService.CurrentInputState);
+            Assert.IsTrue(gcr.UiFocusService.IsCursorLocked, "Cursor must re-lock after exam completion.");
         }
     }
 }
