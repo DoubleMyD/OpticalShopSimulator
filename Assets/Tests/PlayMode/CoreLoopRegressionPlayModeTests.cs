@@ -6,6 +6,8 @@ using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
 using Blocks.Gameplay.Stations;
 using Blocks.Gameplay.Stations.CustomerDesk;
+using Blocks.Gameplay.Stations.LensCutter;
+using Blocks.Gameplay.Stations.Placement;
 using Blocks.Gameplay.Stations.RepairWorkbench;
 using Blocks.Gameplay.Stations.SnellenTest.UI;
 using Blocks.Gameplay.UI.BoxInterface;
@@ -23,6 +25,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using DomainRepairTaskType = OpticalShop.Domain.Stations.Repair.RepairTaskType;
 
 namespace OpticalShop.PlayMode.Tests
@@ -403,6 +406,194 @@ namespace OpticalShop.PlayMode.Tests
                     InputSystem.RemoveDevice(testKb);
                 }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator Given_CustomerAtDeskWithBowlAndPanel_When_InteractingWithEmptyHandsBoxAndGlasses_Then_ResolvesFocusGuardsWorldUiAndConsumesGlasses()
+        {
+            yield return LoadOpticalShopScene();
+
+            var gcr = GameCompositionRoot.Instance;
+            var player = UnityEngine.Object.FindAnyObjectByType<CPlayerController>();
+            var interactionAddon = player.GetComponent<InteractionAddon>();
+            var pickupAddon = player.GetComponent<PickupAddon>();
+            var worldUiInteractor = player.GetComponent<UIWorldSpaceCrosshairInteractor>();
+            var desk = UnityEngine.Object.FindAnyObjectByType<CustomerDeskStation>();
+            var customerManager = UnityEngine.Object.FindAnyObjectByType<CustomerManager>();
+            var repairBench = UnityEngine.Object.FindAnyObjectByType<RepairWorkbenchStation>();
+
+            Assert.IsNotNull(gcr);
+            Assert.IsNotNull(player);
+            Assert.IsNotNull(interactionAddon);
+            Assert.IsNotNull(pickupAddon);
+            Assert.IsNotNull(worldUiInteractor);
+            Assert.IsNotNull(desk);
+            Assert.IsNotNull(desk.Bowl);
+            Assert.IsNotNull(customerManager);
+            Assert.IsNotNull(repairBench);
+
+            var bowl = desk.Bowl;
+            var areaDrop = bowl.GetComponent<AreaDropTargeter>();
+            Assert.IsNotNull(areaDrop);
+
+            Assert.IsFalse(bowl.UseProximityDetection,
+                "BUG-005: BowlComponent must not steal focus via proximity.");
+            Assert.IsFalse(areaDrop.UseProximityDetection,
+                "BUG-005: AreaDropTargeter on Desk Bowl must not steal focus via proximity.");
+            Assert.AreEqual(UiStringKeys.PromptDeskDropGlasses, bowl.InteractionPromptText,
+                "BUG-005: Bowl prompt must match UiStringKeys.PromptDeskDropGlasses.");
+
+            // Stock shelf, open shop, dispatch C1 to repair bench, and bring Day 1 C2 (Optical) to the Desk
+            customerManager.AutoTickInUpdate = false;
+            gcr.Inventory.TryAddToShelf(InventoryPoolRules.DAY1_STARTER_FRAME_ID, InventoryPoolRules.DAY1_STARTER_FRAME_QTY);
+            gcr.Inventory.TryAddToShelf(InventoryPoolRules.DAY1_STARTER_LENS_ID, InventoryPoolRules.DAY1_STARTER_LENS_QTY);
+            Assert.IsTrue(gcr.OpenShopUseCase.Execute().IsSuccess);
+            customerManager.BeginOpenShopRoster();
+
+            customerManager.Tick(11f);
+            yield return null;
+            var c1 = customerManager.ActiveCustomers.FirstOrDefault();
+            Assert.IsNotNull(c1);
+            c1.Workflow.DispatchToRepairBench(repairBench);
+
+            customerManager.Tick(1f);
+            yield return null;
+            var c2 = customerManager.ActiveCustomers.FirstOrDefault(c => c != c1);
+            Assert.IsNotNull(c2);
+
+            desk.NotifyCustomerArrived(c2.gameObject);
+            Assert.AreEqual(DeskInteractionMode.FrontDeskOrder, desk.CurrentMode);
+
+            // Place a solid child collider of (Prb)Container2 directly on Camera.main's crosshair ray
+            var cam = Camera.main;
+            Assert.IsNotNull(cam);
+            var vp = interactionAddon.ViewportCrosshairPosition;
+            Ray ray = cam.ViewportPointToRay(new Vector3(vp.x, vp.y, 0f));
+
+            var bowlCollider = bowl.GetComponentsInChildren<Collider>().FirstOrDefault(c => c.enabled && !c.isTrigger);
+            Assert.IsNotNull(bowlCollider, "Precondition: Desk Bowl must have an enabled solid collider.");
+
+            desk.transform.position += ray.GetPoint(1.0f) - bowlCollider.bounds.center;
+            Physics.SyncTransforms();
+            yield return null;
+
+            // 1. Empty hands looking directly at Bowl collider -> resolves parent CustomerDeskStation
+            Assert.IsFalse(bowl.CanBeFocused(player.gameObject),
+                "BUG-005: Bowl must not be focusable with empty hands.");
+            Assert.IsFalse(areaDrop.CanBeFocused(player.gameObject),
+                "BUG-005: AreaDropTargeter must yield focus to BowlComponent.");
+            Assert.AreSame(desk, interactionAddon.CurrentFocusedInteractable,
+                "BUG-005: Looking at non-focusable Bowl collider must resolve parent CustomerDeskStation.");
+            Assert.AreEqual(UiStringKeys.PromptDeskConfirmOrder, desk.InteractionPromptText);
+
+            // 2. Holding DeliveryBox -> Bowl/AreaDrop stay unfocusable, Desk keeps focus and does not swallow box
+            gcr.InitializeDay1StarterBoxes();
+            yield return null;
+            var frameBox = UnityEngine.Object.FindObjectsByType<DeliveryBox>()
+                .FirstOrDefault(b => b.ContainedItemId == InventoryPoolRules.DAY1_STARTER_FRAME_ID);
+            Assert.IsNotNull(frameBox);
+
+            pickupAddon.TryPickUp(frameBox);
+            yield return null;
+
+            Assert.AreSame(frameBox, pickupAddon.HeldItem);
+            Assert.IsFalse(bowl.CanBeFocused(player.gameObject),
+                "BUG-005: Bowl must not be focusable while holding a DeliveryBox.");
+            Assert.IsFalse(areaDrop.CanBeFocused(player.gameObject),
+                "BUG-005: AreaDropTargeter must not be focusable while holding a DeliveryBox.");
+            Assert.AreSame(desk, interactionAddon.CurrentFocusedInteractable,
+                "BUG-005: Desk must retain focus while player holds a DeliveryBox.");
+
+            desk.Interact(player.gameObject);
+            Assert.AreSame(frameBox, pickupAddon.HeldItem,
+                "BUG-005: Interacting with Desk must not place a DeliveryBox into the Bowl.");
+            Assert.AreEqual(0, bowl.Receptacle.OccupiedCount,
+                "BUG-005: Bowl must remain empty after Desk interaction while holding a DeliveryBox.");
+
+            pickupAddon.TransferItem();
+            frameBox.gameObject.SetActive(false);
+
+            // 3. World-space DeskRequestDisplay is strictly informational and interactor respects UiFocusService + Pause
+            var deskPanelDoc = desk.GetComponentInChildren<UnityEngine.UIElements.UIDocument>(includeInactive: true);
+            Assert.IsNotNull(deskPanelDoc, "Precondition: DeskPanelUIDocument should be instantiated under DeskStation.");
+            var panelRoot = deskPanelDoc.rootVisualElement?.Q<UnityEngine.UIElements.VisualElement>("desk_panel_root");
+            var actionBtn = deskPanelDoc.rootVisualElement?.Q<UnityEngine.UIElements.Button>("action_button");
+            Assert.IsNotNull(panelRoot);
+            Assert.IsNotNull(actionBtn);
+            Assert.AreEqual(UnityEngine.UIElements.PickingMode.Ignore, panelRoot.pickingMode,
+                "BUG-005: DeskRequestDisplay root must ignore crosshair picking.");
+            Assert.AreEqual(UnityEngine.UIElements.PickingMode.Ignore, actionBtn.pickingMode,
+                "BUG-005: DeskRequestDisplay action_button must ignore crosshair picking (no duplicate [E]).");
+
+            Assert.IsTrue(worldUiInteractor.CanInteractWithWorldSpaceUi());
+            var modalOwner = new object();
+            gcr.UiFocusService.PushFocus(modalOwner, CInputHandler.InputState.UI);
+            Assert.IsFalse(worldUiInteractor.CanInteractWithWorldSpaceUi(),
+                "BUG-005: World-space UI interactor must be blocked while a UI modal holds focus.");
+            gcr.UiFocusService.PopFocus(modalOwner);
+
+            gcr.SetPaused(true);
+            Assert.IsFalse(worldUiInteractor.CanInteractWithWorldSpaceUi(),
+                "BUG-005: World-space UI interactor must be blocked while paused.");
+            gcr.SetPaused(false);
+            Assert.IsTrue(worldUiInteractor.CanInteractWithWorldSpaceUi());
+
+            // 4. Return C2 to WaitingForGlasses at Desk; empty-handed [E] must not re-run FrontDeskOrder
+            c2.Workflow.ReleaseAssignedStation();
+            c2.Workflow.MarkSnellenTestCompleted();
+            c2.Workflow.ReturnToDeskOrFallback(desk, null);
+            yield return null;
+
+            Assert.AreEqual(DeskInteractionMode.WaitingForGlasses, desk.CurrentMode);
+            desk.Interact(player.gameObject);
+            Assert.AreEqual(DeskInteractionMode.WaitingForGlasses, desk.CurrentMode,
+                "BUG-005: Empty-handed [E] in WaitingForGlasses must not re-confirm FrontDeskOrder.");
+
+            // 5. Hold matching GlassesItem -> Bowl focuses with unified prompt, keeps parent across frames, and consumes on checkout
+            var glassesGo = new GameObject("TestFinishedGlasses");
+            glassesGo.AddComponent<BoxCollider>();
+            var glassesRb = glassesGo.AddComponent<Rigidbody>();
+            glassesRb.isKinematic = true;
+            var glasses = glassesGo.AddComponent<GlassesItem>();
+            glasses.Initialize(new GlassesItemData(
+                c2.Request.FrameItemId,
+                c2.Request.LensItemId,
+                c2.Request.ExpectedPrescriptionValue,
+                isPerfectFit: true));
+
+            pickupAddon.TryPickUp(glasses);
+            yield return null;
+
+            Assert.IsTrue(bowl.CanBeFocused(player.gameObject),
+                "BUG-005: Bowl must be focusable when holding matching GlassesItem.");
+            Assert.AreSame(bowl, interactionAddon.CurrentFocusedInteractable,
+                "BUG-005: Looking at Bowl while holding matching GlassesItem must focus BowlComponent.");
+            Assert.AreEqual(UiStringKeys.PromptDeskDropGlasses, bowl.InteractionPromptText);
+
+            bowl.Interact(player.gameObject);
+            Assert.IsNull(pickupAddon.HeldItem, "Delivering GlassesItem must clear PickupAddon.HeldItem.");
+
+            // Wait two frames so ItemReceptacle.Update() verifies parent integrity
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(1, bowl.Receptacle.OccupiedCount,
+                "BUG-005: TransferItem must not unparent GlassesItem from Bowl.");
+            Assert.AreEqual(DeskInteractionMode.CheckoutRegister, desk.CurrentMode,
+                "Delivering matching glasses must advance Desk to CheckoutRegister mode.");
+
+            var openRes = desk.OpenCheckoutRegister(forcedPayment: ForcedPaymentMethod.CardPos);
+            Assert.IsTrue(openRes.IsSuccess);
+            Assert.IsTrue(openRes.Value.StartPosApproval().IsSuccess);
+
+            desk.TransactionManager.Tick(CashRegisterSession.POS_APPROVAL_DURATION_SECONDS + 0.1f);
+            yield return null;
+
+            Assert.AreEqual(0, bowl.Receptacle.OccupiedCount,
+                "BUG-005: Completing checkout must clear the delivered Bowl slot.");
+            Assert.IsTrue(glasses == null || !glassesGo.activeInHierarchy,
+                "BUG-005: Completing checkout must consume and destroy the delivered GlassesItem.");
+            Assert.IsInstanceOf<ExitSatisfiedState>(c2.CurrentState);
         }
     }
 }
