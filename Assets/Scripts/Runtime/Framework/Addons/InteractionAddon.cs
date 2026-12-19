@@ -51,6 +51,7 @@ namespace Blocks.Gameplay.Core
         private float m_CooldownTimer;
         private readonly Collider[] m_ProximityColliders = new Collider[20];
         private readonly RaycastHit[] m_RaycastHits = new RaycastHit[10];
+        private readonly List<IInteractable> m_ComponentBuffer = new List<IInteractable>();
 
         [Header("UI Events")]
         [Tooltip("Raised when a new interactable gains focus. Passes the interaction prompt text.")]
@@ -159,13 +160,33 @@ namespace Blocks.Gameplay.Core
             for (int i = 0; i < rayHitCount; i++)
             {
                 var hit = m_RaycastHits[i];
-                var raycastTarget = hit.collider.GetComponentInParent<IInteractable>();
-                if (raycastTarget != null && !IsPhysicsBased(raycastTarget.TriggerMode))
+                Transform current = hit.collider.transform;
+                while (current != null)
                 {
-                    if (!interactables.Contains(raycastTarget))
+                    m_ComponentBuffer.Clear();
+                    current.GetComponents(m_ComponentBuffer);
+
+                    bool foundFocusableOnNode = false;
+                    for (int c = 0; c < m_ComponentBuffer.Count; c++)
                     {
-                        interactables.Add(raycastTarget);
+                        var candidate = m_ComponentBuffer[c];
+                        if (candidate == null || IsPhysicsBased(candidate.TriggerMode))
+                            continue;
+
+                        if (candidate.CanBeFocused(gameObject))
+                        {
+                            if (!interactables.Contains(candidate))
+                            {
+                                interactables.Add(candidate);
+                            }
+                            foundFocusableOnNode = true;
+                        }
                     }
+
+                    if (foundFocusableOnNode)
+                        break;
+
+                    current = current.parent;
                 }
 
                 // Line-of-sight occlusion: solid child colliders block view to anything behind them
@@ -179,13 +200,19 @@ namespace Blocks.Gameplay.Core
             for (int i = 0; i < hitCount; i++)
             {
                 var col = m_ProximityColliders[i];
-                var proximityTarget = col.GetComponentInParent<IInteractable>();
-                if (proximityTarget != null &&
-                    !interactables.Contains(proximityTarget) &&
-                    !IsPhysicsBased(proximityTarget.TriggerMode) &&
-                    proximityTarget.UseProximityDetection)
+                m_ComponentBuffer.Clear();
+                col.GetComponentsInParent(false, m_ComponentBuffer);
+
+                for (int c = 0; c < m_ComponentBuffer.Count; c++)
                 {
-                    interactables.Add(proximityTarget);
+                    var proximityTarget = m_ComponentBuffer[c];
+                    if (proximityTarget != null &&
+                        !interactables.Contains(proximityTarget) &&
+                        !IsPhysicsBased(proximityTarget.TriggerMode) &&
+                        proximityTarget.UseProximityDetection)
+                    {
+                        interactables.Add(proximityTarget);
+                    }
                 }
             }
 

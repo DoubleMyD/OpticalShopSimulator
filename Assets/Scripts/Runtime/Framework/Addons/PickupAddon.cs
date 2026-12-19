@@ -173,9 +173,9 @@ namespace Blocks.Gameplay.Pickup
             // Call the cleanup hook to reset internal item state (e.g., _isHeld = false)
             HeldItem.OnDestroy();
 
-            // Unparent the object from the player's hand
+            // Unparent only if still parented to the player's hand (do not clobber a receptacle parent)
             GameObject obj = (HeldItem as MonoBehaviour)?.gameObject;
-            if (obj != null)
+            if (obj != null && obj.transform.parent == transform)
             {
                 obj.transform.SetParent(null);
             }
@@ -185,9 +185,6 @@ namespace Blocks.Gameplay.Pickup
             heldRb = null;
             heldCol = null;
             HeldItem = null;
-
-            // Add any other logic your script uses when hands become empty 
-            // (e.g., updating animations, firing events, hiding hand UI)
         }
 
         /// <summary>

@@ -1,6 +1,8 @@
 using Blocks.Gameplay.Core;
+using OpticalShop.Adapters.Composition;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.WSA;
 
 public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
 {
@@ -24,6 +26,8 @@ public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
 
     private Vector2 currentCrosshairViewport;
 
+    public VisualElement CurrentPickedElement => currentPickedElement;
+
     void Start()
     {
         mainCam = Camera.main;
@@ -39,17 +43,25 @@ public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
 
     private void OnEnable()
     {
-        onPrimaryActionPressed.RegisterListener(InteractWithUI);
+        onPrimaryActionPressed?.RegisterListener(InteractWithUI);
     }
 
     private void OnDisable()
     {
-        onPrimaryActionPressed.UnregisterListener(InteractWithUI);
+        onPrimaryActionPressed?.UnregisterListener(InteractWithUI);
+        ClearHoverState();
     }
 
     void Update()
     {
-        if (mainCam == null) return;
+        if (mainCam == null)
+            mainCam = Camera.main;
+
+        if (mainCam == null || !CanInteractWithWorldSpaceUi())
+        {
+            ClearHoverState();
+            return;
+        }
 
         // 1. Shoot ray from the custom crosshair viewport position
         Ray ray = mainCam.ViewportPointToRay(new Vector3(currentCrosshairViewport.x, currentCrosshairViewport.y, 0f));
@@ -102,29 +114,75 @@ public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
     /// </summary>
     public void InteractWithUI()
     {
-        if (currentPickedElement != null)
+        if (!CanInteractWithWorldSpaceUi() || currentPickedElement == null)
+            return;
+
+        // Send PointerDown & PointerUp events for visual button pressing (e.g., the :active USS pseudo-class)
+        using (var downEvent = PointerDownEvent.GetPooled())
         {
-            // Send PointerDown & PointerUp events for visual button pressing (e.g., the :active USS pseudo-class)
-            using (var downEvent = PointerDownEvent.GetPooled())
-            {
-                downEvent.target = currentPickedElement;
-                currentPickedElement.SendEvent(downEvent);
-            }
-
-            using (var upEvent = PointerUpEvent.GetPooled())
-            {
-                upEvent.target = currentPickedElement;
-                currentPickedElement.SendEvent(upEvent);
-            }
-
-            // Send the actual ClickEvent to trigger logic
-            using (var clickEvent = ClickEvent.GetPooled())
-            {
-                clickEvent.target = currentPickedElement;
-                currentPickedElement.SendEvent(clickEvent);
-            }
-
-            Debug.Log($"<color=cyan>[UI Interactor]</color> Custom Click fired at {currentPickedElement.name}");
+            downEvent.target = currentPickedElement;
+            currentPickedElement.SendEvent(downEvent);
         }
+
+        using (var upEvent = PointerUpEvent.GetPooled())
+        {
+            upEvent.target = currentPickedElement;
+            currentPickedElement.SendEvent(upEvent);
+        }
+
+        // Send the actual ClickEvent to trigger logic
+        using (var clickEvent = ClickEvent.GetPooled())
+        {
+            clickEvent.target = currentPickedElement;
+            currentPickedElement.SendEvent(clickEvent);
+        }
+
+        Debug.Log($"<color=cyan>[UI Interactor]</color> Custom Click fired at {currentPickedElement.name}");
+    }
+
+    public bool CanInteractWithWorldSpaceUi()
+    {
+        var gcr = GameCompositionRoot.Instance;
+        if (gcr != null)
+        {
+            if (gcr.IsPaused)
+                return false;
+
+            var focus = gcr.UiFocusService;
+            if (focus != null)
+            {
+                if (focus.CurrentInputState != CInputHandler.InputState.Player || !focus.IsCursorLocked)
+                    return false;
+            }
+            else if (UnityEngine.Cursor.lockState != CursorLockMode.Locked)
+            {
+                return false;
+            }
+        }
+        else if (UnityEngine.Cursor.lockState != CursorLockMode.Locked)
+        {
+            return false;
+        }
+
+        if (m_interactionAddon != null && !m_interactionAddon.IsEnabled)
+            return false;
+
+        return true;
+    }
+
+    private void ClearHoverState()
+    {
+        if (lastHoveredElement != null)
+        {
+            using (var e = PointerLeaveEvent.GetPooled())
+            {
+                e.target = lastHoveredElement;
+                lastHoveredElement.SendEvent(e);
+            }
+            lastHoveredElement = null;
+        }
+
+        currentPickedElement = null;
+        currentPanel = null;
     }
 }

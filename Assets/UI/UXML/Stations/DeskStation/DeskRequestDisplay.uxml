@@ -1,16 +1,16 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/Layouts/desk_panel.uss?fileID=7433441132597879392&amp;guid=58e94f4697edd91499e5f07eb1c0a7b0&amp;type=3#desk_panel"/>
-    <ui:VisualElement name="desk_panel_root" class="debug-panel-root" picking-mode="Position">
-        <ui:VisualElement name="header_container" class="debug-header-container" picking-mode="Position">
-            <ui:Label name="request_type_label" text="Request Type" class="debug-request-label" picking-mode="Position"/>
-            <ui:Label name="status_badge" text="0/0" class="debug-status-badge" picking-mode="Position"/>
+<Style src="project://database/Assets/UI/Styles/Layouts/desk_panel.uss"/>
+    <ui:VisualElement name="desk_panel_root" class="debug-panel-root" picking-mode="Ignore">
+        <ui:VisualElement name="header_container" class="debug-header-container" picking-mode="Ignore">
+            <ui:Label name="request_type_label" text="Request Type" class="debug-request-label" picking-mode="Ignore"/>
+            <ui:Label name="status_badge" text="0/0" class="debug-status-badge" picking-mode="Ignore"/>
         </ui:VisualElement>
-        <ui:VisualElement name="details_container" class="debug-details-container" picking-mode="Position">
-            <ui:Label name="primary_detail_label" text="Detail Info" class="debug-detail-info-label" picking-mode="Position"/>
-            <ui:VisualElement name="item_list" class="debug-item-list" picking-mode="Position"/>
+        <ui:VisualElement name="details_container" class="debug-details-container" picking-mode="Ignore">
+            <ui:Label name="primary_detail_label" text="Detail Info" class="debug-detail-info-label" picking-mode="Ignore"/>
+            <ui:VisualElement name="item_list" class="debug-item-list" picking-mode="Ignore"/>
         </ui:VisualElement>
-        <ui:VisualElement name="action_container" class="debug-action-container" picking-mode="Position">
-            <ui:Button name="action_button" text="Proceed" class="debug-action-button"/>
+        <ui:VisualElement name="action_container" class="debug-action-container" picking-mode="Ignore">
+            <ui:Button name="action_button" text="Proceed" class="debug-action-button" picking-mode="Ignore"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

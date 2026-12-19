@@ -26,9 +26,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnEnable()
         {
-            if (m_view != null)
-                m_view.ActionButtonClicked += OnActionButtonClicked;
-
             if (m_bowl != null)
                 m_bowl.OnItemCollectionChanged += HandleItemCollectionChanged;
 
@@ -42,9 +39,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void OnDisable()
         {
-            if (m_view != null)
-                m_view.ActionButtonClicked -= OnActionButtonClicked;
-
             if (m_bowl != null)
                 m_bowl.OnItemCollectionChanged -= HandleItemCollectionChanged;
 
@@ -94,35 +88,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         private CustomerRequest GetActiveRequest()
         {
             return m_deskStation != null ? m_deskStation.ActiveRequest : default;
-        }
-
-        private void OnActionButtonClicked()
-        {
-            if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.CheckoutRegister)
-            {
-                m_deskStation.OpenCheckoutRegister();
-                return;
-            }
-
-            if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.FrontDeskOrder)
-            {
-                m_deskStation.ConfirmFrontDeskOrder();
-                m_view?.SetActionButton(string.Empty, false);
-                return;
-            }
-
-            var fsm = m_deskStation?.CurrentCustomerStateMachine;
-            if (fsm?.DispatchHandler == null) return;
-
-            fsm.DispatchHandler.AutoDispatch();
-            if (fsm.Request.Type == RequestType.FrameSale)
-            {
-                m_view?.SetActionButton("", false);
-            }
-            else
-            {
-                m_view?.Hide();
-            }
         }
 
         #endregion
@@ -190,13 +155,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_view.SetActionButton(UiStringKeys.PromptDeskOpenCheckout, true);
             }
-            else if (needsExam)
+            else if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.WaitingForGlasses)
             {
-                m_view.SetActionButton(UiStringKeys.StationDeskGoToExamButton, true);
+                m_view.SetActionButton(UiStringKeys.PromptDeskDropGlasses, true);
             }
-            else if (request.Type == RequestType.RepairJob)
+            else if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.FrontDeskOrder)
             {
-                m_view.SetActionButton(UiStringKeys.StationDeskGoToRepairButton, true);
+                m_view.SetActionButton(UiStringKeys.PromptDeskConfirmOrder, true);
             }
             else
             {

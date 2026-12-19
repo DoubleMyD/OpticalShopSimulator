@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Blocks.Gameplay.Core;
 using Blocks.Gameplay.Pickup;
+using Blocks.Gameplay.Stations.LensCutter;
 using Blocks.Gameplay.Stations.Placement;
 using OpticalShop.Application.UI;
 using UnityEngine;
@@ -16,7 +17,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [SerializeField] protected int priority = 0;
         [SerializeField] protected string promptText = UiStringKeys.PromptDeskDropGlasses;
         [SerializeField] protected string fullPromptText = "Delivery Tray Full";
-        [SerializeField] protected bool useProximityDetection = true;
+        [SerializeField] protected bool useProximityDetection = false;
 
         [Header("Sounds")]
         [SerializeField] private Transform soundSource;
@@ -76,7 +77,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             GameObject obj = slot.PlacedObject;
             slot.Clear();
-            if (obj != null) Destroy(obj);
+            if (obj != null)
+            {
+                obj.SetActive(false);
+                Destroy(obj);
+            }
         }
 
         public void ResyncCollectedItems()
@@ -92,34 +97,78 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         #region IInteractable Implementation
         public InteractionTriggerMode TriggerMode => triggerMode;
         public int Priority => priority;
-        public string InteractionPromptText => IsFull ? fullPromptText : (string.IsNullOrWhiteSpace(promptText) ? UiStringKeys.PromptDeskDropGlasses : promptText);
-        public bool UseProximityDetection => useProximityDetection;
+        public string InteractionPromptText => IsFull
+                    ? fullPromptText
+                    : (string.IsNullOrWhiteSpace(promptText) || promptText == "Drop Item"
+                        ? UiStringKeys.PromptDeskDropGlasses
+                        : promptText);        // Desk delivery tray requires line-of-sight raycast and must never steal focus via proximity sphere
+        public bool UseProximityDetection => false;
 
         public bool CanBeFocused(GameObject interactor)
         {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            GameObject heldObj = (pickup?.HeldItem as MonoBehaviour)?.gameObject;
-            return heldObj != null;
+            return CanAcceptHeldGlasses(interactor, out _, out _);
         }
 
-        public bool CanInteract(GameObject interactor) => true;
+        public bool CanInteract(GameObject interactor)
+        {
+            return CanAcceptHeldGlasses(interactor, out _, out _);
+        }
 
         public void Interact(GameObject interactor)
         {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            GameObject heldObj = (pickup?.HeldItem as MonoBehaviour)?.gameObject;
+            if (interactor == null) return;
 
-            if (heldObj != null && m_receptacle.TryPlaceItem(heldObj, -1, allowWrongItemPlacement: true))
+            var pickup = interactor.GetComponent<PickupAddon>();
+            if (pickup == null || pickup.HeldItem == null)
             {
-                pickup.TransferItem();
+                OnPlayerCheckInInteraction?.Invoke(interactor);
                 return;
             }
 
-            // Route non-drop interactions to the station for NPC check-ins
-            OnPlayerCheckInInteraction?.Invoke(interactor);
+            if (!CanAcceptHeldGlasses(interactor, out pickup, out var glasses))
+                return;
+
+            if (m_receptacle.TryPlaceItem(glasses.gameObject, -1, allowWrongItemPlacement: false))
+            {
+                pickup.TransferItem();
+            }
         }
 
-        public void InteractionFailed(GameObject interactor) { }
+        public void InteractionFailed(GameObject interactor)
+        {
+            if (IsFull)
+            {
+                Debug.Log($"[BowlComponent:{gameObject.name}] Interaction failed: Delivery tray is full.");
+            }
+        }
+
+        private bool CanAcceptHeldGlasses(GameObject interactor, out PickupAddon pickup, out GlassesItem glasses)
+        {
+            pickup = null;
+            glasses = null;
+
+            if (interactor == null || m_receptacle == null || m_receptacle.IsFull)
+                return false;
+
+            pickup = interactor.GetComponent<PickupAddon>();
+            if (pickup == null || pickup.HeldItem == null)
+                return false;
+
+            glasses = pickup.HeldItem as GlassesItem
+                ?? (pickup.HeldItem as MonoBehaviour)?.GetComponent<GlassesItem>();
+            if (glasses == null)
+                return false;
+
+            var filter = m_receptacle.GetFilter();
+            if (filter != null)
+            {
+                var (itemId, rootObj) = ItemReceptacle.GetItemIdFromObject(glasses.gameObject);
+                if (!filter.CanAcceptItem(rootObj, itemId, -1, out _))
+                    return false;
+            }
+
+            return true;
+        }
         #endregion
     }
 }

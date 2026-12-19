@@ -1,4 +1,3 @@
-using System;
 using Blocks.Gameplay.Economy;
 using OpticalShop.Adapters.Composition;
 using UnityEngine;
@@ -11,8 +10,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         [Header("Panel References")]
         [SerializeField] private Transform displayAnchor;
         [SerializeField] private GameObject deskPanelPrefab;
-
-        public event Action ActionButtonClicked;
 
         private GameObject m_panelObject;
         private UIDocument m_uiDocument;
@@ -83,32 +80,23 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
         {
             if (m_root == null) return;
 
+            m_root.pickingMode = PickingMode.Ignore;
             m_typeLabel = m_root.Q<Label>("request_type_label");
             m_statusBadge = m_root.Q<Label>("status_badge");
             m_primaryDetailLabel = m_root.Q<Label>("primary_detail_label");
             m_itemList = m_root.Q<VisualElement>("item_list");
-
-            // Cleanly unbind to prevent memory leaks if re-initialized
-            if (m_actionButton != null)
-            {
-                m_actionButton.clicked -= OnActionButtonClicked;
-            }
-
             m_actionButton = m_root.Q<Button>("action_button");
 
             if (m_actionButton != null)
             {
-                m_actionButton.clicked += OnActionButtonClicked;
+                // World-space desk panel is strictly informational; counter [E] interaction is owned by CustomerDeskStation.
+                m_actionButton.pickingMode = PickingMode.Ignore;
+                m_actionButton.focusable = false;
             }
             else
             {
                 Debug.LogWarning("[UI View] 'action_button' not found in UXML hierarchy!");
             }
-        }
-
-        private void OnActionButtonClicked()
-        {
-            ActionButtonClicked?.Invoke();
         }
 
         public void ClearItemList()
@@ -126,15 +114,18 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             var entry = catalog?.GetEntry(itemId);
             if (entry == null) return;
 
-            var row = new VisualElement();
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.AddToClassList("desk-item-row");
 
-            var icon = new VisualElement();
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
             icon.AddToClassList("desk-item-icon");
             if (entry.uiSprite != null)
                 icon.style.backgroundImage = new StyleBackground(entry.uiSprite);
 
-            var label = new Label(isCollected ? $"{entry.displayName} (Collected)" : entry.displayName);
+            var label = new Label(isCollected ? $"{entry.displayName} (Collected)" : entry.displayName)
+            {
+                pickingMode = PickingMode.Ignore
+            };
             label.AddToClassList("desk-item-label");
             if (isCollected)
                 label.AddToClassList("desk-item-label--collected");

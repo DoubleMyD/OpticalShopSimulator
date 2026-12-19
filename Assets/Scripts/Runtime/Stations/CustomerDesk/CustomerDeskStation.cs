@@ -171,6 +171,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 return;
             }
 
+            if (m_mode != DeskInteractionMode.FrontDeskOrder)
+                return;
+
             var dialoguePresenter = GetComponent<Blocks.Gameplay.Customers.Dialogue.CustomerDialoguePresenter>();
             if (dialoguePresenter != null)
             {
@@ -498,11 +501,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         protected override void OnInteract(GameObject interactor)
         {
-            if (interactor != null && bowlField != null)
+            if (interactor != null && bowlField != null && bowlField.Receptacle != null)
             {
                 var pickup = interactor.GetComponent<PickupAddon>();
-                GameObject heldObj = (pickup?.HeldItem as MonoBehaviour)?.gameObject;
-                if (heldObj != null && bowlField.Receptacle != null && bowlField.Receptacle.TryPlaceItem(heldObj, -1, allowWrongItemPlacement: true))
+                GlassesItem heldGlasses = pickup?.HeldItem as GlassesItem
+                    ?? (pickup?.HeldItem as MonoBehaviour)?.GetComponent<GlassesItem>();
+
+                if (heldGlasses != null && bowlField.Receptacle.TryPlaceItem(heldGlasses.gameObject, -1, allowWrongItemPlacement: false))
                 {
                     pickup.TransferItem();
                     DetermineArrivalMode();

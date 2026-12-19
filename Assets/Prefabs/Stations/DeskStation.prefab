@@ -496,7 +496,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blocks.Gameplay.Stations.CustomerDesk.BowlComponent
   triggerMode: 0
   priority: 0
-  promptText: Drop Item
+  promptText: 'Place Finished Glasses [E]'
   fullPromptText: Bowl Full
   useProximityDetection: 0
   soundSource: {fileID: 8733613001041267600}
@@ -537,10 +537,10 @@ MonoBehaviour:
   priority: 0
   promptText: Drop Item
   fullPromptText: Full
-  useProximityDetection: 1
+  useProximityDetection: 0
   areaCenter: {fileID: 8733613001041267600}
   detectionRadius: 0.5
-  allowWrongItemPlacement: 1
+  allowWrongItemPlacement: 0
   detectionLayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -631,10 +631,10 @@ MonoBehaviour:
   promptText: Interact
   useProximityDetection: 0
   dispatch_delay: 2
-  autocomplete_delay: 1
   m_queue: {fileID: 4646333016972207928}
   bowlField: {fileID: 6155783428136685541}
   transactionManager: {fileID: 9003007707321825198}
+  countertopImpulseRack: {fileID: 0}
   deskWaitPoint: {fileID: 8820919507520054402}
   soundSource: {fileID: 3402600363609354333}
 --- !u!114 &9003007707321825198

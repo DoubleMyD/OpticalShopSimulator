@@ -21,7 +21,7 @@ namespace Blocks.Gameplay.Stations.Placement
         [SerializeField] private int priority = 0;
         [SerializeField] private string promptText = "Drop Item";
         [SerializeField] private string fullPromptText = "Full";
-        [SerializeField] private bool useProximityDetection = true;
+        [SerializeField] private bool useProximityDetection = false;
 
         [Header("Area Detection Settings")]
         [Tooltip("Center point of the spatial detection sphere. Defaults to this transform.")]
@@ -31,17 +31,20 @@ namespace Blocks.Gameplay.Stations.Placement
         [SerializeField] private float detectionRadius = 0.5f;
 
         [Tooltip("If true, items rejected by the active filter are still physically accepted into the container, firing OnWrongItemPlaced.")]
-        [SerializeField] private bool allowWrongItemPlacement = true;
+        [SerializeField] private bool allowWrongItemPlacement = false;
 
         [Tooltip("Layers checked for dropped items.")]
         [SerializeField] private LayerMask detectionLayerMask = ~0;
 
         private ItemReceptacle m_receptacle;
+        private bool m_hasDedicatedContainerInteractable;
         private readonly Collider[] m_overlapBuffer = new Collider[16];
+
+        private bool EffectiveAllowWrongItemPlacement => !m_hasDedicatedContainerInteractable && allowWrongItemPlacement;
 
         public InteractionTriggerMode TriggerMode => triggerMode;
         public int Priority => priority;
-        public bool UseProximityDetection => useProximityDetection;
+        public bool UseProximityDetection => !m_hasDedicatedContainerInteractable && useProximityDetection;
         public float DetectionRadius => detectionRadius;
         public Transform AreaCenter => areaCenter != null ? areaCenter : transform;
 
@@ -60,32 +63,48 @@ namespace Blocks.Gameplay.Stations.Placement
             m_receptacle = GetComponent<ItemReceptacle>();
             if (areaCenter == null)
                 areaCenter = transform;
+
+            var interactables = GetComponents<IInteractable>();
+            for (int i = 0; i < interactables.Length; i++)
+            {
+                if (!ReferenceEquals(interactables[i], this))
+                {
+                    m_hasDedicatedContainerInteractable = true;
+                    break;
+                }
+            }
         }
 
         #region IInteractable Implementation
 
         public bool CanBeFocused(GameObject interactor)
         {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem != null;
+            if (m_hasDedicatedContainerInteractable)
+                return false;
+
+            return TryGetPlaceableHeldObject(interactor, out _, out _);
         }
 
         public bool CanInteract(GameObject interactor)
         {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            return pickup != null && pickup.HeldItem != null && m_receptacle != null && !m_receptacle.IsFull;
+            if (m_hasDedicatedContainerInteractable)
+                return false;
+
+            return TryGetPlaceableHeldObject(interactor, out _, out _);
         }
 
         public void Interact(GameObject interactor)
         {
-            var pickup = interactor.GetComponent<PickupAddon>();
-            if (pickup == null || pickup.HeldItem == null) return;
+            if (m_hasDedicatedContainerInteractable)
+                return;
 
-            GameObject heldObj = (pickup.HeldItem as MonoBehaviour)?.gameObject;
-            if (heldObj == null) return;
+            if (!TryGetPlaceableHeldObject(interactor, out var pickup, out var heldObj))
+                return;
 
-            pickup.TransferItem();
-            m_receptacle.TryPlaceItem(heldObj, -1, allowWrongItemPlacement);
+            if (m_receptacle.TryPlaceItem(heldObj, -1, EffectiveAllowWrongItemPlacement))
+            {
+                pickup.TransferItem();
+            }
         }
 
         public void InteractionFailed(GameObject interactor)
@@ -94,6 +113,36 @@ namespace Blocks.Gameplay.Stations.Placement
             {
                 Debug.Log($"[AreaDropTargeter:{gameObject.name}] Interaction failed: Container is full.");
             }
+        }
+
+        private bool TryGetPlaceableHeldObject(GameObject interactor, out PickupAddon pickup, out GameObject heldObj)
+        {
+            pickup = null;
+            heldObj = null;
+
+            if (interactor == null || m_receptacle == null || m_receptacle.IsFull)
+                return false;
+
+            pickup = interactor.GetComponent<PickupAddon>();
+            if (pickup == null || pickup.HeldItem == null)
+                return false;
+
+            heldObj = (pickup.HeldItem as MonoBehaviour)?.gameObject;
+            if (heldObj == null)
+                return false;
+
+            var (itemId, rootObj) = ItemReceptacle.GetItemIdFromObject(heldObj);
+            if (string.IsNullOrEmpty(itemId) || rootObj == null)
+                return false;
+
+            if (!EffectiveAllowWrongItemPlacement)
+            {
+                var filter = m_receptacle.GetFilter();
+                if (filter != null && !filter.CanAcceptItem(rootObj, itemId, -1, out _))
+                    return false;
+            }
+
+            return true;
         }
 
         #endregion
@@ -131,7 +180,7 @@ namespace Blocks.Gameplay.Stations.Placement
                 if (m_receptacle.Slots.Any(s => s.PlacedObject == rootItemObj)) continue;
 
                 // Attempt to register the dropped physical object into the receptacle
-                m_receptacle.TryPlaceItem(rootItemObj, -1, allowWrongItemPlacement);
+                m_receptacle.TryPlaceItem(rootItemObj, -1, EffectiveAllowWrongItemPlacement);
             }
         }
 
