@@ -146,6 +146,8 @@ namespace OpticalShop.Adapters.Composition
         public ProcessLensCutProgressUseCase LensCutUseCase { get; private set; }
 
         public bool IsInitialized { get; private set; }
+        public SessionLaunchMode ActiveLaunchMode { get; private set; } = SessionLaunchMode.DirectEditorStart;
+        public Result<SaveSlotMetadata> LastStartupLoadResult { get; private set; }
 
         private void Awake()
         {
@@ -169,11 +171,37 @@ namespace OpticalShop.Adapters.Composition
 
         private void Start()
         {
-            if (_autoInitializeDay1StarterBoxesOnStart
-                && DayCycleRepository?.GetDayCycle()?.CurrentDay == 1
-                && DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Morning)
+            var launchMode = SessionLaunchContext.Consume(out string launchSlotKey, out ISaveStoragePort storageOverride);
+            ActiveLaunchMode = launchMode;
+
+            if (storageOverride != null)
             {
-                InitializeDay1StarterBoxes();
+                ConfigureSaveStorage(storageOverride);
+            }
+
+            switch (launchMode)
+            {
+                case SessionLaunchMode.NewGame:
+                    InitializeDay1StarterBoxes();
+                    break;
+
+                case SessionLaunchMode.Continue:
+                    LastStartupLoadResult = LoadGameUseCase.Execute(launchSlotKey);
+                    if (LastStartupLoadResult.IsFailure)
+                    {
+                        Debug.LogWarning($"[GameCompositionRoot] Continue launch failed for slot '{launchSlotKey}': {LastStartupLoadResult.Error}");
+                    }
+                    break;
+
+                case SessionLaunchMode.DirectEditorStart:
+                default:
+                    if (_autoInitializeDay1StarterBoxesOnStart
+                        && DayCycleRepository?.GetDayCycle()?.CurrentDay == 1
+                        && DayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Morning)
+                    {
+                        InitializeDay1StarterBoxes();
+                    }
+                    break;
             }
         }
 

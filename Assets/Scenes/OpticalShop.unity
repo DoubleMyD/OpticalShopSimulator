@@ -19639,6 +19639,10 @@ PrefabInstance:
       propertyPath: countertopImpulseRack
       value: 
       objectReference: {fileID: 1236274016}
+    - target: {fileID: 6155783428136685541, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
+      propertyPath: promptText
+      value: 'Place Finished Glasses in Tray [E]'
+      objectReference: {fileID: 0}
     - target: {fileID: 8305713904455527988, guid: a012f3b3fb192ca49be9bbd6d4e50abf, type: 3}
       propertyPath: m_Name
       value: DeskStation

@@ -1,0 +1,158 @@
+.title-root {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(15, 23, 42);
+    justify-content: center;
+    align-items: center;
+    padding: 32px;
+}
+
+.title-card {
+    width: 480px;
+    padding: 32px 36px;
+    background-color: rgba(23, 33, 56, 0.96);
+    border-width: 1px;
+    border-color: rgba(90, 115, 153, 0.65);
+    border-radius: 12px;
+    align-items: stretch;
+}
+
+.title-header {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.title-heading {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 115);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.title-subtitle {
+    font-size: 14px;
+    color: rgb(148, 163, 184);
+    -unity-text-align: middle-center;
+}
+
+.title-save-box {
+    background-color: rgba(15, 23, 42, 0.78);
+    border-width: 1px;
+    border-color: rgba(71, 85, 105, 0.6);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.title-save-summary {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(226, 232, 240);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.title-save-summary--empty {
+    color: rgb(148, 163, 184);
+    -unity-font-style: normal;
+}
+
+.title-status-notice {
+    font-size: 12px;
+    color: rgb(255, 214, 115);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-top: 6px;
+}
+
+.title-actions {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.title-btn {
+    height: 44px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 6px;
+    -unity-text-align: middle-center;
+    margin-bottom: 10px;
+}
+
+.title-btn:hover {
+    opacity: 0.92;
+}
+
+.title-btn:active {
+    scale: 0.98;
+}
+
+.title-btn:disabled {
+    opacity: 0.42;
+}
+
+.title-btn--primary {
+    background-color: rgb(41, 133, 92);
+}
+
+.title-btn--secondary {
+    background-color: rgb(51, 92, 148);
+}
+
+.title-btn--neutral {
+    background-color: rgb(61, 74, 97);
+}
+
+.title-btn--quit {
+    background-color: rgb(140, 48, 48);
+    margin-bottom: 0;
+}
+
+.title-btn--danger {
+    background-color: rgb(173, 46, 46);
+}
+
+.title-confirm-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(10, 18, 31, 0.84);
+    justify-content: center;
+    align-items: center;
+}
+
+.title-confirm-panel {
+    width: 440px;
+    padding: 26px;
+    background-color: rgba(31, 26, 41, 0.98);
+    border-width: 1px;
+    border-color: rgba(173, 46, 46, 0.65);
+    border-radius: 10px;
+    align-items: stretch;
+}
+
+.title-confirm-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 115);
+    -unity-text-align: middle-center;
+    margin-bottom: 10px;
+}
+
+.title-confirm-message {
+    font-size: 14px;
+    color: rgb(235, 240, 250);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 20px;
+}

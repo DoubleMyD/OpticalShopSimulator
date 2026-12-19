@@ -503,16 +503,28 @@ namespace OpticalShop.Adapters.UI
             if (GameCompositionRoot.Instance != null)
             {
                 GameCompositionRoot.Instance.SetPaused(false);
+                GameCompositionRoot.Instance.UiFocusService?.Clear();
             }
             else
             {
-                Time.timeScale = 1f;
                 SetPauseMenuVisible(false);
             }
+
+            Time.timeScale = 1f;
+            SessionLaunchContext.Reset();
 
             if (QuitActionOverride != null)
             {
                 QuitActionOverride.Invoke();
+                return;
+            }
+
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+
+            if (UnityEngine.Application.CanStreamedLevelBeLoaded(SessionLaunchContext.TitleScreenSceneName))
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene(SessionLaunchContext.TitleScreenSceneName);
                 return;
             }
 

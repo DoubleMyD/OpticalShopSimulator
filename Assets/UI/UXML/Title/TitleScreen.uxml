@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/title_screen.uss" />
+
+    <ui:VisualElement name="title-screen-root" class="title-root">
+        <ui:VisualElement name="title-main-card" class="title-card">
+            <ui:VisualElement class="title-header">
+                <ui:Label name="lbl-title-game-name" text="" class="title-heading" />
+                <ui:Label name="lbl-title-subtitle" text="" class="title-subtitle" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="title-save-box" class="title-save-box">
+                <ui:Label name="lbl-title-save-summary" text="" class="title-save-summary" />
+                <ui:Label name="lbl-title-status-notice" text="" class="title-status-notice is-hidden" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="title-actions">
+                <ui:Button name="btn-title-continue" text="" class="title-btn title-btn--primary" />
+                <ui:Button name="btn-title-new-game" text="" class="title-btn title-btn--secondary" />
+                <ui:Button name="btn-title-settings" text="" class="title-btn title-btn--neutral" />
+                <ui:Button name="btn-title-quit" text="" class="title-btn title-btn--quit" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="title-overwrite-overlay" picking-mode="Position" class="title-confirm-overlay is-hidden">
+            <ui:VisualElement name="title-overwrite-panel" class="title-confirm-panel">
+                <ui:Label name="lbl-title-overwrite-title" text="" class="title-confirm-title" />
+                <ui:Label name="lbl-title-overwrite-message" text="" class="title-confirm-message" />
+                <ui:Button name="btn-title-overwrite-confirm" text="" class="title-btn title-btn--danger" />
+                <ui:Button name="btn-title-overwrite-cancel" text="" class="title-btn title-btn--neutral" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

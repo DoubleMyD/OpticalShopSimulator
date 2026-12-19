@@ -1,7 +1,8 @@
 # Project Status — Optical Shop Simulator
 
-**Last updated:** 2026-12-19**Current branch:** `Clean-Architecture-Unification`  
-**Phase:** Manual Playtest Bugfixing on Core Loop Stabilization (Post-REF-003; `REF-004` skipped, new UI track paused)
+**Last updated:** 2026-12-19
+**Current branch:** `feat/ui-track`
+**Phase:** UI Track (`UI-001` complete; next: `UI-002` Settings Panel & Pause Split)
 
 ## Current State
 
@@ -215,6 +216,16 @@
   - Fixed `PickupAddon.TransferItem()` to avoid unparenting items already reparented to an `ItemReceptacle` and deactivated consumed items before `Destroy()` in `BowlComponent.DestroyItemInSlot()` so `ConsumeDeliveredBowlItems()` clears delivered `GlassesItem` on checkout completion.
   - Made `DeskRequestDisplay.uxml` / `DeskRequestDisplayView` / `DeskRequestDisplayPresenter` strictly informational (`picking-mode="Ignore"`, no duplicate `[E]` action click) and guarded `UIWorldSpaceCrosshairInteractor` against Pause, unlocked cursor, `UiFocusService` modals, and disabled `InteractionAddon`.
 
+#### UI Track (`UI-001`–`UI-004`)
+
+- **`UI-001` (2026-12-19) — Title Screen & Session Bootstrap Flow:**
+  - Added pure C# MVP layer in `OpticalShop.Application` (`ITitleScreenView`, `TitleScreenPresenter`, `TitleScreenViewModel` in `ViewModels.cs`, and 14 centralized English keys in `UiStringKeys.cs`), keeping `noEngineReferences: true` intact.
+  - Added one-shot `SessionLaunchContext` (`DirectEditorStart`, `NewGame`, `Continue`) consumed in `GameCompositionRoot.Start()`: `NewGame` starts a clean Day 1 Morning and invokes `InitializeDay1StarterBoxes()`; `Continue` executes `LoadGameUseCase`; `DirectEditorStart` preserves 100% of direct Editor/PlayMode test behavior.
+  - Created declarative `Assets/UI/UXML/Title/TitleScreen.uxml` and `Assets/UI/Styles/Layouts/title_screen.uss` wired to `TitleScreenViewAdapter` (continue-with-summary / `.bak` recovery notice, overwrite confirmation with `[Esc]` cancel, disabled Settings hook ready for `UI-002`, Quit to Desktop).
+  - Updated `FpsHudViewAdapter.ConfirmQuitWithoutSaving()` to reset `Time.timeScale = 1f`, clear `UiFocusService`, reset `SessionLaunchContext`, unlock cursor, and load `TitleScreen`.
+  - Created `Assets/Scenes/TitleScreen.unity` and updated `ProjectSettings/EditorBuildSettings.asset` via Unity Editor (`TitleScreen.unity` index 0, `OpticalShop.unity` index 1; all `TestScene_*` excluded). Switched `Kenney_Future_SDF.asset` Atlas Population Mode from `Static` to `Dynamic` (retaining its 101 pre-populated glyphs) for Unity 6000.4 ATG rendering compatibility.
+  - Added 6 EditMode tests (`TitleScreenPresenterTests`) and 3 PlayMode tests (`TitleScreenFlowPlayModeTests`); verified **0** compile errors, **0** project compiler warnings, **134/134** routine EditMode (`OpticalShop.Tests`: **92/92**, `OpticalShop.Adapters.Tests`: **42/42**), and **43/43** PlayMode.
+  
 ###### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -226,4 +237,4 @@
 
 ###### Next Step
 
-Verify the complete manual core loop in `OpticalShop.unity` on top of the verified **128/128 EditMode + 40/40 PlayMode** baseline (`BUG-001`–`BUG-005` closed). If any new runtime bug surfaces, continue one-bug-at-a-time stabilization; otherwise, the codebase is ready to resume the new UI track (`UI-001` Title Screen, `UI-002` Settings/Pause split, End-of-Day). `REF-004` remains skipped and all deferred Section 7 / `WF-009` milestones remain untouched.
+Proceed to **`UI-002` — Settings Panel & Pause Split** on `feat/ui-track`: extract `pause-menu-overlay` out of `GameHUD.uxml` (`Sort Order = 10`) into a dedicated `/PauseMenuUIDocument` (`Sort Order = 100` in Inspector), and build the shared Settings panel wired from both Title Screen and Pause Menu. `REF-004` remains skipped and all deferred Section 7 / `WF-009` milestones remain untouched.

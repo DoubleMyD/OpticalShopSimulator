@@ -37,6 +37,22 @@ namespace OpticalShop.Application.UI
         public const string PauseQuitConfirmAccept = "Quit Without Saving";
         public const string PauseQuitConfirmCancel = "Cancel";
 
+        // === Title Screen ===
+        public const string TitleGameName = "OPTICAL SHOP SIMULATOR";
+        public const string TitleSubtitle = "Cozy Boutique & Optical Lab";
+        public const string TitleContinueButton = "Continue";
+        public const string TitleNewGameButton = "New Game";
+        public const string TitleSettingsButton = "Settings";
+        public const string TitleSettingsComingSoonButton = "Settings (Coming Soon)";
+        public const string TitleQuitButton = "Quit to Desktop";
+        public const string TitleSaveSummaryFormat = "Day {0}  |  ${1:F2}  |  Rep Lv. {2} ({3} XP)";
+        public const string TitleNoSaveSummary = "No saved shop found";
+        public const string TitleBackupRecoveredNotice = "Backup save detected and ready to restore.";
+        public const string TitleOverwriteConfirmTitle = "Start New Game?";
+        public const string TitleOverwriteConfirmMessage = "Starting a new game begins a fresh Day 1 session. Saving at bedtime will overwrite your existing save slot. Continue?";
+        public const string TitleOverwriteConfirmAccept = "Start Fresh Day 1";
+        public const string TitleOverwriteConfirmCancel = "Cancel";
+
         // === Laptop Hub Shell & Limited Mode ===
         public const string LaptopTitle = "Optical Shop Laptop Hub";
         public const string LaptopCashFormat = "CASH: ${0:F2}";
@@ -356,6 +372,21 @@ namespace OpticalShop.Application.UI
                 { nameof(PauseQuitConfirmMessage), PauseQuitConfirmMessage },
                 { nameof(PauseQuitConfirmAccept), PauseQuitConfirmAccept },
                 { nameof(PauseQuitConfirmCancel), PauseQuitConfirmCancel },
+
+                { nameof(TitleGameName), TitleGameName },
+                { nameof(TitleSubtitle), TitleSubtitle },
+                { nameof(TitleContinueButton), TitleContinueButton },
+                { nameof(TitleNewGameButton), TitleNewGameButton },
+                { nameof(TitleSettingsButton), TitleSettingsButton },
+                { nameof(TitleSettingsComingSoonButton), TitleSettingsComingSoonButton },
+                { nameof(TitleQuitButton), TitleQuitButton },
+                { nameof(TitleSaveSummaryFormat), TitleSaveSummaryFormat },
+                { nameof(TitleNoSaveSummary), TitleNoSaveSummary },
+                { nameof(TitleBackupRecoveredNotice), TitleBackupRecoveredNotice },
+                { nameof(TitleOverwriteConfirmTitle), TitleOverwriteConfirmTitle },
+                { nameof(TitleOverwriteConfirmMessage), TitleOverwriteConfirmMessage },
+                { nameof(TitleOverwriteConfirmAccept), TitleOverwriteConfirmAccept },
+                { nameof(TitleOverwriteConfirmCancel), TitleOverwriteConfirmCancel },
 
                 { nameof(LaptopTitle), LaptopTitle },
                 { nameof(LaptopCashFormat), LaptopCashFormat },

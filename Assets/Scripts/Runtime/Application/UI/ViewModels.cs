@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using OpticalShop.Domain.Persistence;
+
 
 namespace OpticalShop.Application.UI
 {
@@ -155,5 +157,23 @@ namespace OpticalShop.Application.UI
         public string StatusNote { get; set; }
         public int PurchasedCount { get; set; }
         public int MaxPurchaseCount { get; set; } = 1;
+    }
+
+    /// <summary>
+    /// Immutable-style view model rendered by the passive Title Screen view (UI-001).
+    /// Pure C# application DTO.
+    /// </summary>
+    public class TitleScreenViewModel
+    {
+        public string GameTitle { get; set; }
+        public string Subtitle { get; set; }
+        public bool HasValidSave { get; set; }
+        public SaveSlotMetadata SaveMetadata { get; set; }
+        public string SaveSummaryText { get; set; }
+        public string StatusNoticeText { get; set; }
+        public bool IsContinueEnabled { get; set; }
+        public bool IsSettingsEnabled { get; set; }
+        public string SettingsButtonText { get; set; }
+        public bool IsOverwriteConfirmationVisible { get; set; }
     }
 }
