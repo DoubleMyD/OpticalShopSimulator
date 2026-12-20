@@ -78,6 +78,67 @@ namespace OpticalShop.Application.UI
         #endregion
 
 
+        #region End-of-Day Summary
+
+        public const string EndOfDayShiftTitleFormat = "Day {0} Shift Closed";
+        public const string EndOfDayOvernightTitleFormat = "Day {0} Complete";
+        public const string EndOfDayBadgeNormalClose = "Closing Complete";
+        public const string EndOfDayBadgeEarlyClose = "Early Close";
+        public const string EndOfDayBadgeForcedCutoff = "Forced Closing Cutoff";
+        public const string EndOfDayBadgeSaved = "Game Saved";
+        public const string EndOfDaySubtitleShift = "Review today's counter results before Night operations.";
+        public const string EndOfDaySubtitleOvernightFormat = "Welcome to Day {0} Morning. Overnight summary:";
+
+        public const string EndOfDaySectionFinances = "Financial Summary";
+        public const string EndOfDaySectionOperations = "Operations & Reputation";
+        public const string EndOfDaySectionRival = "LuxOptic Corp Status";
+        public const string EndOfDaySectionLogistics = "Overnight Logistics";
+
+        public const string EndOfDayLabelCoreRevenue = "Core Service Revenue";
+        public const string EndOfDayLabelTargetRevenue = "Daily Rival Target (R_target)";
+        public const string EndOfDayLabelAncillaryRevenue = "Ancillary Revenue";
+        public const string EndOfDayLabelTotalExpenses = "Daily Expenses";
+        public const string EndOfDayLabelNetProfit = "Net Profit";
+        public const string EndOfDayLabelEndingBalance = "Cash Balance";
+        public const string EndOfDayLabelCreditDebt = "Credit Debt";
+        public const string EndOfDayLabelSalesRepairs = "Sales / Repairs";
+        public const string EndOfDayLabelWalkouts = "Walkouts";
+        public const string EndOfDayLabelReputation = "Reputation";
+        public const string EndOfDayLabelXpEarned = "XP Earned";
+
+        public const string EndOfDaySalesRepairsValueFormat = "{0} Sales  |  {1} Repairs";
+        public const string EndOfDayReputationValueFormat = "Lv. {0} {1} ({2} XP)";
+        public const string EndOfDayXpDeltaPositiveFormat = "+{0} XP";
+        public const string EndOfDayXpDeltaFormat = "{0} XP";
+        public const string EndOfDayLevelUpBannerFormat = "REPUTATION LEVEL UP! Lv. {0} -> Lv. {1} ({2})";
+
+        public const string EndOfDayTargetProjectedMet = "Projected: Target Met (-5% Rival Vitality at Bed)";
+        public const string EndOfDayTargetProjectedMissed = "Projected: Below Target (+5% Rival Recovery unless Sabotaged)";
+        public const string EndOfDayRivalTargetMetFormat = "Target Met! LuxOptic Vitality {0:+0.#;-0.#;0}% -> {1:0.#}% ({2})";
+        public const string EndOfDayRivalBlockedFormat = "Target Missed, but Sabotage blocked recovery -> {0:0.#}% ({1})";
+        public const string EndOfDayRivalRecoveredFormat = "Target Missed. LuxOptic recovered {0:+0.#;-0.#;0}% -> {1:0.#}% ({2})";
+        public const string EndOfDayRivalBankrupt = "LuxOptic Corp is Bankrupt (0% Vitality) - Ready for Buyout.";
+        public const string EndOfDayRivalAcquired = "LuxOptic Corp Acquired - Market Monopolized.";
+        public const string EndOfDayRivalProjectedFormat = "Current Vitality: {0:0.#}% ({1})";
+
+        public const string EndOfDayLogisticsClearedFormat = "Workbench safety returned {0} frame(s) & {1} lens(es) to Backroom.";
+        public const string EndOfDayLogisticsSweptFormat = "Bedtime sweep moved {0} floor box(es) ({1} units) to Backroom.";
+        public const string EndOfDayLogisticsDeliveriesFormat = "Morning deliveries: {0} box(es) ({1} units) arrived.";
+        public const string EndOfDayLogisticsImpulseFormat = "Impulse rack auto-refilled {0} unit(s) from Backroom.";
+        public const string EndOfDayLogisticsQuiet = "No pending bench items, floor boxes, or morning deliveries.";
+
+        public const string EndOfDayAlertGraffiti = "Rival Alert: LuxOptic vandals tagged the storefront with graffiti!";
+        public const string EndOfDayAlertPromoter = "Rival Alert: A LuxOptic Sidewalk Promoter is outside the shop!";
+
+        public const string EndOfDayContinueToNight = "Begin Night Phase";
+        public const string EndOfDayContinueToMorningFormat = "Start Day {0}";
+        public const string EndOfDayCurrencyFormat = "${0:F2}";
+        public const string EndOfDaySignedCurrencyPositiveFormat = "+${0:F2}";
+        public const string EndOfDaySignedCurrencyNegativeFormat = "-${0:F2}";
+
+        #endregion
+
+
         #region Title Screen
 
         public const string TitleGameName = "OPTICAL SHOP SIMULATOR";
@@ -480,6 +541,55 @@ namespace OpticalShop.Application.UI
                 { nameof(SettingsPercentFormat), SettingsPercentFormat },
                 { nameof(SettingsSensitivityFormat), SettingsSensitivityFormat },
                 { nameof(SettingsFovFormat), SettingsFovFormat },
+
+                { nameof(EndOfDayShiftTitleFormat), EndOfDayShiftTitleFormat },
+                { nameof(EndOfDayOvernightTitleFormat), EndOfDayOvernightTitleFormat },
+                { nameof(EndOfDayBadgeNormalClose), EndOfDayBadgeNormalClose },
+                { nameof(EndOfDayBadgeEarlyClose), EndOfDayBadgeEarlyClose },
+                { nameof(EndOfDayBadgeForcedCutoff), EndOfDayBadgeForcedCutoff },
+                { nameof(EndOfDayBadgeSaved), EndOfDayBadgeSaved },
+                { nameof(EndOfDaySubtitleShift), EndOfDaySubtitleShift },
+                { nameof(EndOfDaySubtitleOvernightFormat), EndOfDaySubtitleOvernightFormat },
+                { nameof(EndOfDaySectionFinances), EndOfDaySectionFinances },
+                { nameof(EndOfDaySectionOperations), EndOfDaySectionOperations },
+                { nameof(EndOfDaySectionRival), EndOfDaySectionRival },
+                { nameof(EndOfDaySectionLogistics), EndOfDaySectionLogistics },
+                { nameof(EndOfDayLabelCoreRevenue), EndOfDayLabelCoreRevenue },
+                { nameof(EndOfDayLabelTargetRevenue), EndOfDayLabelTargetRevenue },
+                { nameof(EndOfDayLabelAncillaryRevenue), EndOfDayLabelAncillaryRevenue },
+                { nameof(EndOfDayLabelTotalExpenses), EndOfDayLabelTotalExpenses },
+                { nameof(EndOfDayLabelNetProfit), EndOfDayLabelNetProfit },
+                { nameof(EndOfDayLabelEndingBalance), EndOfDayLabelEndingBalance },
+                { nameof(EndOfDayLabelCreditDebt), EndOfDayLabelCreditDebt },
+                { nameof(EndOfDayLabelSalesRepairs), EndOfDayLabelSalesRepairs },
+                { nameof(EndOfDayLabelWalkouts), EndOfDayLabelWalkouts },
+                { nameof(EndOfDayLabelReputation), EndOfDayLabelReputation },
+                { nameof(EndOfDayLabelXpEarned), EndOfDayLabelXpEarned },
+                { nameof(EndOfDaySalesRepairsValueFormat), EndOfDaySalesRepairsValueFormat },
+                { nameof(EndOfDayReputationValueFormat), EndOfDayReputationValueFormat },
+                { nameof(EndOfDayXpDeltaPositiveFormat), EndOfDayXpDeltaPositiveFormat },
+                { nameof(EndOfDayXpDeltaFormat), EndOfDayXpDeltaFormat },
+                { nameof(EndOfDayLevelUpBannerFormat), EndOfDayLevelUpBannerFormat },
+                { nameof(EndOfDayTargetProjectedMet), EndOfDayTargetProjectedMet },
+                { nameof(EndOfDayTargetProjectedMissed), EndOfDayTargetProjectedMissed },
+                { nameof(EndOfDayRivalTargetMetFormat), EndOfDayRivalTargetMetFormat },
+                { nameof(EndOfDayRivalBlockedFormat), EndOfDayRivalBlockedFormat },
+                { nameof(EndOfDayRivalRecoveredFormat), EndOfDayRivalRecoveredFormat },
+                { nameof(EndOfDayRivalBankrupt), EndOfDayRivalBankrupt },
+                { nameof(EndOfDayRivalAcquired), EndOfDayRivalAcquired },
+                { nameof(EndOfDayRivalProjectedFormat), EndOfDayRivalProjectedFormat },
+                { nameof(EndOfDayLogisticsClearedFormat), EndOfDayLogisticsClearedFormat },
+                { nameof(EndOfDayLogisticsSweptFormat), EndOfDayLogisticsSweptFormat },
+                { nameof(EndOfDayLogisticsDeliveriesFormat), EndOfDayLogisticsDeliveriesFormat },
+                { nameof(EndOfDayLogisticsImpulseFormat), EndOfDayLogisticsImpulseFormat },
+                { nameof(EndOfDayLogisticsQuiet), EndOfDayLogisticsQuiet },
+                { nameof(EndOfDayAlertGraffiti), EndOfDayAlertGraffiti },
+                { nameof(EndOfDayAlertPromoter), EndOfDayAlertPromoter },
+                { nameof(EndOfDayContinueToNight), EndOfDayContinueToNight },
+                { nameof(EndOfDayContinueToMorningFormat), EndOfDayContinueToMorningFormat },
+                { nameof(EndOfDayCurrencyFormat), EndOfDayCurrencyFormat },
+                { nameof(EndOfDaySignedCurrencyPositiveFormat), EndOfDaySignedCurrencyPositiveFormat },
+                { nameof(EndOfDaySignedCurrencyNegativeFormat), EndOfDaySignedCurrencyNegativeFormat },
 
                 { nameof(TitleGameName), TitleGameName },
                 { nameof(TitleSubtitle), TitleSubtitle },

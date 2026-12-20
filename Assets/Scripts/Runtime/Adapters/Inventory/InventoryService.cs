@@ -64,6 +64,7 @@ namespace OpticalShop.Adapters.Inventory
 
         private readonly IDomainEventBus _eventBus;
         private readonly UnityDomainEventBus _bus;
+        private MorningTransitionResult _pendingEventDrivenMorningResult;
 
         private readonly Dictionary<string, int> _inTransit = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly Dictionary<string, int> _boxed = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -84,6 +85,7 @@ namespace OpticalShop.Adapters.Inventory
 
         public bool OrderItems(string itemId, int quantity)
         {
+            _pendingEventDrivenMorningResult = null;
             if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0)
                 return false;
 
@@ -419,6 +421,7 @@ namespace OpticalShop.Adapters.Inventory
 
         public void AddToBackroom(string itemId, int quantity)
         {
+            _pendingEventDrivenMorningResult = null;
             if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0)
                 return;
 
@@ -704,6 +707,18 @@ namespace OpticalShop.Adapters.Inventory
 
         public MorningTransitionResult ProcessMorningTransition()
         {
+            if (_pendingEventDrivenMorningResult != null)
+            {
+                var pending = _pendingEventDrivenMorningResult;
+                _pendingEventDrivenMorningResult = null;
+                return pending;
+            }
+
+            return ProcessMorningTransitionCore();
+        }
+
+        private MorningTransitionResult ProcessMorningTransitionCore()
+        {
             IReadOnlyList<DeliveryBoxManifest> deliveredBoxes = Array.Empty<DeliveryBoxManifest>();
             int deliveredUnits = 0;
 
@@ -755,6 +770,7 @@ namespace OpticalShop.Adapters.Inventory
 
         public BedtimeSweepResult SweepBoxedToBackroom()
         {
+            _pendingEventDrivenMorningResult = null;
             if (_boxed.Count == 0)
                 return new BedtimeSweepResult(0, 0);
 
@@ -800,6 +816,7 @@ namespace OpticalShop.Adapters.Inventory
 
         public void RestoreFromProgression(ShopProgressionState progression)
         {
+            _pendingEventDrivenMorningResult = null;
             _inTransit.Clear();
             _boxed.Clear();
             _shelfSlots.Clear();
@@ -873,8 +890,17 @@ namespace OpticalShop.Adapters.Inventory
 
         private void OnPhaseChanged(PhaseChangedDomainEvent evt)
         {
+            if (evt == null)
+                return;
+
             if (evt.NewPhase == DayPhase.Morning)
-                ProcessMorningTransition();
+            {
+                _pendingEventDrivenMorningResult = ProcessMorningTransitionCore();
+            }
+            else
+            {
+                _pendingEventDrivenMorningResult = null;
+            }
         }
 
         // === Helpers ===

@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-20  
 **Current branch:** `feat/ui-track`  
-**Phase:** UI Track (`UI-001`–`UI-002` complete; next: `UI-003` End-of-Day Summary / Night Transition UI)
+**Phase:** UI Track (`UI-001`–`UI-003` complete; next: `UI-004` Day 1 Guided Checklist / HUD Objectives)
 
 ## Current State
 
@@ -231,6 +231,13 @@
   - **Persistence & Live Application Adapters:** Added `LocalLowGameSettingsStorageAdapter` (atomic `.tmp` -> `File.Replace` + `.bak` recovery to independent `settings.json`), `UnityGameSettingsApplier` (live audio dB on `DefaultMixer.mixer` `MasterVolume`/`MusicVolume`/`SFXVolume`/`MenuVolume`, live `CPlayerController`/`CCameraController` sensitivity & Invert Y, live `CinemachineCamera` FOV, VSync, quality preset, and runtime display mode/resolution), and live `SetRotationSpeed` hooks on `CPlayerController`/`CCameraController`. Added `"Unity.Cinemachine"` to `OpticalShop.Adapters.asmdef`.
   - **Pause Split & Shared Declarative UI:** Extracted `pause-menu-overlay` out of `GameHUD.uxml` / `game_hud.uss` (`Sort Order = 10`) into dedicated declarative `Assets/UI/UXML/Pause/PauseMenu.uxml` + `Assets/UI/Styles/Layouts/pause_menu.uss` + `PauseMenuViewAdapter` (`/PauseMenuUIDocument`, `Sort Order = 100` in Inspector, zero C# `sortingOrder` mutation), keeping thin forwarding members on `FpsHudViewAdapter` for test parity. Created shared `Assets/UI/UXML/Settings/SettingsPanel.uxml` + `Assets/UI/Styles/Layouts/settings_panel.uss` + `SettingsViewAdapter` (`/SettingsUIDocument`, `Sort Order = 110`) wired in both `TitleScreen.unity` (enabling the Title `Settings` button) and `OpticalShop.unity` (wired to `GameCompositionRoot` & `PauseMenuViewAdapter` with LIFO `[Esc]` via `UiFocusService`).
   - **Verification:** Added 8 pure C# EditMode tests (`SettingsAndPausePresenterTests`), 3 adapter EditMode tests (`SettingsStorageAndApplierTests`), and 3 PlayMode tests (`SettingsAndPauseSplitPlayModeTests`), and updated Pause-split assertions in `FpsHudViewAdapterTests`, `DayCycleAndBedSavePlayModeTests`, and `TitleScreenFlowPlayModeTests`; verified **0** compile errors, **0** project compiler warnings, **145/145** routine EditMode (`OpticalShop.Tests`: **100/100**, `OpticalShop.Adapters.Tests`: **45/45**), and **46/46** PlayMode.
+
+* **`UI-003` (2026-12-20) — End-of-Day Summary / Night Transition UI (Dual-Mode):**
+  * Added pure C# MVP layer in `OpticalShop.Application` (`IEndOfDaySummaryView`, `EndOfDaySummaryPresenter`, `EndOfDaySummaryMode` + `EndOfDaySummaryViewModel` in `ViewModels.cs`, and 48 centralized English keys registered in `UiStringKeys.cs`), preserving `noEngineReferences: true` across Domain, Application, and Tests.
+  * Authored declarative UI Toolkit assets (`Assets/UI/UXML/Summary/EndOfDaySummary.uxml`, `Assets/UI/Styles/Layouts/end_of_day_summary.uss`) and `EndOfDaySummaryViewAdapter` wired on `/EndOfDaySummaryUIDocument` (`Sort Order = 50` in Inspector, above `GameHUD = 10` / stations `= 20` and below `PauseMenu = 100` / `Settings = 110`) in `Assets/Scenes/OpticalShop.unity`, integrated with `UiFocusService` (`[Esc]` / Continue button) without mutating `Time.timeScale` or `UIDocument.sortingOrder`.
+  * Implemented Dual-Mode reporting powered by live Domain/Application state: `ShiftSummary` (`Open -> Night` via `PhaseChangedDomainEvent`, showing Normal/Early/Forced Cutoff badge, intraday Core vs Ancillary revenue vs projected `R_target`, net profit, sales/repairs/walkouts, XP, and deferred Reputation level-up celebration) and `OvernightReport` (`Office Bed` `Night -> Morning` via `GameCompositionRoot.SleepInOfficeBed`, showing finalized `DailyFinancialReportRecord`, LuxOptic Corp resolution, workbench safety / bedtime sweep / morning deliveries / impulse auto-refill logistics, incoming rival alerts, and `Game Saved` badge), with clean teardown on `GameLoadedDomainEvent`.
+  * Fixed an event-order double-consumption bug in `InventoryService` where `OnPhaseChanged(Morning)` consumed `InTransit` / `Backroom` before `SleepAndAdvanceDayUseCase` invoked `ProcessMorningTransition()`, caching `_pendingEventDrivenMorningResult` for one-shot consumption and invalidating it on subsequent phase or inventory mutations.
+  * Added `EndOfDaySummaryPresenterTests` (`4/4` EditMode in `OpticalShop.Tests`), `EndOfDaySummaryViewAdapterTests` (`1/1` EditMode in `OpticalShop.Adapters.Tests`), and `EndOfDaySummaryPlayModeTests` (`3/3` PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **150/150** routine EditMode (`OpticalShop.Tests` 104/104, `OpticalShop.Adapters.Tests` 46/46), and **49/49** PlayMode (`OpticalShop.PlayMode.Tests`).
   
 ###### Active Playtest Bugfix Backlog
 
@@ -243,4 +250,4 @@
 
 ###### Next Step
 
-Proceed to **`UI-003` — End-of-Day Summary / Night Transition UI** on `feat/ui-track`: build the pure C# MVP presenter/view model and declarative UXML/USS summary overlay surfaced upon Day-to-Night closure / bedtime transition (showing daily Core vs. Ancillary revenue, target comparison, net profit, sales/repairs, XP/pending level-up, and rival status), followed by **`UI-004` — Day 1 Guided Checklist / HUD Objectives** (respecting `SkipGuidedPrompts`). `REF-004` remains skipped and all deferred Section 7 / `WF-009` milestones remain untouched.
+Proceed to **`UI-004` (Day 1 Guided Checklist / HUD Objectives, respecting `SkipGuidedPrompts`)** on branch `feat/ui-track` on top of the verified **150/150 EditMode + 49/49 PlayMode** baseline. `REF-004` remains skipped and all deferred Section 7 / `WF-009` milestones remain untouched.

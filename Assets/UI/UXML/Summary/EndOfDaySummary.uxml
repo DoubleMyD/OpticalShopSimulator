@@ -1,0 +1,115 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/end_of_day_summary.uss" />
+
+    <ui:VisualElement name="eod-summary-overlay" class="eod-overlay is-hidden">
+        <ui:VisualElement name="eod-summary-panel" class="eod-panel">
+            <!-- Header -->
+            <ui:VisualElement class="eod-header">
+                <ui:VisualElement class="eod-header-titles">
+                    <ui:Label name="lbl-eod-title" text="" class="eod-title" />
+                    <ui:Label name="lbl-eod-subtitle" text="" class="eod-subtitle" />
+                </ui:VisualElement>
+                <ui:VisualElement class="eod-header-badges">
+                    <ui:Label name="lbl-eod-status-badge" text="" class="eod-badge is-hidden" />
+                    <ui:Label name="lbl-eod-saved-badge" text="" class="eod-badge eod-badge--saved is-hidden" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Deferred Reputation Level-Up Banner -->
+            <ui:VisualElement name="eod-levelup-banner" class="eod-levelup-banner is-hidden">
+                <ui:Label name="lbl-eod-levelup" text="" class="eod-levelup-text" />
+            </ui:VisualElement>
+
+            <!-- Scrollable Content -->
+            <ui:ScrollView name="eod-body-scroll" class="eod-body">
+                <!-- Financial Summary -->
+                <ui:VisualElement name="eod-section-finances" class="eod-section">
+                    <ui:Label name="lbl-eod-section-finances" text="" class="eod-section-title" />
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-core-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-core-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-target-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-target-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-ancillary-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-ancillary-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-expenses-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-expenses-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row eod-row--emphasis">
+                        <ui:Label name="lbl-eod-net-label" text="" class="eod-row-label eod-row-label--emphasis" />
+                        <ui:Label name="lbl-eod-net-value" text="" class="eod-row-value eod-row-value--emphasis" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-balance-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-balance-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="eod-row-debt" class="eod-row eod-row--last is-hidden">
+                        <ui:Label name="lbl-eod-debt-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-debt-value" text="" class="eod-row-value eod-value--warning" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Operations & Reputation -->
+                <ui:VisualElement name="eod-section-operations" class="eod-section">
+                    <ui:Label name="lbl-eod-section-operations" text="" class="eod-section-title" />
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-sales-repairs-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-sales-repairs-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-walkouts-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-walkouts-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row">
+                        <ui:Label name="lbl-eod-reputation-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-reputation-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="eod-row eod-row--last">
+                        <ui:Label name="lbl-eod-xp-label" text="" class="eod-row-label" />
+                        <ui:Label name="lbl-eod-xp-value" text="" class="eod-row-value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- LuxOptic Corp Status -->
+                <ui:VisualElement name="eod-section-rival" class="eod-section">
+                    <ui:Label name="lbl-eod-section-rival" text="" class="eod-section-title" />
+                    <ui:Label name="lbl-eod-rival-summary" text="" class="eod-narrative-text" />
+                    <ui:Label name="lbl-eod-rival-secondary" text="" class="eod-secondary-text is-hidden" />
+                </ui:VisualElement>
+
+                <!-- Overnight Logistics (OvernightReport mode only) -->
+                <ui:VisualElement name="eod-section-logistics" class="eod-section is-hidden">
+                    <ui:Label name="lbl-eod-section-logistics" text="" class="eod-section-title" />
+                    <ui:Label name="lbl-eod-logistics-summary" text="" class="eod-narrative-text" />
+                    <ui:VisualElement name="eod-rival-alert-box" class="eod-alert-box is-hidden">
+                        <ui:Label name="lbl-eod-rival-alert" text="" class="eod-alert-text" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+            <!-- Footer -->
+            <ui:VisualElement class="eod-footer">
+                <ui:Button name="btn-eod-continue" text="" class="eod-btn-primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -61,6 +61,7 @@ namespace OpticalShop.Adapters.Composition
         [SerializeField] private FpsHudViewAdapter _fpsHudView;
         [SerializeField] private PauseMenuViewAdapter _pauseMenuView;
         [SerializeField] private SettingsViewAdapter _settingsView;
+        [SerializeField] private EndOfDaySummaryViewAdapter _endOfDaySummaryView;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
         /// copied onto each spawned customer and bound to its domain-event identity.</summary>
@@ -211,6 +212,8 @@ namespace OpticalShop.Adapters.Composition
         public CustomerManager CustomerManager => _customerManager;
         public PauseMenuViewAdapter PauseMenuView => ResolvePauseMenu();
         public SettingsViewAdapter SettingsView => ResolveSettingsView();
+        public EndOfDaySummaryViewAdapter EndOfDaySummaryView => ResolveEndOfDaySummaryView();
+        public event Action<SleepAndAdvanceDayResult> OnDaySleepCompleted;
 
         /// <summary>14 (wayfinder): attach the animation adapter template to a freshly spawned customer
         /// and bind it to the FSM's domain-event identity. No-op when no template is set (test scenes).</summary>
@@ -575,7 +578,14 @@ namespace OpticalShop.Adapters.Composition
             if (!IsInitialized || SleepAndAdvanceDayUseCase == null)
                 return Result.Failure<SleepAndAdvanceDayResult>("GameCompositionRoot is not initialized.");
 
-            return SleepAndAdvanceDayUseCase.Execute(slotKey, _enableLiveIncomingRivalAttacks);
+            var result = SleepAndAdvanceDayUseCase.Execute(slotKey, _enableLiveIncomingRivalAttacks);
+            if (result.IsSuccess && result.Value != null)
+            {
+                ResolveEndOfDaySummaryView()?.ShowOvernightReport(result.Value);
+                OnDaySleepCompleted?.Invoke(result.Value);
+            }
+
+            return result;
         }
 
         public void SetPaused(bool paused)
@@ -662,6 +672,13 @@ namespace OpticalShop.Adapters.Composition
             if (_settingsView == null)
                 _settingsView = FindAnyObjectByType<SettingsViewAdapter>(FindObjectsInactive.Include);
             return _settingsView;
+        }
+
+        private EndOfDaySummaryViewAdapter ResolveEndOfDaySummaryView()
+        {
+            if (_endOfDaySummaryView == null)
+                _endOfDaySummaryView = FindAnyObjectByType<EndOfDaySummaryViewAdapter>(FindObjectsInactive.Include);
+            return _endOfDaySummaryView;
         }
 
         /// <summary>

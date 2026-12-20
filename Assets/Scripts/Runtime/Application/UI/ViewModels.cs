@@ -211,4 +211,75 @@ namespace OpticalShop.Application.UI
         public bool SkipGuidedPrompts { get; set; }
         public bool IsSettingsButtonEnabled { get; set; }
     }
+
+    public enum EndOfDaySummaryMode
+    {
+        ShiftSummary,
+        OvernightReport
+    }
+
+    public class EndOfDaySummaryViewModel
+    {
+        public bool IsVisible { get; set; }
+        public EndOfDaySummaryMode Mode { get; set; }
+        public int CompletedDay { get; set; }
+        public int NextDay { get; set; }
+
+        public string TitleText { get; set; }
+        public string SubtitleText { get; set; }
+        public string StatusBadgeText { get; set; }
+        public bool IsWarningBadge { get; set; }
+        public bool IsSuccessBadge { get; set; }
+        public bool ShowSavedBadge { get; set; }
+        public string SavedBadgeText { get; set; }
+
+        // Financials
+        public decimal CoreServiceRevenue { get; set; }
+        public decimal TargetGrossRevenue { get; set; }
+        public decimal AncillaryRevenue { get; set; }
+        public decimal TotalExpenses { get; set; }
+        public decimal NetProfit { get; set; }
+        public decimal EndingBalance { get; set; }
+        public decimal EndingCreditDebt { get; set; }
+        public bool IsTargetMet { get; set; }
+        public bool IsNetProfitPositive { get; set; }
+
+        public string CoreRevenueText { get; set; }
+        public string TargetRevenueText { get; set; }
+        public string AncillaryRevenueText { get; set; }
+        public string TotalExpensesText { get; set; }
+        public string NetProfitText { get; set; }
+        public string EndingBalanceText { get; set; }
+        public string CreditDebtText { get; set; }
+        public bool ShowCreditDebtRow { get; set; }
+
+        // Operations & Reputation
+        public int CompletedSalesCount { get; set; }
+        public int CompletedRepairsCount { get; set; }
+        public int WalkoutCount { get; set; }
+        public int XpEarned { get; set; }
+        public int ReputationLevel { get; set; }
+        public string ReputationTitle { get; set; }
+        public bool DidLevelUp { get; set; }
+        public string LevelUpBannerText { get; set; }
+
+        public string SalesRepairsText { get; set; }
+        public string WalkoutsText { get; set; }
+        public string ReputationText { get; set; }
+        public string XpEarnedText { get; set; }
+
+        // Rival
+        public float RivalVitality { get; set; }
+        public string RivalSummaryText { get; set; }
+        public string RivalSecondaryText { get; set; }
+        public bool ShowRivalSecondaryText { get; set; }
+
+        // Overnight Logistics
+        public bool ShowLogisticsSection { get; set; }
+        public string LogisticsSummaryText { get; set; }
+        public bool HasRivalAlert { get; set; }
+        public string RivalAlertText { get; set; }
+
+        public string ContinueButtonText { get; set; }
+    }
 }
