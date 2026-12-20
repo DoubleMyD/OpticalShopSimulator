@@ -59,6 +59,8 @@ namespace OpticalShop.Adapters.Composition
         [SerializeField] private bool _enableLiveIncomingRivalAttacks = false;
         [SerializeField] private LaptopHubViewAdapter _laptopHubView;
         [SerializeField] private FpsHudViewAdapter _fpsHudView;
+        [SerializeField] private PauseMenuViewAdapter _pauseMenuView;
+        [SerializeField] private SettingsViewAdapter _settingsView;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
         /// copied onto each spawned customer and bound to its domain-event identity.</summary>
@@ -207,6 +209,8 @@ namespace OpticalShop.Adapters.Composition
 
         /// <summary>Typed accessor for the CustomerManager registered in Awake (wayfinder 10).</summary>
         public CustomerManager CustomerManager => _customerManager;
+        public PauseMenuViewAdapter PauseMenuView => ResolvePauseMenu();
+        public SettingsViewAdapter SettingsView => ResolveSettingsView();
 
         /// <summary>14 (wayfinder): attach the animation adapter template to a freshly spawned customer
         /// and bind it to the FSM's domain-event identity. No-op when no template is set (test scenes).</summary>
@@ -590,18 +594,26 @@ namespace OpticalShop.Adapters.Composition
 
             Time.timeScale = paused ? 0f : 1f;
 
-            var hud = ResolveFpsHud();
-            if (hud != null)
+            var pauseMenu = ResolvePauseMenu();
+            if (pauseMenu != null)
             {
-                hud.SetPauseMenuVisible(paused);
-            }
-            else if (paused)
-            {
-                UiFocusService?.PushFocus(this, CInputHandler.InputState.UI, () => SetPaused(false));
+                pauseMenu.SetPauseMenuVisible(paused);
             }
             else
             {
-                UiFocusService?.PopFocus(this);
+                var hud = ResolveFpsHud();
+                if (hud != null)
+                {
+                    hud.SetPauseMenuVisible(paused);
+                }
+                else if (paused)
+                {
+                    UiFocusService?.PushFocus(this, CInputHandler.InputState.UI, () => SetPaused(false));
+                }
+                else
+                {
+                    UiFocusService?.PopFocus(this);
+                }
             }
         }
 
@@ -636,6 +648,20 @@ namespace OpticalShop.Adapters.Composition
             if (_fpsHudView == null)
                 _fpsHudView = FindAnyObjectByType<FpsHudViewAdapter>(FindObjectsInactive.Include);
             return _fpsHudView;
+        }
+
+        private PauseMenuViewAdapter ResolvePauseMenu()
+        {
+            if (_pauseMenuView == null)
+                _pauseMenuView = FindAnyObjectByType<PauseMenuViewAdapter>(FindObjectsInactive.Include);
+            return _pauseMenuView;
+        }
+
+        private SettingsViewAdapter ResolveSettingsView()
+        {
+            if (_settingsView == null)
+                _settingsView = FindAnyObjectByType<SettingsViewAdapter>(FindObjectsInactive.Include);
+            return _settingsView;
         }
 
         /// <summary>

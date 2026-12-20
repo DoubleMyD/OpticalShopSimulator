@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using OpticalShop.Application.Ports;
 using OpticalShop.Domain.Persistence;
 
 
@@ -159,10 +160,6 @@ namespace OpticalShop.Application.UI
         public int MaxPurchaseCount { get; set; } = 1;
     }
 
-    /// <summary>
-    /// Immutable-style view model rendered by the passive Title Screen view (UI-001).
-    /// Pure C# application DTO.
-    /// </summary>
     public class TitleScreenViewModel
     {
         public string GameTitle { get; set; }
@@ -175,5 +172,43 @@ namespace OpticalShop.Application.UI
         public bool IsSettingsEnabled { get; set; }
         public string SettingsButtonText { get; set; }
         public bool IsOverwriteConfirmationVisible { get; set; }
+    }
+
+    public class SettingsViewModel
+    {
+        public bool IsVisible { get; set; }
+
+        public float MasterVolume { get; set; }
+        public string MasterVolumeText { get; set; }
+        public float MusicVolume { get; set; }
+        public string MusicVolumeText { get; set; }
+        public float SfxVolume { get; set; }
+        public string SfxVolumeText { get; set; }
+        public float UiVolume { get; set; }
+        public string UiVolumeText { get; set; }
+
+        public float MouseSensitivity { get; set; }
+        public string MouseSensitivityText { get; set; }
+        public bool InvertYAxis { get; set; }
+        public float FieldOfView { get; set; }
+        public string FieldOfViewText { get; set; }
+
+        public List<string> ResolutionLabels { get; set; } = new List<string>();
+        public int SelectedResolutionIndex { get; set; }
+        public List<string> WindowModeLabels { get; set; } = new List<string>();
+        public int SelectedWindowModeIndex { get; set; }
+        public bool VSyncEnabled { get; set; }
+        public List<string> QualityPresetLabels { get; set; } = new List<string>();
+        public int SelectedQualityPresetIndex { get; set; }
+    }
+
+    public class PauseMenuViewModel
+    {
+        public bool IsOverlayVisible { get; set; }
+        public bool IsMainPanelVisible { get; set; }
+        public bool IsQuitConfirmationVisible { get; set; }
+        public bool IsSettingsOpen { get; set; }
+        public bool SkipGuidedPrompts { get; set; }
+        public bool IsSettingsButtonEnabled { get; set; }
     }
 }

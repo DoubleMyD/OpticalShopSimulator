@@ -362,30 +362,41 @@ namespace OpticalShop.PlayMode.Tests
 
             var gcr = GameCompositionRoot.Instance;
             Assert.IsNotNull(gcr);
+
             var hud = UnityEngine.Object.FindAnyObjectByType<FpsHudViewAdapter>(FindObjectsInactive.Include);
             Assert.IsNotNull(hud, "FpsHudViewAdapter must exist in OpticalShop.unity.");
             hud.EnsureInitialized();
 
-            var uiDoc = hud.GetComponent<UIDocument>();
-            Assert.IsNotNull(uiDoc);
-            var root = uiDoc.rootVisualElement;
-            Assert.IsNotNull(root);
+            var pause = UnityEngine.Object.FindAnyObjectByType<PauseMenuViewAdapter>(FindObjectsInactive.Include);
+            Assert.IsNotNull(pause, "PauseMenuViewAdapter must exist in OpticalShop.unity after UI-002 Pause Split.");
+            pause.EnsureInitialized();
 
-            var pauseOverlay = root.Q<VisualElement>("pause-menu-overlay");
-            var pausePanel = root.Q<VisualElement>("pause-panel");
-            var quitConfirmPanel = root.Q<VisualElement>("pause-quit-confirm-panel");
-            var skipToggle = root.Q<Toggle>("toggle-pause-skip-guided-prompts");
-            var earlyCloseBanner = root.Q<VisualElement>("early-close-banner");
-            var lblPauseTitle = root.Q<Label>("lbl-pause-title");
-            var lblEarlyClose = root.Q<Label>("lbl-early-close");
-            var lblPrompt = root.Q<Label>("lbl-prompt");
+            var hudDoc = hud.GetComponent<UIDocument>();
+            Assert.IsNotNull(hudDoc);
+            var hudRoot = hudDoc.rootVisualElement;
+            Assert.IsNotNull(hudRoot);
+
+            var pauseDoc = pause.GetComponent<UIDocument>();
+            Assert.IsNotNull(pauseDoc);
+            var pauseRoot = pauseDoc.rootVisualElement;
+            Assert.IsNotNull(pauseRoot);
+
+            var pauseOverlay = pauseRoot.Q<VisualElement>("pause-menu-overlay");
+            var pausePanel = pauseRoot.Q<VisualElement>("pause-panel");
+            var quitConfirmPanel = pauseRoot.Q<VisualElement>("pause-quit-confirm-panel");
+            var skipToggle = pauseRoot.Q<Toggle>("toggle-pause-skip-guided-prompts");
+            var lblPauseTitle = pauseRoot.Q<Label>("lbl-pause-title");
+
+            var earlyCloseBanner = hudRoot.Q<VisualElement>("early-close-banner");
+            var lblEarlyClose = hudRoot.Q<Label>("lbl-early-close");
+            var lblPrompt = hudRoot.Q<Label>("lbl-prompt");
 
             Assert.IsNotNull(pauseOverlay);
             Assert.IsNotNull(pausePanel);
             Assert.IsNotNull(quitConfirmPanel);
             Assert.IsNotNull(skipToggle);
-            Assert.IsNotNull(earlyCloseBanner);
             Assert.IsNotNull(lblPauseTitle);
+            Assert.IsNotNull(earlyCloseBanner);
             Assert.IsNotNull(lblEarlyClose);
             Assert.IsNotNull(lblPrompt);
 
@@ -398,6 +409,7 @@ namespace OpticalShop.PlayMode.Tests
             gcr.HandleEscapePressed();
             yield return null;
             Assert.IsTrue(gcr.IsPaused);
+            Assert.IsTrue(pause.IsPauseMenuVisible);
             Assert.IsTrue(hud.IsPauseMenuVisible);
             Assert.IsFalse(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
             Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));

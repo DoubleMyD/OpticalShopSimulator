@@ -1,8 +1,8 @@
 # Project Status — Optical Shop Simulator
 
-**Last updated:** 2026-12-19
-**Current branch:** `feat/ui-track`
-**Phase:** UI Track (`UI-001` complete; next: `UI-002` Settings Panel & Pause Split)
+**Last updated:** 2026-12-20  
+**Current branch:** `feat/ui-track`  
+**Phase:** UI Track (`UI-001`–`UI-002` complete; next: `UI-003` End-of-Day Summary / Night Transition UI)
 
 ## Current State
 
@@ -225,6 +225,12 @@
   - Updated `FpsHudViewAdapter.ConfirmQuitWithoutSaving()` to reset `Time.timeScale = 1f`, clear `UiFocusService`, reset `SessionLaunchContext`, unlock cursor, and load `TitleScreen`.
   - Created `Assets/Scenes/TitleScreen.unity` and updated `ProjectSettings/EditorBuildSettings.asset` via Unity Editor (`TitleScreen.unity` index 0, `OpticalShop.unity` index 1; all `TestScene_*` excluded). Switched `Kenney_Future_SDF.asset` Atlas Population Mode from `Static` to `Dynamic` (retaining its 101 pre-populated glyphs) for Unity 6000.4 ATG rendering compatibility.
   - Added 6 EditMode tests (`TitleScreenPresenterTests`) and 3 PlayMode tests (`TitleScreenFlowPlayModeTests`); verified **0** compile errors, **0** project compiler warnings, **134/134** routine EditMode (`OpticalShop.Tests`: **92/92**, `OpticalShop.Adapters.Tests`: **42/42**), and **43/43** PlayMode.
+
+  - **`UI-002` (2026-12-20) — Settings Panel & Pause Split:**
+  - **Pure C# Application Layer (`noEngineReferences: true` preserved):** Added `IGameSettingsPort.cs` (`GameSettingsData`, `IGameSettingsStoragePort`, `IGameSettingsApplier`, `GameWindowMode`, `GraphicsQualityPreset`, `ResolutionOption`), `ISettingsView`, `SettingsPresenter`, `IPauseMenuView`, `PauseMenuPresenter`, `SettingsViewModel` / `PauseMenuViewModel` in `ViewModels.cs`, and 27 centralized English keys in `UiStringKeys.cs` (GDD §20.10; EN/IT localization, full key rebinding, and §20.11 accessibility deferred per WF-009).
+  - **Persistence & Live Application Adapters:** Added `LocalLowGameSettingsStorageAdapter` (atomic `.tmp` -> `File.Replace` + `.bak` recovery to independent `settings.json`), `UnityGameSettingsApplier` (live audio dB on `DefaultMixer.mixer` `MasterVolume`/`MusicVolume`/`SFXVolume`/`MenuVolume`, live `CPlayerController`/`CCameraController` sensitivity & Invert Y, live `CinemachineCamera` FOV, VSync, quality preset, and runtime display mode/resolution), and live `SetRotationSpeed` hooks on `CPlayerController`/`CCameraController`. Added `"Unity.Cinemachine"` to `OpticalShop.Adapters.asmdef`.
+  - **Pause Split & Shared Declarative UI:** Extracted `pause-menu-overlay` out of `GameHUD.uxml` / `game_hud.uss` (`Sort Order = 10`) into dedicated declarative `Assets/UI/UXML/Pause/PauseMenu.uxml` + `Assets/UI/Styles/Layouts/pause_menu.uss` + `PauseMenuViewAdapter` (`/PauseMenuUIDocument`, `Sort Order = 100` in Inspector, zero C# `sortingOrder` mutation), keeping thin forwarding members on `FpsHudViewAdapter` for test parity. Created shared `Assets/UI/UXML/Settings/SettingsPanel.uxml` + `Assets/UI/Styles/Layouts/settings_panel.uss` + `SettingsViewAdapter` (`/SettingsUIDocument`, `Sort Order = 110`) wired in both `TitleScreen.unity` (enabling the Title `Settings` button) and `OpticalShop.unity` (wired to `GameCompositionRoot` & `PauseMenuViewAdapter` with LIFO `[Esc]` via `UiFocusService`).
+  - **Verification:** Added 8 pure C# EditMode tests (`SettingsAndPausePresenterTests`), 3 adapter EditMode tests (`SettingsStorageAndApplierTests`), and 3 PlayMode tests (`SettingsAndPauseSplitPlayModeTests`), and updated Pause-split assertions in `FpsHudViewAdapterTests`, `DayCycleAndBedSavePlayModeTests`, and `TitleScreenFlowPlayModeTests`; verified **0** compile errors, **0** project compiler warnings, **145/145** routine EditMode (`OpticalShop.Tests`: **100/100**, `OpticalShop.Adapters.Tests`: **45/45**), and **46/46** PlayMode.
   
 ###### Active Playtest Bugfix Backlog
 
@@ -237,4 +243,4 @@
 
 ###### Next Step
 
-Proceed to **`UI-002` — Settings Panel & Pause Split** on `feat/ui-track`: extract `pause-menu-overlay` out of `GameHUD.uxml` (`Sort Order = 10`) into a dedicated `/PauseMenuUIDocument` (`Sort Order = 100` in Inspector), and build the shared Settings panel wired from both Title Screen and Pause Menu. `REF-004` remains skipped and all deferred Section 7 / `WF-009` milestones remain untouched.
+Proceed to **`UI-003` — End-of-Day Summary / Night Transition UI** on `feat/ui-track`: build the pure C# MVP presenter/view model and declarative UXML/USS summary overlay surfaced upon Day-to-Night closure / bedtime transition (showing daily Core vs. Ancillary revenue, target comparison, net profit, sales/repairs, XP/pending level-up, and rival status), followed by **`UI-004` — Day 1 Guided Checklist / HUD Objectives** (respecting `SkipGuidedPrompts`). `REF-004` remains skipped and all deferred Section 7 / `WF-009` milestones remain untouched.

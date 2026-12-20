@@ -19,6 +19,9 @@ namespace OpticalShop.Adapters.UI
     [RequireComponent(typeof(UIDocument))]
     public class TitleScreenViewAdapter : MonoBehaviour, ITitleScreenView
     {
+        [Header("Sub-Panels")]
+        [SerializeField] private SettingsViewAdapter _settingsView;
+
         private UIDocument _uiDocument;
         private TitleScreenPresenter _presenter;
         private ISaveStoragePort _storagePort;
@@ -90,7 +93,14 @@ namespace OpticalShop.Adapters.UI
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                _presenter?.HandleEscape();
+                if (_settingsView != null && _settingsView.IsOpen)
+                {
+                    _settingsView.HandleEscape();
+                }
+                else
+                {
+                    _presenter?.HandleEscape();
+                }
             }
 #endif
         }
@@ -143,6 +153,11 @@ namespace OpticalShop.Adapters.UI
             if (_serializerPort == null)
             {
                 _serializerPort = new JsonSerializerAdapter();
+            }
+
+            if (_settingsView == null)
+            {
+                _settingsView = FindAnyObjectByType<SettingsViewAdapter>(FindObjectsInactive.Include);
             }
 
             if (_presenter == null)
@@ -224,6 +239,14 @@ namespace OpticalShop.Adapters.UI
 
         private void RebuildPresenter()
         {
+            if (_settingsView == null)
+            {
+                _settingsView = FindAnyObjectByType<SettingsViewAdapter>(FindObjectsInactive.Include);
+            }
+
+            Action effectiveSettingsHandler = _onOpenSettingsHook
+                ?? (_settingsView != null ? (Action)OpenSettingsPanel : null);
+
             _presenter = new TitleScreenPresenter(
                 this,
                 _storagePort,
@@ -231,8 +254,18 @@ namespace OpticalShop.Adapters.UI
                 onStartNewGame: HandleStartNewGame,
                 onContinueGame: HandleContinueGame,
                 onQuitGame: HandleQuitGame,
-                onOpenSettings: _onOpenSettingsHook,
+                onOpenSettings: effectiveSettingsHandler,
                 slotKey: _slotKey);
+        }
+
+        public void OpenSettingsPanel()
+        {
+            if (_settingsView == null)
+            {
+                _settingsView = FindAnyObjectByType<SettingsViewAdapter>(FindObjectsInactive.Include);
+            }
+
+            _settingsView?.Open();
         }
 
         private void EnsureUiBound()

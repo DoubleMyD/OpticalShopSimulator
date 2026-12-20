@@ -1,0 +1,95 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/settings_panel.uss" />
+
+    <ui:VisualElement name="settings-overlay" picking-mode="Position" class="settings-overlay is-hidden">
+        <ui:VisualElement name="settings-card" class="settings-card">
+            <ui:Label name="lbl-settings-title" text="" class="settings-title" />
+
+            <ui:ScrollView name="settings-scroll" class="settings-scroll">
+                <!-- Audio Section -->
+                <ui:VisualElement name="settings-section-audio" class="settings-section">
+                    <ui:Label name="lbl-settings-section-audio" text="" class="settings-section-title" />
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-master" text="" class="settings-label" />
+                        <ui:Slider name="slider-settings-master" low-value="0" high-value="1" value="1" class="settings-slider" />
+                        <ui:Label name="lbl-settings-master-val" text="100%" class="settings-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-music" text="" class="settings-label" />
+                        <ui:Slider name="slider-settings-music" low-value="0" high-value="1" value="1" class="settings-slider" />
+                        <ui:Label name="lbl-settings-music-val" text="100%" class="settings-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-sfx" text="" class="settings-label" />
+                        <ui:Slider name="slider-settings-sfx" low-value="0" high-value="1" value="1" class="settings-slider" />
+                        <ui:Label name="lbl-settings-sfx-val" text="100%" class="settings-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row settings-row--last">
+                        <ui:Label name="lbl-settings-ui" text="" class="settings-label" />
+                        <ui:Slider name="slider-settings-ui" low-value="0" high-value="1" value="1" class="settings-slider" />
+                        <ui:Label name="lbl-settings-ui-val" text="100%" class="settings-value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Controls & Camera Section -->
+                <ui:VisualElement name="settings-section-controls" class="settings-section">
+                    <ui:Label name="lbl-settings-section-controls" text="" class="settings-section-title" />
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-sensitivity" text="" class="settings-label" />
+                        <ui:Slider name="slider-settings-sensitivity" low-value="0.1" high-value="3" value="1" class="settings-slider" />
+                        <ui:Label name="lbl-settings-sensitivity-val" text="1.00x" class="settings-value" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-invert-y" text="" class="settings-label" />
+                        <ui:Toggle name="toggle-settings-invert-y" value="false" class="settings-toggle" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row settings-row--last">
+                        <ui:Label name="lbl-settings-fov" text="" class="settings-label" />
+                        <ui:Slider name="slider-settings-fov" low-value="60" high-value="100" value="75" class="settings-slider" />
+                        <ui:Label name="lbl-settings-fov-val" text="75 deg" class="settings-value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- Video & Display Section -->
+                <ui:VisualElement name="settings-section-video" class="settings-section">
+                    <ui:Label name="lbl-settings-section-video" text="" class="settings-section-title" />
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-resolution" text="" class="settings-label" />
+                        <ui:DropdownField name="dropdown-settings-resolution" class="settings-dropdown" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-window-mode" text="" class="settings-label" />
+                        <ui:DropdownField name="dropdown-settings-window-mode" class="settings-dropdown" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row">
+                        <ui:Label name="lbl-settings-vsync" text="" class="settings-label" />
+                        <ui:Toggle name="toggle-settings-vsync" value="true" class="settings-toggle" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings-row settings-row--last">
+                        <ui:Label name="lbl-settings-quality" text="" class="settings-label" />
+                        <ui:DropdownField name="dropdown-settings-quality" class="settings-dropdown" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+            <ui:VisualElement class="settings-footer">
+                <ui:Button name="btn-settings-reset" text="" class="settings-btn settings-btn--neutral" />
+                <ui:Button name="btn-settings-close" text="" class="settings-btn settings-btn--primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,107 @@
+.pause-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(10, 18, 31, 0.78);
+    justify-content: center;
+    align-items: center;
+}
+
+.pause-panel {
+    width: 380px;
+    padding: 26px;
+    background-color: rgba(23, 33, 56, 0.96);
+    border-width: 1px;
+    border-color: rgba(90, 115, 153, 0.65);
+    border-radius: 10px;
+    align-items: stretch;
+}
+
+.pause-panel--confirm {
+    width: 430px;
+    background-color: rgba(31, 26, 41, 0.98);
+    border-color: rgba(173, 46, 46, 0.65);
+}
+
+.pause-panel__title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(242, 247, 255);
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.pause-toggle {
+    color: rgb(235, 240, 250);
+    margin-top: 4px;
+    margin-bottom: 14px;
+}
+
+.pause-toggle .unity-toggle__label {
+    color: rgb(235, 240, 250);
+    font-size: 14px;
+}
+
+.pause-btn {
+    height: 42px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 6px;
+    -unity-text-align: middle-center;
+}
+
+.pause-btn:hover {
+    opacity: 0.92;
+}
+
+.pause-btn:active {
+    scale: 0.98;
+}
+
+.pause-btn:disabled {
+    opacity: 0.42;
+}
+
+.pause-btn--spaced {
+    margin-bottom: 10px;
+}
+
+.pause-btn--resume {
+    background-color: rgb(41, 133, 92);
+}
+
+.pause-btn--settings {
+    background-color: rgb(51, 92, 148);
+}
+
+.pause-btn--quit {
+    background-color: rgb(140, 48, 48);
+}
+
+.pause-btn--danger {
+    background-color: rgb(173, 46, 46);
+}
+
+.pause-btn--neutral {
+    background-color: rgb(61, 74, 97);
+}
+
+.pause-confirm__title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 115);
+    -unity-text-align: middle-center;
+    margin-bottom: 10px;
+}
+
+.pause-confirm__message {
+    font-size: 14px;
+    color: rgb(235, 240, 250);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}

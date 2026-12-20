@@ -123,7 +123,8 @@ namespace OpticalShop.PlayMode.Tests
 
                 Assert.AreEqual(UiStringKeys.TitleGameName, lblTitle.text);
                 Assert.IsFalse(btnContinue.enabledSelf, "Continue button must be disabled when no save exists.");
-                Assert.IsFalse(btnSettings.enabledSelf, "Settings button must remain disabled until UI-002.");
+                Assert.IsTrue(btnSettings.enabledSelf, "Settings button must be enabled once SettingsUIDocument is wired (UI-002).");
+                Assert.AreEqual(UiStringKeys.TitleSettingsButton, btnSettings.text);
                 Assert.IsTrue(overwriteOverlay.ClassListContains(UIConstants.HiddenClass));
                 Assert.AreEqual(CursorLockMode.None, UnityEngine.Cursor.lockState);
                 Assert.IsTrue(UnityEngine.Cursor.visible);

@@ -184,9 +184,29 @@ public class CPlayerController : MonoBehaviour, IMovementController, ITeleport, 
     {
         InvertYAxis = value;
 
+        if (_cameraController == null)
+        {
+            _cameraController = GetComponent<CCameraController>();
+        }
+
         if (_cameraController != null)
         {
             _cameraController.SetInvertYAxis(value);
+        }
+    }
+
+    public void SetRotationSpeed(float value)
+    {
+        RotationSpeed = Mathf.Max(0.05f, value);
+
+        if (_cameraController == null)
+        {
+            _cameraController = GetComponent<CCameraController>();
+        }
+
+        if (_cameraController != null)
+        {
+            _cameraController.SetRotationSpeed(RotationSpeed);
         }
     }
 

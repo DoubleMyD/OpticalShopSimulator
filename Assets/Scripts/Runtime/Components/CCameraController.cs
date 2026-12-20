@@ -19,6 +19,8 @@ public class CCameraController : MonoBehaviour
     public float CurrentYaw => _yaw;
     public float CurrentPitch => _pitch;
     public bool IsInputEnabled => _inputEnabled;
+    public float RotationSpeed => rotationSpeed;
+    public bool InvertYAxis => invertYAxis;
 
     private float _pitch;
     private float _yaw;
@@ -111,6 +113,11 @@ public class CCameraController : MonoBehaviour
     {
         invertYAxis = value;
         _yMultiplier = value ? -1f : 1f;
+    }
+
+    public void SetRotationSpeed(float value)
+    {
+        rotationSpeed = Mathf.Max(0.05f, value);
     }
 
     private void SyncLookListenerRegistration()

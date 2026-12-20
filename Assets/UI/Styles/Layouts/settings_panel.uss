@@ -1,0 +1,137 @@
+.settings-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(10, 18, 31, 0.84);
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.settings-card {
+    width: 680px;
+    max-height: 92%;
+    padding: 24px 28px;
+    background-color: rgba(23, 33, 56, 0.98);
+    border-width: 1px;
+    border-color: rgba(90, 115, 153, 0.72);
+    border-radius: 12px;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.settings-title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(255, 214, 115);
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+}
+
+.settings-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-bottom: 16px;
+}
+
+.settings-section {
+    background-color: rgba(15, 23, 42, 0.72);
+    border-width: 1px;
+    border-color: rgba(71, 85, 105, 0.55);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+}
+
+.settings-section-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(56, 189, 248);
+    margin-bottom: 10px;
+}
+
+.settings-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 30px;
+    margin-bottom: 8px;
+}
+
+.settings-row--last {
+    margin-bottom: 0;
+}
+
+.settings-label {
+    width: 200px;
+    font-size: 13px;
+    color: rgb(226, 232, 240);
+    -unity-text-align: middle-left;
+}
+
+.settings-slider {
+    flex-grow: 1;
+    margin-left: 8px;
+    margin-right: 12px;
+}
+
+.settings-value {
+    width: 72px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(248, 250, 252);
+    -unity-text-align: middle-right;
+}
+
+.settings-dropdown {
+    flex-grow: 1;
+    margin-left: 8px;
+}
+
+.settings-dropdown .unity-base-popup-field__input {
+    background-color: rgba(30, 41, 59, 0.95);
+    border-color: rgba(100, 116, 139, 0.7);
+    border-radius: 4px;
+    color: rgb(248, 250, 252);
+}
+
+.settings-toggle {
+    flex-grow: 1;
+    margin-left: 8px;
+    justify-content: flex-end;
+}
+
+.settings-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.settings-btn {
+    height: 40px;
+    min-width: 170px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 6px;
+    -unity-text-align: middle-center;
+}
+
+.settings-btn:hover {
+    opacity: 0.92;
+}
+
+.settings-btn:active {
+    scale: 0.98;
+}
+
+.settings-btn--neutral {
+    background-color: rgb(61, 74, 97);
+}
+
+.settings-btn--primary {
+    background-color: rgb(41, 133, 92);
+}

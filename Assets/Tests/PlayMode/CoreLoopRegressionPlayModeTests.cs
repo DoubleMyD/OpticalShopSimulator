@@ -296,6 +296,7 @@ namespace OpticalShop.PlayMode.Tests
             var player = UnityEngine.Object.FindAnyObjectByType<CPlayerController>();
             var interactionAddon = player.GetComponent<InteractionAddon>();
             var pickupAddon = player.GetComponent<PickupAddon>();
+            var camController = player.GetComponent<CCameraController>();
             var customerManager = UnityEngine.Object.FindAnyObjectByType<CustomerManager>();
             var repairBench = UnityEngine.Object.FindAnyObjectByType<RepairWorkbenchStation>();
 
@@ -309,10 +310,12 @@ namespace OpticalShop.PlayMode.Tests
             Keyboard testKb = null;
             try
             {
+                camController?.SetInputEnabled(false);
+
                 testKb = InputSystem.AddDevice<Keyboard>();
                 testKb.MakeCurrent();
 
-                // 2. Spawn Day 1 box, place on crosshair ray, verify [F] prompt, [E] ignored, [F] picks up and drops
+                // 2. Spawn Day 1 box, place collider center on crosshair ray, verify [F] prompt, [E] ignored, [F] picks up and drops
                 gcr.InitializeDay1StarterBoxes();
                 yield return null;
 
@@ -329,7 +332,18 @@ namespace OpticalShop.PlayMode.Tests
 
                 var rb = frameBox.GetComponent<Rigidbody>();
                 if (rb != null) rb.isKinematic = true;
-                frameBox.transform.position = ray.GetPoint(1.0f);
+                frameBox.transform.rotation = Quaternion.identity;
+
+                var boxCollider = frameBox.GetComponentInChildren<Collider>();
+                if (boxCollider != null)
+                {
+                    frameBox.transform.position += ray.GetPoint(1.0f) - boxCollider.bounds.center;
+                }
+                else
+                {
+                    frameBox.transform.position = ray.GetPoint(1.0f);
+                }
+
                 Physics.SyncTransforms();
                 yield return null;
 
@@ -401,6 +415,11 @@ namespace OpticalShop.PlayMode.Tests
             }
             finally
             {
+                if (camController != null)
+                {
+                    camController.SetInputEnabled(true);
+                }
+
                 if (testKb != null && testKb.added)
                 {
                     InputSystem.RemoveDevice(testKb);

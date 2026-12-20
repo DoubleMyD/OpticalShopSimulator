@@ -11,7 +11,8 @@ namespace OpticalShop.Application.UI
     /// </summary>
     public static class UiStringKeys
     {
-        // === HUD & Day Cycle ===
+        #region HUD & Day Cycle 
+
         public const string HudRepLevelFormat = "REP LV. {0} - {1}";
         public const string HudXpProgressFormat = "{0}/{1} XP";
         public const string HudCashFormat = "CASH: ${0:F2}";
@@ -27,7 +28,11 @@ namespace OpticalShop.Application.UI
         public const string HudPromoterAlert = "LuxOptic Promoter outside (-30% optical traffic)";
         public const string HudPausedIndicator = "PAUSED";
 
-        // === Pause Menu & Quit Confirmation ===
+        #endregion
+
+
+        #region Pause Menu & Quit Confirmation
+
         public const string PauseTitle = "Paused";
         public const string PauseResume = "Resume";
         public const string PauseSkipGuidedPrompts = "Skip Guided Prompts";
@@ -36,8 +41,45 @@ namespace OpticalShop.Application.UI
         public const string PauseQuitConfirmMessage = "Progress from the current day has not been saved. Quit anyway?";
         public const string PauseQuitConfirmAccept = "Quit Without Saving";
         public const string PauseQuitConfirmCancel = "Cancel";
+        public const string PauseSettings = "Settings";
 
-        // === Title Screen ===
+        #endregion
+
+
+        #region Settings Panel
+
+        public const string SettingsTitle = "Settings";
+        public const string SettingsSectionAudio = "Audio";
+        public const string SettingsSectionControls = "Controls & Camera";
+        public const string SettingsSectionVideo = "Video & Display";
+        public const string SettingsMasterVolume = "Master Volume";
+        public const string SettingsMusicVolume = "Music Volume";
+        public const string SettingsSfxVolume = "SFX Volume";
+        public const string SettingsUiVolume = "UI Volume";
+        public const string SettingsMouseSensitivity = "Mouse Sensitivity";
+        public const string SettingsInvertY = "Invert Y Axis";
+        public const string SettingsFov = "Field of View (FOV)";
+        public const string SettingsResolution = "Resolution";
+        public const string SettingsWindowMode = "Window Mode";
+        public const string SettingsWindowModeFullscreen = "Fullscreen";
+        public const string SettingsWindowModeBorderless = "Borderless Window";
+        public const string SettingsWindowModeWindowed = "Windowed";
+        public const string SettingsVSync = "VSync";
+        public const string SettingsQualityPreset = "Quality Preset";
+        public const string SettingsQualityLow = "Low";
+        public const string SettingsQualityMedium = "Medium";
+        public const string SettingsQualityHigh = "High";
+        public const string SettingsResetDefaults = "Reset Defaults";
+        public const string SettingsClose = "Back";
+        public const string SettingsPercentFormat = "{0}%";
+        public const string SettingsSensitivityFormat = "{0:F2}x";
+        public const string SettingsFovFormat = "{0} deg";
+
+        #endregion
+
+
+        #region Title Screen
+
         public const string TitleGameName = "OPTICAL SHOP SIMULATOR";
         public const string TitleSubtitle = "Cozy Boutique & Optical Lab";
         public const string TitleContinueButton = "Continue";
@@ -53,7 +95,11 @@ namespace OpticalShop.Application.UI
         public const string TitleOverwriteConfirmAccept = "Start Fresh Day 1";
         public const string TitleOverwriteConfirmCancel = "Cancel";
 
-        // === Laptop Hub Shell & Limited Mode ===
+        #endregion
+
+
+        #region Laptop Hub Shell & Limited Mode
+
         public const string LaptopTitle = "Optical Shop Laptop Hub";
         public const string LaptopCashFormat = "CASH: ${0:F2}";
         public const string LaptopDebtFormat = "DEBT: ${0:F2}";
@@ -67,7 +113,11 @@ namespace OpticalShop.Application.UI
         public const string LaptopTabRivalIntel = "Rival Intel";
         public const string LaptopTabShopUpgrades = "Shop Upgrades";
 
-        // === Price Matrix Tab ===
+        #endregion
+
+
+        #region Price Matrix Tab
+
         public const string PricePresetSuperDeal = "-10% Super Deal";
         public const string PricePresetSuggestedRetail = "Suggested Retail";
         public const string PricePresetPlus15Margin = "+15% Margin";
@@ -83,7 +133,11 @@ namespace OpticalShop.Application.UI
         public const string PriceArchetypeAcceptanceFormat = "Budget-Conscious: {0} | Standard: {1} | Professional: {2}";
         public const string PriceUpdatedFeedbackFormat = "Updated {0} price to ${1:F2}.";
 
-        // === Stock & Supplies Tab ===
+        #endregion
+
+
+        #region Stock & Supplies Tab
+
         public const string StockCartEmptyError = "Cart is empty. Select at least one item.";
         public const string StockInsufficientFundsFormat = "Insufficient funds. Total: ${0:F2}, Cash: ${1:F2}.";
         public const string StockEmergencyCreditSuccessFormat = "Order completed on emergency credit (Cash: ${0:F2}, Debt added: ${1:F2}). Arriving tomorrow morning.";
@@ -105,7 +159,11 @@ namespace OpticalShop.Application.UI
         public const string StockInsufficientFundsForDebtFormat = "Insufficient cash to repay debt. Required: ${0:F2}, Cash: ${1:F2}.";
         public const string StockDebtRepaidFormat = "Repaid ${0:F2} toward credit debt. Remaining debt: ${1:F2}.";
 
-        // === Financial Reports Tab ===
+        #endregion
+
+
+        #region Financial Reports Tab
+
         public const string FinanceReportHeaderFormat = "Financial Report — Day {0}";
         public const string FinanceCoreRevenueFormat = "Core Service Revenue: ${0:F2}";
         public const string FinanceAncillaryRevenueFormat = "Ancillary Revenue: ${0:F2}";
@@ -120,7 +178,11 @@ namespace OpticalShop.Application.UI
         public const string FinanceHistoryHeader = "End-of-Day Report History";
         public const string FinanceHistoryRowFormat = "Day {0}: Core ${1:F2} / Target ${2:F2} | Ancillary ${3:F2} | Net ${4:F2} | XP {5:+0;-0;0}";
 
-        // === Rival Intel & Sabotage Tab ===
+        #endregion
+
+
+        #region Rival Intel & Sabotage Tab
+
         public const string RivalNameLuxOptic = "LuxOptic Corp";
         public const string RivalVitalityFormat = "{0:F1}% Rival Vitality";
         public const string RivalStateThriving = "Operating at full strength. Aggressive competition and Morning attack risk (Graffiti / Sidewalk Promoter).";
@@ -142,7 +204,11 @@ namespace OpticalShop.Application.UI
         public const string RivalOperationCostDamageFormat = "Cost: ${0:F2} | Vitality Impact: -{1:F0}%";
         public const string RivalOperationUnlockFormat = "Risk: {0} (Requires Rep Lv. {1})";
 
-        // === Shop Upgrades Tab ===
+        #endregion
+
+
+        #region Shop Upgrades Tab 
+
         public const string UpgradesInstalledButton = "Installed";
         public const string UpgradesBuyInstallButton = "Buy & Install";
         public const string UpgradesAlreadyInstalled = "This upgrade is already installed.";
@@ -156,7 +222,11 @@ namespace OpticalShop.Application.UI
         public const string UpgradesBuyoutLockedVitality = "Requires LuxOptic Corp Vitality at 0%.";
         public const string UpgradesBuyoutLockedLevel = "Requires Reputation Level 6.";
 
-        // === Stations, Inventory & Archetypes ===
+        #endregion
+
+
+        #region Stations, Inventory & Archetypes
+
         public const string PromptFlipSignOpen = "Flip Sign to OPEN";
         public const string PromptFlipSignClosed = "Flip Sign to CLOSED";
         public const string PromptDoorSignOpenStatus = "Shop is OPEN";
@@ -309,7 +379,11 @@ namespace OpticalShop.Application.UI
         public const string ArchetypeStandard = "Standard";
         public const string ArchetypeProfessional = "Professional";
 
-        // === Customer Billboard, Dialogue & Desk Dispatch ===
+        #endregion
+
+
+        #region Customer Billboard, Dialogue & Desk Dispatch 
+
         public const string CustomerSpeakerDefault = "Customer";
         public const string CustomerServiceOptical = "Prescription Glasses";
         public const string CustomerServiceRepair = "Frame Repair";
@@ -333,7 +407,11 @@ namespace OpticalShop.Application.UI
         public const string StationDeskStockAvailable = "All Items Available";
         public const string StationDeskCheckStock = "Out of Stock";
 
-        // === Furniture Placement ===
+        #endregion
+
+
+        #region Furniture Placement
+
         public const string PlacementNightOnly = "Furniture placement is only available during the Night Phase.";
         public const string PlacementFixedAnchorError = "Fixed shop stations cannot be moved or replaced.";
         public const string PlacementSeatingAnchorOnly = "Seating expansions snap to predefined floor-plan anchor slots.";
@@ -345,6 +423,8 @@ namespace OpticalShop.Application.UI
         public const string PlacementConfirmedFormat = "Placed {0} (-${1:F2}).";
         public const string PlacementRelocatedFormat = "Moved {0} to new grid position.";
         public const string PlacementInvalidItem = "Invalid furniture item for placement.";
+
+        #endregion
 
         private static readonly IReadOnlyDictionary<string, string> _allEntries =
             new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(StringComparer.Ordinal)
@@ -372,6 +452,34 @@ namespace OpticalShop.Application.UI
                 { nameof(PauseQuitConfirmMessage), PauseQuitConfirmMessage },
                 { nameof(PauseQuitConfirmAccept), PauseQuitConfirmAccept },
                 { nameof(PauseQuitConfirmCancel), PauseQuitConfirmCancel },
+                { nameof(PauseSettings), PauseSettings },
+
+                { nameof(SettingsTitle), SettingsTitle },
+                { nameof(SettingsSectionAudio), SettingsSectionAudio },
+                { nameof(SettingsSectionControls), SettingsSectionControls },
+                { nameof(SettingsSectionVideo), SettingsSectionVideo },
+                { nameof(SettingsMasterVolume), SettingsMasterVolume },
+                { nameof(SettingsMusicVolume), SettingsMusicVolume },
+                { nameof(SettingsSfxVolume), SettingsSfxVolume },
+                { nameof(SettingsUiVolume), SettingsUiVolume },
+                { nameof(SettingsMouseSensitivity), SettingsMouseSensitivity },
+                { nameof(SettingsInvertY), SettingsInvertY },
+                { nameof(SettingsFov), SettingsFov },
+                { nameof(SettingsResolution), SettingsResolution },
+                { nameof(SettingsWindowMode), SettingsWindowMode },
+                { nameof(SettingsWindowModeFullscreen), SettingsWindowModeFullscreen },
+                { nameof(SettingsWindowModeBorderless), SettingsWindowModeBorderless },
+                { nameof(SettingsWindowModeWindowed), SettingsWindowModeWindowed },
+                { nameof(SettingsVSync), SettingsVSync },
+                { nameof(SettingsQualityPreset), SettingsQualityPreset },
+                { nameof(SettingsQualityLow), SettingsQualityLow },
+                { nameof(SettingsQualityMedium), SettingsQualityMedium },
+                { nameof(SettingsQualityHigh), SettingsQualityHigh },
+                { nameof(SettingsResetDefaults), SettingsResetDefaults },
+                { nameof(SettingsClose), SettingsClose },
+                { nameof(SettingsPercentFormat), SettingsPercentFormat },
+                { nameof(SettingsSensitivityFormat), SettingsSensitivityFormat },
+                { nameof(SettingsFovFormat), SettingsFovFormat },
 
                 { nameof(TitleGameName), TitleGameName },
                 { nameof(TitleSubtitle), TitleSubtitle },

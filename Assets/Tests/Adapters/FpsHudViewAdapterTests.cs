@@ -53,77 +53,105 @@ namespace OpticalShop.Adapters.Tests
         [Test]
         public void Given_GameHudUxml_When_BoundToFpsHudViewAdapter_Then_QueriesAllPauseQuitAndEarlyCloseElementsWithUiStringKeys()
         {
-            var visualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudUxmlPath);
-            Assert.IsNotNull(visualTree, $"Expected UXML asset at {GameHudUxmlPath}");
+            const string pauseMenuUxmlPath = "Assets/UI/UXML/Pause/PauseMenu.uxml";
 
-            var root = visualTree.Instantiate();
-            var adapter = CreateAdapter("HudAdapterUxmlTest");
-            adapter.BindVisualTree(root);
+            // 1. Verify GameHUD.uxml binds Early-Close banner and no longer embeds pause-menu-overlay
+            var hudVisualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudUxmlPath);
+            Assert.IsNotNull(hudVisualTree, $"Expected UXML asset at {GameHudUxmlPath}");
 
-            var earlyCloseBanner = root.Q<VisualElement>("early-close-banner");
-            var earlyCloseLabel = root.Q<Label>("lbl-early-close");
-            var pauseOverlay = root.Q<VisualElement>("pause-menu-overlay");
-            var pausePanel = root.Q<VisualElement>("pause-panel");
-            var quitConfirmPanel = root.Q<VisualElement>("pause-quit-confirm-panel");
-            var pauseTitle = root.Q<Label>("lbl-pause-title");
-            var resumeBtn = root.Q<Button>("btn-pause-resume");
-            var skipToggle = root.Q<Toggle>("toggle-pause-skip-guided-prompts");
-            var quitBtn = root.Q<Button>("btn-pause-quit");
-            var quitConfirmTitle = root.Q<Label>("lbl-pause-quit-title");
-            var quitConfirmMessage = root.Q<Label>("lbl-pause-quit-message");
-            var quitConfirmAccept = root.Q<Button>("btn-pause-quit-confirm");
-            var quitConfirmCancel = root.Q<Button>("btn-pause-quit-cancel");
+            var hudRoot = hudVisualTree.Instantiate();
+            var hudAdapter = CreateAdapter("HudAdapterUxmlTest");
+            hudAdapter.BindVisualTree(hudRoot);
+
+            var earlyCloseBanner = hudRoot.Q<VisualElement>("early-close-banner");
+            var earlyCloseLabel = hudRoot.Q<Label>("lbl-early-close");
 
             Assert.IsNotNull(earlyCloseBanner);
             Assert.IsNotNull(earlyCloseLabel);
-            Assert.IsNotNull(pauseOverlay);
-            Assert.IsNotNull(pausePanel);
-            Assert.IsNotNull(quitConfirmPanel);
-            Assert.IsNotNull(pauseTitle);
-            Assert.IsNotNull(resumeBtn);
-            Assert.IsNotNull(skipToggle);
-            Assert.IsNotNull(quitBtn);
-            Assert.IsNotNull(quitConfirmTitle);
-            Assert.IsNotNull(quitConfirmMessage);
-            Assert.IsNotNull(quitConfirmAccept);
-            Assert.IsNotNull(quitConfirmCancel);
-
+            Assert.IsNull(hudRoot.Q<VisualElement>("pause-menu-overlay"),
+                "Pause overlay must live in PauseMenu.uxml after UI-002 Pause Split.");
             Assert.AreEqual(UiStringKeys.HudEarlyClosePrompt, earlyCloseLabel.text);
-            Assert.AreEqual(UiStringKeys.PauseTitle, pauseTitle.text);
-            Assert.AreEqual(UiStringKeys.PauseResume, resumeBtn.text);
-            Assert.AreEqual(UiStringKeys.PauseSkipGuidedPrompts, skipToggle.label);
-            Assert.AreEqual(UiStringKeys.PauseQuitToMenu, quitBtn.text);
-            Assert.AreEqual(UiStringKeys.PauseQuitConfirmTitle, quitConfirmTitle.text);
-            Assert.AreEqual(UiStringKeys.PauseQuitConfirmMessage, quitConfirmMessage.text);
-            Assert.AreEqual(UiStringKeys.PauseQuitConfirmAccept, quitConfirmAccept.text);
-            Assert.AreEqual(UiStringKeys.PauseQuitConfirmCancel, quitConfirmCancel.text);
-
             Assert.IsTrue(earlyCloseBanner.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
 
-            adapter.SetPauseMenuVisible(true);
-            Assert.IsTrue(adapter.IsPauseMenuVisible);
-            Assert.IsFalse(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+            // 2. Verify dedicated PauseMenu.uxml binds all Pause/Settings/Quit elements to PauseMenuViewAdapter
+            var pauseVisualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(pauseMenuUxmlPath);
+            Assert.IsNotNull(pauseVisualTree, $"Expected UXML asset at {pauseMenuUxmlPath}");
 
-            adapter.ShowQuitConfirmation();
-            Assert.IsTrue(adapter.IsQuitConfirmationVisible);
-            Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsFalse(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+            var pauseGo = new GameObject("PauseMenuAdapterUxmlTest");
+            try
+            {
+                pauseGo.AddComponent<UIDocument>();
+                var pauseAdapter = pauseGo.AddComponent<PauseMenuViewAdapter>();
+                var pauseRoot = pauseVisualTree.Instantiate();
+                pauseAdapter.BindVisualTree(pauseRoot);
+                pauseAdapter.EnsureInitialized();
 
-            adapter.CancelQuitConfirmation();
-            Assert.IsFalse(adapter.IsQuitConfirmationVisible);
-            Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+                var pauseOverlay = pauseRoot.Q<VisualElement>("pause-menu-overlay");
+                var pausePanel = pauseRoot.Q<VisualElement>("pause-panel");
+                var quitConfirmPanel = pauseRoot.Q<VisualElement>("pause-quit-confirm-panel");
+                var pauseTitle = pauseRoot.Q<Label>("lbl-pause-title");
+                var resumeBtn = pauseRoot.Q<Button>("btn-pause-resume");
+                var settingsBtn = pauseRoot.Q<Button>("btn-pause-settings");
+                var skipToggle = pauseRoot.Q<Toggle>("toggle-pause-skip-guided-prompts");
+                var quitBtn = pauseRoot.Q<Button>("btn-pause-quit");
+                var quitConfirmTitle = pauseRoot.Q<Label>("lbl-pause-quit-title");
+                var quitConfirmMessage = pauseRoot.Q<Label>("lbl-pause-quit-message");
+                var quitConfirmAccept = pauseRoot.Q<Button>("btn-pause-quit-confirm");
+                var quitConfirmCancel = pauseRoot.Q<Button>("btn-pause-quit-cancel");
 
-            adapter.SetPauseMenuVisible(false);
-            Assert.IsFalse(adapter.IsPauseMenuVisible);
-            Assert.IsTrue(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
-            Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsNotNull(pauseOverlay);
+                Assert.IsNotNull(pausePanel);
+                Assert.IsNotNull(quitConfirmPanel);
+                Assert.IsNotNull(pauseTitle);
+                Assert.IsNotNull(resumeBtn);
+                Assert.IsNotNull(settingsBtn);
+                Assert.IsNotNull(skipToggle);
+                Assert.IsNotNull(quitBtn);
+                Assert.IsNotNull(quitConfirmTitle);
+                Assert.IsNotNull(quitConfirmMessage);
+                Assert.IsNotNull(quitConfirmAccept);
+                Assert.IsNotNull(quitConfirmCancel);
+
+                Assert.AreEqual(UiStringKeys.PauseTitle, pauseTitle.text);
+                Assert.AreEqual(UiStringKeys.PauseResume, resumeBtn.text);
+                Assert.AreEqual(UiStringKeys.PauseSettings, settingsBtn.text);
+                Assert.AreEqual(UiStringKeys.PauseSkipGuidedPrompts, skipToggle.label);
+                Assert.AreEqual(UiStringKeys.PauseQuitToMenu, quitBtn.text);
+                Assert.AreEqual(UiStringKeys.PauseQuitConfirmTitle, quitConfirmTitle.text);
+                Assert.AreEqual(UiStringKeys.PauseQuitConfirmMessage, quitConfirmMessage.text);
+                Assert.AreEqual(UiStringKeys.PauseQuitConfirmAccept, quitConfirmAccept.text);
+                Assert.AreEqual(UiStringKeys.PauseQuitConfirmCancel, quitConfirmCancel.text);
+
+                Assert.IsTrue(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+                pauseAdapter.SetPauseMenuVisible(true);
+                Assert.IsTrue(pauseAdapter.IsPauseMenuVisible);
+                Assert.IsFalse(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+                pauseAdapter.ShowQuitConfirmation();
+                Assert.IsTrue(pauseAdapter.IsQuitConfirmationVisible);
+                Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsFalse(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+                pauseAdapter.CancelQuitConfirmation();
+                Assert.IsFalse(pauseAdapter.IsQuitConfirmationVisible);
+                Assert.IsFalse(pausePanel.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+
+                pauseAdapter.SetPauseMenuVisible(false);
+                Assert.IsFalse(pauseAdapter.IsPauseMenuVisible);
+                Assert.IsTrue(pauseOverlay.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsTrue(pausePanel.ClassListContains(UIConstants.HiddenClass));
+                Assert.IsTrue(quitConfirmPanel.ClassListContains(UIConstants.HiddenClass));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(pauseGo);
+            }
         }
 
         [Test]

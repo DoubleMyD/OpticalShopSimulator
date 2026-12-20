@@ -4,7 +4,8 @@
     "references": [
         "OpticalShop.Domain",
         "OpticalShop.Application",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
