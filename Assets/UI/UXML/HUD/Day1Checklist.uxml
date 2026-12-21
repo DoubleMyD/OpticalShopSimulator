@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/day1_checklist.uss" />
+
+    <ui:VisualElement name="day1-checklist-root" picking-mode="Ignore" class="checklist-root">
+        <ui:VisualElement name="day1-checklist-card" picking-mode="Ignore" class="checklist-card is-hidden">
+            <!-- Header -->
+            <ui:VisualElement picking-mode="Ignore" class="checklist-header">
+                <ui:VisualElement picking-mode="Ignore" class="checklist-header-left">
+                    <ui:Label name="lbl-checklist-title" text="" picking-mode="Ignore" class="checklist-title" />
+                    <ui:Label name="lbl-checklist-phase" text="" picking-mode="Ignore" class="checklist-phase-badge" />
+                </ui:VisualElement>
+                <ui:Label name="lbl-checklist-progress" text="" picking-mode="Ignore" class="checklist-progress" />
+            </ui:VisualElement>
+
+            <!-- Fixed 4 Declarative Step Rows (Morning: 4, Open: 4, Night: 2) -->
+            <ui:VisualElement name="checklist-items-container" picking-mode="Ignore" class="checklist-items">
+                <ui:VisualElement name="checklist-row-0" picking-mode="Ignore" class="checklist-row is-hidden">
+                    <ui:Label name="lbl-checklist-marker-0" text="" picking-mode="Ignore" class="checklist-marker" />
+                    <ui:Label name="lbl-checklist-text-0" text="" picking-mode="Ignore" class="checklist-text" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="checklist-row-1" picking-mode="Ignore" class="checklist-row is-hidden">
+                    <ui:Label name="lbl-checklist-marker-1" text="" picking-mode="Ignore" class="checklist-marker" />
+                    <ui:Label name="lbl-checklist-text-1" text="" picking-mode="Ignore" class="checklist-text" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="checklist-row-2" picking-mode="Ignore" class="checklist-row is-hidden">
+                    <ui:Label name="lbl-checklist-marker-2" text="" picking-mode="Ignore" class="checklist-marker" />
+                    <ui:Label name="lbl-checklist-text-2" text="" picking-mode="Ignore" class="checklist-text" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="checklist-row-3" picking-mode="Ignore" class="checklist-row is-hidden">
+                    <ui:Label name="lbl-checklist-marker-3" text="" picking-mode="Ignore" class="checklist-marker" />
+                    <ui:Label name="lbl-checklist-text-3" text="" picking-mode="Ignore" class="checklist-text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Footer Hint -->
+            <ui:Label name="lbl-checklist-footer" text="" picking-mode="Ignore" class="checklist-footer" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

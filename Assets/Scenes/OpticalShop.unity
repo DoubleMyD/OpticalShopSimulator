@@ -2718,7 +2718,8 @@ MonoBehaviour:
   _fpsHudView: {fileID: 1296230216}
   _pauseMenuView: {fileID: 1233754901}
   _settingsView: {fileID: 1882493928}
-  _endOfDaySummaryView: {fileID: 2093918797}
+  _endOfDaySummaryView: {fileID: 2093918800}
+  _day1ChecklistView: {fileID: 1317741125}
   _customerAnimationAdapterTemplate: {fileID: 9004233525130059345, guid: 35308c22ec5f31b4794b056da7815109, type: 3}
 --- !u!114 &564486855
 MonoBehaviour:
@@ -6522,6 +6523,75 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1317741124
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1317741127}
+  - component: {fileID: 1317741126}
+  - component: {fileID: 1317741125}
+  m_Layer: 0
+  m_Name: Day1ChecklistUIDocument
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1317741125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317741124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2b6e20a43f102a4d9f43e16fd912b98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.Day1ChecklistViewAdapter
+  _laptopHubView: {fileID: 117443226}
+--- !u!114 &1317741126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317741124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 942a8091f4e38054ba1096df997b98b2, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: d3288492c5b12e243a877b2cd4e32a6a, type: 3}
+  m_SortingOrder: 11
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1317741127
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1317741124}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1322139351
 GameObject:
   m_ObjectHideFlags: 0
@@ -19268,7 +19338,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2093918799}
   - component: {fileID: 2093918798}
-  - component: {fileID: 2093918797}
+  - component: {fileID: 2093918800}
   m_Layer: 0
   m_Name: EndOfDaySummaryUIDocument
   m_TagString: Untagged
@@ -19276,19 +19346,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2093918797
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2093918796}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c2d3ecfb06eac5438c3636493afa2bf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.EndOfDaySummaryViewAdapter
-  _inputHandler: {fileID: 7464679842830940998}
 --- !u!114 &2093918798
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19327,6 +19384,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2093918800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2093918796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e99cc8463c26f247804e4a5ea69f26a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.EndOfDaySummaryViewAdapter
+  _inputHandler: {fileID: 7464679842830940998}
 --- !u!1001 &2105177203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20261,6 +20331,7 @@ SceneRoots:
   - {fileID: 642253808}
   - {fileID: 1851327859}
   - {fileID: 1882493930}
+  - {fileID: 1317741127}
   - {fileID: 1233754903}
   - {fileID: 2093918799}
   - {fileID: 1296230215}

@@ -216,8 +216,8 @@ namespace OpticalShop.Adapters.UI
                 onQuitConfirmed: HandleQuitConfirmed,
                 onOpenSettingsRequested: _settingsView != null ? (Action)HandleOpenSettingsRequested : null,
                 getSkipGuidedPrompts: () => GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SkipGuidedPrompts ?? false,
-                setSkipGuidedPrompts: value => GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SetSkipGuidedPrompts(value));
-
+                setSkipGuidedPrompts: value => GameCompositionRoot.Instance?.SetSkipGuidedPrompts(value)
+                );
             if (wasVisible)
             {
                 _presenter.SetVisible(true);

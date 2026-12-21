@@ -139,6 +139,34 @@ namespace OpticalShop.Application.UI
         #endregion
 
 
+        #region Day 1 Guided Checklist
+
+        public const string Day1ChecklistTitle = "Day 1 Guide";
+        public const string Day1ChecklistPhaseMorning = "MORNING";
+        public const string Day1ChecklistPhaseOpen = "OPEN SHOP";
+        public const string Day1ChecklistPhaseNight = "NIGHT";
+        public const string Day1ChecklistProgressFormat = "{0}/{1}";
+        public const string Day1ChecklistFooterHint = "Toggle in Pause Menu ([Esc])";
+        public const string Day1ChecklistMarkerDone = "[x]";
+        public const string Day1ChecklistMarkerCurrent = "[>]";
+        public const string Day1ChecklistMarkerPending = "[ ]";
+
+        public const string Day1StepStockShelves = "Stock starter frames & lenses on shelves ([F] carry, [E] place)";
+        public const string Day1StepStockImpulse = "Place Microfiber Cloth on the Countertop Impulse Rack ([E])";
+        public const string Day1StepInspectLaptop = "Inspect the Laptop Hub ([Tab] or Office PC)";
+        public const string Day1StepOpenShop = "Flip the Door Sign to OPEN";
+
+        public const string Day1StepServeRepair = "Serve Customer 1 at the Repair Bench & Checkout";
+        public const string Day1StepServeCashOptical = "Complete Customer 2's Eye Exam, Cut & Cash Checkout";
+        public const string Day1StepServePosImpulse = "Complete Customer 3's Order + Impulse Cloth via Card/POS";
+        public const string Day1StepFinishShift = "Serve remaining Day 1 customers to finish shift ([T] once all cleared)";
+
+        public const string Day1StepReviewReport = "Review Day 1 Financial Report on the Laptop Hub";
+        public const string Day1StepSleepSave = "Sleep in the Office Bed to save & start Day 2";
+
+        #endregion
+
+
         #region Title Screen
 
         public const string TitleGameName = "OPTICAL SHOP SIMULATOR";
@@ -590,6 +618,26 @@ namespace OpticalShop.Application.UI
                 { nameof(EndOfDayCurrencyFormat), EndOfDayCurrencyFormat },
                 { nameof(EndOfDaySignedCurrencyPositiveFormat), EndOfDaySignedCurrencyPositiveFormat },
                 { nameof(EndOfDaySignedCurrencyNegativeFormat), EndOfDaySignedCurrencyNegativeFormat },
+
+                { nameof(Day1ChecklistTitle), Day1ChecklistTitle },
+                { nameof(Day1ChecklistPhaseMorning), Day1ChecklistPhaseMorning },
+                { nameof(Day1ChecklistPhaseOpen), Day1ChecklistPhaseOpen },
+                { nameof(Day1ChecklistPhaseNight), Day1ChecklistPhaseNight },
+                { nameof(Day1ChecklistProgressFormat), Day1ChecklistProgressFormat },
+                { nameof(Day1ChecklistFooterHint), Day1ChecklistFooterHint },
+                { nameof(Day1ChecklistMarkerDone), Day1ChecklistMarkerDone },
+                { nameof(Day1ChecklistMarkerCurrent), Day1ChecklistMarkerCurrent },
+                { nameof(Day1ChecklistMarkerPending), Day1ChecklistMarkerPending },
+                { nameof(Day1StepStockShelves), Day1StepStockShelves },
+                { nameof(Day1StepStockImpulse), Day1StepStockImpulse },
+                { nameof(Day1StepInspectLaptop), Day1StepInspectLaptop },
+                { nameof(Day1StepOpenShop), Day1StepOpenShop },
+                { nameof(Day1StepServeRepair), Day1StepServeRepair },
+                { nameof(Day1StepServeCashOptical), Day1StepServeCashOptical },
+                { nameof(Day1StepServePosImpulse), Day1StepServePosImpulse },
+                { nameof(Day1StepFinishShift), Day1StepFinishShift },
+                { nameof(Day1StepReviewReport), Day1StepReviewReport },
+                { nameof(Day1StepSleepSave), Day1StepSleepSave },
 
                 { nameof(TitleGameName), TitleGameName },
                 { nameof(TitleSubtitle), TitleSubtitle },

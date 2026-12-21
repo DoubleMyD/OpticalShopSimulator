@@ -316,6 +316,8 @@ namespace OpticalShop.Adapters.Inventory
                 };
             }
 
+            _eventBus?.Publish(new ItemPlacedOnShelfDomainEvent(itemId, slotIndex));
+
             return true;
         }
 
@@ -376,7 +378,13 @@ namespace OpticalShop.Adapters.Inventory
                 }
             }
 
-            return remainingToPlace == 0;
+            bool placedAll = remainingToPlace == 0;
+            if (placedAll)
+            {
+                _eventBus?.Publish(new ItemPlacedOnShelfDomainEvent(itemId, 0));
+            }
+
+            return placedAll;
         }
 
         public bool HasStockOnShelf(string itemId) => GetShelfQuantity(itemId) > 0;
@@ -485,6 +493,9 @@ namespace OpticalShop.Adapters.Inventory
                 return false;
 
             _impulseRack[slotIndex] += quantity;
+
+            _eventBus?.Publish(new ItemPlacedOnShelfDomainEvent(itemId, slotIndex));
+
             return true;
         }
 

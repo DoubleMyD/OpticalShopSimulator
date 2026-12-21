@@ -282,4 +282,24 @@ namespace OpticalShop.Application.UI
 
         public string ContinueButtonText { get; set; }
     }
+
+    public class Day1ChecklistItemViewModel
+    {
+        public string FlagKey { get; set; }
+        public string Text { get; set; }
+        public bool IsCompleted { get; set; }
+        public bool IsCurrent { get; set; }
+    }
+
+    public class Day1ChecklistViewModel
+    {
+        public bool IsVisible { get; set; }
+        public string HeaderTitle { get; set; }
+        public string PhaseBadgeText { get; set; }
+        public string ProgressText { get; set; }
+        public string FooterHintText { get; set; }
+        public int CompletedCount { get; set; }
+        public int TotalCount { get; set; }
+        public List<Day1ChecklistItemViewModel> Items { get; set; } = new List<Day1ChecklistItemViewModel>();
+    }
 }

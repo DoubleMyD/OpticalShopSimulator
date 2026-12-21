@@ -62,6 +62,7 @@ namespace OpticalShop.Adapters.Composition
         [SerializeField] private PauseMenuViewAdapter _pauseMenuView;
         [SerializeField] private SettingsViewAdapter _settingsView;
         [SerializeField] private EndOfDaySummaryViewAdapter _endOfDaySummaryView;
+        [SerializeField] private Day1ChecklistViewAdapter _day1ChecklistView;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
         /// copied onto each spawned customer and bound to its domain-event identity.</summary>
@@ -213,6 +214,7 @@ namespace OpticalShop.Adapters.Composition
         public PauseMenuViewAdapter PauseMenuView => ResolvePauseMenu();
         public SettingsViewAdapter SettingsView => ResolveSettingsView();
         public EndOfDaySummaryViewAdapter EndOfDaySummaryView => ResolveEndOfDaySummaryView();
+        public Day1ChecklistViewAdapter Day1ChecklistView => ResolveDay1ChecklistView();
         public event Action<SleepAndAdvanceDayResult> OnDaySleepCompleted;
 
         /// <summary>14 (wayfinder): attach the animation adapter template to a freshly spawned customer
@@ -627,6 +629,17 @@ namespace OpticalShop.Adapters.Composition
             }
         }
 
+        public void SetSkipGuidedPrompts(bool skip)
+        {
+            var progression = ShopProgressionRepository?.GetProgression();
+            if (progression == null)
+                return;
+
+            progression.SetSkipGuidedPrompts(skip);
+            ShopProgressionRepository.SaveProgression(progression);
+            EventBus?.Publish(new GuidedPromptsToggledDomainEvent(skip));
+        }
+
         public void HandleEscapePressed()
         {
             if (!IsInitialized)
@@ -679,6 +692,13 @@ namespace OpticalShop.Adapters.Composition
             if (_endOfDaySummaryView == null)
                 _endOfDaySummaryView = FindAnyObjectByType<EndOfDaySummaryViewAdapter>(FindObjectsInactive.Include);
             return _endOfDaySummaryView;
+        }
+
+        private Day1ChecklistViewAdapter ResolveDay1ChecklistView()
+        {
+            if (_day1ChecklistView == null)
+                _day1ChecklistView = FindAnyObjectByType<Day1ChecklistViewAdapter>(FindObjectsInactive.Include);
+            return _day1ChecklistView;
         }
 
         /// <summary>

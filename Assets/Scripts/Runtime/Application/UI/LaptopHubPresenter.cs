@@ -28,6 +28,9 @@ namespace OpticalShop.Application.UI
         public bool IsOpen { get; private set; }
         public bool IsLimitedMode => _dayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open;
 
+        public event Action OnHubOpened;
+        public event Action<LaptopTab> OnTabSelected;
+
         public LaptopHubPresenter(
             ILaptopHubView view,
             IWalletRepository walletRepository,
@@ -56,6 +59,7 @@ namespace OpticalShop.Application.UI
             IsOpen = true;
             _view.SetVisible(true);
             RefreshHeader();
+            OnHubOpened?.Invoke();
             SwitchTab(CurrentTab);
         }
 
@@ -70,6 +74,7 @@ namespace OpticalShop.Application.UI
             CurrentTab = tab;
             _view.SelectTab(tab);
             RefreshActiveView();
+            OnTabSelected?.Invoke(tab);
         }
 
         public void RefreshActiveView()
