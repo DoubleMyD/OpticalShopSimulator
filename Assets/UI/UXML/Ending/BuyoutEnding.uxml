@@ -1,0 +1,64 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/buyout_ending.uss" />
+
+    <ui:VisualElement name="buyout-ending-overlay" picking-mode="Position" class="buyout-overlay is-hidden">
+        <ui:VisualElement name="buyout-ending-panel" class="buyout-panel">
+            <!-- Victory Header -->
+            <ui:VisualElement class="buyout-header">
+                <ui:Label name="lbl-buyout-badge" text="" class="buyout-badge" />
+                <ui:Label name="lbl-buyout-title" text="" class="buyout-title" />
+            </ui:VisualElement>
+
+            <!-- Annex Sequence Callout -->
+            <ui:VisualElement class="buyout-sequence-box">
+                <ui:Label name="lbl-buyout-sequence" text="" class="buyout-sequence-text" />
+            </ui:VisualElement>
+
+            <!-- Career Statistics -->
+            <ui:VisualElement class="buyout-section">
+                <ui:Label name="lbl-buyout-stats-title" text="" class="buyout-section-title" />
+
+                <ui:VisualElement class="buyout-stat-row">
+                    <ui:Label name="lbl-buyout-days-label" text="" class="buyout-stat-label" />
+                    <ui:Label name="lbl-buyout-days-value" text="" class="buyout-stat-value" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="buyout-stat-row">
+                    <ui:Label name="lbl-buyout-revenue-label" text="" class="buyout-stat-label" />
+                    <ui:Label name="lbl-buyout-revenue-value" text="" class="buyout-stat-value buyout-stat-value--accent" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="buyout-stat-row">
+                    <ui:Label name="lbl-buyout-perfectfit-label" text="" class="buyout-stat-label" />
+                    <ui:Label name="lbl-buyout-perfectfit-value" text="" class="buyout-stat-value buyout-stat-value--gold" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="buyout-stat-row">
+                    <ui:Label name="lbl-buyout-reputation-label" text="" class="buyout-stat-label" />
+                    <ui:Label name="lbl-buyout-reputation-value" text="" class="buyout-stat-value" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="buyout-stat-row buyout-stat-row--last">
+                    <ui:Label name="lbl-buyout-cash-label" text="" class="buyout-stat-label" />
+                    <ui:Label name="lbl-buyout-cash-value" text="" class="buyout-stat-value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Free Play Notice -->
+            <ui:VisualElement class="buyout-freeplay-box">
+                <ui:Label name="lbl-buyout-freeplay-notice" text="" class="buyout-freeplay-text" />
+            </ui:VisualElement>
+
+            <!-- Footer Actions -->
+            <ui:VisualElement class="buyout-footer">
+                <ui:VisualElement class="buyout-actions">
+                    <ui:Button name="btn-buyout-continue-freeplay" text="" class="buyout-btn buyout-btn--primary" />
+                    <ui:Button name="btn-buyout-return-menu" text="" class="buyout-btn buyout-btn--secondary" />
+                </ui:VisualElement>
+                <ui:Label name="lbl-buyout-dismiss-hint" text="" class="buyout-dismiss-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

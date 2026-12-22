@@ -235,6 +235,7 @@ namespace OpticalShop.Application.UseCases.Persistence
 
                 saveData.Progression.SeatingExpansions = progression.SeatingExpansions;
                 saveData.Progression.SkipGuidedPrompts = progression.SkipGuidedPrompts;
+                saveData.Progression.LifetimePerfectFitCount = progression.LifetimePerfectFitCount;
 
                 foreach (var flag in progression.Day1TutorialFlags)
                 {
@@ -243,6 +244,14 @@ namespace OpticalShop.Application.UseCases.Persistence
                         Key = flag.Key,
                         Value = flag.Value
                     });
+                }
+
+                foreach (var tipId in progression.SeenOnboardingTips)
+                {
+                    if (!string.IsNullOrWhiteSpace(tipId))
+                    {
+                        saveData.Progression.SeenOnboardingTips.Add(tipId);
+                    }
                 }
 
                 foreach (var shelf in progression.ShelfSlots)

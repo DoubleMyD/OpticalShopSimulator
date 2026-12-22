@@ -42,6 +42,7 @@ namespace OpticalShop.Application.UI
         public const string PauseQuitConfirmAccept = "Quit Without Saving";
         public const string PauseQuitConfirmCancel = "Cancel";
         public const string PauseSettings = "Settings";
+        public const string PauseHelp = "Help";
 
         #endregion
 
@@ -163,6 +164,88 @@ namespace OpticalShop.Application.UI
 
         public const string Day1StepReviewReport = "Review Day 1 Financial Report on the Laptop Hub";
         public const string Day1StepSleepSave = "Sleep in the Office Bed to save & start Day 2";
+
+        #endregion
+
+        #region Buyout Victory & Free Play
+
+        public const string BuyoutEndingBadge = "COMMERCIAL BUYOUT COMPLETE";
+        public const string BuyoutEndingTitle = "LuxOptic Corp Annexed!";
+        public const string BuyoutEndingSequenceText = "The corporate neon comes down across the street. Contractors raise your boutique's sign over the newly acquired annex—your independent optical lab now leads the entire district.";
+        public const string BuyoutEndingStatsTitle = "Career Summary";
+        public const string BuyoutEndingStatDaysLabel = "Days Operated";
+        public const string BuyoutEndingStatRevenueLabel = "Total Revenue";
+        public const string BuyoutEndingStatPerfectFitLabel = "Perfect Fit Exams";
+        public const string BuyoutEndingStatReputationLabel = "Shop Reputation";
+        public const string BuyoutEndingStatCashLabel = "Cash Reserves";
+        public const string BuyoutEndingDaysFormat = "{0} Days";
+        public const string BuyoutEndingDaySingular = "1 Day";
+        public const string BuyoutEndingCurrencyFormat = "${0:N2}";
+        public const string BuyoutEndingReputationFormat = "Lv. {0} — {1}";
+        public const string BuyoutEndingReputationLevelOnlyFormat = "Lv. {0}";
+        public const string BuyoutEndingFreePlayNotice = "Free Play unlocked: stay at Level 6 with LuxOptic Corp permanently retired—no rival attacks, no organic pressure, and no sabotage.";
+        public const string BuyoutEndingContinueFreePlayButton = "Continue in Free Play";
+        public const string BuyoutEndingReturnToMenuButton = "Return to Menu";
+        public const string BuyoutEndingDismissHint = "Press [Esc] to continue in Free Play";
+
+        #endregion
+
+        #region Progressive Onboarding Tips & Pause Help
+
+        public const string OnboardingTipBadge = "SHOP GUIDE";
+        public const string OnboardingTipQueueFormat = "{0}/{1}";
+        public const string OnboardingTipFooterHint = "Review anytime in Pause > Help";
+
+        public const string PauseHelpTitle = "Optician's Guide & Tips";
+        public const string PauseHelpSubtitle = "Review all 11 shop mechanics and progressive onboarding tips at any time.";
+        public const string PauseHelpBackButton = "Back to Pause";
+        public const string PauseHelpDismissHint = "Press [Esc] to return to Pause Menu";
+        public const string PauseHelpStatusSeen = "UNLOCKED";
+        public const string PauseHelpStatusGuide = "GUIDE";
+
+        public const string OnboardingTipRep2Trigger = "Reputation Level 2";
+        public const string OnboardingTipRep2Title = "Broken Arm Repairs & Cutter T2";
+        public const string OnboardingTipRep2Body = "Customers can now arrive with Broken Arm repairs ($35 base fee). Upgrade your Lens Cutter to Tier 2 (Carbide) in the Laptop Hub to process Tier 2 frames and lenses.";
+
+        public const string OnboardingTipTier2CutTrigger = "First Tier 2+ Lens Cut";
+        public const string OnboardingTipTier2CutTitle = "Stress Bar & Spindle Brake";
+        public const string OnboardingTipTier2CutBody = "Tier 2 and Tier 3 cuts build thermal stress. Hold [Space] to brake and cool the spindle—crossing 75% risks shattering the lens, and 100% shatters it immediately.";
+
+        public const string OnboardingTipRep3Trigger = "Reputation Level 3";
+        public const string OnboardingTipRep3Title = "Cylinder/Axis & Smart Upgrades";
+        public const string OnboardingTipRep3Body = "Eye exams now include Cylinder and Axis phases (10° dial). Auto-Phoropter and Smart Register upgrades are now available in the Laptop Hub.";
+
+        public const string OnboardingTipGraffitiTrigger = "First Exterior Graffiti";
+        public const string OnboardingTipGraffitiTitle = "Sponge & Bucket Cleanup";
+        public const string OnboardingTipGraffitiBody = "LuxOptic tagged your storefront! Active graffiti increases patience decay (1.25x) and deducts -5 XP per checkout. Pick up the sponge ([F]) and hold [LMB] to scrub it off.";
+
+        public const string OnboardingTipPromoterTrigger = "First Sidewalk Promoter";
+        public const string OnboardingTipPromoterTitle = "Dismissing the Rival Promoter";
+        public const string OnboardingTipPromoterBody = "A LuxOptic promoter outside reduces optical traffic by 30%. Dismiss them via the Shady Contact ($100 in Rival Intel) or by completing 3 Super Deal checkouts.";
+
+        public const string OnboardingTipWalkoutTrigger = "First Customer Walkout";
+        public const string OnboardingTipWalkoutTitle = "Reading the Patience Ring";
+        public const string OnboardingTipWalkoutBody = "Watch each customer's overhead patience ring (Green → Yellow → Red). Walkouts cost -15 XP; seating customers slows decay, and cutting lenses freezes their patience.";
+
+        public const string OnboardingTipOutOfStockTrigger = "First Out of Stock";
+        public const string OnboardingTipOutOfStockTitle = "Restocking from the Laptop Hub";
+        public const string OnboardingTipOutOfStockBody = "A customer left because no eligible frame or lens was on hand (Lost Sale, 0 XP). Open the Laptop Hub ([Tab]) during Morning or Night to order stock for next-morning delivery.";
+
+        public const string OnboardingTipCreditPurchaseTrigger = "First Emergency Credit Order";
+        public const string OnboardingTipCreditPurchaseTitle = "Outstanding Credit Debt";
+        public const string OnboardingTipCreditPurchaseBody = "Emergency Tier 1 stock orders add 1.2x of any cash shortfall to your Outstanding Credit Debt. Repay debt anytime in Stock & Supplies with zero ongoing interest.";
+
+        public const string OnboardingTipAcceptedMarkupTrigger = "First Accepted Markup";
+        public const string OnboardingTipAcceptedMarkupTitle = "Markup Trade-Offs";
+        public const string OnboardingTipAcceptedMarkupBody = "Pricing above Suggested Retail is accepted up to a customer's budget, but costs -15 patience and disables both Cash Tips and impulse accessory purchases.";
+
+        public const string OnboardingTipFirstSabotageTrigger = "First Sabotage Unlocked";
+        public const string OnboardingTipFirstSabotageTitle = "Rival Intel & Night Patrol";
+        public const string OnboardingTipFirstSabotageBody = "Optional nighttime pranks are now unlocked in the Laptop Hub's Rival Intel tab. Authorize an operation at Night and stay outside the patrol guard's flashlight cone across the street.";
+
+        public const string OnboardingTipRep4Trigger = "Reputation Level 4";
+        public const string OnboardingTipRep4Title = "Repair Bench T2 & Auto-Feed Clamp";
+        public const string OnboardingTipRep4Body = "Repair Bench T2 (wider sweet spots + $10 Ultrasonic Deep Clean) and the Lens Cutter Auto-Feed Clamp (5s → 1s load/unload) are now unlocked in Shop Upgrades.";
 
         #endregion
 
@@ -542,6 +625,7 @@ namespace OpticalShop.Application.UI
                 { nameof(PauseQuitConfirmAccept), PauseQuitConfirmAccept },
                 { nameof(PauseQuitConfirmCancel), PauseQuitConfirmCancel },
                 { nameof(PauseSettings), PauseSettings },
+                { nameof(PauseHelp), PauseHelp },
 
                 { nameof(SettingsTitle), SettingsTitle },
                 { nameof(SettingsSectionAudio), SettingsSectionAudio },
@@ -936,7 +1020,70 @@ namespace OpticalShop.Application.UI
                 { nameof(StationDeskGoToExamButton), StationDeskGoToExamButton },
                 { nameof(StationDeskGoToRepairButton), StationDeskGoToRepairButton },
                 { nameof(StationDeskStockAvailable), StationDeskStockAvailable },
-                { nameof(StationDeskCheckStock), StationDeskCheckStock }
+                { nameof(StationDeskCheckStock), StationDeskCheckStock },
+
+                { nameof(BuyoutEndingBadge), BuyoutEndingBadge },
+                { nameof(BuyoutEndingTitle), BuyoutEndingTitle },
+                { nameof(BuyoutEndingSequenceText), BuyoutEndingSequenceText },
+                { nameof(BuyoutEndingStatsTitle), BuyoutEndingStatsTitle },
+                { nameof(BuyoutEndingStatDaysLabel), BuyoutEndingStatDaysLabel },
+                { nameof(BuyoutEndingStatRevenueLabel), BuyoutEndingStatRevenueLabel },
+                { nameof(BuyoutEndingStatPerfectFitLabel), BuyoutEndingStatPerfectFitLabel },
+                { nameof(BuyoutEndingStatReputationLabel), BuyoutEndingStatReputationLabel },
+                { nameof(BuyoutEndingStatCashLabel), BuyoutEndingStatCashLabel },
+                { nameof(BuyoutEndingDaysFormat), BuyoutEndingDaysFormat },
+                { nameof(BuyoutEndingDaySingular), BuyoutEndingDaySingular },
+                { nameof(BuyoutEndingCurrencyFormat), BuyoutEndingCurrencyFormat },
+                { nameof(BuyoutEndingReputationFormat), BuyoutEndingReputationFormat },
+                { nameof(BuyoutEndingReputationLevelOnlyFormat), BuyoutEndingReputationLevelOnlyFormat },
+                { nameof(BuyoutEndingFreePlayNotice), BuyoutEndingFreePlayNotice },
+                { nameof(BuyoutEndingContinueFreePlayButton), BuyoutEndingContinueFreePlayButton },
+                { nameof(BuyoutEndingReturnToMenuButton), BuyoutEndingReturnToMenuButton },
+                { nameof(BuyoutEndingDismissHint), BuyoutEndingDismissHint },
+
+                { nameof(OnboardingTipBadge), OnboardingTipBadge },
+                { nameof(OnboardingTipQueueFormat), OnboardingTipQueueFormat },
+                { nameof(OnboardingTipFooterHint), OnboardingTipFooterHint },
+                { nameof(PauseHelpTitle), PauseHelpTitle },
+                { nameof(PauseHelpSubtitle), PauseHelpSubtitle },
+                { nameof(PauseHelpBackButton), PauseHelpBackButton },
+                { nameof(PauseHelpDismissHint), PauseHelpDismissHint },
+                { nameof(PauseHelpStatusSeen), PauseHelpStatusSeen },
+                { nameof(PauseHelpStatusGuide), PauseHelpStatusGuide },
+
+                { nameof(OnboardingTipRep2Trigger), OnboardingTipRep2Trigger },
+                { nameof(OnboardingTipRep2Title), OnboardingTipRep2Title },
+                { nameof(OnboardingTipRep2Body), OnboardingTipRep2Body },
+                { nameof(OnboardingTipTier2CutTrigger), OnboardingTipTier2CutTrigger },
+                { nameof(OnboardingTipTier2CutTitle), OnboardingTipTier2CutTitle },
+                { nameof(OnboardingTipTier2CutBody), OnboardingTipTier2CutBody },
+                { nameof(OnboardingTipRep3Trigger), OnboardingTipRep3Trigger },
+                { nameof(OnboardingTipRep3Title), OnboardingTipRep3Title },
+                { nameof(OnboardingTipRep3Body), OnboardingTipRep3Body },
+                { nameof(OnboardingTipGraffitiTrigger), OnboardingTipGraffitiTrigger },
+                { nameof(OnboardingTipGraffitiTitle), OnboardingTipGraffitiTitle },
+                { nameof(OnboardingTipGraffitiBody), OnboardingTipGraffitiBody },
+                { nameof(OnboardingTipPromoterTrigger), OnboardingTipPromoterTrigger },
+                { nameof(OnboardingTipPromoterTitle), OnboardingTipPromoterTitle },
+                { nameof(OnboardingTipPromoterBody), OnboardingTipPromoterBody },
+                { nameof(OnboardingTipWalkoutTrigger), OnboardingTipWalkoutTrigger },
+                { nameof(OnboardingTipWalkoutTitle), OnboardingTipWalkoutTitle },
+                { nameof(OnboardingTipWalkoutBody), OnboardingTipWalkoutBody },
+                { nameof(OnboardingTipOutOfStockTrigger), OnboardingTipOutOfStockTrigger },
+                { nameof(OnboardingTipOutOfStockTitle), OnboardingTipOutOfStockTitle },
+                { nameof(OnboardingTipOutOfStockBody), OnboardingTipOutOfStockBody },
+                { nameof(OnboardingTipCreditPurchaseTrigger), OnboardingTipCreditPurchaseTrigger },
+                { nameof(OnboardingTipCreditPurchaseTitle), OnboardingTipCreditPurchaseTitle },
+                { nameof(OnboardingTipCreditPurchaseBody), OnboardingTipCreditPurchaseBody },
+                { nameof(OnboardingTipAcceptedMarkupTrigger), OnboardingTipAcceptedMarkupTrigger },
+                { nameof(OnboardingTipAcceptedMarkupTitle), OnboardingTipAcceptedMarkupTitle },
+                { nameof(OnboardingTipAcceptedMarkupBody), OnboardingTipAcceptedMarkupBody },
+                { nameof(OnboardingTipFirstSabotageTrigger), OnboardingTipFirstSabotageTrigger },
+                { nameof(OnboardingTipFirstSabotageTitle), OnboardingTipFirstSabotageTitle },
+                { nameof(OnboardingTipFirstSabotageBody), OnboardingTipFirstSabotageBody },
+                { nameof(OnboardingTipRep4Trigger), OnboardingTipRep4Trigger },
+                { nameof(OnboardingTipRep4Title), OnboardingTipRep4Title },
+                { nameof(OnboardingTipRep4Body), OnboardingTipRep4Body }
             });
 
         public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;

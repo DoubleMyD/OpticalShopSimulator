@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/onboarding_tips.uss" />
+
+    <ui:VisualElement name="onboarding-tips-root" picking-mode="Ignore" class="onboarding-tips-root">
+        <ui:VisualElement name="onboarding-tip-card" picking-mode="Ignore" class="onboarding-tip-card is-hidden">
+            <ui:VisualElement picking-mode="Ignore" class="onboarding-tip-header">
+                <ui:Label name="lbl-onboarding-badge" text="" picking-mode="Ignore" class="onboarding-tip-badge" />
+                <ui:Label name="lbl-onboarding-queue" text="" picking-mode="Ignore" class="onboarding-tip-queue is-hidden" />
+            </ui:VisualElement>
+
+            <ui:Label name="lbl-onboarding-title" text="" picking-mode="Ignore" class="onboarding-tip-title" />
+            <ui:Label name="lbl-onboarding-body" text="" picking-mode="Ignore" class="onboarding-tip-body" />
+            <ui:Label name="lbl-onboarding-footer" text="" picking-mode="Ignore" class="onboarding-tip-footer" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

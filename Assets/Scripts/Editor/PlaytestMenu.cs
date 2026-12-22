@@ -1,7 +1,11 @@
 using Blocks.Gameplay.Customers;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
+using OpticalShop.Domain.Economy;
+using OpticalShop.Domain.Rival;
 using UnityEditor;
 using UnityEngine;
 
@@ -135,6 +139,128 @@ namespace OpticalShop.Editor
             Menu.SetChecked(ToggleSpeedPath, _fastSpeedEnabled && UnityEngine.Application.isPlaying);
             return UnityEngine.Application.isPlaying
                 && (GameCompositionRoot.Instance == null || !GameCompositionRoot.Instance.IsPaused);
+        }
+
+        [MenuItem(MenuRoot + "Setup Ready For Buyout (Lv6, 0% Rival, $15k)", false, 40)]
+        private static void SetupReadyForBuyout()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || !gcr.IsInitialized)
+                return;
+
+            var rep = gcr.ReputationRepository?.GetReputationEngine();
+            if (rep != null)
+            {
+                int targetXp = ReputationEngine.Levels[ReputationEngine.MAX_LEVEL - 1].XPRequired;
+                int delta = targetXp - rep.CurrentXP;
+                if (delta > 0)
+                {
+                    rep.AddXP(delta, "Playtest Buyout Boost", DayPhase.Night);
+                }
+                rep.ApplyDeferredLevelUp();
+                gcr.ReputationRepository.SaveReputationEngine(rep);
+                gcr.EventBus?.PublishAll(rep.DomainEvents);
+                rep.ClearDomainEvents();
+            }
+
+            var wallet = gcr.WalletRepository?.GetWallet();
+            if (wallet != null && wallet.Balance < 15000.00m)
+            {
+                decimal topUp = 15000.00m - wallet.Balance;
+                wallet.Credit(topUp, TransactionType.SaleFrame, "Playtest Buyout Cash Top-Up");
+                gcr.WalletRepository.SaveWallet(wallet);
+                gcr.EventBus?.PublishAll(wallet.DomainEvents);
+                wallet.ClearDomainEvents();
+            }
+
+            var rival = gcr.RivalRepository?.GetRivalShop();
+            if (rival != null)
+            {
+                rival.LoadState(
+                    vitality: 0f,
+                    buyoutComplete: false,
+                    hasGraffiti: false,
+                    graffitiCount: 0,
+                    hasSidewalkPromoter: false,
+                    lastIncomingAttackDay: rival.LastIncomingAttackDay,
+                    completedSabotages: rival.CompletedSabotages);
+                gcr.RivalRepository.SaveRivalShop(rival);
+            }
+
+            var progression = gcr.ShopProgressionRepository?.GetProgression();
+            if (progression != null)
+            {
+                progression.SetBuyoutComplete(false);
+                if (progression.LifetimePerfectFitCount == 0)
+                {
+                    progression.SetLifetimePerfectFitCount(12);
+                }
+                gcr.ShopProgressionRepository.SaveProgression(progression);
+            }
+
+            Debug.Log("[PlaytestMenu] Ready for Buyout: Rep Lv6, LuxOptic Vitality 0%, Wallet >= $15,000. Open Laptop Hub ([Tab]) -> Rival Intel -> Purchase Commercial Buyout Deed.");
+        }
+
+        [MenuItem(MenuRoot + "Setup Ready For Buyout (Lv6, 0% Rival, $15k)", true)]
+        private static bool ValidateSetupReadyForBuyout()
+        {
+            return UnityEngine.Application.isPlaying
+                && GameCompositionRoot.Instance != null
+                && GameCompositionRoot.Instance.IsInitialized
+                && !GameCompositionRoot.Instance.IsPaused;
+        }
+
+        [MenuItem(MenuRoot + "Trigger Next Onboarding Tip", false, 50)]
+        private static void TriggerNextOnboardingTip()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || !gcr.IsInitialized)
+                return;
+
+            var tipsView = gcr.OnboardingTipsView;
+            var progression = gcr.ShopProgressionRepository?.GetProgression();
+            if (tipsView == null || progression == null)
+            {
+                Debug.LogWarning("[PlaytestMenu] OnboardingTipsViewAdapter not found in active scene.");
+                return;
+            }
+
+            if (progression.SkipGuidedPrompts)
+            {
+                Debug.Log("[PlaytestMenu] Skip Guided Prompts is enabled — disable it in Pause Menu to preview automatic onboarding popups.");
+                return;
+            }
+
+            string nextTipId = null;
+            for (int i = 0; i < OnboardingTipCatalog.AllTips.Count; i++)
+            {
+                string id = OnboardingTipCatalog.AllTips[i].Id;
+                if (!progression.HasSeenOnboardingTip(id))
+                {
+                    nextTipId = id;
+                    break;
+                }
+            }
+
+            if (nextTipId == null)
+            {
+                progression.ClearSeenOnboardingTips();
+                gcr.ShopProgressionRepository.SaveProgression(progression);
+                nextTipId = OnboardingTipCatalog.AllTips[0].Id;
+                Debug.Log("[PlaytestMenu] All 11 onboarding tips were already seen — reset SeenOnboardingTips for preview.");
+            }
+
+            tipsView.TryTriggerTip(nextTipId);
+            Debug.Log($"[PlaytestMenu] Triggered onboarding tip '{nextTipId}'.");
+        }
+
+        [MenuItem(MenuRoot + "Trigger Next Onboarding Tip", true)]
+        private static bool ValidateTriggerNextOnboardingTip()
+        {
+            return UnityEngine.Application.isPlaying
+                && GameCompositionRoot.Instance != null
+                && GameCompositionRoot.Instance.IsInitialized
+                && !GameCompositionRoot.Instance.IsPaused;
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)

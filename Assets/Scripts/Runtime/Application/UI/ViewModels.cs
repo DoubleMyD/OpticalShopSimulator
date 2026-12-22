@@ -207,9 +207,12 @@ namespace OpticalShop.Application.UI
         public bool IsOverlayVisible { get; set; }
         public bool IsMainPanelVisible { get; set; }
         public bool IsQuitConfirmationVisible { get; set; }
+        public bool IsHelpPanelVisible { get; set; }
         public bool IsSettingsOpen { get; set; }
         public bool SkipGuidedPrompts { get; set; }
         public bool IsSettingsButtonEnabled { get; set; }
+        public bool IsHelpButtonEnabled { get; set; }
+        public List<HelpTipEntryViewModel> HelpTips { get; set; } = new List<HelpTipEntryViewModel>();
     }
 
     public enum EndOfDaySummaryMode
@@ -301,5 +304,55 @@ namespace OpticalShop.Application.UI
         public int CompletedCount { get; set; }
         public int TotalCount { get; set; }
         public List<Day1ChecklistItemViewModel> Items { get; set; } = new List<Day1ChecklistItemViewModel>();
+    }
+
+    public class BuyoutEndingViewModel
+    {
+        public bool IsVisible { get; set; }
+        public string BadgeText { get; set; }
+        public string TitleText { get; set; }
+        public string SequenceText { get; set; }
+        public string StatsSectionTitle { get; set; }
+        public string FreePlayNoticeText { get; set; }
+        public string DismissHintText { get; set; }
+
+        public int DaysPlayed { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public int PerfectFitCount { get; set; }
+        public int ReputationLevel { get; set; }
+        public string ReputationTitle { get; set; }
+        public decimal FinalCashBalance { get; set; }
+
+        public string DaysPlayedText { get; set; }
+        public string TotalRevenueText { get; set; }
+        public string PerfectFitCountText { get; set; }
+        public string ReputationText { get; set; }
+        public string FinalCashText { get; set; }
+
+        public string ContinueFreePlayButtonText { get; set; }
+        public string ReturnToMenuButtonText { get; set; }
+    }
+
+    public class OnboardingTipToastViewModel
+    {
+        public bool IsVisible { get; set; }
+        public string TipId { get; set; }
+        public string BadgeText { get; set; }
+        public string QueueBadgeText { get; set; }
+        public string TitleText { get; set; }
+        public string BodyText { get; set; }
+        public string FooterHintText { get; set; }
+        public float RemainingSeconds { get; set; }
+        public int QueuedCount { get; set; }
+    }
+
+    public class HelpTipEntryViewModel
+    {
+        public string TipId { get; set; }
+        public string TriggerText { get; set; }
+        public string TitleText { get; set; }
+        public string BodyText { get; set; }
+        public string StatusBadgeText { get; set; }
+        public bool IsSeen { get; set; }
     }
 }

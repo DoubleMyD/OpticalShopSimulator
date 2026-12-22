@@ -50,19 +50,22 @@ namespace OpticalShop.Application.UseCases.Economy
         private readonly IDomainEventBus _eventBus;
         private readonly IAudioPort _audioPort;
         private readonly IDayCycleRepository _dayCycleRepository;
+        private readonly IShopProgressionRepository _progressionRepository;
 
         public ProcessSaleTransactionUseCase(
             IWalletRepository walletRepository,
             IReputationRepository reputationRepository,
             IDomainEventBus eventBus,
             IAudioPort audioPort = null,
-            IDayCycleRepository dayCycleRepository = null)
+            IDayCycleRepository dayCycleRepository = null,
+            IShopProgressionRepository progressionRepository = null)
         {
             _walletRepository = walletRepository;
             _reputationRepository = reputationRepository;
             _eventBus = eventBus;
             _audioPort = audioPort;
             _dayCycleRepository = dayCycleRepository;
+            _progressionRepository = progressionRepository;
         }
 
         public Result<ProcessSaleTransactionResult> Execute(ProcessSaleTransactionRequest request)
@@ -131,6 +134,16 @@ namespace OpticalShop.Application.UseCases.Economy
             else if (request.TransactionType is TransactionType.SaleFrame or TransactionType.SaleLens or TransactionType.SaleAccessory)
             {
                 reputation.RecordSuccessfulSale(request.IsSuperDeal, request.IsPerfectFit, request.HasActiveGraffiti, phase);
+
+                if (request.IsPerfectFit && !request.IsRepairSale && _progressionRepository != null)
+                {
+                    var progression = _progressionRepository.GetProgression();
+                    if (progression != null)
+                    {
+                        progression.IncrementPerfectFitCount();
+                        _progressionRepository.SaveProgression(progression);
+                    }
+                }
             }
             else if (request.XpAmount != 0)
             {
