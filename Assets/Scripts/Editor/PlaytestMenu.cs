@@ -1,6 +1,7 @@
 using Blocks.Gameplay.Customers;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.Ports;
+using OpticalShop.Application.UI;
 using OpticalShop.Domain.Customers;
 using OpticalShop.Domain.DayCycle;
 using OpticalShop.Domain.Economy;
@@ -202,6 +203,59 @@ namespace OpticalShop.Editor
 
         [MenuItem(MenuRoot + "Setup Ready For Buyout (Lv6, 0% Rival, $15k)", true)]
         private static bool ValidateSetupReadyForBuyout()
+        {
+            return UnityEngine.Application.isPlaying
+                && GameCompositionRoot.Instance != null
+                && GameCompositionRoot.Instance.IsInitialized
+                && !GameCompositionRoot.Instance.IsPaused;
+        }
+
+        [MenuItem(MenuRoot + "Trigger Next Onboarding Tip", false, 50)]
+        private static void TriggerNextOnboardingTip()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr == null || !gcr.IsInitialized)
+                return;
+
+            var tipsView = gcr.OnboardingTipsView;
+            var progression = gcr.ShopProgressionRepository?.GetProgression();
+            if (tipsView == null || progression == null)
+            {
+                Debug.LogWarning("[PlaytestMenu] OnboardingTipsViewAdapter not found in active scene.");
+                return;
+            }
+
+            if (progression.SkipGuidedPrompts)
+            {
+                Debug.Log("[PlaytestMenu] Skip Guided Prompts is enabled — disable it in Pause Menu to preview automatic onboarding popups.");
+                return;
+            }
+
+            string nextTipId = null;
+            for (int i = 0; i < OnboardingTipCatalog.AllTips.Count; i++)
+            {
+                string id = OnboardingTipCatalog.AllTips[i].Id;
+                if (!progression.HasSeenOnboardingTip(id))
+                {
+                    nextTipId = id;
+                    break;
+                }
+            }
+
+            if (nextTipId == null)
+            {
+                progression.ClearSeenOnboardingTips();
+                gcr.ShopProgressionRepository.SaveProgression(progression);
+                nextTipId = OnboardingTipCatalog.AllTips[0].Id;
+                Debug.Log("[PlaytestMenu] All 11 onboarding tips were already seen — reset SeenOnboardingTips for preview.");
+            }
+
+            tipsView.TryTriggerTip(nextTipId);
+            Debug.Log($"[PlaytestMenu] Triggered onboarding tip '{nextTipId}'.");
+        }
+
+        [MenuItem(MenuRoot + "Trigger Next Onboarding Tip", true)]
+        private static bool ValidateTriggerNextOnboardingTip()
         {
             return UnityEngine.Application.isPlaying
                 && GameCompositionRoot.Instance != null

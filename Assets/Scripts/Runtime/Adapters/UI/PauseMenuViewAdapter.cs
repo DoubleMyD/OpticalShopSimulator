@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.UI;
 using UnityEngine;
@@ -24,15 +25,29 @@ namespace OpticalShop.Adapters.UI
         private UiFocusService _fallbackFocusService;
         private bool _isUiWired;
 
-        // Declarative UXML references
+        private const string HelpCardSeenClass = "pause-help__card--seen";
+        private const string HelpBadgeSeenClass = "pause-help__badge--seen";
+
+        // Declarative UXML references (zero procedural VisualElement creation)
         private VisualElement _pauseOverlay;
         private VisualElement _pausePanel;
+        private VisualElement _helpPanel;
         private VisualElement _quitConfirmPanel;
         private Label _lblPauseTitle;
         private Button _btnPauseResume;
         private Button _btnPauseSettings;
+        private Button _btnPauseHelp;
         private Toggle _toggleSkipGuidedPrompts;
         private Button _btnPauseQuit;
+        private Label _lblHelpTitle;
+        private Label _lblHelpSubtitle;
+        private Button _btnHelpBack;
+        private Label _lblHelpDismissHint;
+        private readonly VisualElement[] _helpRows = new VisualElement[OnboardingTipCatalog.TipCount];
+        private readonly Label[] _helpTriggers = new Label[OnboardingTipCatalog.TipCount];
+        private readonly Label[] _helpStatuses = new Label[OnboardingTipCatalog.TipCount];
+        private readonly Label[] _helpTitles = new Label[OnboardingTipCatalog.TipCount];
+        private readonly Label[] _helpBodies = new Label[OnboardingTipCatalog.TipCount];
         private Label _lblQuitConfirmTitle;
         private Label _lblQuitConfirmMessage;
         private Button _btnQuitConfirmAccept;
@@ -42,6 +57,7 @@ namespace OpticalShop.Adapters.UI
         public PauseMenuViewModel CurrentViewModel { get; private set; }
         public bool IsPauseMenuVisible => _presenter != null && _presenter.IsVisible;
         public bool IsQuitConfirmationVisible => _presenter != null && _presenter.IsQuitConfirmationVisible;
+        public bool IsHelpOpen => _presenter != null && _presenter.IsHelpOpen;
         public bool IsSettingsOpen => _presenter != null && _presenter.IsSettingsOpen;
         public int QuitConfirmedCount { get; private set; }
         public Action QuitActionOverride { get; set; }
@@ -121,12 +137,28 @@ namespace OpticalShop.Adapters.UI
 
             _pauseOverlay = root.Q<VisualElement>("pause-menu-overlay");
             _pausePanel = root.Q<VisualElement>("pause-panel");
+            _helpPanel = root.Q<VisualElement>("pause-help-panel");
             _quitConfirmPanel = root.Q<VisualElement>("pause-quit-confirm-panel");
             _lblPauseTitle = root.Q<Label>("lbl-pause-title");
             _btnPauseResume = root.Q<Button>("btn-pause-resume");
             _btnPauseSettings = root.Q<Button>("btn-pause-settings");
+            _btnPauseHelp = root.Q<Button>("btn-pause-help");
             _toggleSkipGuidedPrompts = root.Q<Toggle>("toggle-pause-skip-guided-prompts");
             _btnPauseQuit = root.Q<Button>("btn-pause-quit");
+            _lblHelpTitle = root.Q<Label>("lbl-pause-help-title");
+            _lblHelpSubtitle = root.Q<Label>("lbl-pause-help-subtitle");
+            _btnHelpBack = root.Q<Button>("btn-pause-help-back");
+            _lblHelpDismissHint = root.Q<Label>("lbl-pause-help-dismiss-hint");
+
+            for (int i = 0; i < OnboardingTipCatalog.TipCount; i++)
+            {
+                _helpRows[i] = root.Q<VisualElement>($"help-tip-row-{i}");
+                _helpTriggers[i] = root.Q<Label>($"lbl-help-tip-trigger-{i}");
+                _helpStatuses[i] = root.Q<Label>($"lbl-help-tip-status-{i}");
+                _helpTitles[i] = root.Q<Label>($"lbl-help-tip-title-{i}");
+                _helpBodies[i] = root.Q<Label>($"lbl-help-tip-body-{i}");
+            }
+
             _lblQuitConfirmTitle = root.Q<Label>("lbl-pause-quit-title");
             _lblQuitConfirmMessage = root.Q<Label>("lbl-pause-quit-message");
             _btnQuitConfirmAccept = root.Q<Button>("btn-pause-quit-confirm");
@@ -147,10 +179,14 @@ namespace OpticalShop.Adapters.UI
 
             SetElementVisible(_pauseOverlay, vm.IsOverlayVisible);
             SetElementVisible(_pausePanel, vm.IsMainPanelVisible);
+            SetElementVisible(_helpPanel, vm.IsHelpPanelVisible);
             SetElementVisible(_quitConfirmPanel, vm.IsQuitConfirmationVisible);
 
             _btnPauseSettings?.SetEnabled(vm.IsSettingsButtonEnabled);
+            _btnPauseHelp?.SetEnabled(vm.IsHelpButtonEnabled);
             _toggleSkipGuidedPrompts?.SetValueWithoutNotify(vm.SkipGuidedPrompts);
+
+            RenderHelpTips(vm.HelpTips);
         }
 
         public void SetPauseMenuVisible(bool visible)
@@ -188,6 +224,18 @@ namespace OpticalShop.Adapters.UI
             _presenter.RequestOpenSettings();
         }
 
+        public void OpenHelp()
+        {
+            EnsureInitialized();
+            _presenter.RequestOpenHelp();
+        }
+
+        public void CloseHelp()
+        {
+            EnsureInitialized();
+            _presenter.CloseHelp();
+        }
+
         public void ShowQuitConfirmation()
         {
             EnsureInitialized();
@@ -216,8 +264,8 @@ namespace OpticalShop.Adapters.UI
                 onQuitConfirmed: HandleQuitConfirmed,
                 onOpenSettingsRequested: _settingsView != null ? (Action)HandleOpenSettingsRequested : null,
                 getSkipGuidedPrompts: () => GameCompositionRoot.Instance?.ShopProgressionRepository?.GetProgression()?.SkipGuidedPrompts ?? false,
-                setSkipGuidedPrompts: value => GameCompositionRoot.Instance?.SetSkipGuidedPrompts(value)
-                );
+                setSkipGuidedPrompts: value => GameCompositionRoot.Instance?.SetSkipGuidedPrompts(value),
+                getHelpTips: ResolveHelpTips);
             if (wasVisible)
             {
                 _presenter.SetVisible(true);
@@ -301,8 +349,13 @@ namespace OpticalShop.Adapters.UI
             if (_lblPauseTitle != null) _lblPauseTitle.text = UiStringKeys.PauseTitle;
             if (_btnPauseResume != null) _btnPauseResume.text = UiStringKeys.PauseResume;
             if (_btnPauseSettings != null) _btnPauseSettings.text = UiStringKeys.PauseSettings;
+            if (_btnPauseHelp != null) _btnPauseHelp.text = UiStringKeys.PauseHelp;
             if (_toggleSkipGuidedPrompts != null) _toggleSkipGuidedPrompts.label = UiStringKeys.PauseSkipGuidedPrompts;
             if (_btnPauseQuit != null) _btnPauseQuit.text = UiStringKeys.PauseQuitToMenu;
+            if (_lblHelpTitle != null) _lblHelpTitle.text = UiStringKeys.PauseHelpTitle;
+            if (_lblHelpSubtitle != null) _lblHelpSubtitle.text = UiStringKeys.PauseHelpSubtitle;
+            if (_btnHelpBack != null) _btnHelpBack.text = UiStringKeys.PauseHelpBackButton;
+            if (_lblHelpDismissHint != null) _lblHelpDismissHint.text = UiStringKeys.PauseHelpDismissHint;
             if (_lblQuitConfirmTitle != null) _lblQuitConfirmTitle.text = UiStringKeys.PauseQuitConfirmTitle;
             if (_lblQuitConfirmMessage != null) _lblQuitConfirmMessage.text = UiStringKeys.PauseQuitConfirmMessage;
             if (_btnQuitConfirmAccept != null) _btnQuitConfirmAccept.text = UiStringKeys.PauseQuitConfirmAccept;
@@ -313,6 +366,8 @@ namespace OpticalShop.Adapters.UI
         {
             if (_btnPauseResume != null) _btnPauseResume.clicked += ResumeFromPause;
             if (_btnPauseSettings != null) _btnPauseSettings.clicked += OpenSettings;
+            if (_btnPauseHelp != null) _btnPauseHelp.clicked += OpenHelp;
+            if (_btnHelpBack != null) _btnHelpBack.clicked += CloseHelp;
             if (_btnPauseQuit != null) _btnPauseQuit.clicked += ShowQuitConfirmation;
             if (_btnQuitConfirmAccept != null) _btnQuitConfirmAccept.clicked += ConfirmQuitWithoutSaving;
             if (_btnQuitConfirmCancel != null) _btnQuitConfirmCancel.clicked += CancelQuitConfirmation;
@@ -323,6 +378,8 @@ namespace OpticalShop.Adapters.UI
         {
             if (_btnPauseResume != null) _btnPauseResume.clicked -= ResumeFromPause;
             if (_btnPauseSettings != null) _btnPauseSettings.clicked -= OpenSettings;
+            if (_btnPauseHelp != null) _btnPauseHelp.clicked -= OpenHelp;
+            if (_btnHelpBack != null) _btnHelpBack.clicked -= CloseHelp;
             if (_btnPauseQuit != null) _btnPauseQuit.clicked -= ShowQuitConfirmation;
             if (_btnQuitConfirmAccept != null) _btnQuitConfirmAccept.clicked -= ConfirmQuitWithoutSaving;
             if (_btnQuitConfirmCancel != null) _btnQuitConfirmCancel.clicked -= CancelQuitConfirmation;
@@ -334,16 +391,64 @@ namespace OpticalShop.Adapters.UI
             _presenter?.SetSkipGuidedPrompts(evt.newValue);
         }
 
+        private void RenderHelpTips(IReadOnlyList<HelpTipEntryViewModel> tips)
+        {
+            int count = tips != null ? tips.Count : 0;
+            for (int i = 0; i < OnboardingTipCatalog.TipCount; i++)
+            {
+                bool hasEntry = i < count && tips[i] != null;
+                SetElementVisible(_helpRows[i], hasEntry);
+
+                if (!hasEntry)
+                    continue;
+
+                var entry = tips[i];
+                if (_helpTriggers[i] != null) _helpTriggers[i].text = entry.TriggerText ?? string.Empty;
+                if (_helpStatuses[i] != null) _helpStatuses[i].text = entry.StatusBadgeText ?? string.Empty;
+                if (_helpTitles[i] != null) _helpTitles[i].text = entry.TitleText ?? string.Empty;
+                if (_helpBodies[i] != null) _helpBodies[i].text = entry.BodyText ?? string.Empty;
+
+                _helpRows[i]?.EnableInClassList(HelpCardSeenClass, entry.IsSeen);
+                _helpStatuses[i]?.EnableInClassList(HelpBadgeSeenClass, entry.IsSeen);
+            }
+        }
+
+        private static IReadOnlyList<HelpTipEntryViewModel> ResolveHelpTips()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            if (gcr?.OnboardingTipsView != null)
+            {
+                return gcr.OnboardingTipsView.BuildHelpCatalog();
+            }
+
+            return OnboardingTipCatalog.BuildHelpEntries(
+                gcr?.ShopProgressionRepository?.GetProgression());
+        }
+
         private void ClearElementReferences()
         {
             _pauseOverlay = null;
             _pausePanel = null;
+            _helpPanel = null;
             _quitConfirmPanel = null;
             _lblPauseTitle = null;
             _btnPauseResume = null;
             _btnPauseSettings = null;
+            _btnPauseHelp = null;
             _toggleSkipGuidedPrompts = null;
             _btnPauseQuit = null;
+            _lblHelpTitle = null;
+            _lblHelpSubtitle = null;
+            _btnHelpBack = null;
+            _lblHelpDismissHint = null;
+            for (int i = 0; i < OnboardingTipCatalog.TipCount; i++)
+            {
+                _helpRows[i] = null;
+                _helpTriggers[i] = null;
+                _helpStatuses[i] = null;
+                _helpTitles[i] = null;
+                _helpBodies[i] = null;
+            }
             _lblQuitConfirmTitle = null;
             _lblQuitConfirmMessage = null;
             _btnQuitConfirmAccept = null;

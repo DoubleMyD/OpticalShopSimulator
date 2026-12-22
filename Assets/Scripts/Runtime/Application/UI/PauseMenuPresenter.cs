@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 
 namespace OpticalShop.Application.UI
 {
     /// <summary>
-    /// Pure C# MVP presenter driving the dedicated Pause Menu overlay (UI-002).
-    /// Coordinates Pause panel, Settings handoff, SkipGuidedPrompts toggle, and Quit Confirmation.
+    /// Pure C# MVP presenter driving the dedicated Pause Menu overlay (UI-002 / UI-006).
+    /// Coordinates Pause panel, Settings handoff, Pause &gt; Help tips catalog, SkipGuidedPrompts toggle,
+    /// and Quit Confirmation with LIFO [Esc] handling.
     /// </summary>
     public class PauseMenuPresenter
     {
@@ -14,9 +16,11 @@ namespace OpticalShop.Application.UI
         private readonly Action _onQuitConfirmed;
         private readonly Func<bool> _getSkipGuidedPrompts;
         private readonly Action<bool> _setSkipGuidedPrompts;
+        private readonly Func<IReadOnlyList<HelpTipEntryViewModel>> _getHelpTips;
 
         public bool IsVisible { get; private set; }
         public bool IsQuitConfirmationVisible { get; private set; }
+        public bool IsHelpOpen { get; private set; }
         public bool IsSettingsOpen { get; private set; }
         public PauseMenuViewModel CurrentViewModel { get; private set; }
 
@@ -26,7 +30,8 @@ namespace OpticalShop.Application.UI
             Action onQuitConfirmed,
             Action onOpenSettingsRequested = null,
             Func<bool> getSkipGuidedPrompts = null,
-            Action<bool> setSkipGuidedPrompts = null)
+            Action<bool> setSkipGuidedPrompts = null,
+            Func<IReadOnlyList<HelpTipEntryViewModel>> getHelpTips = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onResumeRequested = onResumeRequested;
@@ -34,6 +39,7 @@ namespace OpticalShop.Application.UI
             _onOpenSettingsRequested = onOpenSettingsRequested;
             _getSkipGuidedPrompts = getSkipGuidedPrompts;
             _setSkipGuidedPrompts = setSkipGuidedPrompts;
+            _getHelpTips = getHelpTips;
 
             PushViewModel();
         }
@@ -42,6 +48,7 @@ namespace OpticalShop.Application.UI
         {
             IsVisible = visible;
             IsQuitConfirmationVisible = false;
+            IsHelpOpen = false;
             if (!visible)
             {
                 IsSettingsOpen = false;
@@ -56,6 +63,7 @@ namespace OpticalShop.Application.UI
                 return;
 
             IsQuitConfirmationVisible = false;
+            IsHelpOpen = false;
             IsSettingsOpen = false;
             _onResumeRequested?.Invoke();
         }
@@ -66,6 +74,7 @@ namespace OpticalShop.Application.UI
                 return;
 
             IsQuitConfirmationVisible = false;
+            IsHelpOpen = false;
             IsSettingsOpen = true;
             PushViewModel();
             _onOpenSettingsRequested.Invoke();
@@ -80,6 +89,25 @@ namespace OpticalShop.Application.UI
             PushViewModel();
         }
 
+        public void RequestOpenHelp()
+        {
+            if (!IsVisible || IsSettingsOpen)
+                return;
+
+            IsQuitConfirmationVisible = false;
+            IsHelpOpen = true;
+            PushViewModel();
+        }
+
+        public void CloseHelp()
+        {
+            if (!IsHelpOpen)
+                return;
+
+            IsHelpOpen = false;
+            PushViewModel();
+        }
+
         public void SetSkipGuidedPrompts(bool skip)
         {
             _setSkipGuidedPrompts?.Invoke(skip);
@@ -91,6 +119,7 @@ namespace OpticalShop.Application.UI
             if (!IsVisible || IsSettingsOpen)
                 return;
 
+            IsHelpOpen = false;
             IsQuitConfirmationVisible = true;
             PushViewModel();
         }
@@ -107,6 +136,7 @@ namespace OpticalShop.Application.UI
         public void ConfirmQuitWithoutSaving()
         {
             IsQuitConfirmationVisible = false;
+            IsHelpOpen = false;
             IsSettingsOpen = false;
             IsVisible = false;
             PushViewModel();
@@ -121,6 +151,12 @@ namespace OpticalShop.Application.UI
             if (IsSettingsOpen)
                 return false;
 
+            if (IsHelpOpen)
+            {
+                CloseHelp();
+                return true;
+            }
+
             if (IsQuitConfirmationVisible)
             {
                 CancelQuitConfirmation();
@@ -133,14 +169,25 @@ namespace OpticalShop.Application.UI
 
         private void PushViewModel()
         {
+            IReadOnlyList<HelpTipEntryViewModel> sourceTips = _getHelpTips != null
+                ? _getHelpTips()
+                : OnboardingTipCatalog.BuildHelpEntries(null);
+
+            var helpTips = sourceTips != null
+                ? new List<HelpTipEntryViewModel>(sourceTips)
+                : new List<HelpTipEntryViewModel>();
+
             CurrentViewModel = new PauseMenuViewModel
             {
                 IsOverlayVisible = IsVisible && !IsSettingsOpen,
-                IsMainPanelVisible = IsVisible && !IsSettingsOpen && !IsQuitConfirmationVisible,
+                IsMainPanelVisible = IsVisible && !IsSettingsOpen && !IsQuitConfirmationVisible && !IsHelpOpen,
                 IsQuitConfirmationVisible = IsVisible && !IsSettingsOpen && IsQuitConfirmationVisible,
+                IsHelpPanelVisible = IsVisible && !IsSettingsOpen && IsHelpOpen,
                 IsSettingsOpen = IsSettingsOpen,
                 SkipGuidedPrompts = _getSkipGuidedPrompts != null && _getSkipGuidedPrompts(),
-                IsSettingsButtonEnabled = _onOpenSettingsRequested != null
+                IsSettingsButtonEnabled = _onOpenSettingsRequested != null,
+                IsHelpButtonEnabled = true,
+                HelpTips = helpTips
             };
 
             _view.Render(CurrentViewModel);

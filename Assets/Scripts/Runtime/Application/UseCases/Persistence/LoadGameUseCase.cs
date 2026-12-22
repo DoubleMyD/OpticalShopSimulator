@@ -389,7 +389,8 @@ namespace OpticalShop.Application.UseCases.Persistence
                 pendingOrders,
                 reportHistory,
                 furnitureLayout,
-                saveData.Progression?.LifetimePerfectFitCount ?? 0);
+                saveData.Progression?.LifetimePerfectFitCount ?? 0,
+                saveData.Progression?.SeenOnboardingTips);
         }
 
         private static TestinaHead ParseTestinaHead(TestinaHeadSaveData dto)

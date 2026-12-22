@@ -9,8 +9,118 @@
             <ui:Label name="lbl-pause-title" text="" class="pause-panel__title" />
             <ui:Button name="btn-pause-resume" text="" class="pause-btn pause-btn--resume pause-btn--spaced" />
             <ui:Button name="btn-pause-settings" text="" class="pause-btn pause-btn--settings pause-btn--spaced" />
+            <ui:Button name="btn-pause-help" text="" class="pause-btn pause-btn--help pause-btn--spaced" />
             <ui:Toggle name="toggle-pause-skip-guided-prompts" label="" class="pause-toggle" />
             <ui:Button name="btn-pause-quit" text="" class="pause-btn pause-btn--quit" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause-help-panel" class="pause-panel pause-panel--help is-hidden">
+            <ui:Label name="lbl-pause-help-title" text="" class="pause-panel__title pause-help__title" />
+            <ui:Label name="lbl-pause-help-subtitle" text="" class="pause-help__subtitle" />
+
+            <ui:ScrollView name="pause-help-scroll" class="pause-help__scroll">
+                <ui:VisualElement name="help-tip-row-0" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-0" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-0" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-0" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-0" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-1" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-1" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-1" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-1" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-1" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-2" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-2" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-2" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-2" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-2" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-3" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-3" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-3" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-3" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-3" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-4" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-4" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-4" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-4" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-4" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-5" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-5" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-5" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-5" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-5" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-6" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-6" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-6" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-6" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-6" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-7" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-7" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-7" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-7" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-7" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-8" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-8" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-8" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-8" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-8" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-9" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-9" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-9" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-9" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-9" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="help-tip-row-10" class="pause-help__card">
+                    <ui:VisualElement class="pause-help__card-header">
+                        <ui:Label name="lbl-help-tip-trigger-10" text="" class="pause-help__trigger" />
+                        <ui:Label name="lbl-help-tip-status-10" text="" class="pause-help__badge" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-help-tip-title-10" text="" class="pause-help__card-title" />
+                    <ui:Label name="lbl-help-tip-body-10" text="" class="pause-help__card-body" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+            <ui:Button name="btn-pause-help-back" text="" class="pause-btn pause-btn--neutral pause-help__back-btn" />
+            <ui:Label name="lbl-pause-help-dismiss-hint" text="" class="pause-help__dismiss-hint" />
         </ui:VisualElement>
 
         <ui:VisualElement name="pause-quit-confirm-panel" class="pause-panel pause-panel--confirm is-hidden">

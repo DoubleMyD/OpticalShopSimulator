@@ -207,9 +207,12 @@ namespace OpticalShop.Application.UI
         public bool IsOverlayVisible { get; set; }
         public bool IsMainPanelVisible { get; set; }
         public bool IsQuitConfirmationVisible { get; set; }
+        public bool IsHelpPanelVisible { get; set; }
         public bool IsSettingsOpen { get; set; }
         public bool SkipGuidedPrompts { get; set; }
         public bool IsSettingsButtonEnabled { get; set; }
+        public bool IsHelpButtonEnabled { get; set; }
+        public List<HelpTipEntryViewModel> HelpTips { get; set; } = new List<HelpTipEntryViewModel>();
     }
 
     public enum EndOfDaySummaryMode
@@ -328,5 +331,28 @@ namespace OpticalShop.Application.UI
 
         public string ContinueFreePlayButtonText { get; set; }
         public string ReturnToMenuButtonText { get; set; }
+    }
+
+    public class OnboardingTipToastViewModel
+    {
+        public bool IsVisible { get; set; }
+        public string TipId { get; set; }
+        public string BadgeText { get; set; }
+        public string QueueBadgeText { get; set; }
+        public string TitleText { get; set; }
+        public string BodyText { get; set; }
+        public string FooterHintText { get; set; }
+        public float RemainingSeconds { get; set; }
+        public int QueuedCount { get; set; }
+    }
+
+    public class HelpTipEntryViewModel
+    {
+        public string TipId { get; set; }
+        public string TriggerText { get; set; }
+        public string TitleText { get; set; }
+        public string BodyText { get; set; }
+        public string StatusBadgeText { get; set; }
+        public bool IsSeen { get; set; }
     }
 }

@@ -22,10 +22,12 @@ namespace OpticalShop.Application.UseCases.Stations
     public class ProcessLensCutProgressUseCase
     {
         private readonly IAudioPort _audioPort;
+        private readonly IDomainEventBus _eventBus;
 
-        public ProcessLensCutProgressUseCase(IAudioPort audioPort = null)
+        public ProcessLensCutProgressUseCase(IAudioPort audioPort = null, IDomainEventBus eventBus = null)
         {
             _audioPort = audioPort;
+            _eventBus = eventBus;
         }
 
         public Result StartCut(LensCutterSession session)
@@ -50,6 +52,8 @@ namespace OpticalShop.Application.UseCases.Stations
             {
                 _audioPort?.PlayCue(SoundCueId.CutterHumOptimal);
             }
+
+            _eventBus?.Publish(new LensCutStartedDomainEvent(session.MaterialTier, session.HasStressBar));
 
             return Result.Success();
         }
@@ -123,6 +127,15 @@ namespace OpticalShop.Application.UseCases.Stations
                 return Result<LensShatterResolutionResult>.Failure(cancelResult.Error);
 
             customer?.ExitOutOfStock("Lens shattered with no spare lens in stock");
+            if (customer != null && _eventBus != null)
+            {
+                foreach (var ev in customer.DomainEvents)
+                {
+                    _eventBus.Publish(ev);
+                }
+                customer.ClearDomainEvents();
+            }
+
             return Result<LensShatterResolutionResult>.Success(
                 new LensShatterResolutionResult(retriedWithSpareLens: false, cancelledToStock: true, returnedFrameId: returnedFrameId));
         }

@@ -223,7 +223,8 @@ namespace OpticalShop.Adapters.UI
                 compRoot.InventoryPort,
                 compRoot.ShopProgressionRepository,
                 compRoot.DayCycleRepository,
-                RefreshHeaderSafe);
+                RefreshHeaderSafe,
+                compRoot.EventBus);
 
             var financePres = new FinancialReportsTabPresenter(
                 _financialReportsAdapter,

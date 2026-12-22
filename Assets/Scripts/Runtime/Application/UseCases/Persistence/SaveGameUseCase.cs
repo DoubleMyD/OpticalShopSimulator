@@ -246,6 +246,14 @@ namespace OpticalShop.Application.UseCases.Persistence
                     });
                 }
 
+                foreach (var tipId in progression.SeenOnboardingTips)
+                {
+                    if (!string.IsNullOrWhiteSpace(tipId))
+                    {
+                        saveData.Progression.SeenOnboardingTips.Add(tipId);
+                    }
+                }
+
                 foreach (var shelf in progression.ShelfSlots)
                 {
                     saveData.Inventory.ShelfSlots.Add(new ShelfSlotSaveData

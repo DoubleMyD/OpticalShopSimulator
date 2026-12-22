@@ -208,6 +208,7 @@ namespace OpticalShop.Domain.Persistence
         public bool SkipGuidedPrompts = false;
         public int LifetimePerfectFitCount = 0;
         public List<KeyBoolEntryDto> Day1TutorialFlags = new List<KeyBoolEntryDto>();
+        public List<string> SeenOnboardingTips = new List<string>();
     }
 
     [Serializable]

@@ -920,7 +920,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
 
             m_lastDomainSession = domainSession;
             var audioPort = ResolveAudioPort();
-            var useCase = new ProcessLensCutProgressUseCase(audioPort);
+            var useCase = new ProcessLensCutProgressUseCase(audioPort, GameCompositionRoot.Instance?.EventBus);
 
             var sessionObj = new GameObject("ActiveLensCutterSession");
             var session = sessionObj.AddComponent<LensCutterSession>();
@@ -1064,7 +1064,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
                 ? gcr?.CustomerRepository?.GetCustomerById(m_activeOrderEntry.CustomerId)
                 : null;
 
-            var useCase = new ProcessLensCutProgressUseCase(ResolveAudioPort());
+            var useCase = new ProcessLensCutProgressUseCase(ResolveAudioPort(), gcr?.EventBus);
             var resolution = useCase.ResolveShatter(domainSession, hasSpareLens, domainCustomer, brokenLensId);
 
             if (resolution.IsSuccess && resolution.Value.RetriedWithSpareLens)

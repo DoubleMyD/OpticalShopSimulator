@@ -130,6 +130,7 @@ namespace OpticalShop.Domain.Economy
 
         private readonly HashSet<string> _unlockedUpgrades = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, bool> _day1TutorialFlags = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private readonly HashSet<string> _seenOnboardingTips = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<TestinaHead> _spareCutterHeads = new List<TestinaHead>();
         private readonly List<ShelfSlotRecord> _shelfSlots = new List<ShelfSlotRecord>();
         private readonly Dictionary<string, int> _backroomCounts = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -162,6 +163,7 @@ namespace OpticalShop.Domain.Economy
         public bool SkipGuidedPrompts { get; private set; }
         public int LifetimePerfectFitCount { get; private set; }
         public IReadOnlyDictionary<string, bool> Day1TutorialFlags => _day1TutorialFlags;
+        public IReadOnlyCollection<string> SeenOnboardingTips => _seenOnboardingTips;
         public TestinaHead InstalledCutterHead { get; private set; } = new TestinaHead(TestinaType.Steel);
         public IReadOnlyList<TestinaHead> SpareCutterHeads => _spareCutterHeads.AsReadOnly();
         public IReadOnlyList<ShelfSlotRecord> ShelfSlots => _shelfSlots.AsReadOnly();
@@ -449,6 +451,24 @@ namespace OpticalShop.Domain.Economy
             return count;
         }
 
+        public bool HasSeenOnboardingTip(string tipId)
+        {
+            return !string.IsNullOrWhiteSpace(tipId) && _seenOnboardingTips.Contains(tipId);
+        }
+
+        public bool MarkOnboardingTipSeen(string tipId)
+        {
+            if (string.IsNullOrWhiteSpace(tipId))
+                return false;
+
+            return _seenOnboardingTips.Add(tipId);
+        }
+
+        public void ClearSeenOnboardingTips()
+        {
+            _seenOnboardingTips.Clear();
+        }
+
         public void LoadState(
             IEnumerable<string> unlockedUpgrades,
             int seatingExpansions,
@@ -463,7 +483,8 @@ namespace OpticalShop.Domain.Economy
             IDictionary<string, int> pendingOrders,
             IEnumerable<DailyFinancialReportRecord> financialReportHistory,
             IEnumerable<PlacedFurnitureRecord> placedFurnitureLayout,
-            int lifetimePerfectFitCount = 0)
+            int lifetimePerfectFitCount = 0,
+            IEnumerable<string> seenOnboardingTips = null)
         {
             _unlockedUpgrades.Clear();
             if (unlockedUpgrades != null)
@@ -487,6 +508,16 @@ namespace OpticalShop.Domain.Economy
                 {
                     if (!string.IsNullOrWhiteSpace(kvp.Key))
                         _day1TutorialFlags[kvp.Key] = kvp.Value;
+                }
+            }
+
+            _seenOnboardingTips.Clear();
+            if (seenOnboardingTips != null)
+            {
+                foreach (var tipId in seenOnboardingTips)
+                {
+                    if (!string.IsNullOrWhiteSpace(tipId))
+                        _seenOnboardingTips.Add(tipId);
                 }
             }
 

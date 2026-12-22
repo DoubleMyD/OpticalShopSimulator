@@ -78,6 +78,10 @@
     background-color: rgb(51, 92, 148);
 }
 
+.pause-btn--help {
+    background-color: rgb(46, 117, 134);
+}
+
 .pause-btn--quit {
     background-color: rgb(140, 48, 48);
 }
@@ -104,4 +108,100 @@
     white-space: normal;
     -unity-text-align: middle-center;
     margin-bottom: 18px;
+}
+
+.pause-panel--help {
+    width: 680px;
+    max-width: 92%;
+    max-height: 84%;
+    padding: 24px 26px 18px 26px;
+}
+
+.pause-help__title {
+    margin-bottom: 6px;
+}
+
+.pause-help__subtitle {
+    font-size: 13px;
+    color: rgb(186, 202, 224);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+}
+
+.pause-help__scroll {
+    max-height: 460px;
+    margin-bottom: 14px;
+    padding-right: 6px;
+}
+
+.pause-help__card {
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    background-color: rgba(14, 22, 38, 0.78);
+    border-width: 1px;
+    border-color: rgba(94, 121, 163, 0.36);
+    border-left-width: 3px;
+    border-left-color: rgba(148, 163, 184, 0.55);
+    flex-direction: column;
+}
+
+.pause-help__card--seen {
+    border-color: rgba(245, 198, 92, 0.45);
+    border-left-color: rgb(245, 198, 92);
+}
+
+.pause-help__card-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.pause-help__trigger {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(147, 197, 253);
+}
+
+.pause-help__badge {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: rgb(203, 213, 225);
+    background-color: rgba(148, 163, 184, 0.16);
+    border-width: 1px;
+    border-color: rgba(148, 163, 184, 0.38);
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.pause-help__badge--seen {
+    color: rgb(255, 224, 130);
+    background-color: rgba(245, 198, 92, 0.18);
+    border-color: rgba(245, 198, 92, 0.55);
+}
+
+.pause-help__card-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(245, 248, 255);
+    white-space: normal;
+    margin-bottom: 3px;
+}
+
+.pause-help__card-body {
+    font-size: 12px;
+    color: rgb(214, 224, 238);
+    white-space: normal;
+}
+
+.pause-help__back-btn {
+    margin-bottom: 6px;
+}
+
+.pause-help__dismiss-hint {
+    font-size: 11px;
+    color: rgba(200, 214, 235, 0.68);
+    -unity-text-align: middle-center;
 }

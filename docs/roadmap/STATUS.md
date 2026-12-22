@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-22
 **Current branch:** `feat/endgame-onboarding-ui`
-**Phase:** Endgame & Onboarding UI Track (`UI-005` verified green; `UI-006` next)
+**Phase:** Endgame & Onboarding UI Track Complete (`UI-005`–`UI-006` verified green; ready to merge into `main`)
 
 ## Current State
 
@@ -252,6 +252,11 @@
   - Added pure C# MVP layer in `OpticalShop.Application` (`IBuyoutEndingView`, `BuyoutEndingPresenter`, `BuyoutEndingViewModel` in `ViewModels.cs`, and 18 centralized English keys registered in `UiStringKeys.cs`) computing Days Operated, Total Career Revenue (historical reports + intraday baseline without double-counting), Perfect Fit Exams, Reputation, and Cash Reserves, with one-shot surfacing and Free Play save-reload suppression.
   - Authored declarative UI Toolkit assets (`Assets/UI/UXML/Ending/BuyoutEnding.uxml`, `Assets/UI/Styles/Layouts/buyout_ending.uss`) and `BuyoutEndingViewAdapter` wired on `/BuyoutEndingUIDocument` (`Sort Order = 60` in Inspector, above `EndOfDaySummary = 50` and below `PauseMenu = 100`) in `Assets/Scenes/OpticalShop.unity`, auto-closing Laptop Hub on `RivalAcquiredDomainEvent`, integrating LIFO `[Esc]` → `Continue in Free Play` via `UiFocusService`, and handling `Return to Menu` cleanly; added Editor-only buyout playtest setup shortcut to `PlaytestMenu.cs`.
   - Added `BuyoutEndingPresenterTests` (5/5 EditMode in `OpticalShop.Tests`), `BuyoutEndingViewAdapterTests` (2/2 EditMode in `OpticalShop.Adapters.Tests`), and `BuyoutEndingPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **163/163** routine EditMode (`OpticalShop.Tests` 113/113, `OpticalShop.Adapters.Tests` 50/50), and **55/55** PlayMode (`OpticalShop.PlayMode.Tests`).
+- **`UI-006` (2026-12-22) — Progressive Onboarding Popups (11 Triggers) & `Pause > Help` (`GDD §20.12`):**
+  - Extended `ShopProgressionState` and Schema v1 persistence (`ProgressionSaveData`, `SaveGameUseCase`, `LoadGameUseCase`) with backward-compatible `SeenOnboardingTips` (distinct from `Day1TutorialFlags`), added pure C# `LensCutStartedDomainEvent` (published by `ProcessLensCutProgressUseCase.StartCut` alongside `CustomerExitedDomainEvent` draining in `ResolveShatter`), and wired `IDomainEventBus` into `StockSuppliesTabPresenter` (`ItemOrderedDomainEvent` / wallet events) while keeping `noEngineReferences: true` intact across Domain, Application, and Tests.
+  - Added pure C# MVP layer in `OpticalShop.Application` (`OnboardingTipCatalog` with all 11 canonical `GDD §20.12` tips, `IOnboardingTipsView`, `OnboardingTipsPresenter` with one-time persistence, FIFO queue, deterministic `Tick(float)` auto-dismiss, live `SkipGuidedPrompts` suppression, and `BuildHelpCatalog()`, updated `ViewModels.cs`, 43 centralized English keys registered in `UiStringKeys.cs`, and `PauseMenuPresenter` Help state with LIFO `[Esc]`).
+  - Authored declarative UI Toolkit assets (`Assets/UI/UXML/HUD/OnboardingTips.uxml`, `Assets/UI/Styles/Layouts/onboarding_tips.uss`) and `OnboardingTipsViewAdapter` wired on `/OnboardingTipsUIDocument` (`Sort Order = 12`, `picking-mode="Ignore"`, top-right non-blocking toast) in `Assets/Scenes/OpticalShop.unity`; integrated `Pause > Help` declaratively into `PauseMenu.uxml` / `pause_menu.uss` / `PauseMenuViewAdapter` (11 fixed declarative slots, zero procedural `new VisualElement` in C#); wired `EventBus` into `GameCompositionRoot`, `LensCutterStation`, and `LaptopHubViewAdapter`; added Editor-only tip preview shortcut to `PlaytestMenu.cs`.
+  - Added `OnboardingTipsPresenterTests` (6/6 EditMode in `OpticalShop.Tests`), `OnboardingTipsViewAdapterTests` (3/3 EditMode in `OpticalShop.Adapters.Tests`), and `OnboardingTipsPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **172/172** routine EditMode (`OpticalShop.Tests` 119/119, `OpticalShop.Adapters.Tests` 53/53), and **58/58** PlayMode (`OpticalShop.PlayMode.Tests`).
   
 ##### Active Playtest Bugfix Backlog
 
@@ -264,4 +269,4 @@
 
 ##### Next Step
 
-Proceed to **`UI-006` — Progressive Onboarding Popups (11 triggers) & `Pause > Help`** (`GDD §20.12`) on `feat/endgame-onboarding-ui` atop the verified **163/163 EditMode + 55/55 PlayMode** baseline (`UI-005` complete). `REF-004` remains skipped and all remaining deferred Section 7 / `WF-009` milestones (3D rival attacks/stealth, EN/IT localization, audio/art/Lv4–5 polish) remain untouched.
+The Endgame & Onboarding UI Track (`UI-005`–`UI-006`) on `feat/endgame-onboarding-ui` is complete and verified green (**172/172** routine EditMode, **58/58** PlayMode, **0** compile errors, **0** project warnings). Ready to merge `feat/endgame-onboarding-ui` into `main` (`v0.3-endgame-onboarding-complete`) and select the next deferred Section 7 / `WF-009` milestone (3D Morning Rival Attacks, 3D Night Stealth & Sabotage, EN/IT Localization, or Audio/Art/Lv4–5 Polish), while keeping `REF-004` skipped.

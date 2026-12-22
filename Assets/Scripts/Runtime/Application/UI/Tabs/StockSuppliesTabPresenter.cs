@@ -16,6 +16,7 @@ namespace OpticalShop.Application.UI.Tabs
         private readonly IShopProgressionRepository _progressionRepository;
         private readonly IDayCycleRepository _dayCycleRepository;
         private readonly Action _onWalletChanged;
+        private readonly IDomainEventBus _eventBus;
         private readonly Dictionary<string, int> _cartQuantities = new Dictionary<string, int>(StringComparer.Ordinal);
 
         public bool IsLimitedMode => _dayCycleRepository?.GetDayCycle()?.CurrentPhase == DayPhase.Open;
@@ -28,7 +29,8 @@ namespace OpticalShop.Application.UI.Tabs
             IInventoryService inventoryService = null,
             IShopProgressionRepository progressionRepository = null,
             IDayCycleRepository dayCycleRepository = null,
-            Action onWalletChanged = null)
+            Action onWalletChanged = null,
+            IDomainEventBus eventBus = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _walletRepository = walletRepository;
@@ -38,6 +40,7 @@ namespace OpticalShop.Application.UI.Tabs
             _progressionRepository = progressionRepository;
             _dayCycleRepository = dayCycleRepository;
             _onWalletChanged = onWalletChanged;
+            _eventBus = eventBus;
         }
 
         public void Initialize()
@@ -199,6 +202,11 @@ namespace OpticalShop.Application.UI.Tabs
                 decimal cashUsed = cashBefore - wallet.Balance;
                 decimal debtAdded = wallet.OutstandingCreditDebt - debtBefore;
                 _walletRepository.SaveWallet(wallet);
+                PublishWalletEvents(wallet);
+                foreach (var line in orderLines)
+                {
+                    _eventBus?.Publish(new ItemOrderedDomainEvent(line.item.Id, line.quantity, line.lineCost, isOnCredit: true));
+                }
                 _cartQuantities.Clear();
                 RefreshView();
                 _onWalletChanged?.Invoke();
@@ -219,6 +227,11 @@ namespace OpticalShop.Application.UI.Tabs
             }
 
             _walletRepository.SaveWallet(wallet);
+            PublishWalletEvents(wallet);
+            foreach (var line in orderLines)
+            {
+                _eventBus?.Publish(new ItemOrderedDomainEvent(line.item.Id, line.quantity, line.lineCost, isOnCredit: false));
+            }
             _cartQuantities.Clear();
             RefreshView();
             _onWalletChanged?.Invoke();
@@ -255,9 +268,22 @@ namespace OpticalShop.Application.UI.Tabs
             }
 
             _walletRepository.SaveWallet(wallet);
+            PublishWalletEvents(wallet);
             RefreshView();
             _onWalletChanged?.Invoke();
             _view.ShowFeedback(string.Format(UiStringKeys.StockDebtRepaidFormat, targetAmount, wallet.OutstandingCreditDebt), isError: false);
+        }
+
+        private void PublishWalletEvents(Wallet wallet)
+        {
+            if (wallet == null || _eventBus == null)
+                return;
+
+            foreach (var ev in wallet.DomainEvents)
+            {
+                _eventBus.Publish(ev);
+            }
+            wallet.ClearDomainEvents();
         }
 
         public void RepayMaxAffordableCreditDebt()

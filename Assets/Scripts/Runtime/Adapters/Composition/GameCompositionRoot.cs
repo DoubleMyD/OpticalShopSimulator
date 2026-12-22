@@ -63,6 +63,7 @@ namespace OpticalShop.Adapters.Composition
         [SerializeField] private SettingsViewAdapter _settingsView;
         [SerializeField] private EndOfDaySummaryViewAdapter _endOfDaySummaryView;
         [SerializeField] private Day1ChecklistViewAdapter _day1ChecklistView;
+        [SerializeField] private OnboardingTipsViewAdapter _onboardingTipsView;
         [SerializeField] private BuyoutEndingViewAdapter _buyoutEndingView;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
@@ -217,6 +218,7 @@ namespace OpticalShop.Adapters.Composition
         public SettingsViewAdapter SettingsView => ResolveSettingsView();
         public EndOfDaySummaryViewAdapter EndOfDaySummaryView => ResolveEndOfDaySummaryView();
         public Day1ChecklistViewAdapter Day1ChecklistView => ResolveDay1ChecklistView();
+        public OnboardingTipsViewAdapter OnboardingTipsView => ResolveOnboardingTipsView();
         public BuyoutEndingViewAdapter BuyoutEndingView => ResolveBuyoutEndingView();
         public event Action<SleepAndAdvanceDayResult> OnDaySleepCompleted;
 
@@ -388,7 +390,7 @@ namespace OpticalShop.Adapters.Composition
 
             RepairMinigameUseCase = new ExecuteRepairMinigameUseCase(WalletRepository, ReputationRepository, EventBus, AudioPort, DayCycleRepository);
             CheckoutUseCase = new FinalizeCashRegisterCheckoutUseCase(ProcessSaleUseCase, CustomerRepository, AudioPort, EventBus, DayCycleRepository, Inventory, DismissBouncerUseCase);
-            LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort);
+            LensCutUseCase = new ProcessLensCutProgressUseCase(AudioPort, EventBus);
         }
 
         private void WirePersistenceAndSleepUseCases()
@@ -702,6 +704,13 @@ namespace OpticalShop.Adapters.Composition
             if (_day1ChecklistView == null)
                 _day1ChecklistView = FindAnyObjectByType<Day1ChecklistViewAdapter>(FindObjectsInactive.Include);
             return _day1ChecklistView;
+        }
+
+        private OnboardingTipsViewAdapter ResolveOnboardingTipsView()
+        {
+            if (_onboardingTipsView == null)
+                _onboardingTipsView = FindAnyObjectByType<OnboardingTipsViewAdapter>(FindObjectsInactive.Include);
+            return _onboardingTipsView;
         }
 
         private BuyoutEndingViewAdapter ResolveBuyoutEndingView()
