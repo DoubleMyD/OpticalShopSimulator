@@ -873,7 +873,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             var eventBus = ResolveEventBus();
             var audio = ResolveAudioPort();
             var dayCycleRepo = ResolveDayCycleRepository();
-            var saleUseCase = new ProcessSaleTransactionUseCase(walletRepo, repRepo, eventBus, audio, dayCycleRepo);
+            var saleUseCase = new ProcessSaleTransactionUseCase(walletRepo, repRepo, eventBus, audio, dayCycleRepo, ResolveProgressionRepository());
 
             var rivalRepo = ResolveRivalRepository();
             var dismissBouncer = rivalRepo != null && walletRepo != null

@@ -166,6 +166,29 @@ namespace OpticalShop.Application.UI
 
         #endregion
 
+        #region Buyout Victory & Free Play
+
+        public const string BuyoutEndingBadge = "COMMERCIAL BUYOUT COMPLETE";
+        public const string BuyoutEndingTitle = "LuxOptic Corp Annexed!";
+        public const string BuyoutEndingSequenceText = "The corporate neon comes down across the street. Contractors raise your boutique's sign over the newly acquired annex—your independent optical lab now leads the entire district.";
+        public const string BuyoutEndingStatsTitle = "Career Summary";
+        public const string BuyoutEndingStatDaysLabel = "Days Operated";
+        public const string BuyoutEndingStatRevenueLabel = "Total Revenue";
+        public const string BuyoutEndingStatPerfectFitLabel = "Perfect Fit Exams";
+        public const string BuyoutEndingStatReputationLabel = "Shop Reputation";
+        public const string BuyoutEndingStatCashLabel = "Cash Reserves";
+        public const string BuyoutEndingDaysFormat = "{0} Days";
+        public const string BuyoutEndingDaySingular = "1 Day";
+        public const string BuyoutEndingCurrencyFormat = "${0:N2}";
+        public const string BuyoutEndingReputationFormat = "Lv. {0} — {1}";
+        public const string BuyoutEndingReputationLevelOnlyFormat = "Lv. {0}";
+        public const string BuyoutEndingFreePlayNotice = "Free Play unlocked: stay at Level 6 with LuxOptic Corp permanently retired—no rival attacks, no organic pressure, and no sabotage.";
+        public const string BuyoutEndingContinueFreePlayButton = "Continue in Free Play";
+        public const string BuyoutEndingReturnToMenuButton = "Return to Menu";
+        public const string BuyoutEndingDismissHint = "Press [Esc] to continue in Free Play";
+
+        #endregion
+
 
         #region Title Screen
 
@@ -936,7 +959,26 @@ namespace OpticalShop.Application.UI
                 { nameof(StationDeskGoToExamButton), StationDeskGoToExamButton },
                 { nameof(StationDeskGoToRepairButton), StationDeskGoToRepairButton },
                 { nameof(StationDeskStockAvailable), StationDeskStockAvailable },
-                { nameof(StationDeskCheckStock), StationDeskCheckStock }
+                { nameof(StationDeskCheckStock), StationDeskCheckStock },
+
+                { nameof(BuyoutEndingBadge), BuyoutEndingBadge },
+                { nameof(BuyoutEndingTitle), BuyoutEndingTitle },
+                { nameof(BuyoutEndingSequenceText), BuyoutEndingSequenceText },
+                { nameof(BuyoutEndingStatsTitle), BuyoutEndingStatsTitle },
+                { nameof(BuyoutEndingStatDaysLabel), BuyoutEndingStatDaysLabel },
+                { nameof(BuyoutEndingStatRevenueLabel), BuyoutEndingStatRevenueLabel },
+                { nameof(BuyoutEndingStatPerfectFitLabel), BuyoutEndingStatPerfectFitLabel },
+                { nameof(BuyoutEndingStatReputationLabel), BuyoutEndingStatReputationLabel },
+                { nameof(BuyoutEndingStatCashLabel), BuyoutEndingStatCashLabel },
+                { nameof(BuyoutEndingDaysFormat), BuyoutEndingDaysFormat },
+                { nameof(BuyoutEndingDaySingular), BuyoutEndingDaySingular },
+                { nameof(BuyoutEndingCurrencyFormat), BuyoutEndingCurrencyFormat },
+                { nameof(BuyoutEndingReputationFormat), BuyoutEndingReputationFormat },
+                { nameof(BuyoutEndingReputationLevelOnlyFormat), BuyoutEndingReputationLevelOnlyFormat },
+                { nameof(BuyoutEndingFreePlayNotice), BuyoutEndingFreePlayNotice },
+                { nameof(BuyoutEndingContinueFreePlayButton), BuyoutEndingContinueFreePlayButton },
+                { nameof(BuyoutEndingReturnToMenuButton), BuyoutEndingReturnToMenuButton },
+                { nameof(BuyoutEndingDismissHint), BuyoutEndingDismissHint }
             });
 
         public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;

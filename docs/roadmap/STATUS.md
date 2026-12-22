@@ -1,8 +1,8 @@
 # Project Status — Optical Shop Simulator
 
-**Last updated:** 2026-12-21
-**Current branch:** `feat/ui-track`
-**Phase:** UI Track Complete (`UI-001`–`UI-004` verified and ready for merge/next track)
+**Last updated:** 2026-12-22
+**Current branch:** `feat/endgame-onboarding-ui`
+**Phase:** Endgame & Onboarding UI Track (`UI-005` verified green; `UI-006` next)
 
 ## Current State
 
@@ -244,6 +244,14 @@
   - Authored non-modal declarative UI Toolkit assets (`Assets/UI/UXML/HUD/Day1Checklist.uxml` with 4 fixed rows and `picking-mode="Ignore"`, `Assets/UI/Styles/Layouts/day1_checklist.uss` positioned cleanly below `repZone`) and `Day1ChecklistViewAdapter` wired on `/Day1ChecklistUIDocument` (`Sort Order = 11` in Inspector, above `GameHUD = 10` and below stations `= 20`) in `Assets/Scenes/OpticalShop.unity`, without touching `UiFocusService`, `Time.timeScale`, or `UIDocument.sortingOrder`.
   - Wired real gameplay triggers to persistent `ShopProgressionState.Day1TutorialFlags`: `ItemPlacedOnShelfDomainEvent` emissions in `InventoryService` (`TryStockShelfSlot`, `TryAddToShelf`, `TryStockImpulseRack`), Laptop Hub open / Night Financial Reports tab selection, `PhaseChangedDomainEvent` / `DayAdvancedDomainEvent` / `SaleCompletedDomainEvent` (Repair, Cash optical, Card/POS + Impulse), and live `GameCompositionRoot.SetSkipGuidedPrompts(bool)` called from `PauseMenuViewAdapter` (hiding/restoring the checklist immediately without altering Day 1 scripted customers), with automatic hide from Day 2 onward and clean reload reconciliation on `GameLoadedDomainEvent`.
   - Added `Day1ChecklistPresenterTests` (4/4 EditMode in `OpticalShop.Tests`), `Day1ChecklistViewAdapterTests` (2/2 EditMode in `OpticalShop.Adapters.Tests`), and `Day1ChecklistPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **156/156** routine EditMode (`OpticalShop.Tests` 108/108, `OpticalShop.Adapters.Tests` 48/48), and **52/52** PlayMode (`OpticalShop.PlayMode.Tests`).
+
+#### Endgame & Onboarding UI Track (`UI-005`–`UI-006`, GDD §§20.12–20.13)
+
+- **`UI-005` (2026-12-22) — Buyout Victory & Free Play Ending Screen (`GDD §20.13`):**
+  - Extended `ShopProgressionState` and Schema v1 persistence (`ProgressionSaveData`, `SaveGameUseCase`, `LoadGameUseCase`) with backward-compatible `LifetimePerfectFitCount`, and wired `ProcessSaleTransactionUseCase` (+ `GameCompositionRoot` / `DeskTransactionManager`) to increment it on optical Perfect Fit checkouts (including Accepted Markup), preserving `noEngineReferences: true` across Domain, Application, and Tests.
+  - Added pure C# MVP layer in `OpticalShop.Application` (`IBuyoutEndingView`, `BuyoutEndingPresenter`, `BuyoutEndingViewModel` in `ViewModels.cs`, and 18 centralized English keys registered in `UiStringKeys.cs`) computing Days Operated, Total Career Revenue (historical reports + intraday baseline without double-counting), Perfect Fit Exams, Reputation, and Cash Reserves, with one-shot surfacing and Free Play save-reload suppression.
+  - Authored declarative UI Toolkit assets (`Assets/UI/UXML/Ending/BuyoutEnding.uxml`, `Assets/UI/Styles/Layouts/buyout_ending.uss`) and `BuyoutEndingViewAdapter` wired on `/BuyoutEndingUIDocument` (`Sort Order = 60` in Inspector, above `EndOfDaySummary = 50` and below `PauseMenu = 100`) in `Assets/Scenes/OpticalShop.unity`, auto-closing Laptop Hub on `RivalAcquiredDomainEvent`, integrating LIFO `[Esc]` → `Continue in Free Play` via `UiFocusService`, and handling `Return to Menu` cleanly; added Editor-only buyout playtest setup shortcut to `PlaytestMenu.cs`.
+  - Added `BuyoutEndingPresenterTests` (5/5 EditMode in `OpticalShop.Tests`), `BuyoutEndingViewAdapterTests` (2/2 EditMode in `OpticalShop.Adapters.Tests`), and `BuyoutEndingPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **163/163** routine EditMode (`OpticalShop.Tests` 113/113, `OpticalShop.Adapters.Tests` 50/50), and **55/55** PlayMode (`OpticalShop.PlayMode.Tests`).
   
 ##### Active Playtest Bugfix Backlog
 
@@ -256,4 +264,4 @@
 
 ##### Next Step
 
-The UI Track (`UI-001`–`UI-004`) on `feat/ui-track` is complete and verified green (**156/156** EditMode, **52/52** PlayMode, **0** compile errors, **0** project warnings). Ready to review/merge `feat/ui-track` and select the next milestone (while keeping `REF-004` skipped and all deferred Section 7 / `WF-009` milestones untouched).
+Proceed to **`UI-006` — Progressive Onboarding Popups (11 triggers) & `Pause > Help`** (`GDD §20.12`) on `feat/endgame-onboarding-ui` atop the verified **163/163 EditMode + 55/55 PlayMode** baseline (`UI-005` complete). `REF-004` remains skipped and all remaining deferred Section 7 / `WF-009` milestones (3D rival attacks/stealth, EN/IT localization, audio/art/Lv4–5 polish) remain untouched.

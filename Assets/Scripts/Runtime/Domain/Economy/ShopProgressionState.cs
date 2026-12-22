@@ -160,6 +160,7 @@ namespace OpticalShop.Domain.Economy
         public bool CanPurchaseExtraShelf => TotalShelfUnits < MAX_SHELF_UNITS;
         public bool BuyoutComplete { get; private set; }
         public bool SkipGuidedPrompts { get; private set; }
+        public int LifetimePerfectFitCount { get; private set; }
         public IReadOnlyDictionary<string, bool> Day1TutorialFlags => _day1TutorialFlags;
         public TestinaHead InstalledCutterHead { get; private set; } = new TestinaHead(TestinaType.Steel);
         public IReadOnlyList<TestinaHead> SpareCutterHeads => _spareCutterHeads.AsReadOnly();
@@ -214,6 +215,20 @@ namespace OpticalShop.Domain.Economy
         {
             SkipGuidedPrompts = skipGuidedPrompts;
         }
+
+        public void IncrementPerfectFitCount(int delta = 1)
+        {
+            if (delta > 0)
+            {
+                LifetimePerfectFitCount += delta;
+            }
+        }
+
+        public void SetLifetimePerfectFitCount(int count)
+        {
+            LifetimePerfectFitCount = Math.Max(0, count);
+        }
+
 
         public void SetTutorialFlag(string flagKey, bool value)
         {
@@ -447,7 +462,8 @@ namespace OpticalShop.Domain.Economy
             IEnumerable<ImpulseRackSlotRecord> impulseRackSlots,
             IDictionary<string, int> pendingOrders,
             IEnumerable<DailyFinancialReportRecord> financialReportHistory,
-            IEnumerable<PlacedFurnitureRecord> placedFurnitureLayout)
+            IEnumerable<PlacedFurnitureRecord> placedFurnitureLayout,
+            int lifetimePerfectFitCount = 0)
         {
             _unlockedUpgrades.Clear();
             if (unlockedUpgrades != null)
@@ -462,6 +478,7 @@ namespace OpticalShop.Domain.Economy
             SetSeatingExpansions(seatingExpansions);
             BuyoutComplete = buyoutComplete;
             SkipGuidedPrompts = skipGuidedPrompts;
+            LifetimePerfectFitCount = Math.Max(0, lifetimePerfectFitCount);
 
             _day1TutorialFlags.Clear();
             if (day1TutorialFlags != null)

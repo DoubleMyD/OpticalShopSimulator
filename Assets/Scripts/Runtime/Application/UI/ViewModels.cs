@@ -302,4 +302,31 @@ namespace OpticalShop.Application.UI
         public int TotalCount { get; set; }
         public List<Day1ChecklistItemViewModel> Items { get; set; } = new List<Day1ChecklistItemViewModel>();
     }
+
+    public class BuyoutEndingViewModel
+    {
+        public bool IsVisible { get; set; }
+        public string BadgeText { get; set; }
+        public string TitleText { get; set; }
+        public string SequenceText { get; set; }
+        public string StatsSectionTitle { get; set; }
+        public string FreePlayNoticeText { get; set; }
+        public string DismissHintText { get; set; }
+
+        public int DaysPlayed { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public int PerfectFitCount { get; set; }
+        public int ReputationLevel { get; set; }
+        public string ReputationTitle { get; set; }
+        public decimal FinalCashBalance { get; set; }
+
+        public string DaysPlayedText { get; set; }
+        public string TotalRevenueText { get; set; }
+        public string PerfectFitCountText { get; set; }
+        public string ReputationText { get; set; }
+        public string FinalCashText { get; set; }
+
+        public string ContinueFreePlayButtonText { get; set; }
+        public string ReturnToMenuButtonText { get; set; }
+    }
 }

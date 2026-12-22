@@ -7,11 +7,11 @@
   <Project Path="AssetUsageDetector.Editor.csproj" />
   <Project Path="OpticalShop.Adapters.Tests.csproj" />
   <Project Path="OpticalShop.Tests.csproj" />
+  <Project Path="OpticalShop.PlayMode.Tests.csproj" />
   <Project Path="Boxophobic.Utils.Scripts.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="Unity.StarterAssets.Editor.csproj" />
   <Project Path="Unity.StarterAssets.csproj" />
-  <Project Path="OpticalShop.PlayMode.Tests.csproj" />
   <Project Path="Boxophobic.SkyboxCubemapExtended.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="URPWizard.csproj" />
