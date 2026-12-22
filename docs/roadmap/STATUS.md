@@ -1,8 +1,8 @@
 # Project Status — Optical Shop Simulator
 
 **Last updated:** 2026-12-22
-**Current branch:** `feat/endgame-onboarding-ui`
-**Phase:** Endgame & Onboarding UI Track Complete (`UI-005`–`UI-006` verified green; ready to merge into `main`)
+**Current branch:** `feat/rival-morning-attacks-3d`
+**Phase:** 3D Morning Rival Attacks Complete (`RIV-001` verified green; ready to merge into `main`)
 
 ## Current State
 
@@ -258,6 +258,14 @@
   - Authored declarative UI Toolkit assets (`Assets/UI/UXML/HUD/OnboardingTips.uxml`, `Assets/UI/Styles/Layouts/onboarding_tips.uss`) and `OnboardingTipsViewAdapter` wired on `/OnboardingTipsUIDocument` (`Sort Order = 12`, `picking-mode="Ignore"`, top-right non-blocking toast) in `Assets/Scenes/OpticalShop.unity`; integrated `Pause > Help` declaratively into `PauseMenu.uxml` / `pause_menu.uss` / `PauseMenuViewAdapter` (11 fixed declarative slots, zero procedural `new VisualElement` in C#); wired `EventBus` into `GameCompositionRoot`, `LensCutterStation`, and `LaptopHubViewAdapter`; added Editor-only tip preview shortcut to `PlaytestMenu.cs`.
   - Added `OnboardingTipsPresenterTests` (6/6 EditMode in `OpticalShop.Tests`), `OnboardingTipsViewAdapterTests` (3/3 EditMode in `OpticalShop.Adapters.Tests`), and `OnboardingTipsPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **172/172** routine EditMode (`OpticalShop.Tests` 119/119, `OpticalShop.Adapters.Tests` 53/53), and **58/58** PlayMode (`OpticalShop.PlayMode.Tests`).
   
+#### 3D Morning Rival Attacks (`RIV-001`, GDD §§8, 20.6)
+
+- **`RIV-001` (2026-12-22) — 3D Exterior Graffiti + Sponge & Bucket, Sidewalk Promoter NPC & Live Incoming Attacks:**
+  - Added pure C# Application orchestration (`MorningAttackVisualState`, `GraffitiScrubSession` calibrating `[Hold LMB]` across 3–4 decal waves to ~5.0s total with pause hold and Night-phase guard) and 11 centralized English keys registered in `UiStringKeys.cs`, keeping `noEngineReferences: true` intact across Domain, Application, and Tests.
+  - Authored Unity 3D adapters in `Assets/Scripts/Runtime/Adapters/Rival/` (`CleaningSpongeTool` extending `PickableObject` for `[F]` pickup/drop, `SpongeBucketStation` yielding focus when docked and recalling via `[E]`, `GraffitiDecalTarget` with dynamic prompt/progress fade via `MaterialPropertyBlock`, `SidewalkPromoterController` with cosmetic sign motion and live `(x/3)` Super Deal prompt without `NavMeshObstacle`, and `MorningRivalAttackController` synced reactively to `GameCompositionRoot.EventBus` with `UiFocusService` / `InputState.Player` guards and HUD completion toasts).
+  - Enabled `_enableLiveIncomingRivalAttacks = true` on `/GameManager` (`GameCompositionRoot`) and wired `/MorningRivalAttacks` (`SpongeBucketStation`, `CleaningSponge`, 4 `GraffitiDecal_*`, `SidewalkPromoter`) in `Assets/Scenes/OpticalShop.unity` via Editor-only `MorningRivalAttacksSceneSetup.cs`; added 3 rival playtest shortcuts to `PlaytestMenu.cs`.
+  - Added `MorningRivalAttackFlowTests` (6/6 EditMode in `OpticalShop.Tests`), `MorningRivalAttackAdapterTests` (3/3 EditMode in `OpticalShop.Adapters.Tests`), and `MorningRivalAttacksPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -269,4 +277,4 @@
 
 ##### Next Step
 
-The Endgame & Onboarding UI Track (`UI-005`–`UI-006`) on `feat/endgame-onboarding-ui` is complete and verified green (**172/172** routine EditMode, **58/58** PlayMode, **0** compile errors, **0** project warnings). Ready to merge `feat/endgame-onboarding-ui` into `main` (`v0.3-endgame-onboarding-complete`) and select the next deferred Section 7 / `WF-009` milestone (3D Morning Rival Attacks, 3D Night Stealth & Sabotage, EN/IT Localization, or Audio/Art/Lv4–5 Polish), while keeping `REF-004` skipped.
+3D Morning Rival Attacks (`RIV-001`) on `feat/rival-morning-attacks-3d` is complete and verified green (**181/181** routine EditMode, **61/61** PlayMode, **0** compile errors, **0** project warnings). Ready to merge `feat/rival-morning-attacks-3d` into `main` (`v0.4-morning-rival-attacks-complete`) and proceed to the next deferred Section 7 / `WF-009` milestone (recommended order: **3D Night Stealth, Guard Patrol & Sabotage Nodes**, then **EN/IT Localization**, then **Audio/Art/Lv4–5 Balance Retuning**), while keeping `REF-004` skipped.

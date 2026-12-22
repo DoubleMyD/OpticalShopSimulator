@@ -598,6 +598,23 @@ namespace OpticalShop.Application.UI
 
         #endregion
 
+
+        #region Exterior Rival Attacks (RIV-001)
+
+        public const string PromptPickUpSponge = "[F] Pick Up Cleaning Sponge";
+        public const string PromptDropSponge = "[F] Drop Cleaning Sponge";
+        public const string PromptReturnSpongeToBucket = "[E] Return Sponge to Bucket";
+        public const string PromptScrubGraffitiReady = "[Hold LMB] Scrub Graffiti";
+        public const string PromptScrubGraffitiProgressFormat = "Scrubbing Graffiti... {0}%";
+        public const string PromptScrubGraffitiNeedSponge = "Equip the Cleaning Sponge by the front door ([F]) to scrub graffiti";
+        public const string PromptScrubGraffitiNightClosed = "Graffiti cleaning is available during Morning and Open Shop";
+        public const string PromptSidewalkPromoterInfoFormat = "LuxOptic Promoter — Dismiss via Laptop Hub ($100) or 3 Super Deals ({0}/3)";
+        public const string HudGraffitiCleanedToast = "Storefront spotless! Graffiti penalties removed.";
+        public const string HudPromoterDismissedShadyToast = "Shady Contact paid — LuxOptic Promoter left.";
+        public const string HudPromoterDismissedDealsToast = "3 Super Deals! LuxOptic Promoter left out of embarrassment.";
+
+        #endregion
+
         private static readonly IReadOnlyDictionary<string, string> _allEntries =
             new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -1083,7 +1100,19 @@ namespace OpticalShop.Application.UI
                 { nameof(OnboardingTipFirstSabotageBody), OnboardingTipFirstSabotageBody },
                 { nameof(OnboardingTipRep4Trigger), OnboardingTipRep4Trigger },
                 { nameof(OnboardingTipRep4Title), OnboardingTipRep4Title },
-                { nameof(OnboardingTipRep4Body), OnboardingTipRep4Body }
+                { nameof(OnboardingTipRep4Body), OnboardingTipRep4Body },
+
+                { nameof(PromptPickUpSponge), PromptPickUpSponge },
+                { nameof(PromptDropSponge), PromptDropSponge },
+                { nameof(PromptReturnSpongeToBucket), PromptReturnSpongeToBucket },
+                { nameof(PromptScrubGraffitiReady), PromptScrubGraffitiReady },
+                { nameof(PromptScrubGraffitiProgressFormat), PromptScrubGraffitiProgressFormat },
+                { nameof(PromptScrubGraffitiNeedSponge), PromptScrubGraffitiNeedSponge },
+                { nameof(PromptScrubGraffitiNightClosed), PromptScrubGraffitiNightClosed },
+                { nameof(PromptSidewalkPromoterInfoFormat), PromptSidewalkPromoterInfoFormat },
+                { nameof(HudGraffitiCleanedToast), HudGraffitiCleanedToast },
+                { nameof(HudPromoterDismissedShadyToast), HudPromoterDismissedShadyToast },
+                { nameof(HudPromoterDismissedDealsToast), HudPromoterDismissedDealsToast }
             });
 
         public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;
