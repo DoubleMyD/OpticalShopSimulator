@@ -263,6 +263,87 @@ namespace OpticalShop.Editor
                 && !GameCompositionRoot.Instance.IsPaused;
         }
 
+        [MenuItem(MenuRoot + "Trigger Morning Graffiti Attack (4 Decals)", false, 60)]
+        private static void TriggerMorningGraffitiAttack()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            var rival = gcr?.RivalRepository?.GetRivalShop();
+            if (gcr == null || !gcr.IsInitialized || rival == null)
+                return;
+
+            rival.Attacks.CleanAllGraffiti();
+            rival.Attacks.ApplyGraffiti(4);
+            gcr.RivalRepository.SaveRivalShop(rival);
+            gcr.EventBus?.Publish(new IncomingAttackTriggeredDomainEvent(
+                IncomingAttackType.Graffiti,
+                "Playtest: LuxOptic Corp tagged your storefront with 4 graffiti decals."));
+            gcr.MorningRivalAttackController?.RefreshVisualState();
+
+            Debug.Log("[PlaytestMenu] Triggered 4-decal Exterior Graffiti attack. Grab the Cleaning Sponge ([F]) by the front door and [Hold LMB] to scrub.");
+        }
+
+        [MenuItem(MenuRoot + "Trigger Morning Graffiti Attack (4 Decals)", true)]
+        private static bool ValidateTriggerMorningGraffitiAttack() => ValidateRivalPlaytestAction();
+
+        [MenuItem(MenuRoot + "Trigger Sidewalk Promoter Attack", false, 61)]
+        private static void TriggerSidewalkPromoterAttack()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            var rival = gcr?.RivalRepository?.GetRivalShop();
+            if (gcr == null || !gcr.IsInitialized || rival == null)
+                return;
+
+            rival.Attacks.DeployPromoter();
+            gcr.RivalRepository.SaveRivalShop(rival);
+            gcr.ActiveDailyRoster?.SetPromoterActive(true);
+            gcr.EventBus?.Publish(new IncomingAttackTriggeredDomainEvent(
+                IncomingAttackType.SidewalkPromoter,
+                "Playtest: LuxOptic Corp deployed a Sidewalk Promoter outside your storefront."));
+            gcr.MorningRivalAttackController?.RefreshVisualState();
+
+            Debug.Log("[PlaytestMenu] Triggered Sidewalk Promoter attack. Dismiss via Laptop Hub -> Rival Intel ($100 Shady Contact) or 3 Super Deal checkouts.");
+        }
+
+        [MenuItem(MenuRoot + "Trigger Sidewalk Promoter Attack", true)]
+        private static bool ValidateTriggerSidewalkPromoterAttack() => ValidateRivalPlaytestAction();
+
+        [MenuItem(MenuRoot + "Clear Active Rival Attacks", false, 62)]
+        private static void ClearActiveRivalAttacks()
+        {
+            var gcr = GameCompositionRoot.Instance;
+            var rival = gcr?.RivalRepository?.GetRivalShop();
+            if (gcr == null || !gcr.IsInitialized || rival == null)
+                return;
+
+            if (rival.Attacks.HasGraffiti)
+            {
+                gcr.CleanGraffitiUseCase?.Execute(cleanAll: true);
+            }
+
+            if (rival.Attacks.HasSidewalkPromoter)
+            {
+                rival.Attacks.DismissPromoter();
+                gcr.RivalRepository.SaveRivalShop(rival);
+                gcr.EventBus?.Publish(new BouncerDismissedDomainEvent(0m, dismissedBySuperDeals: false));
+            }
+
+            gcr.MorningRivalAttackController?.ResetSpongeToBucket();
+            gcr.MorningRivalAttackController?.RefreshVisualState();
+
+            Debug.Log("[PlaytestMenu] Cleared all active Morning Rival Attacks.");
+        }
+
+        [MenuItem(MenuRoot + "Clear Active Rival Attacks", true)]
+        private static bool ValidateClearActiveRivalAttacks() => ValidateRivalPlaytestAction();
+
+        private static bool ValidateRivalPlaytestAction()
+        {
+            return UnityEngine.Application.isPlaying
+                && GameCompositionRoot.Instance != null
+                && GameCompositionRoot.Instance.IsInitialized
+                && !GameCompositionRoot.Instance.IsPaused;
+        }
+
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.ExitingPlayMode || state == PlayModeStateChange.EnteredEditMode)

@@ -8,6 +8,7 @@ using OpticalShop.Adapters.Events;
 using OpticalShop.Adapters.Inventory;
 using OpticalShop.Adapters.Persistence;
 using OpticalShop.Adapters.Repositories;
+using OpticalShop.Adapters.Rival;
 using OpticalShop.Adapters.Services;
 using OpticalShop.Adapters.UI;
 using OpticalShop.Application.Ports;
@@ -55,8 +56,8 @@ namespace OpticalShop.Adapters.Composition
 
         [Header("Day Cycle & UI References (IMP-013)")]
         [SerializeField] private bool _autoInitializeDay1StarterBoxesOnStart = false;
-        [Tooltip("WF-009 stabilization gate: keep false until 3D Graffiti/Sponge & Sidewalk Promoter scenes are implemented.")]
-        [SerializeField] private bool _enableLiveIncomingRivalAttacks = false;
+        [Tooltip("Enables live Morning incoming rival attacks (Graffiti & Sidewalk Promoter) starting Day 2 (GDD §§8, 20.6, RIV-001).")]
+        [SerializeField] private bool _enableLiveIncomingRivalAttacks = true;
         [SerializeField] private LaptopHubViewAdapter _laptopHubView;
         [SerializeField] private FpsHudViewAdapter _fpsHudView;
         [SerializeField] private PauseMenuViewAdapter _pauseMenuView;
@@ -65,6 +66,7 @@ namespace OpticalShop.Adapters.Composition
         [SerializeField] private Day1ChecklistViewAdapter _day1ChecklistView;
         [SerializeField] private OnboardingTipsViewAdapter _onboardingTipsView;
         [SerializeField] private BuyoutEndingViewAdapter _buyoutEndingView;
+        [SerializeField] private MorningRivalAttackController _morningRivalAttackController;
 
         /// <summary>14 (wayfinder): clean animation adapter template on the customer prefab —
         /// copied onto each spawned customer and bound to its domain-event identity.</summary>
@@ -220,6 +222,7 @@ namespace OpticalShop.Adapters.Composition
         public Day1ChecklistViewAdapter Day1ChecklistView => ResolveDay1ChecklistView();
         public OnboardingTipsViewAdapter OnboardingTipsView => ResolveOnboardingTipsView();
         public BuyoutEndingViewAdapter BuyoutEndingView => ResolveBuyoutEndingView();
+        public MorningRivalAttackController MorningRivalAttackController => ResolveMorningRivalAttackController();
         public event Action<SleepAndAdvanceDayResult> OnDaySleepCompleted;
 
         /// <summary>14 (wayfinder): attach the animation adapter template to a freshly spawned customer
@@ -718,6 +721,13 @@ namespace OpticalShop.Adapters.Composition
             if (_buyoutEndingView == null)
                 _buyoutEndingView = FindAnyObjectByType<BuyoutEndingViewAdapter>(FindObjectsInactive.Include);
             return _buyoutEndingView;
+        }
+
+        private MorningRivalAttackController ResolveMorningRivalAttackController()
+        {
+            if (_morningRivalAttackController == null)
+                _morningRivalAttackController = FindAnyObjectByType<MorningRivalAttackController>(FindObjectsInactive.Include);
+            return _morningRivalAttackController;
         }
 
         /// <summary>
