@@ -6,25 +6,55 @@ using UnityEngine.UIElements;
 
 namespace OpticalShop.Adapters.UI.Tabs
 {
+    /// <summary>
+    /// Stock &amp; Supplies tab (OpticOS). Binds pre-authored declarative catalog card slots and the
+    /// Emergency Credit (1.2x) / debt repayment card; zero procedural elements or inline styles.
+    /// </summary>
     public class StockSuppliesTabViewAdapter : MonoBehaviour, IStockSuppliesTabView
     {
-        private VisualElement _container;
+        private const string DebtCardActiveClass = "laptop-debt-card--active";
+        private const string BrassClass = "btn--brass";
+        private const string PrimaryClass = "btn--primary";
+
+        private sealed class StockCardSlot
+        {
+            public VisualElement Root;
+            public VisualElement Card;
+            public Label TitleLabel;
+            public Label UnitCostLabel;
+            public Label LockLabel;
+            public Label CreditBadge;
+            public Label CountsLabel;
+            public IntegerField QtyField;
+            public string BoundProductId;
+        }
         private ScrollView _scrollView;
         private Label _orderSummaryLabel;
         private Button _orderButton;
+        private VisualElement _debtBar;
+        private Label _creditTitleLabel;
+        private Label _creditHintLabel;
         private Label _debtStatusLabel;
         private Button _repayDebtButton;
         private Label _feedbackLabel;
         private StockSuppliesTabPresenter _presenter;
 
+        private readonly List<StockCardSlot> _slots = new List<StockCardSlot>();
+        private bool _suppressCallbacks;
+        private bool _isLimitedMode;
+
         public void Bind(VisualElement tabRoot, StockSuppliesTabPresenter presenter)
         {
-            _container = tabRoot;
             _presenter = presenter;
             _scrollView = tabRoot.Q<ScrollView>("stock-supplies-scroll");
             _orderSummaryLabel = tabRoot.Q<Label>("lbl-order-summary");
             _orderButton = tabRoot.Q<Button>("btn-submit-order");
             _feedbackLabel = tabRoot.Q<Label>("stock-feedback");
+            _debtBar = tabRoot.Q<VisualElement>("stock-debt-bar");
+            _creditTitleLabel = tabRoot.Q<Label>("lbl-stock-credit-title");
+            _creditHintLabel = tabRoot.Q<Label>("lbl-stock-credit-hint");
+            _debtStatusLabel = tabRoot.Q<Label>("lbl-stock-debt-status");
+            _repayDebtButton = tabRoot.Q<Button>("btn-repay-debt");
 
             if (_orderSummaryLabel != null)
             {
@@ -37,38 +67,53 @@ namespace OpticalShop.Adapters.UI.Tabs
                 _orderButton.clicked += () => _presenter?.SubmitOrder();
             }
 
-            EnsureDebtBar();
+            if (_creditTitleLabel != null) _creditTitleLabel.text = UiStringKeys.StockEmergencyCreditCardTitle;
+            if (_creditHintLabel != null) _creditHintLabel.text = UiStringKeys.StockEmergencyCreditCardHint;
+            if (_debtStatusLabel != null) _debtStatusLabel.text = UiStringKeys.StockDebtZero;
+
+            if (_repayDebtButton != null)
+            {
+                _repayDebtButton.text = UiStringKeys.StockRepayDebtButton;
+                _repayDebtButton.clicked += () => _presenter?.RepayMaxAffordableCreditDebt();
+            }
+
+            _slots.Clear();
+            for (int i = 0; ; i++)
+            {
+                var root = tabRoot.Q<VisualElement>($"stock-card-{i}");
+                if (root == null)
+                    break;
+
+                _slots.Add(CreateSlot(root));
+            }
         }
 
-        private void EnsureDebtBar()
+        private StockCardSlot CreateSlot(VisualElement root)
         {
-            if (_container == null)
-                return;
-
-            var existingBar = _container.Q<VisualElement>("stock-debt-bar");
-            if (existingBar != null)
-                return;
-
-            var debtBar = new VisualElement { name = "stock-debt-bar" };
-            debtBar.style.flexDirection = FlexDirection.Row;
-            debtBar.style.justifyContent = Justify.SpaceBetween;
-            debtBar.style.alignItems = Align.Center;
-            debtBar.style.marginBottom = 8;
-
-            _debtStatusLabel = new Label(UiStringKeys.StockDebtZero) { name = "lbl-stock-debt-status" };
-            _debtStatusLabel.style.color = new Color(0.92f, 0.78f, 0.55f);
-
-            _repayDebtButton = new Button(() => _presenter?.RepayMaxAffordableCreditDebt())
+            var slot = new StockCardSlot
             {
-                name = "btn-repay-debt",
-                text = UiStringKeys.StockRepayDebtButton
+                Root = root,
+                Card = root.Q<VisualElement>("stock-card-root"),
+                TitleLabel = root.Q<Label>("lbl-stock-title"),
+                UnitCostLabel = root.Q<Label>("lbl-stock-unit-cost"),
+                LockLabel = root.Q<Label>("lbl-stock-lock"),
+                CreditBadge = root.Q<Label>("lbl-stock-credit-badge"),
+                CountsLabel = root.Q<Label>("lbl-stock-counts"),
+                QtyField = root.Q<IntegerField>("field-stock-qty")
             };
 
-            debtBar.Add(_debtStatusLabel);
-            debtBar.Add(_repayDebtButton);
+            if (slot.CreditBadge != null)
+                slot.CreditBadge.text = UiStringKeys.StockTier1CreditEligibleBadge;
 
-            int insertIdx = _feedbackLabel != null ? _container.IndexOf(_feedbackLabel) : 0;
-            _container.Insert(Mathf.Max(0, insertIdx), debtBar);
+            slot.QtyField?.RegisterValueChangedCallback(evt =>
+            {
+                if (_suppressCallbacks || string.IsNullOrEmpty(slot.BoundProductId))
+                    return;
+
+                _presenter?.SetItemQuantity(slot.BoundProductId, evt.newValue);
+            });
+
+            return slot;
         }
 
         public void RenderCatalog(IReadOnlyList<StockCatalogItemViewModel> catalogItems)
@@ -76,43 +121,49 @@ namespace OpticalShop.Adapters.UI.Tabs
             if (_scrollView == null || catalogItems == null)
                 return;
 
-            _scrollView.Clear();
-
-            foreach (var item in catalogItems)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                var card = new VisualElement();
-                card.AddToClassList("stock-card");
-                card.style.marginBottom = 8;
-                card.style.paddingBottom = 6;
-                card.style.borderBottomWidth = 1;
-                card.style.borderBottomColor = new Color(0.22f, 0.27f, 0.35f);
-
-                var title = new Label(string.Format(UiStringKeys.StockOrderLineFormat, item.DisplayName, item.UnitCost));
-                title.style.unityFontStyleAndWeight = FontStyle.Bold;
-                title.style.color = Color.white;
-
-                string lockText = item.IsUnlocked
-                    ? UiStringKeys.StockUnlockedTag
-                    : (string.IsNullOrEmpty(item.LockReason) ? UiStringKeys.StockLockedTag : $"{UiStringKeys.StockLockedTag} {item.LockReason}");
-                var lockStatus = new Label(lockText);
-                var stockStatus = new Label(string.Format(UiStringKeys.StockOnHandTransitFormat, item.CurrentShelfStock, item.InTransitStock));
-
-                var qtyField = new IntegerField(UiStringKeys.StockQuantityLabel) { value = item.OrderQuantity };
-                qtyField.SetEnabled(item.IsUnlocked && !item.IsLimitedMode);
-                qtyField.RegisterValueChangedCallback(evt =>
+                var slot = _slots[i];
+                if (i >= catalogItems.Count)
                 {
-                    _presenter?.SetItemQuantity(item.ProductId, evt.newValue);
-                });
-
-                card.Add(title);
-                card.Add(lockStatus);
-                card.Add(stockStatus);
-                if (item.IsUnlocked)
-                {
-                    card.Add(qtyField);
+                    slot.BoundProductId = null;
+                    LaptopLockStateHelper.SetVisible(slot.Root, false);
+                    continue;
                 }
 
-                _scrollView.Add(card);
+                var item = catalogItems[i];
+                slot.BoundProductId = item.ProductId;
+                _isLimitedMode = item.IsLimitedMode;
+                LaptopLockStateHelper.SetVisible(slot.Root, true);
+
+                if (slot.TitleLabel != null) slot.TitleLabel.text = item.DisplayName;
+                if (slot.UnitCostLabel != null) slot.UnitCostLabel.text = string.Format(UiStringKeys.StockUnitCostFormat, item.UnitCost);
+                if (slot.CountsLabel != null)
+                    slot.CountsLabel.text = string.Format(UiStringKeys.StockOnHandTransitFormat, item.CurrentShelfStock, item.InTransitStock);
+
+                if (slot.LockLabel != null)
+                {
+                    slot.LockLabel.text = item.IsUnlocked
+                        ? UiStringKeys.StockUnlockedTag
+                        : (string.IsNullOrEmpty(item.LockReason) ? UiStringKeys.StockLockedTag : $"{UiStringKeys.StockLockedTag} {item.LockReason}");
+                    LaptopLockStateHelper.ApplyLockState(slot.LockLabel, false, !item.IsUnlocked, false);
+                    slot.LockLabel.EnableInClassList("laptop-pill--unlocked", item.IsUnlocked);
+                }
+
+                if (slot.CreditBadge != null)
+                    LaptopLockStateHelper.SetVisible(slot.CreditBadge, item.IsEmergencyCreditEligible && item.IsUnlocked);
+
+                LaptopLockStateHelper.ApplyLockState(slot.Card, false, !item.IsUnlocked, false);
+
+                if (slot.QtyField != null)
+                {
+                    _suppressCallbacks = true;
+                    slot.QtyField.SetValueWithoutNotify(item.OrderQuantity);
+                    _suppressCallbacks = false;
+                    slot.QtyField.SetEnabled(item.IsUnlocked && !item.IsLimitedMode);
+                    LaptopLockStateHelper.SetVisible(slot.QtyField, item.IsUnlocked);
+                    slot.QtyField.EnableInClassList(LaptopLockStateHelper.LockedLimitedClass, item.IsUnlocked && item.IsLimitedMode);
+                }
             }
         }
 
@@ -129,11 +180,17 @@ namespace OpticalShop.Adapters.UI.Tabs
             if (_orderButton != null)
             {
                 _orderButton.SetEnabled(canAfford && orderTotal > 0m);
+                bool fundsLocked = orderTotal > 0m && !canAfford && !isEmergencyCredit && !_isLimitedMode;
+                LaptopLockStateHelper.ApplyLockState(_orderButton, _isLimitedMode, false, fundsLocked);
+                _orderButton.EnableInClassList(BrassClass, isEmergencyCredit && !_isLimitedMode);
+                _orderButton.EnableInClassList(PrimaryClass, !isEmergencyCredit);
             }
         }
 
         public void SetCreditDebtStatus(decimal outstandingDebt, decimal availableCash, bool isLimitedMode)
         {
+            _isLimitedMode = isLimitedMode;
+
             if (_debtStatusLabel != null)
             {
                 _debtStatusLabel.text = outstandingDebt > 0m
@@ -141,19 +198,23 @@ namespace OpticalShop.Adapters.UI.Tabs
                     : UiStringKeys.StockDebtZero;
             }
 
+            _debtBar?.EnableInClassList(DebtCardActiveClass, outstandingDebt > 0m);
+
             if (_repayDebtButton != null)
             {
-                _repayDebtButton.SetEnabled(!isLimitedMode && outstandingDebt > 0m && availableCash > 0m);
+                bool canRepay = !isLimitedMode && outstandingDebt > 0m && availableCash > 0m;
+                _repayDebtButton.SetEnabled(canRepay);
+                LaptopLockStateHelper.ApplyLockState(
+                    _repayDebtButton,
+                    isLimitedMode && outstandingDebt > 0m,
+                    false,
+                    !isLimitedMode && outstandingDebt > 0m && availableCash <= 0m);
             }
         }
 
         public void ShowFeedback(string message, bool isError = false)
         {
-            if (_feedbackLabel != null)
-            {
-                _feedbackLabel.text = message;
-                _feedbackLabel.style.color = isError ? Color.red : Color.green;
-            }
+            LaptopLockStateHelper.ApplyFeedback(_feedbackLabel, message, isError);
         }
     }
 }

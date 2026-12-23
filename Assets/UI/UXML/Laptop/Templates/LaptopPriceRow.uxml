@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <ui:VisualElement name="price-row-card" class="laptop-card price-row">
+        <ui:VisualElement class="price-row__header">
+            <ui:VisualElement class="price-row__title-group">
+                <ui:Label name="lbl-price-name" text="" class="laptop-card-title" />
+                <ui:Label name="lbl-price-category" text="" class="laptop-pill laptop-pill--neutral" />
+                <ui:Label name="lbl-price-lock-badge" text="" class="laptop-pill is-hidden" />
+            </ui:VisualElement>
+            <ui:Label name="lbl-price-sensitivity" text="" class="laptop-pill price-sensitivity-badge" />
+        </ui:VisualElement>
+        <ui:VisualElement class="price-row__body">
+            <ui:VisualElement class="price-row__metrics">
+                <ui:Label name="lbl-price-cost-suggested" text="" class="laptop-metric-mono" />
+                <ui:Label name="lbl-price-margin" text="" class="laptop-metric-mono price-row__margin" />
+            </ui:VisualElement>
+            <ui:VisualElement class="price-row__controls">
+                <ui:Button name="btn-price-dec" text="" class="btn laptop-btn-step" />
+                <ui:TextField name="field-price-retail" class="laptop-input-numeric price-row__field" />
+                <ui:Button name="btn-price-inc" text="" class="btn laptop-btn-step" />
+                <ui:Button name="btn-price-super" text="" class="btn laptop-btn-compact" />
+                <ui:Button name="btn-price-suggested" text="" class="btn laptop-btn-compact" />
+                <ui:Button name="btn-price-margin15" text="" class="btn laptop-btn-compact" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="price-row__footer">
+            <ui:Label name="lbl-price-archetypes" text="" class="price-row__archetypes" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

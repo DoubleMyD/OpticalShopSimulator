@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 **Current branch:** `feat/ui-ux-overhaul`
-**Phase:** UI/UX Overhaul in Progress (`Wave 3` L2 Stations & Customer Dialogue verified green; `Wave 4` next)
+**Phase:** UI/UX Overhaul in Progress (`Wave 4` `LaptopHub` / *OpticOS* verified green; `Wave 5` next)
 
 ## Current State
 
@@ -293,6 +293,12 @@
   - Migrated `CustomerDialogue` (`CustomerDialogue.uxml`, `customer_dialogue.uss`, `CustomerDialogueView.cs`, `CustomerDialogueFormatter.cs`) to a lower-center *Warm Walnut & Brass* card (`>=70%` upper viewport clear), remapped rich-text highlights to warm tokens (`#E5B85C` Frame, `#74B9EB` Lens, `#F0A84B` Repair), removed the legacy unsupported `gap: 6px` USS warning and inline `style.display`, and replaced procedural `new Button()` choice generation with 3 pre-authored declarative buttons (`dialogue_choice_btn_0..2`).
   - Preserved all UXML element names, static Inspector `Sort Order = 20`, `picking-mode` settings, `UIConstants.InvisibleClass` / `.is-hidden` visibility contracts, `UiFocusService` guards, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
+- **`Wave 4` (2026-12-23) — `LaptopHub` (*OpticOS*, `Sort Order = 20`, *Carta & Atelier* Editorial Register):**
+  - Created `Assets/UI/Styles/Layouts/laptop_hub.uss` (native Unity 6000.4 USS only; zero `gap:`, `backdrop-filter`, `grid`, or pseudo-elements), 6 declarative row/card UXML templates under `Assets/UI/UXML/Laptop/Templates/` (`LaptopPriceRow`, `LaptopStockCard`, `LaptopFinanceHistoryRow`, `LaptopFinanceTxRow`, `LaptopRivalOpCard`, `LaptopUpgradeCard`), and `Assets/Scripts/Runtime/Adapters/UI/Tabs/LaptopLockStateHelper.cs`.
+  - Rewrote `Assets/UI/UXML/Laptop/LaptopHub.uxml` with clean path-only `<Style>` and `<ui:Template>` links (zero `?fileID=`/`&guid=`, zero inline `style="..."`), warm ivory `.surface-paper` workspace + walnut/brass header chrome, Limited Mode banner, 2-column Financial Reports with Day 1 empty states, Emergency Credit (`1.2x`) active debt card, and flagship double-brass Buyout Deed frame in both `RivalIntel` and `ShopUpgrades`.
+  - Refactored `LaptopHubViewAdapter.cs` and all 5 `*TabViewAdapter.cs` files to bind pre-authored declarative slots with zero procedural UI creation, zero inline `style.*` mutations, `.is-hidden` class toggling, and strict single-priority semantic lock classes (`.is-locked-limited`, `.is-locked-progression`, `.is-locked-funds`), preserving all UXML `name="..."` attributes, static `Sort Order = 20`, and `UiFocusService` guards.
+  - Added 27 centralized English string keys to `UiStringKeys.cs` (all registered in `_allEntries`) and 3 EditMode adapter tests in `Assets/Tests/Adapters/LaptopHubViewAdapterTests.cs`; verified **0** compile errors, **0** project/USS warnings, **185/185** routine EditMode (`OpticalShop.Tests` 126/126, `OpticalShop.Adapters.Tests` 59/59), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -304,4 +310,4 @@
 
 ##### Next Step
 
-Proceed to **`Wave 4` — `LaptopHub` (*OpticOS*)** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 3` complete): extract all inline styles from `LaptopHub.uxml` into `laptop_hub.uss`, migrate to the *Carta & Atelier* (`.surface-paper`) register, style the *Limited Mode* banner, apply the 3 semantic lock classes (`.is-locked-limited`, `.is-locked-funds`, `.is-locked-progression`), style the *Emergency Credit 1.2×* card and Day 1 empty states, and eliminate residual procedural styles/elements in Tab ViewAdapters while preserving all UXML names, static `Sort Order = 20`, and `UiFocusService` guards. `REF-004` remains skipped.
+Proceed to **`Wave 5` — World-Space (`CustomerBillboard` ×3, `DeskRequestDisplay`), Legacy Token Cleanup & Final QA/Merge** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **185/185 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 4` complete). `REF-004` remains skipped.

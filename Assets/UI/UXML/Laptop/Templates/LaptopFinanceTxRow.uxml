@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <ui:VisualElement name="finance-tx-row" class="finance-tx-row">
+        <ui:Label name="lbl-tx-time" text="" class="finance-tx-row__time font-numeric" />
+        <ui:Label name="lbl-tx-desc" text="" class="finance-tx-row__desc" />
+        <ui:Label name="lbl-tx-amount" text="" class="finance-tx-row__amount font-numeric" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,67 +1,271 @@
-<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="laptop-hub-container" style="position: absolute; left: 5%; top: 5%; right: 5%; bottom: 5%; background-color: rgba(18, 22, 30, 0.96); border-color: rgb(62, 76, 98); border-width: 2px; border-radius: 10px; padding: 16px; flex-direction: column;">
-        <!-- Header -->
-        <ui:VisualElement name="hub-header" style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom-width: 1px; border-bottom-color: rgb(52, 63, 82);">
-            <ui:Label text="OPTICAL SHOP - MANAGEMENT HUB" style="font-size: 18px; -unity-font-style: bold; color: rgb(230, 238, 248);" />
-            <ui:VisualElement style="flex-direction: row; align-items: center;">
-                <ui:Label name="hub-cash-balance" text="CASSA: $0.00" style="font-size: 14px; color: rgb(120, 225, 140); margin-right: 16px;" />
-                <ui:Label name="hub-reputation-level" text="LIV. 1 - 0 XP" style="font-size: 14px; color: rgb(235, 200, 110); margin-right: 16px;" />
-                <ui:Button name="hub-btn-close" text="Chiudi [ESC]" style="background-color: rgb(160, 52, 52); color: white; padding: 6px 12px; border-radius: 4px;" />
-            </ui:VisualElement>
-        </ui:VisualElement>
+﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss" />
+    <Style src="project://database/Assets/UI/Styles/Layouts/laptop_hub.uss" />
+    <ui:Template name="PriceRowTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopPriceRow.uxml" />
+    <ui:Template name="StockCardTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopStockCard.uxml" />
+    <ui:Template name="FinanceHistoryRowTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopFinanceHistoryRow.uxml" />
+    <ui:Template name="FinanceTxRowTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopFinanceTxRow.uxml" />
+    <ui:Template name="RivalOpCardTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopRivalOpCard.uxml" />
+    <ui:Template name="UpgradeCardTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopUpgradeCard.uxml" />
 
-        <!-- Tab Navigation Bar -->
-        <ui:VisualElement name="hub-tab-bar" style="flex-direction: row; margin-bottom: 12px;">
-            <ui:Button name="tab-btn-pricing" text="Listino Prezzi" style="margin-right: 8px; padding: 8px 14px;" />
-            <ui:Button name="tab-btn-stock" text="Ordini &amp; Forniture" style="margin-right: 8px; padding: 8px 14px;" />
-            <ui:Button name="tab-btn-finance" text="Rendiconto Finanziario" style="margin-right: 8px; padding: 8px 14px;" />
-            <ui:Button name="tab-btn-rival" text="Intel Competitor" style="margin-right: 8px; padding: 8px 14px;" />
-            <ui:Button name="tab-btn-upgrades" text="Migliorie Negozio" style="padding: 8px 14px;" />
-        </ui:VisualElement>
-
-        <!-- Tab Content Area -->
-        <ui:VisualElement name="hub-content" style="flex-grow: 1;">
-            <!-- Tab 1: Pricing Matrix -->
-            <ui:VisualElement name="tab-page-pricing" style="flex-grow: 1; flex-direction: column;">
-                <ui:Label name="price-matrix-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
-                <ui:ScrollView name="price-matrix-scroll" style="flex-grow: 1;" />
-            </ui:VisualElement>
-
-            <!-- Tab 2: Stock & Supplies -->
-            <ui:VisualElement name="tab-page-stock" style="flex-grow: 1; flex-direction: column; display: none;">
-                <ui:VisualElement style="flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <ui:Label name="lbl-order-summary" text="Totale Ordine: $0.00" style="color: rgb(225, 232, 240); font-size: 14px;" />
-                    <ui:Button name="btn-submit-order" text="Invia Ordine" style="padding: 6px 14px;" />
+    <ui:VisualElement name="laptop-hub-overlay" class="laptop-overlay modal-scrim is-hidden">
+        <ui:VisualElement name="laptop-safe-frame" class="hud-safe-frame laptop-safe-frame">
+            <ui:VisualElement name="laptop-hub-container" class="laptop-window surface-paper is-hidden">
+                <!-- Header: walnut + brass chrome -->
+                <ui:VisualElement name="hub-header" class="laptop-header">
+                    <ui:VisualElement class="laptop-header__brand">
+                        <ui:Label name="hub-title" text="" class="laptop-title" />
+                        <ui:Label name="hub-brand-tag" text="" class="laptop-brand-pill" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="laptop-header__stats">
+                        <ui:Label name="hub-cash-balance" text="" class="laptop-stat-pill laptop-stat-cash font-numeric" />
+                        <ui:Label name="hub-debt-balance" text="" class="laptop-stat-pill laptop-stat-debt font-numeric is-hidden" />
+                        <ui:Label name="hub-reputation-level" text="" class="laptop-stat-pill laptop-stat-rep font-numeric" />
+                        <ui:Button name="hub-btn-close" text="" class="btn laptop-close-btn" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="stock-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
-                <ui:ScrollView name="stock-supplies-scroll" style="flex-grow: 1;" />
-            </ui:VisualElement>
 
-            <!-- Tab 3: Financial Reports -->
-            <ui:VisualElement name="tab-page-finance" style="flex-grow: 1; flex-direction: column; display: none;">
-                <ui:Label name="report-day" text="Rendiconto Finanziario - Giorno 1" style="font-size: 16px; color: white; margin-bottom: 8px;" />
-                <ui:Label name="report-gross-revenue" text="Ricavi Lordi: $0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
-                <ui:Label name="report-target-revenue" text="Target Giornaliero: $0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
-                <ui:Label name="report-procurement" text="Spese Forniture: -$0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
-                <ui:Label name="report-sabotage" text="Spese Sabotaggi/Multe: -$0.00" style="color: rgb(210, 220, 232); margin-bottom: 4px;" />
-                <ui:Label name="report-net-profit" text="Utile Netto: $0.00" style="font-size: 15px; -unity-font-style: bold; margin-bottom: 10px;" />
-                <ui:ScrollView name="report-tx-scroll" style="flex-grow: 1;" />
-            </ui:VisualElement>
+                <!-- Limited Mode banner (Open Phase only) -->
+                <ui:VisualElement name="hub-limited-banner-box" class="laptop-limited-banner is-hidden">
+                    <ui:Label name="hub-limited-icon" text="!" class="laptop-limited-banner__icon" />
+                    <ui:VisualElement class="laptop-limited-banner__copy">
+                        <ui:Label name="hub-limited-mode-banner" text="" class="laptop-limited-banner__title is-hidden" />
+                        <ui:Label name="hub-limited-mode-subtext" text="" class="laptop-limited-banner__subtext" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
 
-            <!-- Tab 4: Rival Sabotage Intel -->
-            <ui:VisualElement name="tab-page-rival" style="flex-grow: 1; flex-direction: column; display: none;">
-                <ui:Label name="rival-name" text="Ottica Competitor" style="font-size: 16px; color: white; margin-bottom: 6px;" />
-                <ui:ProgressBar name="rival-vitality-pb" low-value="0" high-value="100" value="100" title="100% Vitalità Competitor" style="margin-bottom: 6px;" />
-                <ui:Label name="rival-state-desc" text="" style="color: rgb(200, 210, 225); margin-bottom: 8px;" />
-                <ui:Button name="btn-dismiss-bouncer" text="Paga Contatto Losco" style="display: none; margin-bottom: 8px;" />
-                <ui:Label name="rival-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
-                <ui:ScrollView name="rival-operations-scroll" style="flex-grow: 1;" />
-            </ui:VisualElement>
+                <!-- Tab Navigation Bar -->
+                <ui:VisualElement name="hub-tab-bar" class="laptop-tab-bar">
+                    <ui:Button name="tab-btn-pricing" text="" class="btn laptop-tab-btn" />
+                    <ui:Button name="tab-btn-stock" text="" class="btn laptop-tab-btn" />
+                    <ui:Button name="tab-btn-finance" text="" class="btn laptop-tab-btn" />
+                    <ui:Button name="tab-btn-rival" text="" class="btn laptop-tab-btn" />
+                    <ui:Button name="tab-btn-upgrades" text="" class="btn laptop-tab-btn laptop-tab-btn--last" />
+                </ui:VisualElement>
 
-            <!-- Tab 5: Shop Upgrades -->
-            <ui:VisualElement name="tab-page-upgrades" style="flex-grow: 1; flex-direction: column; display: none;">
-                <ui:Label name="upgrades-feedback" text="" style="margin-bottom: 8px; min-height: 20px;" />
-                <ui:ScrollView name="upgrades-scroll" style="flex-grow: 1;" />
+                <ui:VisualElement name="hub-content" class="laptop-content">
+                    <!-- Tab 1: Price Matrix -->
+                    <ui:VisualElement name="tab-page-pricing" class="laptop-tab-page">
+                        <ui:VisualElement name="price-matrix-preset-bar" class="laptop-toolbar price-preset-bar">
+                            <ui:Label name="lbl-price-preset-label" text="" class="laptop-toolbar__label" />
+                            <ui:VisualElement class="price-preset-bar__actions">
+                                <ui:Button name="btn-preset-all-superdeal" text="" class="btn laptop-btn-preset" />
+                                <ui:Button name="btn-preset-all-suggested" text="" class="btn laptop-btn-preset" />
+                                <ui:Button name="btn-preset-all-margin15" text="" class="btn laptop-btn-preset laptop-btn-preset--last" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Label name="price-matrix-feedback" text="" class="laptop-feedback is-hidden" />
+                        <ui:ScrollView name="price-matrix-scroll" mode="Vertical" class="laptop-scroll">
+                        <ui:Instance template="PriceRowTemplate" name="price-row-0" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-1" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-2" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-3" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-4" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-5" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-6" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-7" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-8" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-9" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-10" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-11" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-12" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-13" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-14" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="PriceRowTemplate" name="price-row-15" class="laptop-row-slot is-hidden" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+
+                    <!-- Tab 2: Stock and Supplies -->
+                    <ui:VisualElement name="tab-page-stock" class="laptop-tab-page is-hidden">
+                        <ui:VisualElement name="stock-order-bar" class="laptop-toolbar stock-order-bar">
+                            <ui:Label name="lbl-order-summary" text="" class="stock-order-bar__summary font-numeric" />
+                            <ui:Button name="btn-submit-order" text="" class="btn btn--primary btn--cta stock-order-bar__submit" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="stock-debt-bar" class="laptop-debt-card">
+                            <ui:VisualElement class="laptop-debt-card__copy">
+                                <ui:Label name="lbl-stock-credit-title" text="" class="laptop-debt-card__title" />
+                                <ui:Label name="lbl-stock-credit-hint" text="" class="laptop-debt-card__hint" />
+                                <ui:Label name="lbl-stock-debt-status" text="" class="laptop-debt-card__status font-numeric" />
+                            </ui:VisualElement>
+                            <ui:Button name="btn-repay-debt" text="" class="btn btn--brass stock-debt-card__btn" />
+                        </ui:VisualElement>
+                        <ui:Label name="stock-feedback" text="" class="laptop-feedback is-hidden" />
+                        <ui:ScrollView name="stock-supplies-scroll" mode="Vertical" class="laptop-scroll">
+                        <ui:Instance template="StockCardTemplate" name="stock-card-0" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-1" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-2" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-3" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-4" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-5" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-6" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-7" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-8" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-9" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-10" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-11" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-12" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-13" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-14" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-15" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-16" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="StockCardTemplate" name="stock-card-17" class="laptop-row-slot is-hidden" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+
+                    <!-- Tab 3: Financial Reports -->
+                    <ui:VisualElement name="tab-page-finance" class="laptop-tab-page is-hidden">
+                        <ui:VisualElement class="finance-header">
+                            <ui:Label name="report-day" text="" class="laptop-section-title" />
+                            <ui:Label name="report-pending-level-up" text="" class="laptop-levelup-pill is-hidden" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="finance-columns">
+                            <ui:ScrollView name="finance-kpi-scroll" mode="Vertical" class="finance-kpi-col">
+                                <ui:VisualElement class="laptop-ledger-card">
+                                    <ui:Label name="lbl-finance-summary-title" text="" class="laptop-subsection-title" />
+                                    <ui:Label name="report-gross-revenue" text="" class="finance-kpi-line font-numeric" />
+                                    <ui:Label name="report-ancillary-revenue" text="" class="finance-kpi-line font-numeric" />
+                                    <ui:Label name="report-target-revenue" text="" class="finance-kpi-line finance-kpi-line--divider font-numeric" />
+                                    <ui:Label name="report-procurement" text="" class="finance-kpi-line font-numeric" />
+                                    <ui:Label name="report-upgrades-fixtures" text="" class="finance-kpi-line font-numeric" />
+                                    <ui:Label name="report-sabotage" text="" class="finance-kpi-line font-numeric" />
+                                    <ui:Label name="report-debt-balance" text="" class="finance-kpi-line finance-kpi-line--divider font-numeric" />
+                                    <ui:Label name="report-net-profit" text="" class="finance-kpi-net font-numeric" />
+                                    <ui:Label name="report-sales-repairs-xp" text="" class="finance-kpi-meta font-numeric" />
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                            <ui:ScrollView name="report-tx-scroll" mode="Vertical" class="laptop-scroll finance-ledger-col">
+                                <ui:VisualElement name="finance-history-section" class="laptop-ledger-card finance-ledger-section">
+                                    <ui:Label name="lbl-finance-history-header" text="" class="laptop-subsection-title" />
+                                    <ui:VisualElement name="finance-history-empty" class="laptop-empty-state is-hidden">
+                                        <ui:Label name="lbl-finance-history-empty-title" text="" class="laptop-empty-state__title" />
+                                        <ui:Label name="lbl-finance-history-empty-body" text="" class="laptop-empty-state__body" />
+                                    </ui:VisualElement>
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-0" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-1" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-2" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-3" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-4" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-5" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-6" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-7" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-8" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-9" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-10" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-11" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-12" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-13" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-14" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-15" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-16" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-17" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-18" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceHistoryRowTemplate" name="finance-history-row-19" class="laptop-row-slot is-hidden" />
+                                </ui:VisualElement>
+                                <ui:VisualElement name="finance-tx-section" class="laptop-ledger-card finance-ledger-section">
+                                    <ui:Label name="lbl-finance-tx-header" text="" class="laptop-subsection-title" />
+                                    <ui:VisualElement name="finance-tx-empty" class="laptop-empty-state is-hidden">
+                                        <ui:Label name="lbl-finance-tx-empty-body" text="" class="laptop-empty-state__body" />
+                                    </ui:VisualElement>
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-0" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-1" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-2" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-3" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-4" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-5" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-6" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-7" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-8" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-9" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-10" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-11" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-12" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-13" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-14" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-15" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-16" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-17" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-18" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-19" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-20" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-21" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-22" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-23" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-24" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-25" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-26" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-27" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-28" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-29" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-30" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="FinanceTxRowTemplate" name="finance-tx-row-31" class="laptop-row-slot is-hidden" />
+                                </ui:VisualElement>
+                            </ui:ScrollView>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Tab 4: Rival Intel -->
+                    <ui:VisualElement name="tab-page-rival" class="laptop-tab-page is-hidden">
+                        <ui:VisualElement class="laptop-card rival-dossier-card">
+                            <ui:VisualElement class="rival-dossier-card__header">
+                                <ui:Label name="rival-name" text="" class="laptop-section-title" />
+                                <ui:Label name="lbl-rival-state-badge" text="" class="laptop-pill" />
+                            </ui:VisualElement>
+                            <ui:ProgressBar name="rival-vitality-pb" low-value="0" high-value="100" value="100" title="" class="rival-vitality-bar" />
+                            <ui:Label name="rival-state-desc" text="" class="rival-state-desc" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="rival-promoter-alert-card" class="rival-threat-card is-hidden">
+                            <ui:Label name="lbl-rival-threat-title" text="" class="rival-threat-card__title" />
+                            <ui:Button name="btn-dismiss-bouncer" text="" class="btn btn--brass btn--cta rival-threat-card__btn is-hidden" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="rival-quiet-empty-state" class="laptop-empty-state laptop-empty-state--calm is-hidden">
+                            <ui:Label name="lbl-rival-quiet-title" text="" class="laptop-empty-state__title" />
+                            <ui:Label name="lbl-rival-quiet-body" text="" class="laptop-empty-state__body" />
+                        </ui:VisualElement>
+                        <ui:Label name="rival-feedback" text="" class="laptop-feedback is-hidden" />
+                        <ui:ScrollView name="rival-operations-scroll" mode="Vertical" class="laptop-scroll">
+                        <ui:Instance template="RivalOpCardTemplate" name="rival-op-card-0" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="RivalOpCardTemplate" name="rival-op-card-1" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="RivalOpCardTemplate" name="rival-op-card-2" class="laptop-row-slot is-hidden" />
+                        <ui:Instance template="RivalOpCardTemplate" name="rival-op-card-3" class="laptop-row-slot is-hidden" />
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+
+                    <!-- Tab 5: Shop Upgrades -->
+                    <ui:VisualElement name="tab-page-upgrades" class="laptop-tab-page is-hidden">
+                        <ui:VisualElement name="upgrades-status-bar" class="laptop-toolbar upgrades-status-bar">
+                            <ui:Label name="lbl-upgrades-status" text="" class="upgrades-status-bar__summary font-numeric" />
+                            <ui:Button name="btn-upgrades-repay-debt" text="" class="btn btn--brass upgrades-status-bar__repay is-hidden" />
+                        </ui:VisualElement>
+                        <ui:Label name="upgrades-feedback" text="" class="laptop-feedback is-hidden" />
+                        <ui:ScrollView name="upgrades-scroll" mode="Vertical" class="laptop-scroll">
+                            <ui:VisualElement name="upgrades-grid" class="upgrades-grid">
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-0" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-1" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-2" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-3" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-4" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-5" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-6" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-7" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-8" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-9" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-10" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-11" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-12" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-13" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-14" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-15" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-16" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-17" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-18" class="laptop-upgrade-slot is-hidden" />
+                        <ui:Instance template="UpgradeCardTemplate" name="upgrade-card-19" class="laptop-upgrade-slot is-hidden" />
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

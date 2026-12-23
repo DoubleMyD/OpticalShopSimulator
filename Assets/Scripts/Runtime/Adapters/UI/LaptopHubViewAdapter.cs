@@ -30,7 +30,11 @@ namespace OpticalShop.Adapters.UI
         [SerializeField] private ShopUpgradesTabViewAdapter _shopUpgradesAdapter;
 
         // UI Toolkit header & tab elements
+        private VisualElement _overlayRoot;
         private VisualElement _hubRoot;
+        private VisualElement _limitedBannerBox;
+        private Label _lblBrandTag;
+        private Label _lblLimitedSubtext;
         private Label _lblTitle;
         private Label _lblCashBalance;
         private Label _lblDebtBalance;
@@ -48,7 +52,7 @@ namespace OpticalShop.Adapters.UI
 
         public LaptopHubPresenter Presenter => _presenter;
         public bool IsInitialized { get; private set; }
-        public bool IsVisible => _isVisible && (_hubRoot == null || _hubRoot.style.display == DisplayStyle.Flex);
+        public bool IsVisible => _isVisible && (_hubRoot == null || !_hubRoot.ClassListContains(UIConstants.HiddenClass));
 
         private void Awake()
         {
@@ -91,17 +95,30 @@ namespace OpticalShop.Adapters.UI
         private void QueryVisualElements()
         {
             var root = _uiDocument != null ? _uiDocument.rootVisualElement : null;
-            if (root == null) return;
+            BindVisualTree(root);
+        }
 
+        /// <summary>
+        /// Binds the declarative LaptopHub.uxml tree (also callable directly from EditMode adapter tests).
+        /// Never creates procedural VisualElements or inline styles.
+        /// </summary>
+        public void BindVisualTree(VisualElement root)
+        {
+            if (root == null || _isUiWired) return;
+
+            _overlayRoot = root.Q<VisualElement>("laptop-hub-overlay");
             _hubRoot = root.Q<VisualElement>("laptop-hub-container");
             var header = root.Q<VisualElement>("hub-header");
-            if (header != null)
+            _lblTitle = root.Q<Label>("hub-title") ?? header?.Q<Label>();
+            if (_lblTitle != null)
             {
-                _lblTitle = header.Q<Label>();
-                if (_lblTitle != null)
-                {
-                    _lblTitle.text = UiStringKeys.LaptopTitle;
-                }
+                _lblTitle.text = UiStringKeys.LaptopTitle;
+            }
+
+            _lblBrandTag = root.Q<Label>("hub-brand-tag");
+            if (_lblBrandTag != null)
+            {
+                _lblBrandTag.text = UiStringKeys.LaptopBrandTag;
             }
 
             _lblCashBalance = root.Q<Label>("hub-cash-balance");
@@ -114,40 +131,17 @@ namespace OpticalShop.Adapters.UI
             }
 
             _lblDebtBalance = root.Q<Label>("hub-debt-balance");
-            if (_lblDebtBalance == null && _lblCashBalance != null && _lblCashBalance.parent != null)
+            _limitedBannerBox = root.Q<VisualElement>("hub-limited-banner-box");
+            _lblLimitedBanner = root.Q<Label>("hub-limited-mode-banner");
+            _lblLimitedSubtext = root.Q<Label>("hub-limited-mode-subtext");
+            if (_lblLimitedBanner != null)
             {
-                _lblDebtBalance = new Label(string.Format(UiStringKeys.LaptopDebtFormat, 0m))
-                {
-                    name = "hub-debt-balance"
-                };
-                _lblDebtBalance.style.fontSize = 14;
-                _lblDebtBalance.style.color = new Color(0.95f, 0.55f, 0.45f);
-                _lblDebtBalance.style.marginRight = 16;
-                int cashIdx = _lblCashBalance.parent.IndexOf(_lblCashBalance);
-                _lblCashBalance.parent.Insert(cashIdx + 1, _lblDebtBalance);
+                _lblLimitedBanner.text = UiStringKeys.LaptopLimitedModeBanner;
             }
 
-            _lblLimitedBanner = root.Q<Label>("hub-limited-mode-banner");
-            if (_lblLimitedBanner == null && _hubRoot != null)
+            if (_lblLimitedSubtext != null)
             {
-                _lblLimitedBanner = new Label(UiStringKeys.LaptopLimitedModeBanner)
-                {
-                    name = "hub-limited-mode-banner"
-                };
-                _lblLimitedBanner.style.display = DisplayStyle.None;
-                _lblLimitedBanner.style.backgroundColor = new Color(0.55f, 0.34f, 0.08f, 0.92f);
-                _lblLimitedBanner.style.color = new Color(1f, 0.92f, 0.72f);
-                _lblLimitedBanner.style.paddingLeft = 10;
-                _lblLimitedBanner.style.paddingRight = 10;
-                _lblLimitedBanner.style.paddingTop = 6;
-                _lblLimitedBanner.style.paddingBottom = 6;
-                _lblLimitedBanner.style.marginBottom = 10;
-                _lblLimitedBanner.style.borderTopLeftRadius = 4;
-                _lblLimitedBanner.style.borderTopRightRadius = 4;
-                _lblLimitedBanner.style.borderBottomLeftRadius = 4;
-                _lblLimitedBanner.style.borderBottomRightRadius = 4;
-                int insertIdx = header != null ? _hubRoot.IndexOf(header) + 1 : 0;
-                _hubRoot.Insert(insertIdx, _lblLimitedBanner);
+                _lblLimitedSubtext.text = UiStringKeys.LaptopLimitedModeSubtext;
             }
 
             _tabButtons = new Button[]
@@ -343,10 +337,8 @@ namespace OpticalShop.Adapters.UI
             bool wasVisible = _isVisible;
             _isVisible = visible;
 
-            if (_hubRoot != null)
-            {
-                _hubRoot.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+            LaptopLockStateHelper.SetVisible(_overlayRoot, visible);
+            LaptopLockStateHelper.SetVisible(_hubRoot, visible);
 
             if (visible && !wasVisible)
             {
@@ -366,14 +358,11 @@ namespace OpticalShop.Adapters.UI
             int index = (int)tab;
             for (int i = 0; i < _tabPages.Length; i++)
             {
-                if (_tabPages[i] != null)
-                {
-                    _tabPages[i].style.display = (i == index) ? DisplayStyle.Flex : DisplayStyle.None;
-                }
+                LaptopLockStateHelper.SetVisible(_tabPages[i], i == index);
                 if (_tabButtons[i] != null)
                 {
-                    if (i == index) _tabButtons[i].AddToClassList("active-tab");
-                    else _tabButtons[i].RemoveFromClassList("active-tab");
+                    _tabButtons[i].EnableInClassList("active-tab", i == index);
+                    _tabButtons[i].EnableInClassList(LaptopLockStateHelper.SelectedClass, i == index);
                 }
             }
         }
@@ -391,7 +380,7 @@ namespace OpticalShop.Adapters.UI
             if (_lblDebtBalance != null)
             {
                 _lblDebtBalance.text = string.Format(UiStringKeys.LaptopDebtFormat, outstandingCreditDebt);
-                _lblDebtBalance.style.display = outstandingCreditDebt > 0m ? DisplayStyle.Flex : DisplayStyle.None;
+                LaptopLockStateHelper.SetVisible(_lblDebtBalance, outstandingCreditDebt > 0m);
             }
         }
 
@@ -410,8 +399,10 @@ namespace OpticalShop.Adapters.UI
                 _lblLimitedBanner.text = string.IsNullOrEmpty(bannerText)
                     ? UiStringKeys.LaptopLimitedModeBanner
                     : bannerText;
-                _lblLimitedBanner.style.display = isLimitedMode ? DisplayStyle.Flex : DisplayStyle.None;
+                LaptopLockStateHelper.SetVisible(_lblLimitedBanner, isLimitedMode);
             }
+
+            LaptopLockStateHelper.SetVisible(_limitedBannerBox, isLimitedMode);
         }
 
         private UiFocusService ResolveFocusService()
