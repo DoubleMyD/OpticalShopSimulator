@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 **Current branch:** `feat/ui-ux-overhaul`
-**Phase:** UI/UX Overhaul in Progress (`Wave 2` Title, System & Document Transitions verified green; `Wave 3` next)
+**Phase:** UI/UX Overhaul in Progress (`Wave 3` L2 Stations & Customer Dialogue verified green; `Wave 4` next)
 
 ## Current State
 
@@ -285,6 +285,14 @@
   - Migrated `EndOfDaySummary` (`EndOfDaySummary.uxml` / `end_of_day_summary.uss`, `Sort Order = 50`) and `BuyoutEnding` (`BuyoutEnding.uxml` / `buyout_ending.uss`, `Sort Order = 60`) to the **Carta & Atelier** light register (`.surface-paper`, warm ivory `#F6F1E7`, elevated `#FFFDF9` ledger cards, right-aligned `nowrap` tabular `--font-numeric` figures, brass Level-Up / Flagship accents, and forest-green `SAVED` / `Free Play` callouts).
   - Preserved all UXML element names, static Inspector `Sort Order` values (`0`/`50`/`60`/`100`/`110`), `UiFocusService` LIFO `[Esc]` routing, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
+- **`Wave 3` (2026-12-23) — L2 Stations (`Sort Order = 20`) & `CustomerDialogue` (3D Viewport Safe-Zones & Warm Instrument Register):**
+  - Migrated `SnellenTestUXML` (`eye_test.uss`) to the *Warm Walnut & Brass* `.surface-dark` register inside `.hud-safe-frame`, preserving lower-docked 3D wall-chart visibility (`>70%` upper viewport clear), geometric OD/OS occluder glyphs, colorblind-safe convex (`+`) / concave (`-`) pairs (`--lens-convex-*` / `--lens-concave-*` with distinct silhouette radii and `4px` left accent bands), and `--font-numeric` diopter/axis readouts.
+  - Relocated `LensCutterOverlay` (`lens_cutter.uss`) from 50%/50% center to a bottom-docked 3D Safe-Zone (`>=60%` upper viewport clear for spindle & wear LEDs), updated progress/stress meters with warm colorblind-safe tokens and declarative `45%`/`75%` shatter threshold ticks, styled the head-wear mini-card, and added the declarative `patiencePausedBadge` bound to `UiStringKeys.StationCutterPatiencePaused` in `LensCutterView.cs`.
+  - Relocated `RepairWorkbenchOverlay` (`repair_workbench.uss`) to a bottom-docked 3D Safe-Zone (`>=62%` upper viewport clear), added double-notch colorblind-safe target & bullseye zones, explicit 2-strike pips (`repairStrikePip0`/`repairStrikePip1`), and a declarative 6-arm Bench Parts Caddy (`armOptionButton0..5` in a compact 3×2 flex-wrap grid + `pinSelectedArmButton`), removing all procedural C# element creation and inline border styles from `RepairWorkbenchView.cs`.
+  - Relocated `CashRegisterOverlay` (`cash_register.uss`) to a lower-center console (`>=45%` upper counter clear), upgraded the recessed green LED readout (`--surface-led-display` `#15241C` / `--state-led-text` `#8CE5A8` in `--font-numeric`), differentiated the 5 banknotes (`$50..$1`, `.denom-row--bills`) from the 3 coins (`50¢..10¢`, `.denom-row--coins`) in silhouette, border, and warm tint, and styled the POS terminal and impulse rack summary.
+  - Migrated `CustomerDialogue` (`CustomerDialogue.uxml`, `customer_dialogue.uss`, `CustomerDialogueView.cs`, `CustomerDialogueFormatter.cs`) to a lower-center *Warm Walnut & Brass* card (`>=70%` upper viewport clear), remapped rich-text highlights to warm tokens (`#E5B85C` Frame, `#74B9EB` Lens, `#F0A84B` Repair), removed the legacy unsupported `gap: 6px` USS warning and inline `style.display`, and replaced procedural `new Button()` choice generation with 3 pre-authored declarative buttons (`dialogue_choice_btn_0..2`).
+  - Preserved all UXML element names, static Inspector `Sort Order = 20`, `picking-mode` settings, `UIConstants.InvisibleClass` / `.is-hidden` visibility contracts, `UiFocusService` guards, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -296,4 +304,4 @@
 
 ##### Next Step
 
-Proceed to **`Wave 3` — L2 Stations & Customer Dialogue** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 2` complete): enforce the *3D Viewport Safe-Zone* and *Warm Instrument* register across `SnellenTestUXML`, `LensCutterOverlay` (including *Patience Paused* badge), `RepairWorkbenchOverlay` (dual target ticks + 2-strike markers), `CashRegisterOverlay` (`#15241C`/`#8CE5A8` LED display + 5 bills / 3 coins visual distinction), and `CustomerDialogue` (warm color remapping in `CustomerDialogueFormatter`), preserving all UXML names, static `Sort Order = 20`, and `UiFocusService` guards. `REF-004` remains skipped.
+Proceed to **`Wave 4` — `LaptopHub` (*OpticOS*)** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 3` complete): extract all inline styles from `LaptopHub.uxml` into `laptop_hub.uss`, migrate to the *Carta & Atelier* (`.surface-paper`) register, style the *Limited Mode* banner, apply the 3 semantic lock classes (`.is-locked-limited`, `.is-locked-funds`, `.is-locked-progression`), style the *Emergency Credit 1.2×* card and Day 1 empty states, and eliminate residual procedural styles/elements in Tab ViewAdapters while preserving all UXML names, static `Sort Order = 20`, and `UiFocusService` guards. `REF-004` remains skipped.

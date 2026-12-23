@@ -8,9 +8,9 @@ namespace Blocks.Gameplay.Customers.Dialogue
     /// </summary>
     public static class CustomerDialogueFormatter
     {
-        public const string ColorFrame = "#38BDF8";   // Sky Blue
-        public const string ColorLens = "#818CF8";    // Indigo
-        public const string ColorRepair = "#F87171";  // Coral / Red
+        public const string ColorFrame = "#E5B85C";   // Warm Brass (Frame)
+        public const string ColorLens = "#74B9EB";    // Optical Sky (Lens)
+        public const string ColorRepair = "#F0A84B";  // Warm Amber (Repair)
 
         public static string Highlight(string phrase, string hexColor)
         {

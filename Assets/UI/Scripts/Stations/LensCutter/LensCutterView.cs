@@ -19,6 +19,7 @@ namespace Blocks.Gameplay.Stations.LensCutter.UI
         private VisualElement m_progressBarFill;
         private Label m_stressValueLabel;
         private VisualElement m_stressBarFill;
+        private Label m_patiencePausedLabel;
         private Label m_dampingLabel;
         private Label m_statusBanner;
         private Button m_stopButton;
@@ -61,9 +62,13 @@ namespace Blocks.Gameplay.Stations.LensCutter.UI
             m_progressBarFill = root.Q<VisualElement>("progressBarFill");
             m_stressValueLabel = root.Q<Label>("stressValueLabel");
             m_stressBarFill = root.Q<VisualElement>("stressBarFill");
+            m_patiencePausedLabel = root.Q<Label>("patiencePausedLabel");
             m_dampingLabel = root.Q<Label>("dampingLabel");
             m_statusBanner = root.Q<Label>("statusBanner");
             m_stopButton = root.Q<Button>("stopCutterButton");
+
+            if (m_patiencePausedLabel != null)
+                m_patiencePausedLabel.text = UiStringKeys.StationCutterPatiencePaused;
         }
 
         public void SetVisible(bool isVisible)

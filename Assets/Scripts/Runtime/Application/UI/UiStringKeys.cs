@@ -485,6 +485,7 @@ namespace OpticalShop.Application.UI
         public const string StationCutterUnloadingClampsFormat = "Releasing Glasses ({0:F1}s)...";
         public const string StationCutterHeadStatusFormat = "Head: {0} ({1}/{2} uses)";
         public const string StationCutterRequiredTierFormat = "Required Head Tier: T{0}";
+        public const string StationCutterPatiencePaused = "Customer Patience Paused";
         public const string StationRepairAttemptFormat = "Repair Bench — Attempt {0}/2";
         public const string StationRepairPerfect = "Perfect Repair! (+25% Tip, +5 XP)";
         public const string StationRepairUltrasonic = "Ultrasonic Deep Clean (+$10.00)";
@@ -946,6 +947,7 @@ namespace OpticalShop.Application.UI
                 { nameof(StationCutterUnloadingClampsFormat), StationCutterUnloadingClampsFormat },
                 { nameof(StationCutterHeadStatusFormat), StationCutterHeadStatusFormat },
                 { nameof(StationCutterRequiredTierFormat), StationCutterRequiredTierFormat },
+                { nameof(StationCutterPatiencePaused), StationCutterPatiencePaused },
                 { nameof(StationRepairAttemptFormat), StationRepairAttemptFormat },
                 { nameof(StationRepairPerfect), StationRepairPerfect },
                 { nameof(StationRepairUltrasonic), StationRepairUltrasonic },
