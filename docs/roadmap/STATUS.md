@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 **Current branch:** `feat/ui-ux-overhaul`
-**Phase:** UI/UX Overhaul in Progress (`Wave 1` Anti-Collision HUD, Onboarding & DeliveryBox verified green; `Wave 2` next)
+**Phase:** UI/UX Overhaul in Progress (`Wave 2` Title, System & Document Transitions verified green; `Wave 3` next)
 
 ## Current State
 
@@ -279,6 +279,12 @@
   - Exposed `OutstandingCreditDebt` on `FpsHudViewModel` (`ViewModels.cs`, `FpsHudPresenter.cs`), added 6 keys to `UiStringKeys.cs`, wired `FpsHudViewAdapter.cs` to `.is-hidden` class toggling, `.hud-cash-balance--negative`, `.cursor-pointer--interactive`, and pause-aware 3.0s Tier 1 toasts (`TickToasts(float)` / `ActiveToastCount`), and wired `OnboardingTipsViewAdapter.cs` progress fill updates.
   - Updated 4 visibility assertions in `Assets/Tests/PlayMode/MorningRivalAttacksPlayModeTests.cs` from inline `style.display.value` to `ClassListContains(UIConstants.HiddenClass)`; preserved all UXML names, static Inspector `Sort Order` values (`10`/`11`/`12`/`20`), `picking-mode="Ignore"`, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
+- **`Wave 2` (2026-12-23) — Title Screen, System Modals (`Settings` / `Pause + Help`) & *Carta & Atelier* Document Transitions:**
+  - Restyled `TitleScreen` (`title_screen.uss`) to a left-anchored asymmetric composition (`padding-left: 72px`) under the *Warm Walnut & Brass* system register with `--font-display` (*Lora Bold*), `--font-numeric` save summary, 7 interactive button states (`44px` CTA targets, `2px` brass focus ring, zero hover layout shift), and warm `--scrim-modal` overwrite confirmation.
+  - Restyled `SettingsPanel` (`settings_panel.uss`) and `PauseMenu` (+ 11-slot `Help` guide in `pause_menu.uss`) under the *Warm Walnut & Brass* system register, and added the declarative prepared visual slots section (`settings-section-upcoming`: Language, Accessibility, Keybindings with `Planned` badges) to `SettingsPanel.uxml` wired via 8 new centralized keys in `UiStringKeys.cs` and `SettingsViewAdapter.cs` (zero procedural `new VisualElement`, zero hardcoded UXML text).
+  - Migrated `EndOfDaySummary` (`EndOfDaySummary.uxml` / `end_of_day_summary.uss`, `Sort Order = 50`) and `BuyoutEnding` (`BuyoutEnding.uxml` / `buyout_ending.uss`, `Sort Order = 60`) to the **Carta & Atelier** light register (`.surface-paper`, warm ivory `#F6F1E7`, elevated `#FFFDF9` ledger cards, right-aligned `nowrap` tabular `--font-numeric` figures, brass Level-Up / Flagship accents, and forest-green `SAVED` / `Free Play` callouts).
+  - Preserved all UXML element names, static Inspector `Sort Order` values (`0`/`50`/`60`/`100`/`110`), `UiFocusService` LIFO `[Esc]` routing, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -290,4 +296,4 @@
 
 ##### Next Step
 
-Proceed to **`Wave 2` — Title, System & Document Transitions** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 1` complete): left-anchored asymmetric `TitleScreen` (`left: 72px`), `SettingsPanel` styling (+ Language / Accessibility / Keybindings visual slots if scoped), `PauseMenu` (+ 11-slot `Help`), and migrating `EndOfDaySummary` and `BuyoutEnding` to the *Carta & Atelier* register while preserving all UXML names, static `Sort Order` values (`0`/`50`/`60`/`100`/`110`), and `UiFocusService` guards. `REF-004` remains skipped.
+Proceed to **`Wave 3` — L2 Stations & Customer Dialogue** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 2` complete): enforce the *3D Viewport Safe-Zone* and *Warm Instrument* register across `SnellenTestUXML`, `LensCutterOverlay` (including *Patience Paused* badge), `RepairWorkbenchOverlay` (dual target ticks + 2-strike markers), `CashRegisterOverlay` (`#15241C`/`#8CE5A8` LED display + 5 bills / 3 coins visual distinction), and `CustomerDialogue` (warm color remapping in `CustomerDialogueFormatter`), preserving all UXML names, static `Sort Order = 20`, and `UiFocusService` guards. `REF-004` remains skipped.

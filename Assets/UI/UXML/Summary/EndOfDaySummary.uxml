@@ -1,10 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/end_of_day_summary.uss" />
 
     <ui:VisualElement name="eod-summary-overlay" class="eod-overlay is-hidden">
-        <ui:VisualElement name="eod-summary-panel" class="eod-panel">
+        <ui:VisualElement name="eod-summary-panel" class="eod-panel surface-paper">
             <!-- Header -->
             <ui:VisualElement class="eod-header">
                 <ui:VisualElement class="eod-header-titles">

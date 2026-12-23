@@ -75,6 +75,14 @@ namespace OpticalShop.Application.UI
         public const string SettingsPercentFormat = "{0}%";
         public const string SettingsSensitivityFormat = "{0:F2}x";
         public const string SettingsFovFormat = "{0} deg";
+        public const string SettingsSectionUpcoming = "Language, Accessibility & Controls";
+        public const string SettingsLanguageLabel = "Language";
+        public const string SettingsLanguageDesc = "English (IT localization planned)";
+        public const string SettingsAccessibilityLabel = "Accessibility";
+        public const string SettingsAccessibilityDesc = "Text Scale (100%-150%), Colorblind Profiles & Reduced Motion";
+        public const string SettingsKeybindingsLabel = "Keybindings";
+        public const string SettingsKeybindingsDesc = "Custom keyboard & gamepad remapping";
+        public const string SettingsUpcomingBadge = "Planned";
 
         #endregion
 
@@ -681,6 +689,14 @@ namespace OpticalShop.Application.UI
                 { nameof(SettingsPercentFormat), SettingsPercentFormat },
                 { nameof(SettingsSensitivityFormat), SettingsSensitivityFormat },
                 { nameof(SettingsFovFormat), SettingsFovFormat },
+                { nameof(SettingsSectionUpcoming), SettingsSectionUpcoming },
+                { nameof(SettingsLanguageLabel), SettingsLanguageLabel },
+                { nameof(SettingsLanguageDesc), SettingsLanguageDesc },
+                { nameof(SettingsAccessibilityLabel), SettingsAccessibilityLabel },
+                { nameof(SettingsAccessibilityDesc), SettingsAccessibilityDesc },
+                { nameof(SettingsKeybindingsLabel), SettingsKeybindingsLabel },
+                { nameof(SettingsKeybindingsDesc), SettingsKeybindingsDesc },
+                { nameof(SettingsUpcomingBadge), SettingsUpcomingBadge },
 
                 { nameof(EndOfDayShiftTitleFormat), EndOfDayShiftTitleFormat },
                 { nameof(EndOfDayOvernightTitleFormat), EndOfDayOvernightTitleFormat },

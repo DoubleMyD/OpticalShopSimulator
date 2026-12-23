@@ -80,6 +80,17 @@ namespace OpticalShop.Adapters.UI
         private Label _lblQuality;
         private DropdownField _dropdownQuality;
 
+        private Label _lblSectionUpcoming;
+        private Label _lblLanguage;
+        private Label _lblLanguageDesc;
+        private Label _lblLanguageBadge;
+        private Label _lblAccessibility;
+        private Label _lblAccessibilityDesc;
+        private Label _lblAccessibilityBadge;
+        private Label _lblKeybindings;
+        private Label _lblKeybindingsDesc;
+        private Label _lblKeybindingsBadge;
+
         private Button _btnReset;
         private Button _btnClose;
 
@@ -250,6 +261,17 @@ namespace OpticalShop.Adapters.UI
             _lblQuality = root.Q<Label>("lbl-settings-quality");
             _dropdownQuality = root.Q<DropdownField>("dropdown-settings-quality");
 
+            _lblSectionUpcoming = root.Q<Label>("lbl-settings-section-upcoming");
+            _lblLanguage = root.Q<Label>("lbl-settings-language");
+            _lblLanguageDesc = root.Q<Label>("lbl-settings-language-desc");
+            _lblLanguageBadge = root.Q<Label>("lbl-settings-language-badge");
+            _lblAccessibility = root.Q<Label>("lbl-settings-accessibility");
+            _lblAccessibilityDesc = root.Q<Label>("lbl-settings-accessibility-desc");
+            _lblAccessibilityBadge = root.Q<Label>("lbl-settings-accessibility-badge");
+            _lblKeybindings = root.Q<Label>("lbl-settings-keybindings");
+            _lblKeybindingsDesc = root.Q<Label>("lbl-settings-keybindings-desc");
+            _lblKeybindingsBadge = root.Q<Label>("lbl-settings-keybindings-badge");
+
             _btnReset = root.Q<Button>("btn-settings-reset");
             _btnClose = root.Q<Button>("btn-settings-close");
 
@@ -390,6 +412,17 @@ namespace OpticalShop.Adapters.UI
             if (_lblVSync != null) _lblVSync.text = UiStringKeys.SettingsVSync;
             if (_lblQuality != null) _lblQuality.text = UiStringKeys.SettingsQualityPreset;
 
+            if (_lblSectionUpcoming != null) _lblSectionUpcoming.text = UiStringKeys.SettingsSectionUpcoming;
+            if (_lblLanguage != null) _lblLanguage.text = UiStringKeys.SettingsLanguageLabel;
+            if (_lblLanguageDesc != null) _lblLanguageDesc.text = UiStringKeys.SettingsLanguageDesc;
+            if (_lblLanguageBadge != null) _lblLanguageBadge.text = UiStringKeys.SettingsUpcomingBadge;
+            if (_lblAccessibility != null) _lblAccessibility.text = UiStringKeys.SettingsAccessibilityLabel;
+            if (_lblAccessibilityDesc != null) _lblAccessibilityDesc.text = UiStringKeys.SettingsAccessibilityDesc;
+            if (_lblAccessibilityBadge != null) _lblAccessibilityBadge.text = UiStringKeys.SettingsUpcomingBadge;
+            if (_lblKeybindings != null) _lblKeybindings.text = UiStringKeys.SettingsKeybindingsLabel;
+            if (_lblKeybindingsDesc != null) _lblKeybindingsDesc.text = UiStringKeys.SettingsKeybindingsDesc;
+            if (_lblKeybindingsBadge != null) _lblKeybindingsBadge.text = UiStringKeys.SettingsUpcomingBadge;
+
             if (_btnReset != null) _btnReset.text = UiStringKeys.SettingsResetDefaults;
             if (_btnClose != null) _btnClose.text = UiStringKeys.SettingsClose;
         }
@@ -481,6 +514,16 @@ namespace OpticalShop.Adapters.UI
             _toggleVSync = null;
             _lblQuality = null;
             _dropdownQuality = null;
+            _lblSectionUpcoming = null;
+            _lblLanguage = null;
+            _lblLanguageDesc = null;
+            _lblLanguageBadge = null;
+            _lblAccessibility = null;
+            _lblAccessibilityDesc = null;
+            _lblAccessibilityBadge = null;
+            _lblKeybindings = null;
+            _lblKeybindingsDesc = null;
+            _lblKeybindingsBadge = null;
             _btnReset = null;
             _btnClose = null;
         }

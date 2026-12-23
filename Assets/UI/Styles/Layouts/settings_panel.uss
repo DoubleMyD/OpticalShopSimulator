@@ -1,63 +1,83 @@
+/* ==========================================================================
+   SettingsPanel Layout — Shared System Modal (Sort Order = 110)
+   Warm Walnut & Brass System Register · Native USS Only
+   ========================================================================== */
+
 .settings-overlay {
     position: absolute;
     left: 0;
     right: 0;
     top: 0;
     bottom: 0;
-    background-color: rgba(10, 18, 31, 0.84);
+    background-color: var(--scrim-modal);
     justify-content: center;
     align-items: center;
-    padding: 24px;
+    padding: var(--space-6);
 }
 
 .settings-card {
-    width: 680px;
+    width: 700px;
+    max-width: 94%;
     max-height: 92%;
-    padding: 24px 28px;
-    background-color: rgba(23, 33, 56, 0.98);
-    border-width: 1px;
-    border-color: rgba(90, 115, 153, 0.72);
-    border-radius: 12px;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-lg);
     flex-direction: column;
     align-items: stretch;
 }
 
 .settings-title {
-    font-size: 24px;
-    -unity-font-style: bold;
-    color: rgb(255, 214, 115);
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h1);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
     -unity-text-align: middle-center;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-dark-subtle);
 }
 
 .settings-scroll {
     flex-grow: 1;
     flex-shrink: 1;
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4);
 }
 
 .settings-section {
-    background-color: rgba(15, 23, 42, 0.72);
-    border-width: 1px;
-    border-color: rgba(71, 85, 105, 0.55);
-    border-radius: 8px;
-    padding: 12px 16px;
-    margin-bottom: 12px;
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-3);
 }
 
 .settings-section-title {
-    font-size: 14px;
-    -unity-font-style: bold;
-    color: rgb(56, 189, 248);
-    margin-bottom: 10px;
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-1);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-dark-subtle);
 }
 
 .settings-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    min-height: 30px;
-    margin-bottom: 8px;
+    min-height: 36px;
+    margin-bottom: var(--space-2);
 }
 
 .settings-row--last {
@@ -65,73 +85,177 @@
 }
 
 .settings-label {
-    width: 200px;
-    font-size: 13px;
-    color: rgb(226, 232, 240);
+    width: 210px;
+    flex-shrink: 0;
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    color: var(--text-on-dark-secondary);
     -unity-text-align: middle-left;
+    white-space: normal;
 }
 
 .settings-slider {
     flex-grow: 1;
-    margin-left: 8px;
-    margin-right: 12px;
+    margin-left: var(--space-2);
+    margin-right: var(--space-3);
+}
+
+.settings-slider .unity-base-slider__tracker {
+    height: 6px;
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-pill);
+}
+
+.settings-slider .unity-base-slider__dragger {
+    width: 16px;
+    height: 16px;
+    background-color: var(--accent-brass-on-dark);
+    border-width: var(--border-thin);
+    border-color: var(--surface-panel-dark);
+    border-radius: var(--radius-full);
 }
 
 .settings-value {
-    width: 72px;
-    font-size: 13px;
-    -unity-font-style: bold;
-    color: rgb(248, 250, 252);
+    min-width: 78px;
+    flex-shrink: 0;
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
     -unity-text-align: middle-right;
+    white-space: nowrap;
 }
 
 .settings-dropdown {
     flex-grow: 1;
-    margin-left: 8px;
+    margin-left: var(--space-2);
 }
 
 .settings-dropdown .unity-base-popup-field__input {
-    background-color: rgba(30, 41, 59, 0.95);
-    border-color: rgba(100, 116, 139, 0.7);
-    border-radius: 4px;
-    color: rgb(248, 250, 252);
+    min-height: 36px;
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-on-dark-primary);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+}
+
+.settings-dropdown:focus .unity-base-popup-field__input {
+    border-color: var(--border-brass);
 }
 
 .settings-toggle {
     flex-grow: 1;
-    margin-left: 8px;
+    margin-left: var(--space-2);
     justify-content: flex-end;
+}
+
+.settings-toggle .unity-toggle__checkmark {
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-xs);
+}
+
+/* --- Prepared Visual Slots (Language / Accessibility / Keybindings) --- */
+.settings-upcoming-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    margin-bottom: var(--space-2);
+    opacity: 0.78;
+}
+
+.settings-upcoming-desc {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: var(--space-2);
+    margin-right: var(--space-3);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    color: var(--text-on-dark-muted);
+    white-space: normal;
+}
+
+.settings-upcoming-badge {
+    flex-shrink: 0;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    background-color: var(--tint-brass-dark);
+    color: var(--accent-brass-on-dark);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
 }
 
 .settings-footer {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    padding-top: var(--space-3);
+    border-top-width: var(--border-thin);
+    border-top-color: var(--border-dark-subtle);
 }
 
 .settings-btn {
-    height: 40px;
+    min-height: var(--size-target-min);
+    height: auto;
     min-width: 170px;
-    font-size: 14px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    border-width: 0;
-    border-radius: 6px;
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    border-width: var(--border-medium);
+    border-color: transparent;
+    border-radius: var(--radius-sm);
     -unity-text-align: middle-center;
+    transition-property: background-color, border-color, opacity, scale;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
 }
 
 .settings-btn:hover {
-    opacity: 0.92;
+    border-color: var(--border-brass);
 }
 
 .settings-btn:active {
-    scale: 0.98;
+    scale: 0.98 0.98;
+}
+
+.settings-btn:focus {
+    border-color: var(--border-brass);
 }
 
 .settings-btn--neutral {
-    background-color: rgb(61, 74, 97);
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--border-dark-subtle);
+}
+
+.settings-btn--neutral:hover {
+    background-color: var(--surface-panel-hover);
+    border-color: var(--border-brass);
 }
 
 .settings-btn--primary {
-    background-color: rgb(41, 133, 92);
+    background-color: var(--state-positive-on-light);
+    border-color: var(--state-positive-on-dark);
+}
+
+.settings-btn--primary:hover {
+    background-color: #257D54;
+    border-color: var(--text-on-dark-primary);
 }
