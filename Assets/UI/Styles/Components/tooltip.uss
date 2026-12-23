@@ -1,16 +1,21 @@
+/* ==========================================================================
+   Cursor Prompt & Tooltip Component (Warm Walnut HUD Register)
+   ========================================================================== */
+
 .cursor-prompt-box {
     display: flex;
-    height: 50%;
     text-overflow: clip;
-    white-space: pre-wrap;
-    background-color: var(--color-bg-tooltip);
-    padding: var(--spacing-md);
-
-    border-width: var(--border-width-thick);
-    border-color: var(--color-border-tooltip);
-    border-radius: var(--radius-lg);
-
-    margin-top: var(--spacing-sm); /* Spacing between pointer/crosshair and prompt */
+    white-space: normal;
+    background-color: var(--surface-hud-base);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-md);
+    margin-top: var(--space-2);
+    color: var(--text-on-dark-primary);
 }
 
 .cursor-pointer {

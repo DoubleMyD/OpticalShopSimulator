@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Panel Text Settings
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.PanelTextSettings
   m_Version: 
-  m_DefaultFontAsset: {fileID: 11400000, guid: 78d3bd24894bf694abb200a7a9a613c4, type: 2}
+  m_DefaultFontAsset: {fileID: 11400000, guid: ac34a3cd3a2d20542ba6c121530d1b30, type: 2}
   m_DefaultFontAssetPath: Fonts & Materials/
   m_FallbackFontAssets: []
   m_FallbackOSFontAssets: []

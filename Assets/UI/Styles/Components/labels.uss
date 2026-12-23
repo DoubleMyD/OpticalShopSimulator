@@ -1,42 +1,122 @@
-/* BEM Label / Typography Components -- text hierarchies */
-@namespace u url("urn:unity:ui");
+/* ==========================================================================
+   Label & Typography Hierarchy Components (Dual-Register OFL Triad)
+   ========================================================================== */
 @import url("../_variables.uss");
 
+.label-display {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-display);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+}
+
 .label-heading {
-    font-size: var(--font-size-md);
-    color: var(--color-text-primary);
--unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
 .label-body {
-    font-size: var(--font-size-md);
-    color: var(--color-text-primary);
--unity-font-style: var(--font-style-normal);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
 .label-label {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
--unity-font-style: var(--font-style-normal);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
 }
 
 .label-caption {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-sm);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
+    margin-bottom: var(--space-1);
 }
 
-/* -- Tint / size modifiers -- */
+.label-numeric {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    white-space: nowrap;
+}
+
+/* --- Tint & Size Modifiers (Dark Default) --- */
+.label--brass {
+    color: var(--accent-brass-on-dark);
+}
+
 .label--success {
-    color: var(--color-success);
+    color: var(--state-positive-on-dark);
+}
+
+.label--warning {
+    color: var(--state-warning-on-dark);
+}
+
+.label--danger {
+    color: var(--state-danger-on-dark);
+}
+
+.label--info {
+    color: var(--state-info-on-dark);
+}
+
+.label--muted {
+    color: var(--text-on-dark-muted);
 }
 
 .label--large {
-    font-size: var(--font-size-lg);
--unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
 }
 
 .label--title {
-    font-size: var(--font-size-xl);
--unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h1);
+    -unity-font-style: normal;
+}
+
+/* --- Paper Register ("Carta & Atelier") Overrides --- */
+.surface-paper .label-display,
+.surface-paper .label-heading,
+.surface-paper .label-body,
+.surface-paper .label-numeric {
+    color: var(--ink-primary);
+}
+
+.surface-paper .label-label {
+    color: var(--ink-secondary);
+}
+
+.surface-paper .label-caption,
+.surface-paper .label--muted {
+    color: var(--ink-muted);
+}
+
+.surface-paper .label--brass {
+    color: var(--accent-brass-on-light);
+}
+
+.surface-paper .label--success {
+    color: var(--state-positive-on-light);
+}
+
+.surface-paper .label--warning {
+    color: var(--state-warning-on-light);
+}
+
+.surface-paper .label--danger {
+    color: var(--state-danger-on-light);
+}
+
+.surface-paper .label--info {
+    color: var(--state-info-on-light);
 }

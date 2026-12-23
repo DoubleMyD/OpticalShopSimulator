@@ -1,43 +1,60 @@
-@namespace u url("urn:unity:ui");
+/* ==========================================================================
+   NPC World-Space Patience Progress Bar (Colorblind-Aware Tokens)
+   ========================================================================== */
 
 .bb-progress-bar {
     width: 100%;
     height: var(--size-bar-height);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     overflow: hidden;
 }
 
 .bb-progress-bar .unity-progress-bar__background {
-    background-color: var(--color-bg-overlay);
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-pill);
 }
 
 .bb-progress-bar .unity-progress-bar__progress {
     height: 100%;
-    background-color: var(--color-success);
+    background-color: var(--state-positive-on-dark);
+    border-radius: var(--radius-pill);
+    transition-property: background-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
 }
 
-.bb-progress-bar .bb-progress-bar-fill--success { background-color: var(--color-success); }
-.bb-progress-bar .bb-progress-bar-fill--warning { background-color: var(--color-warning); }
-.bb-progress-bar .bb-progress-bar-fill--danger  { background-color: var(--color-danger); }
+.bb-progress-bar .bb-progress-bar-fill--success {
+    background-color: var(--state-positive-on-dark);
+}
+
+.bb-progress-bar .bb-progress-bar-fill--warning {
+    background-color: var(--state-warning-on-dark);
+}
+
+.bb-progress-bar .bb-progress-bar-fill--danger {
+    background-color: var(--state-danger-on-dark);
+}
 
 .bb-progress-bar .unity-progress-bar__title {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    -unity-font-style: var(--font-style-normal);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    color: var(--text-on-dark-primary);
+    -unity-font-style: normal;
     padding-top: 0px;
     padding-bottom: 0px;
     margin-top: 0px;
     margin-bottom: 0px;
 }
 
-/* Optional: If you want to use your .label-heading or .label--large style variants on the progress bar text */
 .bb-progress-bar.label-heading .unity-progress-bar__title {
-    font-size: var(--font-size-md);
-    color: var(--color-text-primary);
-    -unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    color: var(--text-on-dark-primary);
 }
 
 .bb-progress-bar.label--large .unity-progress-bar__title {
-    font-size: var(--font-size-lg);
-    -unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-h2);
 }

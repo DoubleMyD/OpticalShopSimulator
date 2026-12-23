@@ -1,8 +1,8 @@
 # Project Status — Optical Shop Simulator
 
-**Last updated:** 2026-12-22
-**Current branch:** `feat/rival-morning-attacks-3d`
-**Phase:** 3D Morning Rival Attacks Complete (`RIV-001` verified green; ready to merge into `main`)
+**Last updated:** 2026-12-23
+**Current branch:** `feat/ui-ux-overhaul`
+**Phase:** UI/UX Overhaul in Progress (`Wave 0` Design System & Font/Scaling Foundations verified green; `Wave 1` next)
 
 ## Current State
 
@@ -266,6 +266,13 @@
   - Enabled `_enableLiveIncomingRivalAttacks = true` on `/GameManager` (`GameCompositionRoot`) and wired `/MorningRivalAttacks` (`SpongeBucketStation`, `CleaningSponge`, 4 `GraffitiDecal_*`, `SidewalkPromoter`) in `Assets/Scenes/OpticalShop.unity` via Editor-only `MorningRivalAttacksSceneSetup.cs`; added 3 rival playtest shortcuts to `PlaytestMenu.cs`.
   - Added `MorningRivalAttackFlowTests` (6/6 EditMode in `OpticalShop.Tests`), `MorningRivalAttackAdapterTests` (3/3 EditMode in `OpticalShop.Adapters.Tests`), and `MorningRivalAttacksPlayModeTests` (3/3 PlayMode in `OpticalShop.PlayMode.Tests`); verified **0** compile errors, **0** project warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
+#### UI/UX Overhaul (`Wave 0`–`Wave 5`, `docs/design/ui_ux_design_art_direction_specification.md`)
+
+- **`Wave 0` (2026-12-23) — Design System Foundations, OFL Typography Wiring & `Expand` Scaling:**
+  - Rewrote `Assets/UI/Styles/_variables.uss`, `Assets/UI/Styles/_base.uss`, `Assets/UI/Styles/Themes/GameTheme.tss`, and `Assets/UI/Styles/Components/{buttons,labels,indicators,tooltip,npcProgressBar}.uss` with the approved Dual-Register semantic palette (*Carta & Atelier* `#F6F1E7`/`#231D18` vs. *Warm Walnut & Brass* `#26201B`/`#E5B85C` + LED `#15241C`/`#8CE5A8`), strict 4px spacing scale, 7 interactive button states (40px/44px targets, 2px brass focus ring, zero layout shift on hover), 3 semantic lock classes (`.is-locked-limited`, `.is-locked-funds`, `.is-locked-progression`), global root modifiers (`.font-scale--{100|115|125|150}`, `.theme--cb-{default|deuteranopia|protanopia|tritanopia}`, `.a11y--reduced-motion`), `.hud-safe-frame` (`max-width: 1920px` for 21:9), and transitional legacy token aliases for Waves 1–5 compatibility.
+  - Wired the 4 imported SIL OFL `Dynamic` SDF Font Assets (`Lora-Bold SDF`, `AtkinsonHyperlegibleNext-Regular SDF`, `AtkinsonHyperlegibleNext-Bold SDF`, `IBMPlexMono-SemiBold SDF`) in `_variables.uss` and `Assets/UI/Panel Text Settings.asset` (replacing `Kenney_Future_SDF.asset`), and aligned `Assets/UI/GamePanelSettings.asset` to `Scale With Screen Size` (`1920x1080`, `Expand`) via Unity Inspector.
+  - Preserved all UXML element names, static Inspector `Sort Order` values, `picking-mode` settings, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`) plus multi-aspect visual smoke (16:9 / 16:10 / 21:9).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -277,4 +284,4 @@
 
 ##### Next Step
 
-3D Morning Rival Attacks (`RIV-001`) on `feat/rival-morning-attacks-3d` is complete and verified green (**181/181** routine EditMode, **61/61** PlayMode, **0** compile errors, **0** project warnings). Ready to merge `feat/rival-morning-attacks-3d` into `main` (`v0.4-morning-rival-attacks-complete`) and proceed to the next deferred Section 7 / `WF-009` milestone (recommended order: **3D Night Stealth, Guard Patrol & Sabotage Nodes**, then **EN/IT Localization**, then **Audio/Art/Lv4–5 Balance Retuning**), while keeping `REF-004` skipped.
+Proceed to **`Wave 1` — Anti-Collision HUD, Onboarding & DeliveryBox** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0` complete): remove inline styles from `GameHUD.uxml`, split Top-Left (`Clock + repZone` flex flow) and Top-Center (Alert Stack), relocate `Day1Checklist` to Bottom-Left (including Step 4 Open text fix), coordinate `OnboardingTips` at Mid-Right (`--hud-tips-top`), wire Tier 1 `toast-stack` in Bottom-Right to `FpsHudViewAdapter.ShowToastNotification`, migrate `DeliveryBoxHud` to `_variables.uss` + `UiStringKeys`, and refine the optical ring crosshair. `REF-004` remains skipped.

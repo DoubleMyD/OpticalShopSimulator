@@ -1,25 +1,29 @@
-@import url("project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&guid=b947df03e500d614ab038380925135ed&type=3#_variables");
+/* ==========================================================================
+   Indicators, Progress Bars, Badges & Keycaps (Dual-Register & Colorblind-Safe)
+   ========================================================================== */
+@import url("../_variables.uss");
 
 .ring-status {
     width: var(--size-ring);
     height: var(--size-ring);
     border-radius: var(--radius-full);
-    background-color: var(--color-danger);
-    margin-top: var(--spacing-md);
+    background-color: var(--state-danger-on-dark);
+    margin-top: var(--space-3);
 }
 
 .ring-status--success {
-    background-color: var(--color-success);
+    background-color: var(--state-positive-on-dark);
 }
 
 .ring-status--warning {
-    background-color: var(--color-warning);
+    background-color: var(--state-warning-on-dark);
 }
 
 .ring-status--danger {
-    background-color: var(--color-danger);
+    background-color: var(--state-danger-on-dark);
 }
 
+/* --- Progress Bars --- */
 .unity-progress-bar {
     width: 100%;
     height: var(--size-bar-height);
@@ -31,18 +35,133 @@
 }
 
 .unity-progress-bar__background {
-    background-color: var(--color-bg-overlay);
-    border-radius: var(--radius-md);
+    background-color: rgba(247, 242, 232, 0.14);
+    border-radius: var(--radius-pill);
     border-width: 0;
     overflow: hidden;
     height: 100%;
 }
 
 .unity-progress-bar__progress {
-    background-color: var(--color-success);
-    border-radius: var(--radius-md);
+    background-color: var(--state-positive-on-dark);
+    border-radius: var(--radius-pill);
     margin: 0;
     height: 100%;
+    transition-property: background-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+}
+
+.surface-paper .unity-progress-bar__background {
+    background-color: var(--surface-paper-muted);
+}
+
+.surface-paper .unity-progress-bar__progress {
+    background-color: var(--state-positive-on-light);
+}
+
+/* --- Semantic Badges & Lock Pills --- */
+.badge {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    background-color: var(--surface-panel-elevated);
+    color: var(--text-on-dark-secondary);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
+}
+
+.badge--brass {
+    background-color: var(--tint-brass-dark);
+    border-color: var(--border-brass);
+    color: var(--accent-brass-on-dark);
+}
+
+.badge--positive {
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+    color: var(--state-positive-on-dark);
+}
+
+.badge--warning {
+    background-color: var(--tint-warning-dark);
+    border-color: var(--state-warning-on-dark);
+    color: var(--state-warning-on-dark);
+}
+
+.badge--danger {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    color: var(--state-danger-on-dark);
+}
+
+.badge--info {
+    background-color: var(--tint-info-dark);
+    border-color: var(--state-info-on-dark);
+    color: var(--state-info-on-dark);
+}
+
+.surface-paper .badge {
+    background-color: var(--surface-paper-muted);
+    border-color: var(--border-paper-subtle);
+    color: var(--ink-secondary);
+}
+
+.surface-paper .badge--brass {
+    background-color: var(--tint-brass-light);
+    border-color: var(--accent-brass-on-light);
+    color: var(--accent-brass-on-light);
+}
+
+.surface-paper .badge--positive {
+    background-color: var(--tint-positive-light);
+    border-color: var(--state-positive-on-light);
+    color: var(--state-positive-on-light);
+}
+
+.surface-paper .badge--warning {
+    background-color: var(--tint-warning-light);
+    border-color: var(--state-warning-on-light);
+    color: var(--state-warning-on-light);
+}
+
+.surface-paper .badge--danger {
+    background-color: var(--tint-danger-light);
+    border-color: var(--state-danger-on-light);
+    color: var(--state-danger-on-light);
+}
+
+.surface-paper .badge--info {
+    background-color: var(--tint-info-light);
+    border-color: var(--state-info-on-light);
+    color: var(--state-info-on-light);
+}
+
+/* --- Tactile Keycap Pill ([E], [F], [Tab], [Esc]) --- */
+.keycap {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    background-color: var(--surface-panel-elevated);
+    color: var(--accent-brass-on-dark);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
+}
+
+.surface-paper .keycap {
+    border-color: var(--border-paper-strong);
+    background-color: var(--surface-paper-elevated);
+    color: var(--ink-primary);
 }
 
 
