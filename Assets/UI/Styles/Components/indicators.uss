@@ -36,7 +36,7 @@
 
 .unity-progress-bar__background {
     background-color: rgba(247, 242, 232, 0.14);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
     border-width: 0;
     overflow: hidden;
     height: 100%;
@@ -44,7 +44,7 @@
 
 .unity-progress-bar__progress {
     background-color: var(--state-positive-on-dark);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
     margin: 0;
     height: 100%;
     transition-property: background-color;

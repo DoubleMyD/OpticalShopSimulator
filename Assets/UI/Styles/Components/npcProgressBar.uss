@@ -1,25 +1,32 @@
 /* ==========================================================================
-   NPC World-Space Patience Progress Bar (Colorblind-Aware Tokens)
+   NPC World-Space Patience Progress Bar & Semantic Badges
+   Warm Walnut & Brass Register · Colorblind-Aware Tokens · Native USS Only
    ========================================================================== */
 
 .bb-progress-bar {
     width: 100%;
     height: var(--size-bar-height);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
     overflow: hidden;
 }
 
+.bb-progress-bar .unity-progress-bar__container {
+    min-height: var(--size-bar-height);
+    height: 100%;
+}
+
 .bb-progress-bar .unity-progress-bar__background {
-    background-color: var(--surface-hud-base);
+    background-color: var(--surface-panel-pressed);
     border-width: var(--border-thin);
     border-color: var(--border-dark-subtle);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
 }
 
 .bb-progress-bar .unity-progress-bar__progress {
     height: 100%;
     background-color: var(--state-positive-on-dark);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
     transition-property: background-color;
     transition-duration: 200ms;
     transition-timing-function: ease-out;
@@ -37,24 +44,115 @@
     background-color: var(--state-danger-on-dark);
 }
 
+/* Bare numeric % readout removed per approved UI/UX spec §6.4 */
 .bb-progress-bar .unity-progress-bar__title {
-    -unity-font-definition: var(--font-numeric);
+    display: none;
+}
+
+/* --- Declarative 33% / 66% Threshold Notches --- */
+.bb-patience-track-wrap {
+    position: relative;
+    flex-grow: 1;
+    height: var(--size-bar-height);
+    justify-content: center;
+    margin-left: var(--space-2);
+    margin-right: var(--space-2);
+}
+
+.bb-patience-notch {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--surface-panel-dark);
+    opacity: 0.9;
+}
+
+.bb-patience-notch--33 {
+    left: 33%;
+}
+
+.bb-patience-notch--66 {
+    left: 66%;
+}
+
+/* --- Declarative Geometric Service & Mood Badges --- */
+.bb-icon-badge {
+    min-width: 24px;
+    height: 20px;
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    background-color: var(--surface-panel-elevated);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
+}
+
+.bb-icon-glyph {
     font-size: var(--fs-caption);
     color: var(--text-on-dark-primary);
-    -unity-font-style: normal;
-    padding-top: 0px;
-    padding-bottom: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
 }
 
-.bb-progress-bar.label-heading .unity-progress-bar__title {
-    -unity-font-definition: var(--font-ui-bold);
-    font-size: var(--fs-body);
-    color: var(--text-on-dark-primary);
+.bb-service--optical {
+    background-color: var(--tint-info-dark);
+    border-color: var(--state-info-on-dark);
 }
 
-.bb-progress-bar.label--large .unity-progress-bar__title {
-    -unity-font-definition: var(--font-ui-bold);
-    font-size: var(--fs-h2);
+.bb-service--optical .bb-icon-glyph {
+    color: var(--state-info-on-dark);
+}
+
+.bb-service--repair {
+    background-color: var(--tint-warning-dark);
+    border-color: var(--state-warning-on-dark);
+}
+
+.bb-service--repair .bb-icon-glyph {
+    color: var(--state-warning-on-dark);
+}
+
+.bb-service--checkout {
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+}
+
+.bb-service--checkout .bb-icon-glyph {
+    color: var(--state-positive-on-dark);
+}
+
+.bb-mood--calm {
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+}
+
+.bb-mood--calm .bb-icon-glyph {
+    color: var(--state-positive-on-dark);
+}
+
+.bb-mood--hurried {
+    background-color: var(--tint-warning-dark);
+    border-color: var(--state-warning-on-dark);
+}
+
+.bb-mood--hurried .bb-icon-glyph {
+    color: var(--state-warning-on-dark);
+}
+
+.bb-mood--critical {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    border-width: var(--border-medium);
+}
+
+.bb-mood--critical .bb-icon-glyph {
+    color: var(--state-danger-on-dark);
+}
+
+.a11y--reduced-motion .bb-progress-bar .unity-progress-bar__progress {
+    transition-duration: 0s;
 }

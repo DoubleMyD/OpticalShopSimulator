@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 **Current branch:** `feat/ui-ux-overhaul`
-**Phase:** UI/UX Overhaul in Progress (`Wave 4` `LaptopHub` / *OpticOS* verified green; `Wave 5` next)
+**Phase:** UI/UX Overhaul Waves 0–5 Complete (pending final manual Visual QA & merge to `main`)
 
 ## Current State
 
@@ -299,6 +299,14 @@
   - Refactored `LaptopHubViewAdapter.cs` and all 5 `*TabViewAdapter.cs` files to bind pre-authored declarative slots with zero procedural UI creation, zero inline `style.*` mutations, `.is-hidden` class toggling, and strict single-priority semantic lock classes (`.is-locked-limited`, `.is-locked-progression`, `.is-locked-funds`), preserving all UXML `name="..."` attributes, static `Sort Order = 20`, and `UiFocusService` guards.
   - Added 27 centralized English string keys to `UiStringKeys.cs` (all registered in `_allEntries`) and 3 EditMode adapter tests in `Assets/Tests/Adapters/LaptopHubViewAdapterTests.cs`; verified **0** compile errors, **0** project/USS warnings, **185/185** routine EditMode (`OpticalShop.Tests` 126/126, `OpticalShop.Adapters.Tests` 59/59), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
+- **`Wave 5` (2026-12-23) — World-Space UI (`CustomerBillboard` & `DeskRequestDisplay`), Editorial Radius Refinement, Legacy Alias Cleanup & Targeted EditMode Tests:**
+  - Restyled `CustomerBillboardRoot.uxml`, `Customer_patience_bar_billboard.uxml`, `Customer_request_billboard.uxml`, `npcProgressBar.uss`, and `npc_progress_bar.uss` in the warm walnut/brass editorial register with clean path-only `project://database/Assets/UI/...` URIs (zero `?fileID=`/`&guid=`, zero inline `style="..."`), removing the bare numeric `%` readout (`patiencebar` title cleared & hidden) and adding declarative **33% / 66% threshold notches**, colorblind-safe Calm/Hurried/Critical bands, and declarative service (`RX`/`RP`/`$`) & mood (`OK`/`!`/`!!`) badges.
+  - Refactored `PatienceBarView.cs`, `PatienceBarController.cs`, `RequestInfoPanel.cs`, and `CustomerBillboardRoot.cs` to eliminate procedural UI creation, bind pre-authored `service_label`/`detail_label`, enforce recursive `PickingMode.Ignore` (including root `TemplateContainer`), and add smooth upright billboarding, distance-based scale (`0.85x–1.20x`) and opacity fade (`0.9–5.5m` full, `5.5–9.0m` fade to `0.30`), dialogue suppression, and deterministic zero-jitter anti-overlap vertical stagger (`+0.18m` steps using registration order without deprecated `GetInstanceID()`).
+  - Restyled `DeskRequestDisplay.uxml` and `desk_panel.uss` into the *Carta & Atelier* *Scheda Ordine* (`.surface-paper` `#F6F1E7`, elevated `#FFFDF9` item list, brass header rule, SIL OFL typography triad), preserving `picking-mode="Ignore"` on all 24 UXML elements + recursive runtime enforcement and `focusable = false` (`BUG-005`), replacing procedural `AddItemToView` creation with 3 declarative item-row slots and a declarative empty state, replacing `style.display` with `.is-hidden`, and migrating hardcoded `"(Collected)"` into `UiStringKeys.cs`.
+  - Refined rectangular badge and progress-bar radii in `laptop_hub.uss`, `game_hud.uss`, and `indicators.uss` from `--radius-pill` to crisp editorial `--radius-xs` (`4px`) while keeping circular indicators (`--radius-full`) circular.
+  - Migrated `desk_panel.uss` (last consumer of legacy tokens) and safely removed all **26 unused transitional legacy aliases** (plus 6 colorblind override lines) from `Assets/UI/Styles/_variables.uss` with **0** remaining references across `Assets/UI/**`.
+  - Added 10 centralized English string keys to `UiStringKeys.cs` (all registered in `_allEntries`), 2 EditMode HUD tests to `FpsHudViewAdapterTests.cs` (`toast-stack` 2-slot cap/shift/expiry/compaction/levels & `lbl-debt-badge`), and 3 EditMode world-space tests in new `Assets/Tests/Adapters/WorldSpaceUiAdapterTests.cs`; verified **0** compile errors, **0** project/USS warnings, **190/190** routine EditMode (`OpticalShop.Tests` 126/126, `OpticalShop.Adapters.Tests` 64/64), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -310,4 +318,4 @@
 
 ##### Next Step
 
-Proceed to **`Wave 5` — World-Space (`CustomerBillboard` ×3, `DeskRequestDisplay`), Legacy Token Cleanup & Final QA/Merge** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **185/185 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 4` complete). `REF-004` remains skipped.
+**UI/UX Overhaul Waves 0–5 Complete (pending final manual Visual QA & merge to `main`)** atop the verified **190/190 EditMode + 61/61 PlayMode** baseline on `feat/ui-ux-overhaul`. Run the final manual Visual QA checklist (16:9 / 16:10 / 21:9, `.font-scale--150`, 3 colorblind profiles, `.a11y--reduced-motion`, audio muted / volume 0) before committing Wave 5 and merging `feat/ui-ux-overhaul` into `main`. `REF-004` remains skipped; item preview thumbnails/icons remain deferred to a separate post-overhaul task.

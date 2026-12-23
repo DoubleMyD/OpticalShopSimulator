@@ -611,6 +611,16 @@ namespace OpticalShop.Application.UI
         public const string CustomerStatusRepairFeeFormat = "Repair Fee: ${0:F2}";
         public const string CustomerStatusWaitingExterior = "Waiting Outside";
         public const string CustomerStatusWaitingInterior = "Waiting in Lobby";
+        public const string StationDeskItemCollectedFormat = "{0} (Collected)";
+        public const string StationDeskEmptyTitle = "Reception Counter";
+        public const string StationDeskEmptyBody = "Waiting for next customer order.";
+        public const string StationDeskNoItemsRequired = "No retail items required for this service.";
+        public const string BillboardServiceTagOptical = "RX";
+        public const string BillboardServiceTagRepair = "RP";
+        public const string BillboardServiceTagCheckout = "$";
+        public const string BillboardMoodGlyphCalm = "OK";
+        public const string BillboardMoodGlyphHurried = "!";
+        public const string BillboardMoodGlyphCritical = "!!";
         public const string CustomerDialogueDefaultGreeting = "Hello! How can you help me today?";
         public const string CustomerDialogueDefaultOptical = "Hi! I would like a pair of {frame} fitted with {lens} lenses.";
         public const string CustomerDialogueDefaultRepair = "Excuse me, my glasses need a {service}. Could you fix them for me?";
@@ -1107,6 +1117,16 @@ namespace OpticalShop.Application.UI
                 { nameof(CustomerStatusRepairFeeFormat), CustomerStatusRepairFeeFormat },
                 { nameof(CustomerStatusWaitingExterior), CustomerStatusWaitingExterior },
                 { nameof(CustomerStatusWaitingInterior), CustomerStatusWaitingInterior },
+                { nameof(StationDeskItemCollectedFormat), StationDeskItemCollectedFormat },
+                { nameof(StationDeskEmptyTitle), StationDeskEmptyTitle },
+                { nameof(StationDeskEmptyBody), StationDeskEmptyBody },
+                { nameof(StationDeskNoItemsRequired), StationDeskNoItemsRequired },
+                { nameof(BillboardServiceTagOptical), BillboardServiceTagOptical },
+                { nameof(BillboardServiceTagRepair), BillboardServiceTagRepair },
+                { nameof(BillboardServiceTagCheckout), BillboardServiceTagCheckout },
+                { nameof(BillboardMoodGlyphCalm), BillboardMoodGlyphCalm },
+                { nameof(BillboardMoodGlyphHurried), BillboardMoodGlyphHurried },
+                { nameof(BillboardMoodGlyphCritical), BillboardMoodGlyphCritical },
                 { nameof(CustomerDialogueDefaultGreeting), CustomerDialogueDefaultGreeting },
                 { nameof(CustomerDialogueDefaultOptical), CustomerDialogueDefaultOptical },
                 { nameof(CustomerDialogueDefaultRepair), CustomerDialogueDefaultRepair },

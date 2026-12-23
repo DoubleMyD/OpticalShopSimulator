@@ -76,12 +76,12 @@
 
 .hud-rep-xp .unity-progress-bar__background {
     background-color: rgba(247, 242, 232, 0.14);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
 }
 
 .hud-rep-xp .unity-progress-bar__progress {
     background-color: var(--accent-brass-on-dark);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
 }
 
 .hud-rep-xp .unity-progress-bar__title {

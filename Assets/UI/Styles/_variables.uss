@@ -111,40 +111,6 @@
     --size-btn-height: 40px;
     --size-btn-width: 140px;
     --size-panel-padding: 20px;
-
-    /* ======================================================================
-       Transitional Legacy Aliases (Preserves Waves 1–5 Layouts Until Migrated)
-       ====================================================================== */
-    --color-success: var(--state-positive-on-dark);
-    --color-warning: var(--state-warning-on-dark);
-    --color-danger: var(--state-danger-on-dark);
-    --color-bg-dark: var(--surface-panel-dark);
-    --color-bg-overlay: rgba(247, 242, 232, 0.14);
-    --color-bg-surface: var(--surface-paper-base);
-    --color-bg-tooltip: var(--surface-hud-base);
-    --color-bg-button-base: var(--surface-panel-elevated);
-    --color-bg-button-primary: var(--state-positive-on-light);
-    --color-bg-shop-card: var(--surface-panel-elevated);
-
-    --color-text-primary: var(--text-on-dark-primary);
-    --color-text-secondary: var(--text-on-dark-secondary);
-    --color-border: var(--border-dark-subtle);
-    --color-border-tooltip: var(--border-brass);
-
-    --spacing-xs: var(--space-1);
-    --spacing-sm: var(--space-2);
-    --spacing-md: var(--space-3);
-    --spacing-lg: var(--space-5);
-    --spacing-xl: var(--space-8);
-
-    --font-size-xs: var(--fs-caption);
-    --font-size-sm: var(--fs-ui-sm);
-    --font-size-md: var(--fs-body);
-    --font-size-lg: var(--fs-h2);
-    --font-size-xl: var(--fs-h1);
-
-    --border-width: var(--border-thin);
-    --border-width-thick: var(--border-medium);
 }
 
 /* ==========================================================================
@@ -226,9 +192,6 @@
     --lens-convex-on-dark: #FF8A50;
     --lens-concave-color: #1B5E9E;
     --lens-concave-on-dark: #64B5F6;
-    --color-success: #64B5F6;
-    --color-warning: #FFD166;
-    --color-danger: #FF8A50;
 }
 
 .theme--cb-tritanopia {
@@ -248,7 +211,4 @@
     --lens-convex-on-dark: #FF6B6B;
     --lens-concave-color: #0E7C7B;
     --lens-concave-on-dark: #4DD0E1;
-    --color-success: #4DD0E1;
-    --color-warning: #F48FB1;
-    --color-danger: #FF6B6B;
 }

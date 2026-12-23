@@ -217,5 +217,105 @@ namespace OpticalShop.Adapters.Tests
             Assert.IsFalse(boundAdapter.IsInteractionPromptVisible);
             Assert.AreEqual(string.Empty, boundAdapter.CurrentInteractionPromptText);
         }
+
+        [Test]
+        public void Given_GameHudUxml_When_ToastsShownAndTicked_Then_CapsAtTwoSlotsShiftsOldestCompactsOnExpiryAndTogglesLevelClasses()
+        {
+            var hudVisualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudUxmlPath);
+            Assert.IsNotNull(hudVisualTree, $"Expected UXML asset at {GameHudUxmlPath}");
+
+            var hudRoot = hudVisualTree.Instantiate();
+            var hudAdapter = CreateAdapter("HudToastStackTest");
+            hudAdapter.BindVisualTree(hudRoot);
+
+            var slot0 = hudRoot.Q<VisualElement>("toast-slot-0");
+            var slot1 = hudRoot.Q<VisualElement>("toast-slot-1");
+            var lbl0 = hudRoot.Q<Label>("lbl-toast-0");
+            var lbl1 = hudRoot.Q<Label>("lbl-toast-1");
+
+            Assert.IsNotNull(slot0);
+            Assert.IsNotNull(slot1);
+            Assert.IsNotNull(lbl0);
+            Assert.IsNotNull(lbl1);
+            Assert.AreEqual(0, hudAdapter.ActiveToastCount);
+            Assert.IsTrue(slot0.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsTrue(slot1.ClassListContains(UIConstants.HiddenClass));
+
+            // First toast (success)
+            hudAdapter.ShowToastNotification("First toast", "success");
+            Assert.AreEqual(1, hudAdapter.ActiveToastCount);
+            Assert.IsFalse(slot0.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsTrue(slot0.ClassListContains("hud-toast--success"));
+            Assert.AreEqual("First toast", lbl0.text);
+            Assert.IsTrue(slot1.ClassListContains(UIConstants.HiddenClass));
+
+            // Advance 1.5s then push second toast (warning)
+            hudAdapter.TickToasts(1.5f);
+            hudAdapter.ShowToastNotification("Second toast", "warning");
+            Assert.AreEqual(2, hudAdapter.ActiveToastCount);
+            Assert.AreEqual("First toast", lbl0.text);
+            Assert.AreEqual("Second toast", lbl1.text);
+            Assert.IsTrue(slot1.ClassListContains("hud-toast--warning"));
+
+            // Advance 0.5s then push third toast ("error" -> normalized "danger"), shifting oldest out
+            hudAdapter.TickToasts(0.5f);
+            hudAdapter.ShowToastNotification("Third toast", "error");
+            Assert.AreEqual(2, hudAdapter.ActiveToastCount);
+            Assert.AreEqual("Second toast", lbl0.text);
+            Assert.IsTrue(slot0.ClassListContains("hud-toast--warning"));
+            Assert.AreEqual("Third toast", lbl1.text);
+            Assert.IsTrue(slot1.ClassListContains("hud-toast--danger"));
+
+            // Advance 2.6s -> Second toast expires (total 3.1s), Third compacts to slot 0
+            hudAdapter.TickToasts(2.6f);
+            Assert.AreEqual(1, hudAdapter.ActiveToastCount);
+            Assert.IsFalse(slot0.ClassListContains(UIConstants.HiddenClass));
+            Assert.AreEqual("Third toast", lbl0.text);
+            Assert.IsTrue(slot0.ClassListContains("hud-toast--danger"));
+            Assert.IsTrue(slot1.ClassListContains(UIConstants.HiddenClass));
+
+            // Advance 0.6s -> Third toast expires (total 3.2s), stack empty
+            hudAdapter.TickToasts(0.6f);
+            Assert.AreEqual(0, hudAdapter.ActiveToastCount);
+            Assert.IsTrue(slot0.ClassListContains(UIConstants.HiddenClass));
+            Assert.IsTrue(slot1.ClassListContains(UIConstants.HiddenClass));
+        }
+
+        [Test]
+        public void Given_GameHudUxml_When_RenderedWithAndWithoutDebt_Then_TogglesDebtBadgeVisibilityAndFormattedText()
+        {
+            var hudVisualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(GameHudUxmlPath);
+            Assert.IsNotNull(hudVisualTree, $"Expected UXML asset at {GameHudUxmlPath}");
+
+            var hudRoot = hudVisualTree.Instantiate();
+            var hudAdapter = CreateAdapter("HudDebtBadgeTest");
+            hudAdapter.BindVisualTree(hudRoot);
+
+            var debtBadge = hudRoot.Q<Label>("lbl-debt-badge");
+            Assert.IsNotNull(debtBadge);
+            Assert.IsTrue(debtBadge.ClassListContains(UIConstants.HiddenClass));
+
+            var vmWithDebt = new FpsHudViewModel
+            {
+                ReputationLevel = 1,
+                LevelTitle = "Apprentice",
+                CurrentXP = 20,
+                NextLevelXP = 100,
+                NormalizedXPProgress = 0.2f,
+                ClockText = "OPEN 08:00",
+                CashBalance = 120m,
+                OutstandingCreditDebt = 48.50m,
+                ObjectiveText = "Serve customers"
+            };
+            hudAdapter.Render(vmWithDebt);
+
+            Assert.IsFalse(debtBadge.ClassListContains(UIConstants.HiddenClass));
+            Assert.AreEqual(string.Format(UiStringKeys.HudDebtBadgeFormat, 48.50m), debtBadge.text);
+
+            vmWithDebt.OutstandingCreditDebt = 0m;
+            hudAdapter.Render(vmWithDebt);
+
+            Assert.IsTrue(debtBadge.ClassListContains(UIConstants.HiddenClass));
+        }
     }
 }
