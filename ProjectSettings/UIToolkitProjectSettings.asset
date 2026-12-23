@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 15135, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEditor.dll::UnityEditor.UIElements.UIToolkitProjectSettings
-  m_EnableAdvancedText: 0
+  m_EnableAdvancedText: 1
   m_DefaultRuntimeTheme: {fileID: -4733365628477956816, guid: eab1589ef4ea6944983fbe77d6f27b9f, type: 3}
   m_DefaultEditorTheme: {fileID: 0}
   m_DefaultRuntimeCanvasTheme: 4

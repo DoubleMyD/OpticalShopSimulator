@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <ui:VisualElement name="stock-card-root" class="laptop-card stock-card">
+        <ui:VisualElement class="stock-card__info">
+            <ui:VisualElement class="stock-card__header">
+                <ui:Label name="lbl-stock-title" text="" class="laptop-card-title" />
+                <ui:Label name="lbl-stock-unit-cost" text="" class="laptop-metric-mono stock-card__cost" />
+            </ui:VisualElement>
+            <ui:VisualElement class="stock-card__meta">
+                <ui:Label name="lbl-stock-lock" text="" class="laptop-pill" />
+                <ui:Label name="lbl-stock-credit-badge" text="" class="laptop-pill laptop-pill--info is-hidden" />
+            </ui:VisualElement>
+            <ui:Label name="lbl-stock-counts" text="" class="laptop-metric-mono stock-card__counts" />
+        </ui:VisualElement>
+        <ui:VisualElement class="stock-card__qty-wrap">
+            <ui:IntegerField name="field-stock-qty" label="" class="laptop-input-qty stock-card__qty" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

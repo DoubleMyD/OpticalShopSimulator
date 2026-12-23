@@ -1,18 +1,34 @@
 /* Checkout Counter & Cash Register UI Layout (Master GDD §§7.4, 14.4, 20.9) */
-@namespace u url("urn:unity:ui");
+/* ==========================================================================
+   Wave 3B — Warm Walnut & Brass Register + Authentic LED (#15241C / #8CE5A8)
+   Lower-center console preserves >= 45% upper counter & customer visibility.
+   ========================================================================== */
 @import url("../_variables.uss");
 
-.cash-register-panel {
+.cash-register-root {
     position: absolute;
-    width: 680px;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    background-color: rgba(22, 26, 34, 0.96);
-    border-width: var(--border-width);
-    border-color: var(--color-border);
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: var(--space-4);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+}
+
+.cash-register-panel {
+    width: 780px;
+    max-width: 96%;
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-medium);
+    border-color: var(--border-brass);
     border-radius: var(--radius-lg);
-    padding: var(--size-panel-padding);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
     flex-direction: column;
     align-items: stretch;
 }
@@ -21,168 +37,309 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--spacing-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-2);
 }
 
-.register-title {
-    font-size: var(--font-size-lg);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
+.cash-register-panel .register-title {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.register-tag {
-    font-size: var(--font-size-xs);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-warning);
-    padding: 4px 8px;
-    background-color: rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-sm);
+.cash-register-panel .register-tag {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    background-color: var(--tint-brass-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-xs);
+    white-space: nowrap;
 }
 
+/* Authentic Recessed Green LED Display (#15241C / #8CE5A8, Monospace) */
 .register-led-box {
-    background-color: rgba(12, 38, 22, 0.95);
-    border-width: 1px;
-    border-color: rgba(105, 240, 174, 0.5);
+    background-color: var(--surface-led-display);
+    border-width: var(--border-medium);
+    border-color: rgba(140, 229, 168, 0.38);
     border-radius: var(--radius-md);
-    padding: var(--spacing-md);
-    margin-bottom: var(--spacing-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-2);
     flex-direction: column;
 }
 
-.register-led-line {
-    font-size: var(--font-size-sm);
-    color: rgb(144, 245, 186);
+.cash-register-panel .register-led-line {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--state-led-text);
     margin-bottom: 2px;
 }
 
-.register-led-total {
-    font-size: var(--font-size-lg);
-    -unity-font-style: var(--font-style-bold);
-    color: rgb(105, 240, 174);
-    margin-top: 4px;
-    margin-bottom: 4px;
+.cash-register-panel .register-led-total {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--state-led-text);
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-1);
 }
 
 .register-led-row {
     flex-direction: row;
     justify-content: space-between;
-    margin-top: 4px;
+    flex-wrap: wrap;
+    padding-top: var(--space-1);
+    margin-top: var(--space-1);
+    border-top-width: var(--border-thin);
+    border-top-color: rgba(140, 229, 168, 0.24);
 }
 
 .register-section-box {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
     border-radius: var(--radius-md);
-    padding: var(--spacing-md);
-    margin-bottom: var(--spacing-sm);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-bottom: var(--space-2);
     flex-direction: column;
 }
 
-.register-section-header {
-    font-size: var(--font-size-xs);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-xs);
+.cash-register-panel .register-section-header {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
+    margin-bottom: var(--space-1);
 }
 
+.register-open-drawer-btn {
+    margin-bottom: var(--space-2);
+}
+
+/* Denomination Rows — Clear Morphological Split: 5 Banknotes vs 3 Coins */
 .denom-row {
     flex-direction: row;
+    align-items: center;
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-1);
+}
+
+.denom-row--bills {
     justify-content: space-between;
-    margin-top: 6px;
-    margin-bottom: 6px;
+}
+
+.denom-row--coins {
+    justify-content: center;
 }
 
 .denom-btn {
-    flex-grow: 1;
-    height: 36px;
-    margin-left: 3px;
-    margin-right: 3px;
-    background-color: rgba(255, 255, 255, 0.1);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.25);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-sm);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
+    min-height: var(--size-target-min);
+    height: auto;
+    margin-left: var(--space-1);
+    margin-right: var(--space-1);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    transition-property: background-color, border-color, color, scale, opacity;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
 }
 
-.denom-btn:hover {
-    background-color: rgba(105, 240, 174, 0.25);
-    border-color: var(--color-success);
+.denom-btn:active {
+    scale: 0.98 0.98;
+}
+
+.denom-btn:disabled {
+    opacity: 0.42;
+}
+
+.denom-btn:disabled:active {
+    scale: 1 1;
+}
+
+/* 5 Paper Banknotes ($50..$1): Rectangular crisp notes with sage tint & 4px left/right bands */
+.denom-row--bills .denom-btn {
+    flex-grow: 1;
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-left-width: var(--border-accent);
+    border-right-width: var(--border-accent);
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+    color: var(--text-on-dark-primary);
+}
+
+.denom-row--bills .denom-btn:hover {
+    background-color: var(--state-positive-on-light);
+    border-color: var(--text-on-dark-primary);
+    color: var(--text-on-dark-primary);
+}
+
+/* 3 Metallic Coins (50c..10c): Centered pill-shaped warm brass tokens */
+.denom-row--coins .denom-btn {
+    flex-grow: 0;
+    min-width: 96px;
+    height: 40px;
+    margin-left: var(--space-2);
+    margin-right: var(--space-2);
+    border-radius: var(--radius-pill);
+    border-width: var(--border-medium);
+    background-color: var(--tint-brass-dark);
+    border-color: var(--border-brass);
+    color: var(--accent-brass-on-dark);
+}
+
+.denom-row--coins .denom-btn:hover {
+    background-color: var(--accent-brass-on-light);
+    border-color: var(--text-on-dark-primary);
+    color: var(--text-on-dark-primary);
 }
 
 .register-action-row {
     flex-direction: row;
-    justify-content: space-between;
-    margin-top: var(--spacing-sm);
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: var(--space-2);
 }
 
-.register-btn-ready {
-    background-color: rgba(46, 204, 113, 0.85);
-    border-color: rgb(105, 240, 174);
-    color: rgb(10, 20, 12);
-    -unity-font-style: var(--font-style-bold);
+.register-action-row .btn {
+    margin-left: var(--space-2);
+}
+
+.register-footer-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: var(--space-1);
+}
+
+.cash-register-panel .register-btn-ready {
+    background-color: var(--state-positive-on-light);
+    border-color: var(--state-led-text);
+    color: var(--text-on-dark-primary);
+}
+
+.cash-register-panel .register-btn-ready:hover {
+    background-color: #257D54;
+    border-color: var(--text-on-dark-primary);
+}
+
+/* Contactless POS Terminal Box */
+.register-pos-box {
+    align-items: stretch;
+}
+
+.cash-register-panel .register-pos-amount {
+    background-color: var(--surface-led-display);
+    border-width: var(--border-thin);
+    border-color: rgba(140, 229, 168, 0.38);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-bottom: var(--space-2);
+    -unity-text-align: middle-center;
 }
 
 .pos-progress-track {
     width: 100%;
-    height: 18px;
-    background-color: rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-sm);
+    height: 14px;
+    background-color: var(--surface-panel-pressed);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-pill);
     overflow: hidden;
-    margin-top: var(--spacing-xs);
-    margin-bottom: var(--spacing-xs);
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-1);
 }
 
 .pos-progress-fill {
     width: 0%;
     height: 100%;
-    background-color: rgb(105, 240, 174);
+    border-radius: var(--radius-pill);
+    background-color: var(--state-positive-on-dark);
 }
 
+/* Countertop Impulse Rack Summary */
 .impulse-slots-row {
     flex-direction: row;
     justify-content: space-between;
-    margin-top: 4px;
-    margin-bottom: 4px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+    margin-bottom: 2px;
 }
 
-.impulse-slot-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-primary);
+.cash-register-panel .impulse-slot-label {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
+    margin-right: var(--space-2);
 }
 
-.impulse-bark-label {
-    font-size: var(--font-size-sm);
-    -unity-font-style: var(--font-style-italic);
-    color: var(--color-warning);
-    margin-top: 4px;
+.cash-register-panel .impulse-bark-label {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: italic;
+    color: var(--accent-brass-on-dark);
+    margin-top: var(--space-1);
 }
 
-.register-status-banner {
+.cash-register-panel .register-status-banner {
     width: 100%;
-    padding: var(--spacing-sm);
-    margin-top: var(--spacing-xs);
-    border-radius: var(--radius-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-top: var(--space-1);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
     -unity-text-align: middle-center;
-    font-size: var(--font-size-sm);
-    -unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.register-status-banner--success {
-    background-color: rgba(105, 240, 174, 0.25);
-    color: var(--color-success);
+.cash-register-panel .register-status-banner--success {
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+    color: var(--state-positive-on-dark);
 }
 
-.register-status-banner--fail {
-    background-color: rgba(255, 107, 107, 0.3);
-    color: var(--color-danger);
+.cash-register-panel .register-status-banner--fail {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    color: var(--state-danger-on-dark);
 }
 
-.register-controls-hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    margin-top: var(--spacing-sm);
+.cash-register-panel .register-controls-hint {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
+    margin-top: var(--space-2);
     -unity-text-align: middle-center;
 }

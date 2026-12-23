@@ -38,6 +38,7 @@ namespace OpticalShop.Adapters.UI
         private Label _lblTitle;
         private Label _lblBody;
         private Label _lblFooter;
+        private VisualElement _progressFill;
 
         public OnboardingTipsPresenter Presenter => _presenter;
         public OnboardingTipToastViewModel CurrentViewModel { get; private set; }
@@ -95,6 +96,7 @@ namespace OpticalShop.Adapters.UI
                 if (!isPaused)
                 {
                     _presenter.Tick(Time.deltaTime);
+                    UpdateProgressFill(_presenter.RemainingDisplaySeconds);
                 }
             }
         }
@@ -144,6 +146,7 @@ namespace OpticalShop.Adapters.UI
             if (root == null)
             {
                 ClearElementReferences();
+                _progressFill = null;
                 _isUiWired = false;
                 return;
             }
@@ -155,6 +158,7 @@ namespace OpticalShop.Adapters.UI
             _lblTitle = root.Q<Label>("lbl-onboarding-title");
             _lblBody = root.Q<Label>("lbl-onboarding-body");
             _lblFooter = root.Q<Label>("lbl-onboarding-footer");
+            _progressFill = root.Q<VisualElement>("onboarding-tip-progress-fill");
 
             _isUiWired = true;
         }
@@ -177,6 +181,21 @@ namespace OpticalShop.Adapters.UI
             bool hasQueueBadge = vm.IsVisible && !string.IsNullOrEmpty(vm.QueueBadgeText);
             SetElementVisible(_lblQueue, hasQueueBadge);
             if (_lblQueue != null) _lblQueue.text = vm.QueueBadgeText ?? string.Empty;
+
+            UpdateProgressFill(vm.IsVisible ? vm.RemainingSeconds : 0f);
+        }
+
+        private void UpdateProgressFill(float remainingSeconds)
+        {
+            if (_progressFill == null)
+                return;
+
+            float duration = _displayDurationSeconds > 0.1f
+                ? _displayDurationSeconds
+                : OnboardingTipsPresenter.DEFAULT_DISPLAY_DURATION_SECONDS;
+
+            float pct = Mathf.Clamp01(remainingSeconds / duration) * 100f;
+            _progressFill.style.width = Length.Percent(pct);
         }
 
         public bool TryTriggerTip(string tipId)

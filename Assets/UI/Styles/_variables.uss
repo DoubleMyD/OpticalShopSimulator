@@ -1,56 +1,214 @@
+/* ==========================================================================
+   Optical Shop Simulator — Design System Tokens (Dual-Register Warm Boutique)
+   Single Source of Truth: docs/design/ui_ux_design_art_direction_specification.md
+   Unity 6000.4 UI Toolkit (Native USS Only, ATG Dynamic OFL Fonts)
+   ========================================================================== */
+
 :root {
-    /* --- Font Definition --- */
-    -unity-font-definition: url("project://database/Assets/Resources/Fonts%20&%20Materials/Kenney_Future_SDF.asset?fileID=11400000&guid=78d3bd24894bf694abb200a7a9a613c4&type=2#Kenney_Future_SDF");
+    /* --- 1. Typography OFL Triad (Dynamic SDF / ATG) --- */
+    --font-display: url("project://database/Assets/Resources/Fonts%20&%20Materials/Lora-Bold%20SDF.asset");
+    --font-ui: url("project://database/Assets/Resources/Fonts%20&%20Materials/AtkinsonHyperlegibleNext-Regular%20SDF.asset");
+    --font-ui-bold: url("project://database/Assets/Resources/Fonts%20&%20Materials/AtkinsonHyperlegibleNext-Bold%20SDF.asset");
+    --font-numeric: url("project://database/Assets/Resources/Fonts%20&%20Materials/IBMPlexMono-SemiBold%20SDF.asset");
+    -unity-font-definition: var(--font-ui);
 
-    /* --- Theme Colors --- */
-    --color-success: rgb(105, 240, 174);
-    --color-warning: rgb(255, 228, 77);
-    --color-danger: rgb(255, 107, 107);
-    --color-bg-dark: rgb(30, 30, 30);
-    --color-bg-overlay: rgba(255, 255, 255, 0.15);
-    --color-bg-surface: rgba(255, 240, 240, 0.8);
-    --color-bg-tooltip: rgba(29, 41, 55, 0.86);
-    --color-bg-button-base: rgb(85, 85, 85);
-    --color-bg-button-primary: rgb(76, 175, 80);
-    --color-bg-shop-card: rgba(255, 0, 0, 1);
+    /* --- 2. Semantic Palette — Register "Carta & Atelier" (Light) --- */
+    --surface-paper-base: #F6F1E7;
+    --surface-paper-elevated: #FFFDF9;
+    --surface-paper-muted: #EAE1D0;
+    --surface-paper-hover: #EDE5D7;
+    --surface-paper-pressed: #E2D7C3;
+    --border-paper-subtle: #D5C8B3;
+    --border-paper-strong: #9E8C76;
+    --ink-primary: #231D18;
+    --ink-secondary: #594E43;
+    --ink-muted: #6E6154;
+    --accent-brass-on-light: #8A5A12;
+    --state-positive-on-light: #1E6B47;
+    --state-warning-on-light: #945208;
+    --state-danger-on-light: #A83226;
+    --state-info-on-light: #1E5B88;
 
-    /* --- Text & Border Colors --- */
-    --color-text-primary: rgb(255, 255, 255);
-    --color-text-secondary: rgba(255, 255, 255, 0.7);
-    --color-border: rgb(255, 255, 255);
-    --color-border-tooltip: rgb(74, 74, 74);
+    /* --- 3. Semantic Palette — Register "Noce, Lavagna Calda & Ottone" (Dark) --- */
+    --surface-hud-base: rgba(30, 25, 21, 0.90);
+    --surface-panel-dark: #26201B;
+    --surface-panel-elevated: #332B24;
+    --surface-panel-hover: #3F352C;
+    --surface-panel-pressed: #1D1814;
+    --surface-led-display: #15241C;
+    --scrim-modal: rgba(22, 18, 14, 0.74);
+    --border-dark-subtle: rgba(213, 198, 175, 0.22);
+    --border-brass: #C99A49;
+    --text-on-dark-primary: #F7F2E8;
+    --text-on-dark-secondary: #CFC3B2;
+    --text-on-dark-muted: #A89B8B;
+    --accent-brass-on-dark: #E5B85C;
+    --state-positive-on-dark: #6FD19E;
+    --state-led-text: #8CE5A8;
+    --state-warning-on-dark: #F0A84B;
+    --state-danger-on-dark: #F07567;
+    --state-info-on-dark: #74B9EB;
 
-    /* --- Spacing --- */
-    --spacing-xs: 2px;
-    --spacing-sm: 4px;
-    --spacing-md: 10px;
-    --spacing-lg: 20px;
-    --spacing-xl: 40px;
+    /* --- 4. Semantic Tints & Optical Pairs (Colorblind-Safe Hooks) --- */
+    --tint-positive-dark: rgba(111, 209, 158, 0.16);
+    --tint-warning-dark: rgba(240, 168, 75, 0.16);
+    --tint-danger-dark: rgba(240, 117, 103, 0.16);
+    --tint-info-dark: rgba(116, 185, 235, 0.16);
+    --tint-brass-dark: rgba(229, 184, 92, 0.16);
+    --tint-positive-light: rgba(30, 107, 71, 0.14);
+    --tint-warning-light: rgba(148, 82, 8, 0.14);
+    --tint-danger-light: rgba(168, 50, 38, 0.14);
+    --tint-info-light: rgba(30, 91, 136, 0.14);
+    --tint-brass-light: rgba(138, 90, 18, 0.14);
+    --tint-neutral-lock-dark: rgba(168, 155, 139, 0.14);
+    --tint-neutral-lock-light: rgba(110, 97, 84, 0.14);
 
-    /* --- Typography --- */
-    --font-size-xs: 12px;
-    --font-size-sm: 16px;
-    --font-size-md: 18px;
-    --font-size-lg: 22px;
-    --font-size-xl: 24px;
+    /* Snellen Optical Lens (+) Convex vs (-) Concave */
+    --lens-convex-color: #9E3328;
+    --lens-convex-on-dark: #F07567;
+    --lens-concave-color: #1E5B88;
+    --lens-concave-on-dark: #74B9EB;
+
+    /* --- 5. Type Scale (100% Baseline — Overridden by .font-scale--*) --- */
+    --fs-display: 28px;
+    --fs-h1: 22px;
+    --fs-h2: 17px;
+    --fs-body: 14px;
+    --fs-ui-sm: 13px;
+    --fs-caption: 12px;
     --font-style-normal: normal;
     --font-style-bold: bold;
     --line-height-tight: 1.2;
 
-    /* --- Corner Radii --- */
-    --radius-sm: 5px;
-    --radius-md: 4px;
-    --radius-lg: 8px;
+    /* --- 6. Spacing Scale (Strict 4px Grid) --- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    /* --- 7. Radii & Borders --- */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
     --radius-full: 50%;
 
-    /* --- Border Widths --- */
-    --border-width: 2px;
-    --border-width-thick: 6px;
+    --border-thin: 1px;
+    --border-medium: 2px;
+    --border-accent: 4px;
 
-    /* --- Component Metrics --- */
+    /* --- 8. Layout & Component Metrics --- */
+    --hud-safe-max-width: 1920px;
+    --hud-tips-top: 92px;
+    --size-target-min: 40px;
+    --size-cta-height: 44px;
     --size-ring: 40px;
-    --size-bar-height: 8px;
+    --size-bar-height: 10px;
     --size-btn-height: 40px;
-    --size-btn-width: 150px;
+    --size-btn-width: 140px;
     --size-panel-padding: 20px;
+}
+
+/* ==========================================================================
+   Root Modifiers — Font Scaling (100% -> 150%, Capped Display/H1 for IT+720p)
+   ========================================================================== */
+
+.font-scale--100 {
+    --fs-display: 28px;
+    --fs-h1: 22px;
+    --fs-h2: 17px;
+    --fs-body: 14px;
+    --fs-ui-sm: 13px;
+    --fs-caption: 12px;
+    --hud-tips-top: 92px;
+}
+
+.font-scale--115 {
+    --fs-display: 31px;
+    --fs-h1: 25px;
+    --fs-h2: 19px;
+    --fs-body: 16px;
+    --fs-ui-sm: 15px;
+    --fs-caption: 14px;
+    --hud-tips-top: 100px;
+}
+
+.font-scale--125 {
+    --fs-display: 33px;
+    --fs-h1: 27px;
+    --fs-h2: 21px;
+    --fs-body: 18px;
+    --fs-ui-sm: 16px;
+    --fs-caption: 15px;
+    --hud-tips-top: 108px;
+}
+
+.font-scale--150 {
+    --fs-display: 36px;
+    --fs-h1: 30px;
+    --fs-h2: 24px;
+    --fs-body: 21px;
+    --fs-ui-sm: 19px;
+    --fs-caption: 18px;
+    --hud-tips-top: 122px;
+}
+
+/* ==========================================================================
+   Root Modifiers — Colorblind Profiles (GDD D22 & §20.11)
+   ========================================================================== */
+
+.theme--cb-default {
+    --state-positive-on-light: #1E6B47;
+    --state-positive-on-dark: #6FD19E;
+    --state-warning-on-light: #945208;
+    --state-warning-on-dark: #F0A84B;
+    --state-danger-on-light: #A83226;
+    --state-danger-on-dark: #F07567;
+    --lens-convex-color: #9E3328;
+    --lens-convex-on-dark: #F07567;
+    --lens-concave-color: #1E5B88;
+    --lens-concave-on-dark: #74B9EB;
+}
+
+.theme--cb-deuteranopia,
+.theme--cb-protanopia {
+    --state-positive-on-light: #1B6CA8;
+    --state-positive-on-dark: #64B5F6;
+    --state-warning-on-light: #B57C00;
+    --state-warning-on-dark: #FFD166;
+    --state-danger-on-light: #C44900;
+    --state-danger-on-dark: #FF8A50;
+    --tint-positive-dark: rgba(100, 181, 246, 0.16);
+    --tint-warning-dark: rgba(255, 209, 102, 0.16);
+    --tint-danger-dark: rgba(255, 138, 80, 0.16);
+    --tint-positive-light: rgba(27, 108, 168, 0.14);
+    --tint-warning-light: rgba(181, 124, 0, 0.14);
+    --tint-danger-light: rgba(196, 73, 0, 0.14);
+    --lens-convex-color: #C45A11;
+    --lens-convex-on-dark: #FF8A50;
+    --lens-concave-color: #1B5E9E;
+    --lens-concave-on-dark: #64B5F6;
+}
+
+.theme--cb-tritanopia {
+    --state-positive-on-light: #0E7C7B;
+    --state-positive-on-dark: #4DD0E1;
+    --state-warning-on-light: #A63A6D;
+    --state-warning-on-dark: #F48FB1;
+    --state-danger-on-light: #B01E28;
+    --state-danger-on-dark: #FF6B6B;
+    --tint-positive-dark: rgba(77, 208, 225, 0.16);
+    --tint-warning-dark: rgba(244, 143, 177, 0.16);
+    --tint-danger-dark: rgba(255, 107, 107, 0.16);
+    --tint-positive-light: rgba(14, 124, 123, 0.14);
+    --tint-warning-light: rgba(166, 58, 109, 0.14);
+    --tint-danger-light: rgba(176, 30, 40, 0.14);
+    --lens-convex-color: #B8323B;
+    --lens-convex-on-dark: #FF6B6B;
+    --lens-concave-color: #0E7C7B;
+    --lens-concave-on-dark: #4DD0E1;
 }

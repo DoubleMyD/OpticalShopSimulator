@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using OpticalShop.Application.UI;
 using OpticalShop.Application.UI.Tabs;
 using UnityEngine;
@@ -5,9 +7,30 @@ using UnityEngine.UIElements;
 
 namespace OpticalShop.Adapters.UI.Tabs
 {
+    /// <summary>
+    /// Financial Reports tab (OpticOS): 2-column KPI + ledger layout with Day 1 empty states.
+    /// Binds pre-authored declarative slots only (zero procedural elements, zero inline styles).
+    /// </summary>
     public class FinancialReportsTabViewAdapter : MonoBehaviour, IFinancialReportsTabView
     {
-        private VisualElement _container;
+        private const string PositiveClass = "laptop-value--positive";
+        private const string NegativeClass = "laptop-value--negative";
+        private const string WarningClass = "laptop-value--warning";
+        private const string ExpenseClass = "laptop-value--expense";
+
+        private sealed class HistoryRowSlot
+        {
+            public VisualElement Root;
+            public Label TextLabel;
+        }
+
+        private sealed class TxRowSlot
+        {
+            public VisualElement Root;
+            public Label TimeLabel;
+            public Label DescLabel;
+            public Label AmountLabel;
+        }
         private Label _lblDay;
         private Label _lblGrossRevenue;
         private Label _lblAncillaryRevenue;
@@ -19,42 +42,71 @@ namespace OpticalShop.Adapters.UI.Tabs
         private Label _lblNetProfit;
         private Label _lblSalesRepairsXp;
         private Label _lblPendingLevelUp;
-        private ScrollView _txScrollView;
+        private Label _lblSummaryTitle;
+        private Label _lblHistoryHeader;
+        private Label _lblTxHeader;
+        private VisualElement _historyEmpty;
+        private VisualElement _txEmpty;
+
+        private readonly List<HistoryRowSlot> _historySlots = new List<HistoryRowSlot>();
+        private readonly List<TxRowSlot> _txSlots = new List<TxRowSlot>();
 
         public void Bind(VisualElement tabRoot, FinancialReportsTabPresenter presenter)
         {
-            _container = tabRoot;
             _lblDay = tabRoot.Q<Label>("report-day");
+            _lblPendingLevelUp = tabRoot.Q<Label>("report-pending-level-up");
+            _lblSummaryTitle = tabRoot.Q<Label>("lbl-finance-summary-title");
             _lblGrossRevenue = tabRoot.Q<Label>("report-gross-revenue");
+            _lblAncillaryRevenue = tabRoot.Q<Label>("report-ancillary-revenue");
             _lblTargetRevenue = tabRoot.Q<Label>("report-target-revenue");
             _lblProcurementCosts = tabRoot.Q<Label>("report-procurement");
+            _lblUpgradeCosts = tabRoot.Q<Label>("report-upgrades-fixtures");
             _lblSabotageCosts = tabRoot.Q<Label>("report-sabotage");
+            _lblDebtBalance = tabRoot.Q<Label>("report-debt-balance");
             _lblNetProfit = tabRoot.Q<Label>("report-net-profit");
-            _txScrollView = tabRoot.Q<ScrollView>("report-tx-scroll");
+            _lblSalesRepairsXp = tabRoot.Q<Label>("report-sales-repairs-xp");
 
-            _lblAncillaryRevenue = EnsureSubLabel("report-ancillary-revenue", _lblGrossRevenue);
-            _lblUpgradeCosts = EnsureSubLabel("report-upgrades-fixtures", _lblProcurementCosts);
-            _lblDebtBalance = EnsureSubLabel("report-debt-balance", _lblSabotageCosts);
-            _lblSalesRepairsXp = EnsureSubLabel("report-sales-repairs-xp", _lblNetProfit);
-            _lblPendingLevelUp = EnsureSubLabel("report-pending-level-up", _lblSalesRepairsXp);
-        }
+            _lblHistoryHeader = tabRoot.Q<Label>("lbl-finance-history-header");
+            _lblTxHeader = tabRoot.Q<Label>("lbl-finance-tx-header");
+            _historyEmpty = tabRoot.Q<VisualElement>("finance-history-empty");
+            _txEmpty = tabRoot.Q<VisualElement>("finance-tx-empty");
 
-        private Label EnsureSubLabel(string name, VisualElement insertAfter)
-        {
-            if (_container == null)
-                return null;
+            if (_lblSummaryTitle != null) _lblSummaryTitle.text = UiStringKeys.FinanceSectionSummary;
+            if (_lblHistoryHeader != null) _lblHistoryHeader.text = UiStringKeys.FinanceHistoryHeader;
+            if (_lblTxHeader != null) _lblTxHeader.text = UiStringKeys.FinanceTransactionsHeader;
 
-            var existing = _container.Q<Label>(name);
-            if (existing != null)
-                return existing;
+            var historyEmptyTitle = tabRoot.Q<Label>("lbl-finance-history-empty-title");
+            var historyEmptyBody = tabRoot.Q<Label>("lbl-finance-history-empty-body");
+            var txEmptyBody = tabRoot.Q<Label>("lbl-finance-tx-empty-body");
+            if (historyEmptyTitle != null) historyEmptyTitle.text = UiStringKeys.FinanceHistoryEmptyTitle;
+            if (historyEmptyBody != null) historyEmptyBody.text = UiStringKeys.FinanceHistoryEmptyBody;
+            if (txEmptyBody != null) txEmptyBody.text = UiStringKeys.FinanceTransactionsEmptyBody;
 
-            var lbl = new Label { name = name };
-            lbl.style.color = new Color(0.82f, 0.86f, 0.91f);
-            lbl.style.marginBottom = 4;
+            _historySlots.Clear();
+            for (int i = 0; ; i++)
+            {
+                var root = tabRoot.Q<VisualElement>($"finance-history-row-{i}");
+                if (root == null)
+                    break;
 
-            int idx = insertAfter != null ? _container.IndexOf(insertAfter) + 1 : 0;
-            _container.Insert(Mathf.Clamp(idx, 0, _container.childCount), lbl);
-            return lbl;
+                _historySlots.Add(new HistoryRowSlot { Root = root, TextLabel = root.Q<Label>("lbl-history-text") });
+            }
+
+            _txSlots.Clear();
+            for (int i = 0; ; i++)
+            {
+                var root = tabRoot.Q<VisualElement>($"finance-tx-row-{i}");
+                if (root == null)
+                    break;
+
+                _txSlots.Add(new TxRowSlot
+                {
+                    Root = root,
+                    TimeLabel = root.Q<Label>("lbl-tx-time"),
+                    DescLabel = root.Q<Label>("lbl-tx-desc"),
+                    AmountLabel = root.Q<Label>("lbl-tx-amount")
+                });
+            }
         }
 
         public void RenderReport(FinancialReportViewModel report)
@@ -76,13 +128,18 @@ namespace OpticalShop.Adapters.UI.Tabs
                 _lblUpgradeCosts.text = string.Format(UiStringKeys.FinanceUpgradesFixturesFormat, report.UpgradeAndFixtureExpenses);
             if (_lblSabotageCosts != null)
                 _lblSabotageCosts.text = string.Format(UiStringKeys.FinanceSabotageFinesFormat, report.SabotageAndBribesExpenses);
+
             if (_lblDebtBalance != null)
+            {
                 _lblDebtBalance.text = string.Format(UiStringKeys.FinanceDebtBalanceFormat, report.OutstandingCreditDebt, report.CreditDebtRepayments);
+                _lblDebtBalance.EnableInClassList(WarningClass, report.OutstandingCreditDebt > 0m);
+            }
 
             if (_lblNetProfit != null)
             {
                 _lblNetProfit.text = string.Format(UiStringKeys.FinanceNetProfitFormat, report.NetProfit);
-                _lblNetProfit.style.color = report.NetProfit >= 0m ? Color.green : Color.red;
+                _lblNetProfit.EnableInClassList(PositiveClass, report.NetProfit >= 0m);
+                _lblNetProfit.EnableInClassList(NegativeClass, report.NetProfit < 0m);
             }
 
             if (_lblSalesRepairsXp != null)
@@ -98,46 +155,77 @@ namespace OpticalShop.Adapters.UI.Tabs
             if (_lblPendingLevelUp != null)
             {
                 bool hasPending = report.PendingLevel > report.CurrentReputationLevel;
-                _lblPendingLevelUp.style.display = hasPending ? DisplayStyle.Flex : DisplayStyle.None;
+                LaptopLockStateHelper.SetVisible(_lblPendingLevelUp, hasPending);
                 if (hasPending)
                 {
                     _lblPendingLevelUp.text = string.Format(UiStringKeys.FinancePendingLevelUpFormat, report.PendingLevel);
-                    _lblPendingLevelUp.style.color = new Color(0.95f, 0.85f, 0.45f);
                 }
             }
 
-            if (_txScrollView != null)
+            RenderHistory(report);
+            RenderTransactions(report);
+        }
+
+        private void RenderHistory(FinancialReportViewModel report)
+        {
+            int historyCount = report.HistoricalReports != null ? report.HistoricalReports.Count : 0;
+            LaptopLockStateHelper.SetVisible(_historyEmpty, historyCount == 0);
+
+            for (int i = 0; i < _historySlots.Count; i++)
             {
-                _txScrollView.Clear();
-
-                if (report.HistoricalReports != null && report.HistoricalReports.Count > 0)
+                var slot = _historySlots[i];
+                if (i < historyCount)
                 {
-                    var historyHeader = new Label(UiStringKeys.FinanceHistoryHeader);
-                    historyHeader.style.unityFontStyleAndWeight = FontStyle.Bold;
-                    historyHeader.style.color = Color.white;
-                    historyHeader.style.marginBottom = 4;
-                    _txScrollView.Add(historyHeader);
-
-                    foreach (var hist in report.HistoricalReports)
+                    var hist = report.HistoricalReports[i];
+                    LaptopLockStateHelper.SetVisible(slot.Root, true);
+                    if (slot.TextLabel != null)
                     {
-                        var histRow = new Label(string.Format(
+                        slot.TextLabel.text = string.Format(
                             UiStringKeys.FinanceHistoryRowFormat,
                             hist.Day,
                             hist.CoreServiceRevenue,
                             hist.TargetGrossRevenue,
                             hist.AncillaryRevenue,
                             hist.NetProfit,
-                            hist.XpEarned));
-                        histRow.style.color = new Color(0.78f, 0.88f, 0.96f);
-                        _txScrollView.Add(histRow);
+                            hist.XpEarned);
                     }
                 }
-
-                foreach (var tx in report.RecentTransactions)
+                else
                 {
-                    var row = new Label($"[{tx.TimeText}] {tx.Description}: {(tx.IsIncome ? "+" : string.Empty)}${tx.Amount:F2}");
-                    row.style.color = tx.IsIncome ? Color.green : Color.yellow;
-                    _txScrollView.Add(row);
+                    LaptopLockStateHelper.SetVisible(slot.Root, false);
+                }
+            }
+        }
+
+        private void RenderTransactions(FinancialReportViewModel report)
+        {
+            var transactions = report.RecentTransactions;
+            int txCount = transactions != null ? transactions.Count : 0;
+            LaptopLockStateHelper.SetVisible(_txEmpty, txCount == 0);
+
+            for (int i = 0; i < _txSlots.Count; i++)
+            {
+                var slot = _txSlots[i];
+                // Newest first: slot 0 = most recent wallet transaction.
+                int sourceIndex = txCount - 1 - i;
+                if (sourceIndex < 0)
+                {
+                    LaptopLockStateHelper.SetVisible(slot.Root, false);
+                    continue;
+                }
+
+                var tx = transactions[sourceIndex];
+                LaptopLockStateHelper.SetVisible(slot.Root, true);
+                if (slot.TimeLabel != null) slot.TimeLabel.text = tx.TimeText;
+                if (slot.DescLabel != null) slot.DescLabel.text = tx.Description;
+                if (slot.AmountLabel != null)
+                {
+                    decimal abs = Math.Abs(tx.Amount);
+                    slot.AmountLabel.text = string.Format(
+                        tx.IsIncome ? UiStringKeys.EndOfDaySignedCurrencyPositiveFormat : UiStringKeys.EndOfDaySignedCurrencyNegativeFormat,
+                        abs);
+                    slot.AmountLabel.EnableInClassList(PositiveClass, tx.IsIncome);
+                    slot.AmountLabel.EnableInClassList(ExpenseClass, !tx.IsIncome);
                 }
             }
         }

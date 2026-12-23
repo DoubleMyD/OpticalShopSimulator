@@ -12,6 +12,9 @@ namespace Blocks.Gameplay.Customers.Dialogue
     /// </summary>
     public class CustomerDialogueView : MonoBehaviour
     {
+        private const int MaxChoiceSlots = 3;
+        private const string RepairPillClass = "dialogue-keyword-pill--repair";
+
         [Header("Anchor & Template")]
         [SerializeField] private Transform displayAnchor;
         [SerializeField] private GameObject dialoguePanelPrefab;
@@ -27,18 +30,38 @@ namespace Blocks.Gameplay.Customers.Dialogue
         private Label m_speechLabel;
         private VisualElement m_choicesContainer;
 
-        private readonly List<Button> m_activeButtons = new();
+        private readonly Button[] m_choiceButtons = new Button[MaxChoiceSlots];
+        private readonly Action[] m_choiceHandlers = new Action[MaxChoiceSlots];
         private List<DialogueChoice> m_currentChoices = new();
+        private bool m_choiceCallbacksBound;
 
         public bool IsOpen => m_root != null && !m_root.ClassListContains(UIConstants.InvisibleClass);
 
         private void Awake()
         {
             if (displayAnchor == null) displayAnchor = transform;
+            InitializeChoiceHandlers();
+        }
+
+        private void OnDestroy()
+        {
+            UnbindChoiceCallbacks();
+        }
+
+        private void InitializeChoiceHandlers()
+        {
+            for (int i = 0; i < MaxChoiceSlots; i++)
+            {
+                if (m_choiceHandlers[i] != null) continue;
+                int capturedIndex = i;
+                m_choiceHandlers[i] = () => SelectChoiceByIndex(capturedIndex);
+            }
         }
 
         public void Initialize()
         {
+            InitializeChoiceHandlers();
+
             if (m_panelObject == null && dialoguePanelPrefab != null)
             {
                 m_panelObject = Instantiate(dialoguePanelPrefab, displayAnchor.position, displayAnchor.rotation, displayAnchor);
@@ -54,10 +77,45 @@ namespace Blocks.Gameplay.Customers.Dialogue
         {
             if (m_root == null) return;
 
+            UnbindChoiceCallbacks();
+
             m_speakerLabel = m_root.Q<Label>("speaker_name_label");
             m_keywordPill = m_root.Q<Label>("keyword_pill");
             m_speechLabel = m_root.Q<Label>("dialogue_speech_label");
             m_choicesContainer = m_root.Q<VisualElement>("choices_container");
+
+            for (int i = 0; i < MaxChoiceSlots; i++)
+            {
+                m_choiceButtons[i] = m_root.Q<Button>($"dialogue_choice_btn_{i}");
+            }
+
+            BindChoiceCallbacks();
+        }
+
+        private void BindChoiceCallbacks()
+        {
+            if (m_choiceCallbacksBound) return;
+
+            for (int i = 0; i < MaxChoiceSlots; i++)
+            {
+                if (m_choiceButtons[i] != null && m_choiceHandlers[i] != null)
+                    m_choiceButtons[i].clicked += m_choiceHandlers[i];
+            }
+
+            m_choiceCallbacksBound = true;
+        }
+
+        private void UnbindChoiceCallbacks()
+        {
+            if (!m_choiceCallbacksBound) return;
+
+            for (int i = 0; i < MaxChoiceSlots; i++)
+            {
+                if (m_choiceButtons[i] != null && m_choiceHandlers[i] != null)
+                    m_choiceButtons[i].clicked -= m_choiceHandlers[i];
+            }
+
+            m_choiceCallbacksBound = false;
         }
 
         public void RenderDialogue(CustomerDialogueData data)
@@ -74,8 +132,10 @@ namespace Blocks.Gameplay.Customers.Dialogue
             if (m_speakerLabel != null) m_speakerLabel.text = data.SpeakerName;
             if (m_keywordPill != null)
             {
-                m_keywordPill.text = data.HighlightedKeyword.ToUpperInvariant();
-                m_keywordPill.style.display = string.IsNullOrEmpty(data.HighlightedKeyword) ? DisplayStyle.None : DisplayStyle.Flex;
+                bool hasKeyword = !string.IsNullOrEmpty(data.HighlightedKeyword);
+                m_keywordPill.text = hasKeyword ? data.HighlightedKeyword.ToUpperInvariant() : string.Empty;
+                m_keywordPill.EnableInClassList(UIConstants.HiddenClass, !hasKeyword);
+                m_keywordPill.EnableInClassList(RepairPillClass, data.RequestType == RequestType.RepairJob);
             }
 
             if (m_speechLabel != null)
@@ -89,30 +149,31 @@ namespace Blocks.Gameplay.Customers.Dialogue
 
         private void RenderChoices(List<DialogueChoice> choices)
         {
-            m_currentChoices = choices;
+            m_currentChoices = choices ?? new List<DialogueChoice>();
             if (m_choicesContainer == null) return;
 
-            m_choicesContainer.Clear();
-            m_activeButtons.Clear();
-
-            for (int i = 0; i < choices.Count; i++)
+            for (int i = 0; i < MaxChoiceSlots; i++)
             {
-                var choice = choices[i];
-                var btn = new Button();
-                btn.text = choice.Text;
-                btn.AddToClassList("dialogue-choice-button");
-                btn.SetEnabled(choice.IsEnabled);
+                var btn = m_choiceButtons[i];
+                if (btn == null) continue;
 
-                if (!string.IsNullOrEmpty(choice.DisabledTooltip) && !choice.IsEnabled)
+                if (i < m_currentChoices.Count)
                 {
-                    btn.tooltip = choice.DisabledTooltip;
+                    var choice = m_currentChoices[i];
+                    btn.text = choice.Text;
+                    btn.SetEnabled(choice.IsEnabled);
+                    btn.tooltip = (!string.IsNullOrEmpty(choice.DisabledTooltip) && !choice.IsEnabled)
+                        ? choice.DisabledTooltip
+                        : string.Empty;
+                    btn.RemoveFromClassList(UIConstants.HiddenClass);
                 }
-
-                int index = i;
-                btn.clicked += () => OnChoiceSelected?.Invoke(choice);
-
-                m_choicesContainer.Add(btn);
-                m_activeButtons.Add(btn);
+                else
+                {
+                    btn.text = string.Empty;
+                    btn.tooltip = string.Empty;
+                    btn.SetEnabled(false);
+                    btn.AddToClassList(UIConstants.HiddenClass);
+                }
             }
         }
 
@@ -129,7 +190,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
             if (m_root != null)
             {
                 m_root.RemoveFromClassList(UIConstants.InvisibleClass);
-                m_root.style.display = DisplayStyle.Flex;
+                m_root.RemoveFromClassList(UIConstants.HiddenClass);
             }
         }
 
@@ -138,7 +199,7 @@ namespace Blocks.Gameplay.Customers.Dialogue
             if (m_root != null)
             {
                 m_root.AddToClassList(UIConstants.InvisibleClass);
-                m_root.style.display = DisplayStyle.None;
+                m_root.AddToClassList(UIConstants.HiddenClass);
             }
         }
     }

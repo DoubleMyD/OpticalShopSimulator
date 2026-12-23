@@ -8,13 +8,28 @@ using UnityEngine.UIElements;
 
 namespace OpticalShop.Adapters.UI.Tabs
 {
+    /// <summary>
+    /// Price Matrix tab (OpticOS). Binds pre-authored declarative row slots from LaptopHub.uxml;
+    /// never creates VisualElements or inline styles at runtime.
+    /// </summary>
     public class PriceMatrixTabViewAdapter : MonoBehaviour, IPriceMatrixTabView
     {
-        private sealed class PriceRowRefs
+        private const string BadgeSuperDeal = "price-badge--super-deal";
+        private const string BadgeFair = "price-badge--fair";
+        private const string BadgeMarkup = "price-badge--markup";
+        private const string BadgeOverBudget = "price-badge--over-budget";
+        private const string BadgeFixed = "price-badge--fixed";
+
+        private sealed class PriceRowSlot
         {
+            public VisualElement Root;
+            public VisualElement Card;
+            public Label NameLabel;
+            public Label CategoryLabel;
+            public Label LockBadge;
+            public Label BadgeLabel;
             public Label CostSuggestedLabel;
             public Label MarginLabel;
-            public Label BadgeLabel;
             public Label ArchetypeLabel;
             public TextField RetailField;
             public Button BtnDecrement;
@@ -22,66 +37,120 @@ namespace OpticalShop.Adapters.UI.Tabs
             public Button BtnSuperDeal;
             public Button BtnSuggested;
             public Button BtnMarginPlus15;
+            public string BoundProductId;
         }
-
-        private VisualElement _container;
         private ScrollView _scrollView;
         private Label _feedbackLabel;
-        private VisualElement _presetBar;
+        private Label _presetLabel;
         private Button _btnAllSuperDeal;
         private Button _btnAllSuggested;
         private Button _btnAllMarginPlus15;
         private PriceMatrixTabPresenter _presenter;
 
-        private readonly Dictionary<string, PriceRowRefs> _rowLookup = new Dictionary<string, PriceRowRefs>(StringComparer.Ordinal);
+        private readonly List<PriceRowSlot> _slots = new List<PriceRowSlot>();
+        private readonly Dictionary<string, PriceRowSlot> _rowLookup = new Dictionary<string, PriceRowSlot>(StringComparer.Ordinal);
         private bool _suppressCallbacks;
 
         public void Bind(VisualElement tabRoot, PriceMatrixTabPresenter presenter)
         {
-            _container = tabRoot;
             _presenter = presenter;
             _scrollView = tabRoot.Q<ScrollView>("price-matrix-scroll");
             _feedbackLabel = tabRoot.Q<Label>("price-matrix-feedback");
 
-            EnsurePresetToolbar();
+            _presetLabel = tabRoot.Q<Label>("lbl-price-preset-label");
+            if (_presetLabel != null)
+                _presetLabel.text = UiStringKeys.PricePresetToolbarLabel;
+
+            _btnAllSuperDeal = BindPresetButton(tabRoot, "btn-preset-all-superdeal", UiStringKeys.PricePresetSuperDeal, PricePreset.SuperDealMinus10);
+            _btnAllSuggested = BindPresetButton(tabRoot, "btn-preset-all-suggested", UiStringKeys.PricePresetSuggestedRetail, PricePreset.SuggestedRetail);
+            _btnAllMarginPlus15 = BindPresetButton(tabRoot, "btn-preset-all-margin15", UiStringKeys.PricePresetPlus15Margin, PricePreset.MarginPlus15);
+
+            _slots.Clear();
+            for (int i = 0; ; i++)
+            {
+                var root = tabRoot.Q<VisualElement>($"price-row-{i}");
+                if (root == null)
+                    break;
+
+                var slot = CreateSlot(root);
+                _slots.Add(slot);
+            }
         }
 
-        private void EnsurePresetToolbar()
+        private Button BindPresetButton(VisualElement tabRoot, string name, string text, PricePreset preset)
         {
-            if (_container == null)
-                return;
+            var btn = tabRoot.Q<Button>(name);
+            if (btn == null)
+                return null;
 
-            _presetBar = _container.Q<VisualElement>("price-matrix-preset-bar");
-            if (_presetBar != null)
-                return;
+            btn.text = text;
+            btn.clicked += () => _presenter?.ApplyPresetToAll(preset);
+            return btn;
+        }
 
-            _presetBar = new VisualElement { name = "price-matrix-preset-bar" };
-            _presetBar.style.flexDirection = FlexDirection.Row;
-            _presetBar.style.marginBottom = 8;
-
-            _btnAllSuperDeal = new Button(() => _presenter?.ApplyPresetToAll(PricePreset.SuperDealMinus10))
+        private PriceRowSlot CreateSlot(VisualElement root)
+        {
+            var slot = new PriceRowSlot
             {
-                text = UiStringKeys.PricePresetSuperDeal
+                Root = root,
+                Card = root.Q<VisualElement>("price-row-card"),
+                NameLabel = root.Q<Label>("lbl-price-name"),
+                CategoryLabel = root.Q<Label>("lbl-price-category"),
+                LockBadge = root.Q<Label>("lbl-price-lock-badge"),
+                BadgeLabel = root.Q<Label>("lbl-price-sensitivity"),
+                CostSuggestedLabel = root.Q<Label>("lbl-price-cost-suggested"),
+                MarginLabel = root.Q<Label>("lbl-price-margin"),
+                ArchetypeLabel = root.Q<Label>("lbl-price-archetypes"),
+                RetailField = root.Q<TextField>("field-price-retail"),
+                BtnDecrement = root.Q<Button>("btn-price-dec"),
+                BtnIncrement = root.Q<Button>("btn-price-inc"),
+                BtnSuperDeal = root.Q<Button>("btn-price-super"),
+                BtnSuggested = root.Q<Button>("btn-price-suggested"),
+                BtnMarginPlus15 = root.Q<Button>("btn-price-margin15")
             };
-            _btnAllSuperDeal.style.marginRight = 6;
 
-            _btnAllSuggested = new Button(() => _presenter?.ApplyPresetToAll(PricePreset.SuggestedRetail))
+            if (slot.BtnDecrement != null)
             {
-                text = UiStringKeys.PricePresetSuggestedRetail
-            };
-            _btnAllSuggested.style.marginRight = 6;
+                slot.BtnDecrement.text = UiStringKeys.PriceStepDecrement;
+                slot.BtnDecrement.clicked += () => _presenter?.AdjustPriceByStep(slot.BoundProductId, -1);
+            }
 
-            _btnAllMarginPlus15 = new Button(() => _presenter?.ApplyPresetToAll(PricePreset.MarginPlus15))
+            if (slot.BtnIncrement != null)
             {
-                text = UiStringKeys.PricePresetPlus15Margin
-            };
+                slot.BtnIncrement.text = UiStringKeys.PriceStepIncrement;
+                slot.BtnIncrement.clicked += () => _presenter?.AdjustPriceByStep(slot.BoundProductId, +1);
+            }
 
-            _presetBar.Add(_btnAllSuperDeal);
-            _presetBar.Add(_btnAllSuggested);
-            _presetBar.Add(_btnAllMarginPlus15);
+            if (slot.BtnSuperDeal != null)
+            {
+                slot.BtnSuperDeal.text = UiStringKeys.PricePresetSuperDeal;
+                slot.BtnSuperDeal.clicked += () => _presenter?.ApplyPreset(slot.BoundProductId, PricePreset.SuperDealMinus10);
+            }
 
-            int insertIdx = _feedbackLabel != null ? _container.IndexOf(_feedbackLabel) : 0;
-            _container.Insert(Math.Max(0, insertIdx), _presetBar);
+            if (slot.BtnSuggested != null)
+            {
+                slot.BtnSuggested.text = UiStringKeys.PricePresetSuggestedRetail;
+                slot.BtnSuggested.clicked += () => _presenter?.ApplyPreset(slot.BoundProductId, PricePreset.SuggestedRetail);
+            }
+
+            if (slot.BtnMarginPlus15 != null)
+            {
+                slot.BtnMarginPlus15.text = UiStringKeys.PricePresetPlus15Margin;
+                slot.BtnMarginPlus15.clicked += () => _presenter?.ApplyPreset(slot.BoundProductId, PricePreset.MarginPlus15);
+            }
+
+            slot.RetailField?.RegisterValueChangedCallback(evt =>
+            {
+                if (_suppressCallbacks || string.IsNullOrEmpty(slot.BoundProductId))
+                    return;
+
+                if (decimal.TryParse(evt.newValue, out var parsedPrice))
+                {
+                    _presenter?.HandlePriceChange(slot.BoundProductId, parsedPrice);
+                }
+            });
+
+            return slot;
         }
 
         public void Render(IReadOnlyList<PriceMatrixItemViewModel> items)
@@ -89,153 +158,144 @@ namespace OpticalShop.Adapters.UI.Tabs
             if (_scrollView == null || items == null)
                 return;
 
-            _scrollView.Clear();
             _rowLookup.Clear();
 
             bool anyEditable = false;
+            bool isLimited = false;
             foreach (var item in items)
             {
                 if (item.IsLimitedMode)
                 {
+                    isLimited = true;
                     anyEditable = false;
                     break;
                 }
+
                 if (item.IsEditable)
                 {
                     anyEditable = true;
                 }
             }
 
-            _btnAllSuperDeal?.SetEnabled(anyEditable);
-            _btnAllSuggested?.SetEnabled(anyEditable);
-            _btnAllMarginPlus15?.SetEnabled(anyEditable);
-
-            foreach (var item in items)
+            foreach (var btn in new[] { _btnAllSuperDeal, _btnAllSuggested, _btnAllMarginPlus15 })
             {
-                var row = new VisualElement();
-                row.AddToClassList("price-row");
-                row.style.marginBottom = 8;
-                row.style.paddingBottom = 6;
-                row.style.borderBottomWidth = 1;
-                row.style.borderBottomColor = new Color(0.22f, 0.27f, 0.35f);
+                if (btn == null)
+                    continue;
 
-                string lockTag = item.IsUnlocked ? UiStringKeys.StockUnlockedTag : UiStringKeys.StockLockedTag;
-                var nameLbl = new Label($"{item.DisplayName} ({item.Category}) {lockTag}");
-                nameLbl.style.unityFontStyleAndWeight = FontStyle.Bold;
-                nameLbl.style.color = Color.white;
+                btn.SetEnabled(anyEditable);
+                LaptopLockStateHelper.ApplyLockState(btn, isLimited, false, false);
+            }
 
-                var costLbl = new Label();
-                var controlsRow = new VisualElement();
-                controlsRow.style.flexDirection = FlexDirection.Row;
-                controlsRow.style.alignItems = Align.Center;
-                controlsRow.style.marginTop = 4;
-
-                var btnDec = new Button(() => _presenter?.AdjustPriceByStep(item.ProductId, -1)) { text = "-$1" };
-                var retailField = new TextField();
-                retailField.style.minWidth = 70;
-                var btnInc = new Button(() => _presenter?.AdjustPriceByStep(item.ProductId, +1)) { text = "+$1" };
-                var btnSuper = new Button(() => _presenter?.ApplyPreset(item.ProductId, PricePreset.SuperDealMinus10)) { text = UiStringKeys.PricePresetSuperDeal };
-                var btnSug = new Button(() => _presenter?.ApplyPreset(item.ProductId, PricePreset.SuggestedRetail)) { text = UiStringKeys.PricePresetSuggestedRetail };
-                var btnPlus15 = new Button(() => _presenter?.ApplyPreset(item.ProductId, PricePreset.MarginPlus15)) { text = UiStringKeys.PricePresetPlus15Margin };
-
-                retailField.RegisterValueChangedCallback(evt =>
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                var slot = _slots[i];
+                if (i < items.Count)
                 {
-                    if (_suppressCallbacks)
-                        return;
-
-                    if (decimal.TryParse(evt.newValue, out var parsedPrice))
-                    {
-                        _presenter?.HandlePriceChange(item.ProductId, parsedPrice);
-                    }
-                });
-
-                controlsRow.Add(btnDec);
-                controlsRow.Add(retailField);
-                controlsRow.Add(btnInc);
-                controlsRow.Add(btnSuper);
-                controlsRow.Add(btnSug);
-                controlsRow.Add(btnPlus15);
-
-                var marginLbl = new Label();
-                var badge = new Label();
-                var archetypeLbl = new Label();
-
-                row.Add(nameLbl);
-                row.Add(costLbl);
-                row.Add(controlsRow);
-                row.Add(marginLbl);
-                row.Add(badge);
-                row.Add(archetypeLbl);
-                _scrollView.Add(row);
-
-                var refs = new PriceRowRefs
+                    var item = items[i];
+                    slot.BoundProductId = item.ProductId;
+                    _rowLookup[item.ProductId] = slot;
+                    LaptopLockStateHelper.SetVisible(slot.Root, true);
+                    ApplyRowData(slot, item);
+                }
+                else
                 {
-                    CostSuggestedLabel = costLbl,
-                    MarginLabel = marginLbl,
-                    BadgeLabel = badge,
-                    ArchetypeLabel = archetypeLbl,
-                    RetailField = retailField,
-                    BtnDecrement = btnDec,
-                    BtnIncrement = btnInc,
-                    BtnSuperDeal = btnSuper,
-                    BtnSuggested = btnSug,
-                    BtnMarginPlus15 = btnPlus15
-                };
-                _rowLookup[item.ProductId] = refs;
-                ApplyRowData(refs, item);
+                    slot.BoundProductId = null;
+                    LaptopLockStateHelper.SetVisible(slot.Root, false);
+                }
             }
         }
 
         public void UpdateItemRow(PriceMatrixItemViewModel item)
         {
-            if (item == null || !_rowLookup.TryGetValue(item.ProductId, out var refs))
+            if (item == null || !_rowLookup.TryGetValue(item.ProductId, out var slot))
                 return;
 
-            ApplyRowData(refs, item);
+            ApplyRowData(slot, item);
         }
 
         public void ShowFeedback(string message, bool isError = false)
         {
-            if (_feedbackLabel != null)
-            {
-                _feedbackLabel.text = message;
-                _feedbackLabel.style.color = isError ? Color.red : Color.green;
-            }
+            LaptopLockStateHelper.ApplyFeedback(_feedbackLabel, message, isError);
         }
 
-        private void ApplyRowData(PriceRowRefs refs, PriceMatrixItemViewModel item)
+        private static void ApplyBadgeClass(Label badge, PriceMatrixItemViewModel item)
         {
-            if (refs == null || item == null)
+            badge.RemoveFromClassList(BadgeSuperDeal);
+            badge.RemoveFromClassList(BadgeFair);
+            badge.RemoveFromClassList(BadgeMarkup);
+            badge.RemoveFromClassList(BadgeOverBudget);
+            badge.RemoveFromClassList(BadgeFixed);
+
+            string cls;
+            if (item.IsImpulseAccessory) cls = BadgeFixed;
+            else if (item.SensitivityFeedback == UiStringKeys.PriceSensitivitySuperDeal) cls = BadgeSuperDeal;
+            else if (item.SensitivityFeedback == UiStringKeys.PriceSensitivityAcceptedMarkup) cls = BadgeMarkup;
+            else if (item.SensitivityFeedback == UiStringKeys.PriceSensitivityOverBudget) cls = BadgeOverBudget;
+            else cls = BadgeFair;
+
+            badge.AddToClassList(cls);
+        }
+
+        private void ApplyRowData(PriceRowSlot slot, PriceMatrixItemViewModel item)
+        {
+            if (slot == null || item == null)
                 return;
 
-            refs.CostSuggestedLabel.text = string.Format(UiStringKeys.PriceRowCostSuggestedFormat, item.BaseCost, item.SuggestedRetail);
-            refs.MarginLabel.text = string.Format(UiStringKeys.PriceRowMarginFormat, item.ProfitMarginPercentage);
-            refs.BadgeLabel.text = item.SensitivityFeedback;
+            if (slot.NameLabel != null) slot.NameLabel.text = item.DisplayName;
+            if (slot.CategoryLabel != null) slot.CategoryLabel.text = item.Category;
+            if (slot.CostSuggestedLabel != null)
+                slot.CostSuggestedLabel.text = string.Format(UiStringKeys.PriceRowCostSuggestedFormat, item.BaseCost, item.SuggestedRetail);
+            if (slot.MarginLabel != null)
+                slot.MarginLabel.text = string.Format(UiStringKeys.PriceRowMarginFormat, item.ProfitMarginPercentage);
 
-            if (ColorUtility.TryParseHtmlString(item.SensitivityBadgeColor, out var parsedColor))
+            if (slot.BadgeLabel != null)
             {
-                refs.BadgeLabel.style.color = parsedColor;
+                slot.BadgeLabel.text = item.SensitivityFeedback;
+                ApplyBadgeClass(slot.BadgeLabel, item);
             }
 
-            string yes = "OK";
-            string no = "Over";
-            refs.ArchetypeLabel.text = string.Format(
-                UiStringKeys.PriceArchetypeAcceptanceFormat,
-                item.BudgetConsciousAccepts ? yes : no,
-                item.StandardAccepts ? yes : no,
-                item.ProfessionalAccepts ? yes : no);
+            if (slot.ArchetypeLabel != null)
+            {
+                slot.ArchetypeLabel.text = string.Format(
+                    UiStringKeys.PriceArchetypeAcceptanceFormat,
+                    item.BudgetConsciousAccepts ? UiStringKeys.PriceArchetypeAccepts : UiStringKeys.PriceArchetypeRejects,
+                    item.StandardAccepts ? UiStringKeys.PriceArchetypeAccepts : UiStringKeys.PriceArchetypeRejects,
+                    item.ProfessionalAccepts ? UiStringKeys.PriceArchetypeAccepts : UiStringKeys.PriceArchetypeRejects);
+            }
 
-            _suppressCallbacks = true;
-            refs.RetailField.SetValueWithoutNotify(item.CurrentRetail.ToString("F0"));
-            _suppressCallbacks = false;
+            if (slot.RetailField != null)
+            {
+                _suppressCallbacks = true;
+                slot.RetailField.SetValueWithoutNotify(item.CurrentRetail.ToString("F0"));
+                _suppressCallbacks = false;
+            }
 
             bool editable = item.IsEditable;
-            refs.RetailField.SetEnabled(editable);
-            refs.BtnDecrement.SetEnabled(editable);
-            refs.BtnIncrement.SetEnabled(editable);
-            refs.BtnSuperDeal.SetEnabled(editable);
-            refs.BtnSuggested.SetEnabled(editable);
-            refs.BtnMarginPlus15.SetEnabled(editable);
+            slot.RetailField?.SetEnabled(editable);
+
+            var controls = new[] { slot.BtnDecrement, slot.BtnIncrement, slot.BtnSuperDeal, slot.BtnSuggested, slot.BtnMarginPlus15 };
+            foreach (var btn in controls)
+            {
+                if (btn == null)
+                    continue;
+
+                btn.SetEnabled(editable);
+                LaptopLockStateHelper.ApplyLockState(btn, item.IsLimitedMode && !item.IsImpulseAccessory, !item.IsUnlocked, false);
+                if (item.IsImpulseAccessory)
+                {
+                    btn.AddToClassList(LaptopLockStateHelper.DisabledClass);
+                }
+            }
+
+            if (slot.LockBadge != null)
+            {
+                bool showLock = !item.IsUnlocked;
+                LaptopLockStateHelper.SetVisible(slot.LockBadge, showLock);
+                slot.LockBadge.text = UiStringKeys.StockLockedTag;
+                slot.LockBadge.EnableInClassList(LaptopLockStateHelper.LockedProgressionClass, showLock);
+            }
+
+            LaptopLockStateHelper.ApplyLockState(slot.Card, false, !item.IsUnlocked, false);
         }
     }
 }

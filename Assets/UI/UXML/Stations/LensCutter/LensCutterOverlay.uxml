@@ -1,46 +1,63 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/lens_cutter.uss" />
 
-    <ui:VisualElement name="lensCutterPanel" class="lens-cutter-panel">
-        <ui:Label text="LENS CUTTER MACHINE" class="cutter-title" />
-        <ui:Label name="materialInfoLabel" text="Cutting Lens..." class="cutter-subtitle" />
+    <ui:VisualElement name="cutterRoot" picking-mode="Ignore" class="cutter-root hud-safe-frame">
+        <!-- Bottom-docked Operator Console: keeps 3D spindle, lens chuck and wear LEDs unobstructed -->
+        <ui:VisualElement name="lensCutterPanel" picking-mode="Position" class="lens-cutter-panel surface-dark">
+            <ui:VisualElement class="cutter-header-row">
+                <ui:Label text="LENS CUTTER MACHINE" class="cutter-title" />
+                <ui:VisualElement name="patiencePausedBadge" picking-mode="Ignore" class="badge badge--info cutter-patience-badge">
+                    <ui:VisualElement picking-mode="Ignore" class="cutter-pause-glyph">
+                        <ui:VisualElement picking-mode="Ignore" class="cutter-pause-bar" />
+                        <ui:VisualElement picking-mode="Ignore" class="cutter-pause-bar" />
+                    </ui:VisualElement>
+                    <ui:Label name="patiencePausedLabel" text="Customer Patience Paused" picking-mode="Ignore" class="cutter-patience-label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
 
-        <!-- Cutting Progress -->
-        <ui:VisualElement class="meter-group">
-            <ui:VisualElement class="meter-label-row">
-                <ui:Label text="CUTTING PROGRESS" class="meter-name" />
-                <ui:Label name="progressValueLabel" text="0%" class="meter-value" />
+            <ui:Label name="materialInfoLabel" text="Cutting Lens..." class="cutter-subtitle" />
+
+            <!-- Cutting Progress -->
+            <ui:VisualElement class="meter-group">
+                <ui:VisualElement class="meter-label-row">
+                    <ui:Label text="CUTTING PROGRESS" class="meter-name" />
+                    <ui:Label name="progressValueLabel" text="0%" class="meter-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="cutter-bar-bg">
+                    <ui:VisualElement name="progressBarFill" class="cutter-bar-fill" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="cutter-bar-bg">
-                <ui:VisualElement name="progressBarFill" class="cutter-bar-fill" />
+
+            <!-- Mechanical / Thermal Stress with 45% and 75% threshold ticks -->
+            <ui:VisualElement class="meter-group">
+                <ui:VisualElement class="meter-label-row">
+                    <ui:Label text="THERMAL STRESS (Shatter above 75%)" class="meter-name" />
+                    <ui:Label name="stressValueLabel" text="0%" class="meter-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="cutter-bar-bg">
+                    <ui:VisualElement name="stressBarFill" class="cutter-bar-fill cutter-bar-fill--stress-low" />
+                    <ui:VisualElement picking-mode="Ignore" class="cutter-stress-tick cutter-stress-tick--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="cutter-stress-tick cutter-stress-tick--high" />
+                </ui:VisualElement>
             </ui:VisualElement>
+
+            <!-- Damping Status -->
+            <ui:Label name="dampingLabel" text="Hold [Space] to Brake Stress" class="damping-indicator" />
+
+            <!-- Status / Result Banner -->
+            <ui:Label name="statusBanner" text="" class="cutter-status-banner is-hidden" />
+
+            <!-- Controls Row -->
+            <ui:VisualElement class="layout-button-row">
+                <ui:Button name="stopCutterButton" text="Abort / Stop" class="btn btn--secondary" />
+            </ui:VisualElement>
+
+            <ui:Label text="Hold [Space] = Cool Cutter | [Esc / Right Click] = Cancel" class="cutter-controls-hint" />
         </ui:VisualElement>
-
-        <!-- Mechanical / Thermal Stress -->
-        <ui:VisualElement class="meter-group">
-            <ui:VisualElement class="meter-label-row">
-                <ui:Label text="THERMAL STRESS (Shatter > 75%)" class="meter-name" />
-                <ui:Label name="stressValueLabel" text="0%" class="meter-value" />
-            </ui:VisualElement>
-            <ui:VisualElement class="cutter-bar-bg">
-                <ui:VisualElement name="stressBarFill" class="cutter-bar-fill cutter-bar-fill--stress-low" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-
-        <!-- Damping Status -->
-        <ui:Label name="dampingLabel" text="HOLD [SPACE] TO COOL &amp; DAMPEN" class="damping-indicator" />
-
-        <!-- Status / Result Banner -->
-        <ui:Label name="statusBanner" text="" class="cutter-status-banner is-hidden" />
-
-        <!-- Controls Row -->
-        <ui:VisualElement class="layout-button-row">
-            <ui:Button name="stopCutterButton" text="Abort / Stop" class="btn btn--secondary" />
-        </ui:VisualElement>
-
-        <ui:Label text="Hold [Space] = Cool Cutter | [Esc / Right Click] = Cancel" class="cutter-controls-hint" />
     </ui:VisualElement>
 </ui:UXML>

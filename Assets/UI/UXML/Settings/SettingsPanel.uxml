@@ -84,6 +84,29 @@
                         <ui:DropdownField name="dropdown-settings-quality" class="settings-dropdown" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+
+                <!-- Prepared Visual Slots: Language, Accessibility & Keybindings (GDD §§20.10-20.11) -->
+                <ui:VisualElement name="settings-section-upcoming" class="settings-section">
+                    <ui:Label name="lbl-settings-section-upcoming" text="" class="settings-section-title" />
+
+                    <ui:VisualElement name="settings-slot-language" class="settings-upcoming-row">
+                        <ui:Label name="lbl-settings-language" text="" class="settings-label" />
+                        <ui:Label name="lbl-settings-language-desc" text="" class="settings-upcoming-desc" />
+                        <ui:Label name="lbl-settings-language-badge" text="" class="settings-upcoming-badge" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="settings-slot-accessibility" class="settings-upcoming-row">
+                        <ui:Label name="lbl-settings-accessibility" text="" class="settings-label" />
+                        <ui:Label name="lbl-settings-accessibility-desc" text="" class="settings-upcoming-desc" />
+                        <ui:Label name="lbl-settings-accessibility-badge" text="" class="settings-upcoming-badge" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="settings-slot-keybindings" class="settings-upcoming-row settings-row--last">
+                        <ui:Label name="lbl-settings-keybindings" text="" class="settings-label" />
+                        <ui:Label name="lbl-settings-keybindings-desc" text="" class="settings-upcoming-desc" />
+                        <ui:Label name="lbl-settings-keybindings-badge" text="" class="settings-upcoming-badge" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:ScrollView>
 
             <ui:VisualElement class="settings-footer">

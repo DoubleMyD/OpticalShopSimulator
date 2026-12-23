@@ -1,10 +1,20 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&amp;guid=b947df03e500d614ab038380925135ed&amp;type=3#_variables"/>
-    <Style src="project://database/Assets/UI/Styles/_base.uss?fileID=7433441132597879392&amp;guid=61f3da5d99914014c81de0ecf3766a88&amp;type=3#_base"/>
-    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss?fileID=7433441132597879392&amp;guid=bad5721e548db73469c26b4993254934&amp;type=3#indicators"/>
-    <Style src="project://database/Assets/UI/Styles/Components/npcProgressBar.uss?fileID=7433441132597879392&amp;guid=c595fefdadb4d4e49a3e29b1c7d3defd&amp;type=3#npcProgressBar"/>
-    <Style src="project://database/Assets/UI/Styles/Layouts/npc_progress_bar.uss?fileID=7433441132597879392&amp;guid=52b3478a4f78cb843928d281b708bf5d&amp;type=3#npc_progress_bar"/>
-    <ui:VisualElement name="bbRoot" class="npc-progress-bar">
-        <ui:ProgressBar value="22" title="90%" name="patiencebar" class="bb-progress-bar"/>
+    <Style src="project://database/Assets/UI/Styles/_variables.uss"/>
+    <Style src="project://database/Assets/UI/Styles/_base.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Components/npcProgressBar.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/npc_progress_bar.uss"/>
+    <ui:VisualElement name="bbRoot" class="npc-progress-bar billboard-pill" picking-mode="Ignore">
+        <ui:VisualElement name="billboard_service_badge" class="bb-icon-badge bb-service-badge bb-service--optical" picking-mode="Ignore">
+            <ui:Label name="billboard_service_glyph" text="RX" class="bb-icon-glyph font-numeric" picking-mode="Ignore"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="patience_track_wrap" class="bb-patience-track-wrap" picking-mode="Ignore">
+            <ui:ProgressBar value="100" title="" name="patiencebar" class="bb-progress-bar" picking-mode="Ignore"/>
+            <ui:VisualElement name="patience_notch_33" class="bb-patience-notch bb-patience-notch--33" picking-mode="Ignore"/>
+            <ui:VisualElement name="patience_notch_66" class="bb-patience-notch bb-patience-notch--66" picking-mode="Ignore"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="billboard_mood_badge" class="bb-icon-badge bb-mood-badge bb-mood--calm" picking-mode="Ignore">
+            <ui:Label name="billboard_mood_glyph" text="OK" class="bb-icon-glyph font-ui-bold" picking-mode="Ignore"/>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

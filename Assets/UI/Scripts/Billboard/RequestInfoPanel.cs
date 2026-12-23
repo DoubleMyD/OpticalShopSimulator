@@ -4,15 +4,25 @@ using UnityEngine.UIElements;
 
 namespace Blocks.Gameplay.Customers.UI
 {
-    /// <summary>Extends CustomerBillboardRoot to display the NPC's request data on their billboard panel using centralized English UiStringKeys.</summary>
+    /// <summary>
+    /// Extends CustomerBillboardRoot to bind pre-authored declarative request info elements
+    /// using centralized English UiStringKeys (zero procedural UI element creation).
+    /// </summary>
     [RequireComponent(typeof(CustomerBillboardRoot))]
     public class RequestInfoPanel : MonoBehaviour
     {
+        private const string ServiceOpticalClass = "bb-service--optical";
+        private const string ServiceRepairClass = "bb-service--repair";
+        private const string ServiceCheckoutClass = "bb-service--checkout";
+
         private CustomerStateMachine m_fsm;
         private CustomerBillboardRoot m_billboardRoot;
         private VisualElement m_requestContainer;
         private Label m_serviceLabel;
         private Label m_detailLabel;
+        private Label m_requestServiceTag;
+        private VisualElement m_serviceBadge;
+        private Label m_serviceGlyph;
 
         private void Awake()
         {
@@ -30,6 +40,9 @@ namespace Blocks.Gameplay.Customers.UI
             m_requestContainer = null;
             m_serviceLabel = null;
             m_detailLabel = null;
+            m_requestServiceTag = null;
+            m_serviceBadge = null;
+            m_serviceGlyph = null;
         }
 
         public void BindUI()
@@ -40,12 +53,7 @@ namespace Blocks.Gameplay.Customers.UI
             if (m_billboardRoot != null)
             {
                 m_billboardRoot.Initialize();
-                VisualElement root = m_billboardRoot.RootElement;
-                if (root != null)
-                {
-                    m_requestContainer = root.Q<VisualElement>("request_container");
-                    BindOrCreateLabels();
-                }
+                BindVisualTree(m_billboardRoot.RootElement);
             }
 
             if (m_fsm == null)
@@ -54,25 +62,25 @@ namespace Blocks.Gameplay.Customers.UI
             }
         }
 
-        private void BindOrCreateLabels()
+        public void BindVisualTree(VisualElement root)
         {
-            if (m_requestContainer == null) return;
-
-            m_serviceLabel = m_requestContainer.Q<Label>("service_label");
-            if (m_serviceLabel == null)
+            if (root == null)
             {
-                m_serviceLabel = new Label { name = "service_label" };
-                m_serviceLabel.AddToClassList("label-heading");
-                m_requestContainer.Add(m_serviceLabel);
+                m_requestContainer = null;
+                m_serviceLabel = null;
+                m_detailLabel = null;
+                m_requestServiceTag = null;
+                m_serviceBadge = null;
+                m_serviceGlyph = null;
+                return;
             }
 
-            m_detailLabel = m_requestContainer.Q<Label>("detail_label");
-            if (m_detailLabel == null)
-            {
-                m_detailLabel = new Label { name = "detail_label" };
-                m_detailLabel.AddToClassList("label-caption");
-                m_requestContainer.Add(m_detailLabel);
-            }
+            m_requestContainer = root.Q<VisualElement>("request_container");
+            m_serviceLabel = root.Q<Label>("service_label");
+            m_detailLabel = root.Q<Label>("detail_label");
+            m_requestServiceTag = root.Q<Label>("request_service_tag");
+            m_serviceBadge = root.Q<VisualElement>("billboard_service_badge");
+            m_serviceGlyph = root.Q<Label>("billboard_service_glyph");
         }
 
         private void LateUpdate()
@@ -80,7 +88,7 @@ namespace Blocks.Gameplay.Customers.UI
             UpdateDisplay();
         }
 
-        /// <summary>Syncs billboard labels using English UiStringKeys.</summary>
+        /// <summary>Syncs declarative billboard labels using English UiStringKeys.</summary>
         public void UpdateDisplay()
         {
             if (m_fsm == null || !m_fsm.HasRequest) return;
@@ -91,7 +99,14 @@ namespace Blocks.Gameplay.Customers.UI
                 if (m_requestContainer == null || m_serviceLabel == null || m_detailLabel == null) return;
             }
 
-            var req = m_fsm.Request;
+            ApplyDisplay(m_fsm.Request, m_fsm.LifecycleStage);
+        }
+
+        public void ApplyDisplay(CustomerRequest req, CustomerLifecycleStage stage)
+        {
+            bool isCheckout = stage == CustomerLifecycleStage.AtCheckout;
+            bool isRepair = !isCheckout && req.Type == RequestType.RepairJob;
+            bool isOptical = !isCheckout && !isRepair;
 
             string serviceText = req.Type switch
             {
@@ -100,8 +115,14 @@ namespace Blocks.Gameplay.Customers.UI
                 _ => UiStringKeys.CustomerSpeakerDefault
             };
 
+            string serviceTag = isCheckout
+                ? UiStringKeys.BillboardServiceTagCheckout
+                : isRepair
+                    ? UiStringKeys.BillboardServiceTagRepair
+                    : UiStringKeys.BillboardServiceTagOptical;
+
             string detailText;
-            if (m_fsm.LifecycleStage == CustomerLifecycleStage.ExteriorWaiting)
+            if (stage == CustomerLifecycleStage.ExteriorWaiting)
             {
                 detailText = UiStringKeys.CustomerStatusWaitingExterior;
             }
@@ -122,8 +143,24 @@ namespace Blocks.Gameplay.Customers.UI
                 detailText = UiStringKeys.CustomerStatusOutOfStock;
             }
 
-            m_serviceLabel.text = serviceText;
-            m_detailLabel.text = detailText;
+            if (m_serviceLabel != null)
+                m_serviceLabel.text = serviceText;
+
+            if (m_detailLabel != null)
+                m_detailLabel.text = detailText;
+
+            if (m_requestServiceTag != null)
+                m_requestServiceTag.text = serviceTag;
+
+            if (m_serviceBadge != null)
+            {
+                m_serviceBadge.EnableInClassList(ServiceOpticalClass, isOptical);
+                m_serviceBadge.EnableInClassList(ServiceRepairClass, isRepair);
+                m_serviceBadge.EnableInClassList(ServiceCheckoutClass, isCheckout);
+            }
+
+            if (m_serviceGlyph != null)
+                m_serviceGlyph.text = serviceTag;
         }
     }
 }

@@ -1,50 +1,73 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/repair_workbench.uss" />
 
-    <ui:VisualElement name="repairWorkbenchPanel" class="repair-workbench-panel">
-        <ui:Label text="SERVICE &amp; REPAIR BENCH" class="repair-title" />
-        <ui:Label name="taskTitleLabel" text="Task: Loose Screw" class="repair-task-name" />
-        <ui:Label name="instructionLabel" text="Hold [E] to tighten screw, release in GREEN zone" class="repair-instruction" />
-
-        <!-- Task 1: Loose Screw Container -->
-        <ui:VisualElement name="looseScrewContainer" class="repair-task-box">
-            <ui:VisualElement class="screw-meter-track">
-                <ui:VisualElement name="screwTargetZone" class="screw-target-zone" />
-                <ui:VisualElement name="screwFillBar" class="screw-fill-bar" />
+    <ui:VisualElement name="repairRoot" picking-mode="Ignore" class="repair-root hud-safe-frame">
+        <!-- Bottom-docked Workbench Dock: preserves upper 3D workbench and frame visibility -->
+        <ui:VisualElement name="repairWorkbenchPanel" picking-mode="Position" class="repair-workbench-panel surface-dark">
+            <ui:VisualElement class="repair-header-row">
+                <ui:Label name="repairTitleLabel" text="SERVICE / REPAIR BENCH" class="repair-title" />
+                <ui:VisualElement name="repairStrikeMeta" class="repair-strike-meta">
+                    <ui:VisualElement name="repairStrikeContainer" picking-mode="Ignore" class="repair-strike-pips">
+                        <ui:VisualElement name="repairStrikePip0" picking-mode="Ignore" class="repair-strike-pip repair-strike-pip--active" />
+                        <ui:VisualElement name="repairStrikePip1" picking-mode="Ignore" class="repair-strike-pip repair-strike-pip--active" />
+                    </ui:VisualElement>
+                    <ui:Label name="repairAttemptLabel" text="Repair Bench - Attempt 1/2 | Tier 1" class="repair-attempt-badge" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="screwValueLabel" text="Hold [E] to Tighten" class="cutter-controls-hint" />
-        </ui:VisualElement>
 
-        <!-- Task 2: Bent Frame Container -->
-        <ui:VisualElement name="bentFrameContainer" class="repair-task-box is-hidden">
-            <ui:VisualElement class="dial-track">
-                <ui:VisualElement name="dialCenterZone" class="dial-center-zone" />
-                <ui:VisualElement name="dialNeedle" class="dial-needle" />
+            <ui:VisualElement class="repair-task-header">
+                <ui:Label name="taskTitleLabel" text="Task: Loose Screw" class="repair-task-name" />
+                <ui:Label name="instructionLabel" text="Hold [E] to tighten screw, release in target zone" class="repair-instruction" />
             </ui:VisualElement>
-            <ui:Label text="Press [Space] when Needle is in Green Zone" class="cutter-controls-hint" />
-        </ui:VisualElement>
 
-        <!-- Task 3: Broken Arm Container -->
-        <ui:VisualElement name="brokenArmContainer" class="repair-task-box is-hidden">
-            <ui:Label text="Select Replacement Arm from Tray:" class="cutter-controls-hint" style="margin-bottom: 8px;" />
-            <ui:VisualElement name="armOptionsContainer" class="arm-options-row">
-                <ui:Button name="armOptionButton0" text="1: Classic Black Acetate" class="arm-option-btn" />
-                <ui:Button name="armOptionButton1" text="2: Slim Wire Titanium" class="arm-option-btn" />
-                <ui:Button name="armOptionButton2" text="3: Tortoiseshell Polymer" class="arm-option-btn" />
+            <!-- Task 1: Loose Screw Container (Double-Notch Target + Bullseye) -->
+            <ui:VisualElement name="looseScrewContainer" class="repair-task-box">
+                <ui:VisualElement class="screw-meter-track">
+                    <ui:VisualElement name="screwFillBar" picking-mode="Ignore" class="screw-fill-bar" />
+                    <ui:VisualElement name="screwTargetZone" picking-mode="Ignore" class="screw-target-zone" />
+                    <ui:VisualElement name="screwBullseyeZone" picking-mode="Ignore" class="screw-bullseye-zone" />
+                </ui:VisualElement>
+                <ui:Label name="screwValueLabel" text="Hold [E] to Tighten" class="repair-readout-hint" />
             </ui:VisualElement>
+
+            <!-- Task 2: Bent Frame Container (Double-Notch Center + Bullseye + High-Contrast Needle) -->
+            <ui:VisualElement name="bentFrameContainer" class="repair-task-box is-hidden">
+                <ui:VisualElement class="dial-track">
+                    <ui:VisualElement name="dialCenterZone" picking-mode="Ignore" class="dial-center-zone" />
+                    <ui:VisualElement name="dialBullseyeZone" picking-mode="Ignore" class="dial-bullseye-zone" />
+                    <ui:VisualElement name="dialNeedle" picking-mode="Ignore" class="dial-needle" />
+                </ui:VisualElement>
+                <ui:Label name="bentFrameHintLabel" text="Press [Space] when Needle is in target zone" class="repair-readout-hint cutter-controls-hint" />
+            </ui:VisualElement>
+
+            <!-- Task 3: Broken Arm Container (Declarative 6-Arm Bench Parts Caddy, 3x2 Grid) -->
+            <ui:VisualElement name="brokenArmContainer" class="repair-task-box is-hidden">
+                <ui:Label name="armCaddyHeaderLabel" text="Bench Parts Caddy (6 Arms):" class="repair-caddy-header cutter-controls-hint" />
+                <ui:VisualElement name="armOptionsContainer" class="arm-options-row">
+                    <ui:Button name="armOptionButton0" text="1: Left Black" class="arm-option-btn" />
+                    <ui:Button name="armOptionButton1" text="2: Right Black" class="arm-option-btn" />
+                    <ui:Button name="armOptionButton2" text="3: Left Tortoise" class="arm-option-btn" />
+                    <ui:Button name="armOptionButton3" text="4: Right Tortoise" class="arm-option-btn" />
+                    <ui:Button name="armOptionButton4" text="5: Left Silver" class="arm-option-btn" />
+                    <ui:Button name="armOptionButton5" text="6: Right Silver" class="arm-option-btn" />
+                </ui:VisualElement>
+                <ui:Button name="pinSelectedArmButton" text="Pin Selected Arm [E]" class="btn btn--primary btn--cta repair-pin-btn" />
+            </ui:VisualElement>
+
+            <!-- Result Status Banner -->
+            <ui:Label name="repairStatusBanner" text="" class="repair-status-banner is-hidden" />
+
+            <!-- Controls Row -->
+            <ui:VisualElement class="layout-button-row">
+                <ui:Button name="stopRepairButton" text="Exit Bench [RMB]" class="btn btn--secondary" />
+            </ui:VisualElement>
+
+            <ui:Label name="repairControlsHintLabel" text="[RMB / Q] = Exit Bench" class="cutter-controls-hint" />
         </ui:VisualElement>
-
-        <!-- Result Status Banner -->
-        <ui:Label name="repairStatusBanner" text="" class="repair-status-banner is-hidden" />
-
-        <!-- Controls Row -->
-        <ui:VisualElement class="layout-button-row">
-            <ui:Button name="stopRepairButton" text="Abort / Cancel" class="btn btn--secondary" />
-        </ui:VisualElement>
-
-        <ui:Label text="[Esc / Right Click] = Cancel Repair" class="cutter-controls-hint" />
     </ui:VisualElement>
 </ui:UXML>

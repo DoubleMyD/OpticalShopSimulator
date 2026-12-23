@@ -7,54 +7,93 @@ using UnityEngine.UIElements;
 
 namespace OpticalShop.Adapters.UI.Tabs
 {
+    /// <summary>
+    /// Shop Upgrades tab (OpticOS): declarative upgrade card grid with the 3 semantic lock classes
+    /// and the flagship Buyout Deed double-brass frame. Zero procedural elements or inline styles.
+    /// </summary>
     public class ShopUpgradesTabViewAdapter : MonoBehaviour, IShopUpgradesTabView
     {
-        private VisualElement _container;
-        private ScrollView _scrollView;
+        private const string BuyoutFrameClass = "laptop-buyout-deed-frame";
+        private const string BuyoutInnerClass = "laptop-buyout-deed-inner";
+        private const string FullWidthSlotClass = "laptop-upgrade-slot--full";
+        private const string OwnedPillClass = "laptop-pill--owned";
+        private const string AuthorizedPillClass = "laptop-pill--authorized";
+
+        private sealed class UpgradeCardSlot
+        {
+            public VisualElement Root;
+            public VisualElement Outer;
+            public VisualElement Inner;
+            public Label TitleLabel;
+            public Label BadgeLabel;
+            public Label DescLabel;
+            public Label CostLabel;
+            public Label NoteLabel;
+            public Label LockLabel;
+            public Button BuyButton;
+            public string BoundUpgradeId;
+            public decimal BoundCost;
+        }
+
         private Label _feedbackLabel;
         private Label _statusSummaryLabel;
         private Button _repayDebtButton;
         private ShopUpgradesTabPresenter _presenter;
 
+        private readonly List<UpgradeCardSlot> _slots = new List<UpgradeCardSlot>();
+
         public void Bind(VisualElement tabRoot, ShopUpgradesTabPresenter presenter)
         {
-            _container = tabRoot;
             _presenter = presenter;
-            _scrollView = tabRoot.Q<ScrollView>("upgrades-scroll");
             _feedbackLabel = tabRoot.Q<Label>("upgrades-feedback");
+            _statusSummaryLabel = tabRoot.Q<Label>("lbl-upgrades-status");
+            _repayDebtButton = tabRoot.Q<Button>("btn-upgrades-repay-debt");
 
-            EnsureStatusBar();
+            if (_repayDebtButton != null)
+            {
+                _repayDebtButton.text = UiStringKeys.StockRepayDebtButton;
+                _repayDebtButton.clicked += () => _presenter?.RepayMaxAffordableCreditDebt();
+            }
+
+            _slots.Clear();
+            for (int i = 0; ; i++)
+            {
+                var root = tabRoot.Q<VisualElement>($"upgrade-card-{i}");
+                if (root == null)
+                    break;
+
+                _slots.Add(CreateSlot(root));
+            }
         }
 
-        private void EnsureStatusBar()
+        private UpgradeCardSlot CreateSlot(VisualElement root)
         {
-            if (_container == null)
-                return;
-
-            var existingBar = _container.Q<VisualElement>("upgrades-status-bar");
-            if (existingBar != null)
-                return;
-
-            var bar = new VisualElement { name = "upgrades-status-bar" };
-            bar.style.flexDirection = FlexDirection.Row;
-            bar.style.justifyContent = Justify.SpaceBetween;
-            bar.style.alignItems = Align.Center;
-            bar.style.marginBottom = 8;
-
-            _statusSummaryLabel = new Label { name = "lbl-upgrades-status" };
-            _statusSummaryLabel.style.color = new Color(0.84f, 0.89f, 0.96f);
-
-            _repayDebtButton = new Button(() => _presenter?.RepayMaxAffordableCreditDebt())
+            var slot = new UpgradeCardSlot
             {
-                name = "btn-upgrades-repay-debt",
-                text = UiStringKeys.StockRepayDebtButton
+                Root = root,
+                Outer = root.Q<VisualElement>("upgrade-card-outer"),
+                Inner = root.Q<VisualElement>("upgrade-card-inner"),
+                TitleLabel = root.Q<Label>("lbl-upgrade-title"),
+                BadgeLabel = root.Q<Label>("lbl-upgrade-badge"),
+                DescLabel = root.Q<Label>("lbl-upgrade-desc"),
+                CostLabel = root.Q<Label>("lbl-upgrade-cost"),
+                NoteLabel = root.Q<Label>("lbl-upgrade-note"),
+                LockLabel = root.Q<Label>("lbl-upgrade-lock"),
+                BuyButton = root.Q<Button>("btn-upgrade-buy")
             };
 
-            bar.Add(_statusSummaryLabel);
-            bar.Add(_repayDebtButton);
+            if (slot.BuyButton != null)
+            {
+                slot.BuyButton.clicked += () =>
+                {
+                    if (!string.IsNullOrEmpty(slot.BoundUpgradeId))
+                    {
+                        _presenter?.PurchaseUpgrade(slot.BoundUpgradeId, slot.BoundCost);
+                    }
+                };
+            }
 
-            int insertIdx = _feedbackLabel != null ? _container.IndexOf(_feedbackLabel) : 0;
-            _container.Insert(Mathf.Max(0, insertIdx), bar);
+            return slot;
         }
 
         public void SetShopStatus(
@@ -72,67 +111,158 @@ namespace OpticalShop.Adapters.UI.Tabs
                 string debtStr = outstandingCreditDebt > 0m
                     ? string.Format(UiStringKeys.StockDebtStatusFormat, outstandingCreditDebt, availableCash)
                     : UiStringKeys.StockDebtZero;
-                _statusSummaryLabel.text = $"{capStr} | {shelfStr} | {debtStr}";
+                _statusSummaryLabel.text = string.Format(UiStringKeys.UpgradesStatusSummaryFormat, capStr, shelfStr, debtStr);
             }
 
             if (_repayDebtButton != null)
             {
-                _repayDebtButton.style.display = outstandingCreditDebt > 0m ? DisplayStyle.Flex : DisplayStyle.None;
-                _repayDebtButton.SetEnabled(!isLimitedMode && outstandingCreditDebt > 0m && availableCash > 0m);
+                bool hasDebt = outstandingCreditDebt > 0m;
+                LaptopLockStateHelper.SetVisible(_repayDebtButton, hasDebt);
+                _repayDebtButton.SetEnabled(!isLimitedMode && hasDebt && availableCash > 0m);
+                LaptopLockStateHelper.ApplyLockState(
+                    _repayDebtButton,
+                    isLimitedMode && hasDebt,
+                    false,
+                    !isLimitedMode && hasDebt && availableCash <= 0m);
             }
         }
 
         public void RenderUpgrades(IReadOnlyList<ShopUpgradeCardViewModel> upgrades)
         {
-            if (_scrollView == null || upgrades == null)
+            if (upgrades == null)
                 return;
 
-            _scrollView.Clear();
-
-            foreach (var up in upgrades)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                var card = new VisualElement();
-                card.AddToClassList("upgrade-card");
-                card.style.marginBottom = 8;
-                card.style.paddingBottom = 6;
-                card.style.borderBottomWidth = 1;
-                card.style.borderBottomColor = new Color(0.22f, 0.27f, 0.35f);
-
-                string titleText = up.MaxPurchaseCount > 1
-                    ? $"{up.Title} ({up.PurchasedCount}/{up.MaxPurchaseCount})"
-                    : up.Title;
-                var title = new Label(titleText);
-                title.style.unityFontStyleAndWeight = FontStyle.Bold;
-                title.style.color = Color.white;
-
-                var desc = new Label(up.Description);
-                var cost = new Label(string.Format(UiStringKeys.UpgradesCostLevelFormat, up.Cost, up.RequiredLevel));
-
-                var btnBuy = new Button(() => _presenter?.PurchaseUpgrade(up.UpgradeId, up.Cost))
+                var slot = _slots[i];
+                if (i >= upgrades.Count)
                 {
-                    text = up.IsPurchased ? UiStringKeys.UpgradesInstalledButton : UiStringKeys.UpgradesBuyInstallButton
-                };
-                btnBuy.SetEnabled(up.CanExecute);
-
-                card.Add(title);
-                card.Add(desc);
-                card.Add(cost);
-                if (!string.IsNullOrEmpty(up.StatusNote))
-                {
-                    card.Add(new Label(up.StatusNote));
+                    slot.BoundUpgradeId = null;
+                    LaptopLockStateHelper.SetVisible(slot.Root, false);
+                    continue;
                 }
-                card.Add(btnBuy);
-                _scrollView.Add(card);
+
+                LaptopLockStateHelper.SetVisible(slot.Root, true);
+                ApplyUpgrade(slot, upgrades[i]);
+            }
+        }
+
+        private static void ClearPill(Label pill)
+        {
+            if (pill == null)
+                return;
+
+            pill.RemoveFromClassList(OwnedPillClass);
+            pill.RemoveFromClassList(AuthorizedPillClass);
+            LaptopLockStateHelper.ClearLockClasses(pill);
+        }
+
+        private static void ApplyUpgrade(UpgradeCardSlot slot, ShopUpgradeCardViewModel up)
+        {
+            slot.BoundUpgradeId = up.UpgradeId;
+            slot.BoundCost = up.Cost;
+
+            bool isBuyout = string.Equals(up.UpgradeId, ShopUpgradeCatalog.CommercialBuyoutDeedId, System.StringComparison.Ordinal);
+            slot.Root.EnableInClassList(FullWidthSlotClass, isBuyout);
+            slot.Outer?.EnableInClassList(BuyoutFrameClass, isBuyout);
+            slot.Inner?.EnableInClassList(BuyoutInnerClass, isBuyout);
+
+            if (slot.TitleLabel != null)
+            {
+                slot.TitleLabel.text = up.MaxPurchaseCount > 1
+                    ? string.Format(UiStringKeys.UpgradesTitleCountFormat, up.Title, up.PurchasedCount, up.MaxPurchaseCount)
+                    : up.Title;
+            }
+
+            if (slot.DescLabel != null) slot.DescLabel.text = up.Description;
+            if (slot.CostLabel != null)
+                slot.CostLabel.text = string.Format(UiStringKeys.UpgradesCostLevelFormat, up.Cost, up.RequiredLevel);
+
+            var btn = slot.BuyButton;
+            if (btn != null)
+            {
+                btn.text = up.IsPurchased ? UiStringKeys.UpgradesInstalledButton : UiStringKeys.UpgradesBuyInstallButton;
+                btn.SetEnabled(up.CanExecute);
+                LaptopLockStateHelper.ClearLockClasses(btn);
+                btn.RemoveFromClassList("btn--brass");
+            }
+
+            LaptopLockStateHelper.ClearLockClasses(slot.Outer);
+            ClearPill(slot.BadgeLabel);
+            ClearPill(slot.LockLabel);
+
+            bool showBadge = false;
+            string badgeText = string.Empty;
+            bool showLock = false;
+            string lockText = string.Empty;
+
+            if (up.IsPurchased)
+            {
+                slot.Outer?.AddToClassList(LaptopLockStateHelper.DoneClass);
+                btn?.AddToClassList(LaptopLockStateHelper.DoneClass);
+                showBadge = true;
+                badgeText = UiStringKeys.UpgradesOwnedBadge;
+                slot.BadgeLabel?.AddToClassList(OwnedPillClass);
+            }
+            else if (up.IsLimitedMode)
+            {
+                btn?.AddToClassList(LaptopLockStateHelper.LockedLimitedClass);
+                showLock = true;
+                lockText = UiStringKeys.LaptopLockLimitedBadge;
+                slot.LockLabel?.AddToClassList(LaptopLockStateHelper.LockedLimitedClass);
+            }
+            else if (!up.IsUnlocked)
+            {
+                slot.Outer?.AddToClassList(LaptopLockStateHelper.LockedProgressionClass);
+                btn?.AddToClassList(LaptopLockStateHelper.LockedProgressionClass);
+                showLock = true;
+                lockText = string.IsNullOrEmpty(up.StatusNote)
+                    ? string.Format(UiStringKeys.LaptopLockProgressionBadgeFormat, up.RequiredLevel)
+                    : up.StatusNote;
+                slot.LockLabel?.AddToClassList(LaptopLockStateHelper.LockedProgressionClass);
+            }
+            else if (!up.CanAfford)
+            {
+                btn?.AddToClassList(LaptopLockStateHelper.LockedFundsClass);
+                showLock = true;
+                lockText = UiStringKeys.LaptopLockFundsBadge;
+                slot.LockLabel?.AddToClassList(LaptopLockStateHelper.LockedFundsClass);
+            }
+            else
+            {
+                btn?.AddToClassList("btn--brass");
+            }
+
+            if (isBuyout && !showBadge)
+            {
+                showBadge = true;
+                badgeText = UiStringKeys.RivalBuyoutDeedBadge;
+                slot.BadgeLabel?.AddToClassList(AuthorizedPillClass);
+            }
+
+            if (slot.BadgeLabel != null)
+            {
+                slot.BadgeLabel.text = badgeText;
+                LaptopLockStateHelper.SetVisible(slot.BadgeLabel, showBadge);
+            }
+
+            if (slot.LockLabel != null)
+            {
+                slot.LockLabel.text = lockText;
+                LaptopLockStateHelper.SetVisible(slot.LockLabel, showLock);
+            }
+
+            if (slot.NoteLabel != null)
+            {
+                bool showNote = !string.IsNullOrEmpty(up.StatusNote) && !up.IsPurchased && up.IsUnlocked && !up.IsLimitedMode;
+                slot.NoteLabel.text = showNote ? up.StatusNote : string.Empty;
+                LaptopLockStateHelper.SetVisible(slot.NoteLabel, showNote);
             }
         }
 
         public void ShowFeedback(string message, bool isError = false)
         {
-            if (_feedbackLabel != null)
-            {
-                _feedbackLabel.text = message;
-                _feedbackLabel.style.color = isError ? Color.red : Color.green;
-            }
+            LaptopLockStateHelper.ApplyFeedback(_feedbackLabel, message, isError);
         }
     }
 }

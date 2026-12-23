@@ -1,5 +1,92 @@
-.npc-progress-bar {
-    width: 100px;
+/* ==========================================================================
+   World-Space Customer Billboard Layout (L0 — Warm Walnut & Brass Register)
+   Native Unity 6000.4 USS Only
+   ========================================================================== */
+
+.billboard-main-container {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.billboard-patience-slot {
+    align-items: center;
+    justify-content: center;
+}
+
+.billboard-request-slot {
+    align-items: center;
+    justify-content: center;
+}
+
+.npc-progress-bar,
+.billboard-pill {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    width: 176px;
     height: auto;
-    position: absolute;
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+}
+
+.billboard-request-card {
+    min-width: 176px;
+    max-width: 224px;
+    margin-top: var(--space-1);
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--border-brass);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    align-items: stretch;
+}
+
+.billboard-request-container {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.billboard-request-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.bb-service-tag {
+    font-size: var(--fs-caption);
+    color: var(--accent-brass-on-dark);
+    background-color: var(--tint-brass-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-xs);
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
+    margin-right: var(--space-1);
+    white-space: nowrap;
+}
+
+.billboard-service-label {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    color: var(--text-on-dark-primary);
+    white-space: normal;
+}
+
+.billboard-detail-label {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    color: var(--text-on-dark-secondary);
+    white-space: normal;
 }

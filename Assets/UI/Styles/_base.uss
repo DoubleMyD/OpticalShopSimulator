@@ -1,16 +1,202 @@
+/* ==========================================================================
+   Optical Shop Simulator — Base Rules, Dual-Register Surfaces,
+   Safe-Frame Scaling, Semantic Lock States & Reduced Motion
+   ========================================================================== */
+
 Label {
-    font-size: var(--font-size-md);
-    color: var(--color-text-primary);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-body);
+    color: var(--text-on-dark-primary);
 }
 
 VisualElement {
     background-color: transparent;
 }
 
+/* --- Typography Role Helpers --- */
+.font-display {
+    -unity-font-definition: var(--font-display);
+    -unity-font-style: normal;
+}
+
+.font-ui {
+    -unity-font-definition: var(--font-ui);
+}
+
+.font-ui-bold {
+    -unity-font-definition: var(--font-ui-bold);
+    -unity-font-style: normal;
+}
+
+.font-numeric {
+    -unity-font-definition: var(--font-numeric);
+    -unity-font-style: normal;
+    white-space: nowrap;
+}
+
+/* --- Dual-Register Surface Scopes --- */
+.surface-paper {
+    background-color: var(--surface-paper-base);
+    color: var(--ink-primary);
+    border-width: var(--border-thin);
+    border-color: var(--border-paper-strong);
+}
+
+.surface-paper Label {
+    color: var(--ink-primary);
+}
+
+.surface-dark {
+    background-color: var(--surface-panel-dark);
+    color: var(--text-on-dark-primary);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+}
+
+.surface-dark Label {
+    color: var(--text-on-dark-primary);
+}
+
+/* --- Responsive Scaling & Modal Framing (21:9 / 16:10 / 16:9 Expand) --- */
+.hud-safe-frame {
+    width: 100%;
+    max-width: var(--hud-safe-max-width);
+    height: 100%;
+    align-self: center;
+    flex-grow: 1;
+}
+
+.modal-scrim {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: var(--scrim-modal);
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-6);
+}
+
+/* --- Standard MVP Utility Classes --- */
 .is-hidden {
-    display: none; /*layout collapsed*/
+    display: none; /* layout collapsed */
 }
 
 .is-invisible {
-    visibility: hidden; /*layout keep space*/
+    visibility: hidden; /* layout space preserved */
+}
+
+.is-disabled {
+    opacity: 0.48;
+}
+
+.is-active {
+    border-color: var(--border-brass);
+}
+
+.is-selected {
+    border-width: var(--border-medium);
+    border-color: var(--border-brass);
+    background-color: var(--tint-brass-dark);
+}
+
+.surface-paper .is-selected {
+    border-color: var(--accent-brass-on-light);
+    background-color: var(--tint-brass-light);
+}
+
+.is-current {
+    border-left-width: var(--border-accent);
+    border-left-color: var(--accent-brass-on-dark);
+}
+
+.surface-paper .is-current {
+    border-left-color: var(--accent-brass-on-light);
+}
+
+.is-done {
+    opacity: 0.72;
+}
+
+.is-error {
+    border-width: var(--border-medium);
+    border-color: var(--state-danger-on-dark);
+    background-color: var(--tint-danger-dark);
+}
+
+.surface-paper .is-error {
+    border-color: var(--state-danger-on-light);
+    background-color: var(--tint-danger-light);
+}
+
+.is-success {
+    border-width: var(--border-medium);
+    border-color: var(--state-positive-on-dark);
+    background-color: var(--tint-positive-dark);
+}
+
+.surface-paper .is-success {
+    border-color: var(--state-positive-on-light);
+    background-color: var(--tint-positive-light);
+}
+
+/* --- 3 Semantic Lock Classes (Never Raw :disabled Alone) --- */
+.is-locked-limited {
+    background-color: var(--tint-warning-dark);
+    border-width: var(--border-thin);
+    border-color: var(--state-warning-on-dark);
+    color: var(--state-warning-on-dark);
+    opacity: 0.88;
+}
+
+.surface-paper .is-locked-limited {
+    background-color: var(--tint-warning-light);
+    border-color: var(--state-warning-on-light);
+    color: var(--state-warning-on-light);
+}
+
+.is-locked-funds {
+    background-color: var(--tint-danger-dark);
+    border-width: var(--border-thin);
+    border-color: var(--state-danger-on-dark);
+    color: var(--state-danger-on-dark);
+    opacity: 0.88;
+}
+
+.surface-paper .is-locked-funds {
+    background-color: var(--tint-danger-light);
+    border-color: var(--state-danger-on-light);
+    color: var(--state-danger-on-light);
+}
+
+.is-locked-progression {
+    background-color: var(--tint-neutral-lock-dark);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    color: var(--text-on-dark-muted);
+    opacity: 0.76;
+}
+
+.surface-paper .is-locked-progression {
+    background-color: var(--tint-neutral-lock-light);
+    border-color: var(--border-paper-strong);
+    color: var(--ink-muted);
+}
+
+/* --- Global Focus & Reduced Motion Accessibility --- */
+:focus {
+    border-color: var(--border-brass);
+}
+
+.surface-paper :focus {
+    border-color: var(--accent-brass-on-light);
+}
+
+.a11y--reduced-motion * {
+    transition-duration: 0s;
+}
+
+.a11y--reduced-motion .btn:active {
+    scale: 1 1;
 }

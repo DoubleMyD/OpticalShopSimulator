@@ -6,9 +6,9 @@
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss?fileID=7433441132597879392&amp;guid=17315bd91465d284ca4982e48f3a067c&amp;type=3#labels"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/eye_test.uss?fileID=7433441132597879392&amp;guid=416d8411129eb7345ac28364e7a77b80&amp;type=3#eye_test"/>
 
-    <ui:VisualElement name="snellenRoot" picking-mode="Ignore" class="snellen-root is-hidden">
+    <ui:VisualElement name="snellenRoot" picking-mode="Ignore" class="snellen-root hud-safe-frame is-hidden">
         <!-- Bottom-docked Trial Frame Panel: leaves Snellen wall chart & NPC patience bar unobstructed -->
-        <ui:VisualElement name="eyeTestPanel" picking-mode="Position" class="snellen-panel">
+        <ui:VisualElement name="eyeTestPanel" picking-mode="Position" class="snellen-panel surface-dark">
             <!-- Header Row: Eye + Phase + Trial Frame Occluder Status -->
             <ui:VisualElement class="snellen-header-row">
                 <ui:VisualElement class="snellen-header-left">
@@ -17,12 +17,18 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="snellen-trial-frame">
                     <ui:VisualElement name="odEyeBox" class="snellen-eye-box snellen-eye-box--active">
-                        <ui:Label name="odEyeTitleLabel" text="OD (Right)" class="snellen-eye-title"/>
-                        <ui:Label name="odEyeStateLabel" text="ACTIVE" class="snellen-eye-state"/>
+                        <ui:VisualElement picking-mode="Ignore" class="snellen-eye-glyph"/>
+                        <ui:VisualElement picking-mode="Ignore" class="snellen-eye-meta">
+                            <ui:Label name="odEyeTitleLabel" text="OD (Right)" class="snellen-eye-title"/>
+                            <ui:Label name="odEyeStateLabel" text="ACTIVE" class="snellen-eye-state"/>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="osEyeBox" class="snellen-eye-box snellen-eye-box--occluded">
-                        <ui:Label name="osEyeTitleLabel" text="OS (Left)" class="snellen-eye-title"/>
-                        <ui:Label name="osEyeStateLabel" text="OCCLUDED" class="snellen-eye-state"/>
+                        <ui:VisualElement picking-mode="Ignore" class="snellen-eye-glyph"/>
+                        <ui:VisualElement picking-mode="Ignore" class="snellen-eye-meta">
+                            <ui:Label name="osEyeTitleLabel" text="OS (Left)" class="snellen-eye-title"/>
+                            <ui:Label name="osEyeStateLabel" text="OCCLUDED" class="snellen-eye-state"/>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -86,8 +92,8 @@
 
             <!-- Action Buttons + Controls Hint -->
             <ui:VisualElement name="bottomRow" class="snellen-action-row">
-                <ui:Button name="confirmButton" text="Confirm Step [E]" class="btn btn--primary"/>
-                <ui:Button name="stopButton" text="Exit Exam [RMB]" class="btn btn--secondary"/>
+                <ui:Button name="confirmButton" text="Confirm Step [E]" class="btn btn--primary btn--cta snellen-action-btn"/>
+                <ui:Button name="stopButton" text="Exit Exam [RMB]" class="btn btn--secondary snellen-action-btn"/>
             </ui:VisualElement>
             <ui:Label name="controlsHintLabel" text="[Click / Wheel] Select Lens  |  [E] Confirm Step  |  [RMB] Exit Exam  |  [Esc] Pause" class="snellen-controls-hint"/>
         </ui:VisualElement>

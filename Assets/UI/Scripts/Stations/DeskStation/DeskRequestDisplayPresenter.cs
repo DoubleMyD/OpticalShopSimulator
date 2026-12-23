@@ -150,6 +150,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
                 bool hasGlassesItem = m_bowl != null && (m_bowl.CollectedItems.ContainsKey(assembledId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled"));
                 m_view.AddItemToView(assembledId, hasGlassesItem);
             }
+            else
+            {
+                m_view.SetEmptyState(UiStringKeys.StationDeskEmptyTitle, UiStringKeys.StationDeskNoItemsRequired);
+            }
 
             if (m_deskStation != null && m_deskStation.CurrentMode == DeskInteractionMode.CheckoutRegister)
             {

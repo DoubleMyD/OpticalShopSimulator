@@ -1,23 +1,32 @@
+/* ==========================================================================
+   BuyoutEnding Layout — Flagship Acquisition Deed ("Carta & Atelier", Sort 60)
+   Warm Ivory Paper + Brass Seal & Tabular Career Ledger · Native USS Only
+   ========================================================================== */
+
 .buyout-overlay {
     position: absolute;
     left: 0;
     right: 0;
     top: 0;
     bottom: 0;
-    background-color: rgba(8, 14, 26, 0.84);
+    background-color: var(--scrim-modal);
     justify-content: center;
     align-items: center;
-    padding: 24px;
+    padding: var(--space-6);
 }
 
 .buyout-panel {
-    width: 600px;
-    max-width: 92%;
-    padding: 28px 30px 22px 30px;
-    background-color: rgba(20, 30, 50, 0.98);
-    border-width: 2px;
-    border-color: rgba(235, 193, 94, 0.82);
-    border-radius: 12px;
+    width: 640px;
+    max-width: 94%;
+    max-height: 92%;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+    padding-left: var(--space-8);
+    padding-right: var(--space-8);
+    background-color: var(--surface-paper-base);
+    border-width: var(--border-medium);
+    border-color: var(--accent-brass-on-light);
+    border-radius: var(--radius-lg);
     flex-direction: column;
     align-items: stretch;
 }
@@ -25,72 +34,91 @@
 .buyout-header {
     flex-direction: column;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-paper-strong);
 }
 
 .buyout-badge {
-    font-size: 11px;
-    -unity-font-style: bold;
-    color: rgb(255, 224, 130);
-    background-color: rgba(235, 193, 94, 0.16);
-    border-width: 1px;
-    border-color: rgba(235, 193, 94, 0.65);
-    border-radius: 12px;
-    padding: 4px 12px;
-    margin-bottom: 10px;
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-light);
+    background-color: var(--tint-brass-light);
+    border-width: var(--border-thin);
+    border-color: var(--accent-brass-on-light);
+    border-radius: var(--radius-pill);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-2);
     -unity-text-align: middle-center;
 }
 
 .buyout-title {
-    font-size: 28px;
-    -unity-font-style: bold;
-    color: rgb(247, 250, 255);
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-display);
+    -unity-font-style: normal;
+    color: var(--ink-primary);
     -unity-text-align: middle-center;
+    white-space: normal;
 }
 
 .buyout-sequence-box {
-    background-color: rgba(31, 45, 72, 0.85);
-    border-left-width: 4px;
-    border-left-color: rgb(235, 193, 94);
-    border-radius: 6px;
-    padding: 12px 14px;
-    margin-bottom: 16px;
+    background-color: var(--surface-paper-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-paper-subtle);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--accent-brass-on-light);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-4);
 }
 
 .buyout-sequence-text {
-    font-size: 14px;
-    color: rgb(228, 236, 248);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-body);
+    color: var(--ink-primary);
     white-space: normal;
     -unity-text-align: upper-left;
 }
 
 .buyout-section {
-    background-color: rgba(14, 22, 38, 0.72);
-    border-width: 1px;
-    border-color: rgba(94, 121, 163, 0.42);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    background-color: var(--surface-paper-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-paper-strong);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-4);
 }
 
 .buyout-section-title {
-    font-size: 13px;
-    -unity-font-style: bold;
-    color: rgb(163, 191, 230);
-    margin-bottom: 10px;
-    padding-bottom: 6px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(94, 121, 163, 0.35);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-light);
+    margin-bottom: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-paper-subtle);
 }
 
 .buyout-stat-row {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(94, 121, 163, 0.16);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-paper-subtle);
 }
 
 .buyout-stat-row--last {
@@ -99,37 +127,49 @@
 }
 
 .buyout-stat-label {
-    font-size: 14px;
-    color: rgb(198, 211, 230);
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: var(--space-3);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-body);
+    color: var(--ink-secondary);
+    white-space: normal;
 }
 
 .buyout-stat-value {
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: rgb(245, 248, 255);
+    flex-shrink: 0;
+    white-space: nowrap;
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--ink-primary);
     -unity-text-align: middle-right;
 }
 
 .buyout-stat-value--accent {
-    color: rgb(105, 240, 174);
+    color: var(--state-positive-on-light);
 }
 
 .buyout-stat-value--gold {
-    color: rgb(255, 224, 130);
+    color: var(--accent-brass-on-light);
 }
 
 .buyout-freeplay-box {
-    background-color: rgba(34, 84, 61, 0.28);
-    border-width: 1px;
-    border-color: rgba(105, 240, 174, 0.48);
-    border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 18px;
+    background-color: var(--tint-positive-light);
+    border-width: var(--border-thin);
+    border-color: var(--state-positive-on-light);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-5);
 }
 
 .buyout-freeplay-text {
-    font-size: 13px;
-    color: rgb(208, 245, 226);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    color: var(--state-positive-on-light);
     white-space: normal;
     -unity-text-align: middle-center;
 }
@@ -143,39 +183,63 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
 }
 
 .buyout-btn {
     flex-grow: 1;
-    height: 44px;
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    border-width: 0;
-    border-radius: 6px;
+    min-height: var(--size-cta-height);
+    height: auto;
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    border-width: var(--border-medium);
+    border-color: transparent;
+    border-radius: var(--radius-sm);
     -unity-text-align: middle-center;
-}
-
-.buyout-btn:hover {
-    opacity: 0.92;
+    transition-property: background-color, border-color, scale;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
 }
 
 .buyout-btn:active {
-    scale: 0.98;
+    scale: 0.98 0.98;
+}
+
+.buyout-btn:focus {
+    border-color: var(--ink-primary);
 }
 
 .buyout-btn--primary {
-    background-color: rgb(41, 133, 92);
-    margin-right: 10px;
+    background-color: var(--accent-brass-on-light);
+    border-color: var(--accent-brass-on-light);
+    color: var(--surface-paper-elevated);
+    margin-right: var(--space-3);
+}
+
+.buyout-btn--primary:hover {
+    background-color: #70480D;
+    border-color: var(--ink-primary);
 }
 
 .buyout-btn--secondary {
-    background-color: rgb(61, 74, 97);
+    background-color: var(--surface-paper-muted);
+    border-color: var(--border-paper-strong);
+    color: var(--ink-primary);
+}
+
+.buyout-btn--secondary:hover {
+    background-color: var(--surface-paper-pressed);
+    border-color: var(--accent-brass-on-light);
 }
 
 .buyout-dismiss-hint {
-    font-size: 12px;
-    color: rgba(200, 214, 235, 0.68);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    color: var(--ink-muted);
     -unity-text-align: middle-center;
 }

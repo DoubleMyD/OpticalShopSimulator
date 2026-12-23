@@ -1,137 +1,260 @@
 @import url("project://database/Assets/UI/Styles/_variables.uss?fileID=7433441132597879392&guid=b947df03e500d614ab038380925135ed&type=3#_variables");
 
-.lens-cutter-panel {
+/* ==========================================================================
+   Wave 3A — Warm Walnut & Brass Register (Bottom-Docked 3D Safe Zone)
+   Preserves >= 60% upper viewport for spindle, lens chuck & wear LEDs.
+   ========================================================================== */
+
+.cutter-root {
     position: absolute;
-    width: 640px;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    background-color: rgba(25, 28, 35, 0.92);
-    border-width: var(--border-width);
-    border-color: var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--size-panel-padding);
-    flex-direction: column;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    justify-content: flex-end;
     align-items: center;
+    padding-bottom: var(--space-5);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
 }
 
-.cutter-title {
-    font-size: var(--font-size-xl);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-sm);
-    -unity-text-align: middle-center;
+.lens-cutter-panel {
+    width: 720px;
+    max-width: 94%;
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-medium);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-lg);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+    flex-direction: column;
+    align-items: stretch;
 }
 
-.cutter-subtitle {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-md);
-    -unity-text-align: middle-center;
+.cutter-header-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-2);
+}
+
+.lens-cutter-panel .cutter-title {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    -unity-text-align: middle-left;
+}
+
+.cutter-patience-badge {
+    flex-direction: row;
+    align-items: center;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+}
+
+.cutter-pause-glyph {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 8px;
+    height: 10px;
+    margin-right: var(--space-2);
+    flex-shrink: 0;
+}
+
+.cutter-pause-bar {
+    width: 3px;
+    height: 10px;
+    border-radius: 1px;
+    background-color: var(--state-info-on-dark);
+}
+
+.lens-cutter-panel .cutter-patience-label {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--state-info-on-dark);
+    white-space: nowrap;
+}
+
+/* Head Wear & Required Tier Mini-Card */
+.lens-cutter-panel .cutter-subtitle {
+    width: 100%;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--border-brass);
+    border-radius: var(--radius-xs);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
+    margin-bottom: var(--space-3);
+    -unity-text-align: middle-left;
+    white-space: normal;
 }
 
 .meter-group {
     width: 100%;
     flex-direction: column;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--space-2);
 }
 
 .meter-label-row {
     width: 100%;
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: var(--spacing-xs);
+    align-items: center;
+    margin-bottom: var(--space-1);
 }
 
-.meter-name {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
-    -unity-font-style: var(--font-style-bold);
+.lens-cutter-panel .meter-name {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.meter-value {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
+.lens-cutter-panel .meter-value {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
+    white-space: nowrap;
 }
 
 .cutter-bar-bg {
+    position: relative;
     width: 100%;
-    height: 18px;
-    background-color: rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
+    height: 14px;
+    background-color: var(--surface-panel-pressed);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-pill);
     overflow: hidden;
 }
 
 .cutter-bar-fill {
     height: 100%;
     width: 0%;
-    border-radius: var(--radius-md);
-    background-color: var(--color-success);
+    border-radius: var(--radius-pill);
+    background-color: var(--state-positive-on-dark);
+    transition-property: background-color;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
 }
 
 .cutter-bar-fill--stress-low {
-    background-color: var(--color-success);
+    background-color: var(--state-positive-on-dark);
 }
 
 .cutter-bar-fill--stress-mid {
-    background-color: var(--color-warning);
+    background-color: var(--state-warning-on-dark);
 }
 
 .cutter-bar-fill--stress-high {
-    background-color: var(--color-danger);
+    background-color: var(--state-danger-on-dark);
 }
 
-.damping-indicator {
+.cutter-stress-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.cutter-stress-tick--mid {
+    left: 45%;
+    width: 1px;
+    background-color: rgba(247, 242, 232, 0.50);
+}
+
+.cutter-stress-tick--high {
+    left: 75%;
+    width: 2px;
+    background-color: var(--text-on-dark-primary);
+}
+
+.lens-cutter-panel .damping-indicator {
     width: 100%;
-    padding: var(--spacing-sm);
-    background-color: rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-md);
-    margin-bottom: var(--spacing-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-2);
     -unity-text-align: middle-center;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
 }
 
-.damping-indicator--active {
-    background-color: rgba(105, 240, 174, 0.25);
-    border-width: 1px;
-    border-color: var(--color-success);
-    color: var(--color-success);
-    -unity-font-style: var(--font-style-bold);
+.lens-cutter-panel .damping-indicator--active {
+    background-color: var(--tint-info-dark);
+    border-width: var(--border-medium);
+    border-color: var(--state-info-on-dark);
+    color: var(--state-info-on-dark);
 }
 
-.cutter-controls-hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    margin-top: var(--spacing-sm);
-    -unity-text-align: middle-center;
-}
-
-.cutter-status-banner {
+.lens-cutter-panel .cutter-status-banner {
     width: 100%;
-    padding: var(--spacing-sm);
-    margin-top: var(--spacing-sm);
-    border-radius: var(--radius-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-top: var(--space-1);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
     -unity-text-align: middle-center;
-    font-size: var(--font-size-md);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.cutter-status-banner--success {
-    background-color: rgba(105, 240, 174, 0.3);
-    color: var(--color-success);
+.lens-cutter-panel .cutter-status-banner--success {
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+    color: var(--state-positive-on-dark);
 }
 
-.cutter-status-banner--shatter {
-    background-color: rgba(255, 107, 107, 0.35);
-    color: var(--color-danger);
+.lens-cutter-panel .cutter-status-banner--shatter {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    color: var(--state-danger-on-dark);
 }
 
 .layout-button-row {
-    width: auto;
+    width: 100%;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin-top: var(--spacing-lg);
+    margin-top: var(--space-2);
+}
+
+.lens-cutter-panel .cutter-controls-hint {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
+    margin-top: var(--space-2);
+    -unity-text-align: middle-center;
 }

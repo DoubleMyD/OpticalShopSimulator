@@ -1,45 +1,242 @@
+/* ==========================================================================
+   Buttons Component — 7 Interactive States, Dual-Register & 3 Semantic Locks
+   Min clickable height: 40px (44px for .btn--cta), zero layout shift on hover
+   ========================================================================== */
+
 .btn {
-    height: var(--size-btn-height);
-    min-width: var(--size-btn-width); /* Allows growth if text is longer */
-    width: auto;                      /* Let Yoga calculate text auto-width */
-    padding-left: var(--spacing-md);  /* Ensure spacing around text */
-    padding-right: var(--spacing-md);
-    background-color: var(--color-bg-button-base);
-    border-width: var(--border-width);
-    border-color: var(--color-border);
+    min-height: var(--size-target-min);
+    height: auto;
+    min-width: var(--size-btn-width);
+    width: auto;
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-medium);
+    border-color: var(--border-dark-subtle);
     border-radius: var(--radius-sm);
-    font-size: var(--font-size-md);
-    -unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
     -unity-text-align: middle-center;
-    color: var(--color-text-primary);
+    color: var(--text-on-dark-primary);
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
 }
 
 .btn:hover {
-    opacity: 0.85;
+    background-color: var(--surface-panel-hover);
+    border-color: var(--border-brass);
 }
 
 .btn:active {
-    scale: 0.95;
+    scale: 0.98 0.98;
+    background-color: var(--surface-panel-pressed);
 }
 
+.btn:focus {
+    border-color: var(--border-brass);
+}
+
+.btn:disabled,
+.btn.is-disabled {
+    opacity: 0.48;
+}
+
+.btn:disabled:hover,
+.btn.is-disabled:hover {
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--border-dark-subtle);
+}
+
+.btn:disabled:active,
+.btn.is-disabled:active {
+    scale: 1 1;
+}
+
+/* --- Primary CTA Size Modifier --- */
+.btn--cta {
+    min-height: var(--size-cta-height);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+}
+
+/* --- Semantic Variants (Dark Register Default) --- */
 .btn--primary {
-    background-color: var(--color-bg-button-primary);
+    background-color: var(--state-positive-on-light);
+    border-color: var(--state-positive-on-dark);
+    color: var(--text-on-dark-primary);
+}
+
+.btn--primary:hover {
+    background-color: #257D54;
+    border-color: var(--text-on-dark-primary);
+}
+
+.btn--primary:active {
+    background-color: #18573A;
+}
+
+.btn--brass {
+    background-color: var(--accent-brass-on-light);
+    border-color: var(--accent-brass-on-dark);
+    color: var(--text-on-dark-primary);
+}
+
+.btn--brass:hover {
+    background-color: #9F6917;
+    border-color: var(--text-on-dark-primary);
 }
 
 .btn--secondary {
-    background-color: var(--color-bg-button-base);
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--border-dark-subtle);
+    color: var(--text-on-dark-primary);
+}
+
+.btn--ghost {
+    background-color: transparent;
+    border-color: var(--border-dark-subtle);
+    color: var(--text-on-dark-secondary);
+}
+
+.btn--ghost:hover {
+    background-color: var(--surface-panel-elevated);
+    color: var(--text-on-dark-primary);
+    border-color: var(--border-brass);
 }
 
 .btn--danger {
-    background-color: var(--color-danger);
+    background-color: var(--state-danger-on-light);
+    border-color: var(--state-danger-on-dark);
+    color: var(--text-on-dark-primary);
 }
 
-/* Filter chip modifier — overrides .btn's fixed width so chips size to their label */
+.btn--danger:hover {
+    background-color: #BC3A2D;
+    border-color: var(--text-on-dark-primary);
+}
+
+/* --- Paper Register ("Carta & Atelier") Overrides --- */
+.surface-paper .btn {
+    background-color: var(--surface-paper-elevated);
+    border-color: var(--border-paper-strong);
+    color: var(--ink-primary);
+}
+
+.surface-paper .btn:hover {
+    background-color: var(--surface-paper-hover);
+    border-color: var(--accent-brass-on-light);
+}
+
+.surface-paper .btn:active {
+    background-color: var(--surface-paper-pressed);
+}
+
+.surface-paper .btn:focus {
+    border-color: var(--accent-brass-on-light);
+}
+
+.surface-paper .btn--primary {
+    background-color: var(--state-positive-on-light);
+    border-color: var(--state-positive-on-light);
+    color: var(--surface-paper-elevated);
+}
+
+.surface-paper .btn--primary:hover {
+    background-color: #18573A;
+    border-color: var(--ink-primary);
+}
+
+.surface-paper .btn--brass {
+    background-color: var(--accent-brass-on-light);
+    border-color: var(--accent-brass-on-light);
+    color: var(--surface-paper-elevated);
+}
+
+.surface-paper .btn--danger {
+    background-color: var(--state-danger-on-light);
+    border-color: var(--state-danger-on-light);
+    color: var(--surface-paper-elevated);
+}
+
+.surface-paper .btn--ghost {
+    background-color: transparent;
+    border-color: var(--border-paper-subtle);
+    color: var(--ink-secondary);
+}
+
+.surface-paper .btn--ghost:hover {
+    background-color: var(--surface-paper-muted);
+    color: var(--ink-primary);
+}
+
+/* --- Interactive Error / Success & 3 Semantic Lock States --- */
+.btn.is-error {
+    border-color: var(--state-danger-on-dark);
+    background-color: var(--tint-danger-dark);
+}
+
+.btn.is-success {
+    border-color: var(--state-positive-on-dark);
+    background-color: var(--tint-positive-dark);
+}
+
+.btn.is-locked-limited,
+.btn.is-locked-limited:hover {
+    background-color: var(--tint-warning-dark);
+    border-color: var(--state-warning-on-dark);
+    color: var(--state-warning-on-dark);
+    opacity: 0.88;
+}
+
+.btn.is-locked-funds,
+.btn.is-locked-funds:hover {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    color: var(--state-danger-on-dark);
+    opacity: 0.88;
+}
+
+.btn.is-locked-progression,
+.btn.is-locked-progression:hover {
+    background-color: var(--tint-neutral-lock-dark);
+    border-color: var(--border-dark-subtle);
+    color: var(--text-on-dark-muted);
+    opacity: 0.76;
+}
+
+.surface-paper .btn.is-locked-limited,
+.surface-paper .btn.is-locked-limited:hover {
+    background-color: var(--tint-warning-light);
+    border-color: var(--state-warning-on-light);
+    color: var(--state-warning-on-light);
+}
+
+.surface-paper .btn.is-locked-funds,
+.surface-paper .btn.is-locked-funds:hover {
+    background-color: var(--tint-danger-light);
+    border-color: var(--state-danger-on-light);
+    color: var(--state-danger-on-light);
+}
+
+.surface-paper .btn.is-locked-progression,
+.surface-paper .btn.is-locked-progression:hover {
+    background-color: var(--tint-neutral-lock-light);
+    border-color: var(--border-paper-strong);
+    color: var(--ink-muted);
+}
+
+/* Filter chip modifier — sizes flexibly to label */
 .filter-chip {
     width: auto;
     min-width: 80px;
+    min-height: 36px;
     flex-shrink: 0;
-    padding-left: var(--spacing-md);
-    padding-right: var(--spacing-md);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    border-radius: var(--radius-pill);
 }
 

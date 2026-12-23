@@ -28,12 +28,31 @@ namespace OpticalShop.Adapters.UI
         private StringEvent _subscribedFocusEnter;
         private GameEvent _subscribedFocusExit;
 
+        private const int MaxToastSlots = 2;
+        private const float DefaultToastDurationSeconds = 3.0f;
+        private const string CashNegativeClass = "hud-cash-balance--negative";
+        private const string CursorInteractiveClass = "cursor-pointer--interactive";
+        private const string ToastInfoClass = "hud-toast--info";
+        private const string ToastSuccessClass = "hud-toast--success";
+        private const string ToastWarningClass = "hud-toast--warning";
+        private const string ToastDangerClass = "hud-toast--danger";
+
+        private struct ToastEntry
+        {
+            public bool IsActive;
+            public string Message;
+            public string Level;
+            public float RemainingSeconds;
+        }
+
         // Visual Element references (pure HUD only)
         private Label _lblRepLevel;
         private ProgressBar _pbRepXP;
         private Label _lblPhaseClock;
         private Label _lblCashBalance;
+        private Label _lblDebtBadge;
         private Label _lblObjective;
+        private VisualElement _cursorPointer;
         private VisualElement _promptContainer;
         private Label _lblPrompt;
         private VisualElement _graceWarningBanner;
@@ -42,6 +61,9 @@ namespace OpticalShop.Adapters.UI
         private Label _lblEarlyClosePrompt;
         private VisualElement _graffitiAlert;
         private VisualElement _bouncerAlert;
+        private readonly VisualElement[] _toastSlots = new VisualElement[MaxToastSlots];
+        private readonly Label[] _toastLabels = new Label[MaxToastSlots];
+        private readonly ToastEntry[] _activeToasts = new ToastEntry[MaxToastSlots];
 
         // Standalone fallback fields when no PauseMenuViewAdapter is present in isolated test fixtures
         private bool _fallbackPauseVisible;
@@ -53,6 +75,18 @@ namespace OpticalShop.Adapters.UI
         public bool IsInteractionPromptVisible { get; private set; }
         public string CurrentInteractionPromptText { get; private set; } = string.Empty;
         public bool IsEarlyClosePromptVisible { get; private set; }
+        public int ActiveToastCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < MaxToastSlots; i++)
+                {
+                    if (_activeToasts[i].IsActive) count++;
+                }
+                return count;
+            }
+        }
 
         public bool IsPauseMenuVisible
         {
@@ -209,6 +243,12 @@ namespace OpticalShop.Adapters.UI
             }
 
             _presenter?.RefreshView();
+
+            bool isPaused = GameCompositionRoot.Instance != null && GameCompositionRoot.Instance.IsPaused;
+            if (!isPaused)
+            {
+                TickToasts(Time.deltaTime);
+            }
         }
 
         private void QueryVisualElements()
@@ -230,7 +270,9 @@ namespace OpticalShop.Adapters.UI
             _pbRepXP = root.Q<ProgressBar>("pb-rep-xp");
             _lblPhaseClock = root.Q<Label>("lbl-phase-clock");
             _lblCashBalance = root.Q<Label>("lbl-cash-balance");
+            _lblDebtBadge = root.Q<Label>("lbl-debt-badge");
             _lblObjective = root.Q<Label>("lbl-objective");
+            _cursorPointer = root.Q<VisualElement>("cursorPointer");
             _promptContainer = root.Q<VisualElement>("prompt-container");
             _lblPrompt = root.Q<Label>("lbl-prompt");
             _graceWarningBanner = root.Q<VisualElement>("grace-warning-banner");
@@ -240,8 +282,17 @@ namespace OpticalShop.Adapters.UI
             _graffitiAlert = root.Q<VisualElement>("graffiti-alert");
             _bouncerAlert = root.Q<VisualElement>("bouncer-alert");
 
+            for (int i = 0; i < MaxToastSlots; i++)
+            {
+                _toastSlots[i] = root.Q<VisualElement>($"toast-slot-{i}");
+                _toastLabels[i] = root.Q<Label>($"lbl-toast-{i}");
+            }
+
             ApplyStaticStringKeys();
             SetElementVisible(_earlyCloseBanner, IsEarlyClosePromptVisible);
+            SetElementVisible(_promptContainer, IsInteractionPromptVisible);
+            _cursorPointer?.EnableInClassList(CursorInteractiveClass, IsInteractionPromptVisible);
+            RefreshToastVisuals();
 
             _isUiWired = true;
         }
@@ -252,7 +303,9 @@ namespace OpticalShop.Adapters.UI
             _pbRepXP = null;
             _lblPhaseClock = null;
             _lblCashBalance = null;
+            _lblDebtBadge = null;
             _lblObjective = null;
+            _cursorPointer = null;
             _promptContainer = null;
             _lblPrompt = null;
             _graceWarningBanner = null;
@@ -261,6 +314,12 @@ namespace OpticalShop.Adapters.UI
             _lblEarlyClosePrompt = null;
             _graffitiAlert = null;
             _bouncerAlert = null;
+
+            for (int i = 0; i < MaxToastSlots; i++)
+            {
+                _toastSlots[i] = null;
+                _toastLabels[i] = null;
+            }
         }
 
         private void ApplyStaticStringKeys()
@@ -309,16 +368,23 @@ namespace OpticalShop.Adapters.UI
             }
 
             if (_lblCashBalance != null)
+            {
                 _lblCashBalance.text = string.Format(UiStringKeys.HudCashFormat, vm.CashBalance);
+                _lblCashBalance.EnableInClassList(CashNegativeClass, vm.CashBalance < 0m);
+            }
+
+            bool hasDebt = vm.OutstandingCreditDebt > 0m;
+            SetElementVisible(_lblDebtBadge, hasDebt);
+            if (_lblDebtBadge != null && hasDebt)
+            {
+                _lblDebtBadge.text = string.Format(UiStringKeys.HudDebtBadgeFormat, vm.OutstandingCreditDebt);
+            }
 
             if (_lblObjective != null)
                 _lblObjective.text = string.Format(UiStringKeys.HudObjectiveFormat, vm.ObjectiveText);
 
-            if (_graffitiAlert != null)
-                _graffitiAlert.style.display = vm.HasGraffitiWarningActive ? DisplayStyle.Flex : DisplayStyle.None;
-
-            if (_bouncerAlert != null)
-                _bouncerAlert.style.display = vm.HasBouncerWarningActive ? DisplayStyle.Flex : DisplayStyle.None;
+            SetElementVisible(_graffitiAlert, vm.HasGraffitiWarningActive);
+            SetElementVisible(_bouncerAlert, vm.HasBouncerWarningActive);
 
             IsEarlyClosePromptVisible = vm.IsEarlyClosePromptVisible;
             SetElementVisible(_earlyCloseBanner, vm.IsEarlyClosePromptVisible);
@@ -329,17 +395,16 @@ namespace OpticalShop.Adapters.UI
             IsInteractionPromptVisible = visible;
             CurrentInteractionPromptText = visible ? (promptText ?? string.Empty) : string.Empty;
 
-            if (_promptContainer != null)
-                _promptContainer.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            SetElementVisible(_promptContainer, visible);
+            _cursorPointer?.EnableInClassList(CursorInteractiveClass, visible);
 
             if (_lblPrompt != null)
-                _lblPrompt.text = promptText;
+                _lblPrompt.text = promptText ?? string.Empty;
         }
 
         public void SetGraceWarning(bool visible, float secondsRemaining)
         {
-            if (_graceWarningBanner != null)
-                _graceWarningBanner.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            SetElementVisible(_graceWarningBanner, visible);
 
             if (_lblGraceTimer != null && visible)
             {
@@ -351,6 +416,117 @@ namespace OpticalShop.Adapters.UI
         public void ShowToastNotification(string message, string level = "info")
         {
             Debug.Log($"[HUD Toast - {level}] {message}");
+
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+
+            string normalizedLevel = NormalizeToastLevel(level);
+
+            if (!_activeToasts[0].IsActive)
+            {
+                _activeToasts[0] = new ToastEntry
+                {
+                    IsActive = true,
+                    Message = message,
+                    Level = normalizedLevel,
+                    RemainingSeconds = DefaultToastDurationSeconds
+                };
+            }
+            else if (!_activeToasts[1].IsActive)
+            {
+                _activeToasts[1] = new ToastEntry
+                {
+                    IsActive = true,
+                    Message = message,
+                    Level = normalizedLevel,
+                    RemainingSeconds = DefaultToastDurationSeconds
+                };
+            }
+            else
+            {
+                // Shift oldest toast out so max 2 Tier-1 toasts stay visible simultaneously
+                _activeToasts[0] = _activeToasts[1];
+                _activeToasts[1] = new ToastEntry
+                {
+                    IsActive = true,
+                    Message = message,
+                    Level = normalizedLevel,
+                    RemainingSeconds = DefaultToastDurationSeconds
+                };
+            }
+
+            RefreshToastVisuals();
+        }
+
+        public void TickToasts(float deltaTime)
+        {
+            if (deltaTime <= 0f)
+                return;
+
+            bool changed = false;
+            for (int i = 0; i < MaxToastSlots; i++)
+            {
+                if (!_activeToasts[i].IsActive)
+                    continue;
+
+                _activeToasts[i].RemainingSeconds -= deltaTime;
+                if (_activeToasts[i].RemainingSeconds <= 0f)
+                {
+                    _activeToasts[i] = default;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                if (!_activeToasts[0].IsActive && _activeToasts[1].IsActive)
+                {
+                    _activeToasts[0] = _activeToasts[1];
+                    _activeToasts[1] = default;
+                }
+
+                RefreshToastVisuals();
+            }
+        }
+
+        private void RefreshToastVisuals()
+        {
+            for (int i = 0; i < MaxToastSlots; i++)
+            {
+                var slot = _toastSlots[i];
+                var label = _toastLabels[i];
+                var entry = _activeToasts[i];
+
+                SetElementVisible(slot, entry.IsActive);
+
+                if (slot != null)
+                {
+                    slot.EnableInClassList(ToastInfoClass, entry.IsActive && entry.Level == "info");
+                    slot.EnableInClassList(ToastSuccessClass, entry.IsActive && entry.Level == "success");
+                    slot.EnableInClassList(ToastWarningClass, entry.IsActive && entry.Level == "warning");
+                    slot.EnableInClassList(ToastDangerClass, entry.IsActive && entry.Level == "danger");
+                }
+
+                if (label != null)
+                {
+                    label.text = entry.IsActive ? (entry.Message ?? string.Empty) : string.Empty;
+                }
+            }
+        }
+
+        private static string NormalizeToastLevel(string level)
+        {
+            if (string.IsNullOrWhiteSpace(level))
+                return "info";
+
+            string lower = level.Trim().ToLowerInvariant();
+            if (lower == "success" || lower == "warning" || lower == "danger")
+                return lower;
+
+            if (lower == "error")
+                return "danger";
+
+            return "info";
         }
 
         // === Pause Menu Forwarding Facade (delegates to PauseMenuViewAdapter) ===

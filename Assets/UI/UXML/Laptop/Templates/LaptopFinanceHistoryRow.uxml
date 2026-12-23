@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <ui:VisualElement name="finance-history-row" class="finance-ledger-row">
+        <ui:Label name="lbl-history-text" text="" class="finance-ledger-row__text font-numeric" />
+    </ui:VisualElement>
+</ui:UXML>

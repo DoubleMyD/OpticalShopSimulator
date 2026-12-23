@@ -4,7 +4,7 @@
     <Style src="project://database/Assets/UI/Styles/Layouts/buyout_ending.uss" />
 
     <ui:VisualElement name="buyout-ending-overlay" picking-mode="Position" class="buyout-overlay is-hidden">
-        <ui:VisualElement name="buyout-ending-panel" class="buyout-panel">
+        <ui:VisualElement name="buyout-ending-panel" class="buyout-panel surface-paper">
             <!-- Victory Header -->
             <ui:VisualElement class="buyout-header">
                 <ui:Label name="lbl-buyout-badge" text="" class="buyout-badge" />

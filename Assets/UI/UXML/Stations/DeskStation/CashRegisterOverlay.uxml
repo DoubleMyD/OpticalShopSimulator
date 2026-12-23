@@ -1,77 +1,82 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/_variables.uss" />
+    <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/cash_register.uss" />
 
-    <ui:VisualElement name="cashRegisterPanel" class="cash-register-panel">
-        <ui:VisualElement class="register-header-row">
-            <ui:Label name="registerTitleLabel" text="CHECKOUT COUNTER &amp; CASH REGISTER" class="register-title" />
-            <ui:Label name="registerQualityBadge" text="" class="register-tag" />
-        </ui:VisualElement>
-
-        <!-- Green LED Display (GDD §7.4 & §14.4) -->
-        <ui:VisualElement class="register-led-box">
-            <ui:Label name="orderLineLabel" text="ORDER: $0.00" class="register-led-line" />
-            <ui:Label name="impulseLineLabel" text="" class="register-led-line is-hidden" />
-            <ui:Label name="ultrasonicLineLabel" text="" class="register-led-line is-hidden" />
-            <ui:Label name="tipLineLabel" text="" class="register-led-line is-hidden" />
-            <ui:Label name="totalDueLabel" text="TOTAL DUE: $0.00" class="register-led-total" />
-            <ui:VisualElement class="register-led-row">
-                <ui:Label name="receivedLabel" text="RECEIVED: $0.00" class="register-led-line" />
-                <ui:Label name="changeDueLabel" text="CHANGE DUE: $0.00" class="register-led-line" />
-                <ui:Label name="assembledChangeLabel" text="ASSEMBLED CHANGE: $0.00" class="register-led-line" />
+    <ui:VisualElement name="cashRegisterRoot" picking-mode="Ignore" class="cash-register-root hud-safe-frame">
+        <!-- Lower-center Register Console: preserves upper counter and customer view -->
+        <ui:VisualElement name="cashRegisterPanel" picking-mode="Position" class="cash-register-panel surface-dark">
+            <ui:VisualElement class="register-header-row">
+                <ui:Label name="registerTitleLabel" text="CHECKOUT COUNTER / CASH REGISTER" class="register-title" />
+                <ui:Label name="registerQualityBadge" text="" class="register-tag" />
             </ui:VisualElement>
-        </ui:VisualElement>
 
-        <!-- Cash Operations Panel (~70%) -->
-        <ui:VisualElement name="cashPanel" class="register-section-box">
-            <ui:Button name="openDrawerButton" text="Collect Cash &amp; Open Drawer" class="btn btn--primary" />
-            <ui:VisualElement name="billsRow" class="denom-row">
-                <ui:Button name="denomBtn_5000" text="$50" class="denom-btn" />
-                <ui:Button name="denomBtn_2000" text="$20" class="denom-btn" />
-                <ui:Button name="denomBtn_1000" text="$10" class="denom-btn" />
-                <ui:Button name="denomBtn_500" text="$5" class="denom-btn" />
-                <ui:Button name="denomBtn_100" text="$1" class="denom-btn" />
+            <!-- Green LED Display -->
+            <ui:VisualElement class="register-led-box">
+                <ui:Label name="orderLineLabel" text="ORDER: $0.00" class="register-led-line" />
+                <ui:Label name="impulseLineLabel" text="" class="register-led-line is-hidden" />
+                <ui:Label name="ultrasonicLineLabel" text="" class="register-led-line is-hidden" />
+                <ui:Label name="tipLineLabel" text="" class="register-led-line is-hidden" />
+                <ui:Label name="totalDueLabel" text="TOTAL DUE: $0.00" class="register-led-total" />
+                <ui:VisualElement class="register-led-row">
+                    <ui:Label name="receivedLabel" text="RECEIVED: $0.00" class="register-led-line" />
+                    <ui:Label name="changeDueLabel" text="CHANGE DUE: $0.00" class="register-led-line" />
+                    <ui:Label name="assembledChangeLabel" text="ASSEMBLED CHANGE: $0.00" class="register-led-line" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="coinsRow" class="denom-row">
-                <ui:Button name="denomBtn_50" text="50¢" class="denom-btn" />
-                <ui:Button name="denomBtn_25" text="25¢" class="denom-btn" />
-                <ui:Button name="denomBtn_10" text="10¢" class="denom-btn" />
+
+            <!-- Cash Operations Panel (~70%) -->
+            <ui:VisualElement name="cashPanel" class="register-section-box">
+                <ui:Button name="openDrawerButton" text="Collect Cash / Open Drawer" class="btn btn--brass register-open-drawer-btn" />
+                <ui:VisualElement name="billsRow" class="denom-row denom-row--bills">
+                    <ui:Button name="denomBtn_5000" text="$50" class="denom-btn" />
+                    <ui:Button name="denomBtn_2000" text="$20" class="denom-btn" />
+                    <ui:Button name="denomBtn_1000" text="$10" class="denom-btn" />
+                    <ui:Button name="denomBtn_500" text="$5" class="denom-btn" />
+                    <ui:Button name="denomBtn_100" text="$1" class="denom-btn" />
+                </ui:VisualElement>
+                <ui:VisualElement name="coinsRow" class="denom-row denom-row--coins">
+                    <ui:Button name="denomBtn_50" text="50¢" class="denom-btn" />
+                    <ui:Button name="denomBtn_25" text="25¢" class="denom-btn" />
+                    <ui:Button name="denomBtn_10" text="10¢" class="denom-btn" />
+                </ui:VisualElement>
+                <ui:VisualElement class="register-action-row">
+                    <ui:Button name="smartRegisterButton" text="Smart Register (Exact Change)" class="btn btn--secondary is-hidden" />
+                    <ui:Button name="printReceiptButton" text="Print Receipt [E]" class="btn btn--primary btn--cta" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="register-action-row">
-                <ui:Button name="smartRegisterButton" text="Smart Register (Exact Change)" class="btn btn--secondary is-hidden" />
-                <ui:Button name="printReceiptButton" text="Print Receipt [E]" class="btn btn--primary" />
+
+            <!-- Contactless POS Panel (~30%) -->
+            <ui:VisualElement name="posPanel" class="register-section-box register-pos-box is-hidden">
+                <ui:Label name="posAmountLabel" text="AMOUNT DUE: $0.00" class="register-led-total register-pos-amount" />
+                <ui:Button name="posTapButton" text="Tap Card (Contactless POS)" class="btn btn--primary btn--cta" />
+                <ui:VisualElement class="pos-progress-track">
+                    <ui:VisualElement name="posProgressBarFill" class="pos-progress-fill" />
+                </ui:VisualElement>
+                <ui:Label name="posStatusLabel" text="Ready" class="register-led-line" />
             </ui:VisualElement>
-        </ui:VisualElement>
 
-        <!-- Contactless POS Panel (~30%) -->
-        <ui:VisualElement name="posPanel" class="register-section-box is-hidden">
-            <ui:Label name="posAmountLabel" text="AMOUNT DUE: $0.00" class="register-led-total" />
-            <ui:Button name="posTapButton" text="Tap Card (Contactless POS)" class="btn btn--primary" />
-            <ui:VisualElement class="pos-progress-track">
-                <ui:VisualElement name="posProgressBarFill" class="pos-progress-fill" />
+            <!-- Countertop Impulse Rack Summary -->
+            <ui:VisualElement name="impulseRackPanel" class="register-section-box">
+                <ui:Label name="impulseRackHeaderLabel" text="COUNTERTOP IMPULSE RACK" class="register-section-header" />
+                <ui:VisualElement class="impulse-slots-row">
+                    <ui:Label name="impulseSlot0Label" text="Microfiber: $8 (x0)" class="impulse-slot-label" />
+                    <ui:Label name="impulseSlot1Label" text="Spray: $12 (x0)" class="impulse-slot-label" />
+                    <ui:Label name="impulseSlot2Label" text="Case: $15 (x0)" class="impulse-slot-label" />
+                </ui:VisualElement>
+                <ui:Label name="impulseBarkLabel" text="" class="impulse-bark-label is-hidden" />
             </ui:VisualElement>
-            <ui:Label name="posStatusLabel" text="Ready" class="register-led-line" />
-        </ui:VisualElement>
 
-        <!-- Countertop Impulse Rack Summary -->
-        <ui:VisualElement name="impulseRackPanel" class="register-section-box">
-            <ui:Label name="impulseRackHeaderLabel" text="COUNTERTOP IMPULSE RACK" class="register-section-header" />
-            <ui:VisualElement class="impulse-slots-row">
-                <ui:Label name="impulseSlot0Label" text="Microfiber: $8 (x0)" class="impulse-slot-label" />
-                <ui:Label name="impulseSlot1Label" text="Spray: $12 (x0)" class="impulse-slot-label" />
-                <ui:Label name="impulseSlot2Label" text="Case: $15 (x0)" class="impulse-slot-label" />
+            <ui:Label name="registerStatusBanner" text="" class="register-status-banner is-hidden" />
+
+            <ui:VisualElement class="register-footer-row">
+                <ui:Button name="exitRegisterButton" text="Exit Register [Q]" class="btn btn--secondary" />
             </ui:VisualElement>
-            <ui:Label name="impulseBarkLabel" text="" class="impulse-bark-label is-hidden" />
+
+            <ui:Label name="controlsHintLabel" text="[LMB] Add Change | [RMB] Remove Last / Exit | [Q] Exit (Keep Tray) | [E] Print Receipt" class="register-controls-hint" />
         </ui:VisualElement>
-
-        <ui:Label name="registerStatusBanner" text="" class="register-status-banner is-hidden" />
-
-        <ui:VisualElement class="register-action-row">
-            <ui:Button name="exitRegisterButton" text="Exit Register [Q]" class="btn btn--secondary" />
-        </ui:VisualElement>
-
-        <ui:Label name="controlsHintLabel" text="[LMB] Add Change | [RMB] Remove Last / Exit | [Q] Exit (Keep Tray) | [E] Print Receipt" class="register-controls-hint" />
     </ui:VisualElement>
 </ui:UXML>

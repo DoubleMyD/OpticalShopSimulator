@@ -1,112 +1,188 @@
-@import url("../_variables.uss");
+/* ==========================================================================
+   World-Space DeskRequestDisplay — "Scheda Ordine Carta Avorio" (L0)
+   Register: "Carta & Atelier" (#F6F1E7 / #FFFDF9 / #231D18 / Brass Rule)
+   Strictly non-interactive (picking-mode="Ignore"). Native Unity 6000.4 USS.
+   ========================================================================== */
 
-/* --- ROOT PANEL --- */
 .debug-panel-root {
-    background-color: var(--color-bg-dark);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-md);
-    min-width: 240px;
-    border-width: var(--border-width);
-    border-color: var(--color-border);
+    background-color: var(--surface-paper-base);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    min-width: 260px;
+    max-width: 340px;
+    border-width: var(--border-thin);
+    border-color: var(--border-paper-strong);
+    border-top-width: var(--border-accent);
+    border-top-color: var(--accent-brass-on-light);
 }
 
-.debug-panel-root:hover {
-    border-color: var(--color-success);
-}
-
-/* --- HEADER CONTAINER --- */
+/* --- Header with Subtle Brass Rule --- */
 .debug-header-container {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    border-bottom-width: var(--border-width);
-    border-bottom-color: var(--color-border);
-    padding-bottom: var(--spacing-sm);
-    margin-bottom: var(--spacing-sm);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--accent-brass-on-light);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-2);
 }
 
-/* --- LABELS & BADGES --- */
-.debug-request-label {
-    font-size: var(--font-size-md);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
+.debug-panel-root .debug-request-label {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--ink-primary);
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: var(--space-2);
+    white-space: normal;
 }
 
-.debug-status-badge {
-    font-size: var(--font-size-xs);
-    background-color: var(--color-bg-overlay);
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-primary);
-    border-width: 1px;
-    border-color: var(--color-border);
+.debug-panel-root .debug-status-badge {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    background-color: var(--tint-brass-light);
+    border-width: var(--border-thin);
+    border-color: var(--accent-brass-on-light);
+    border-radius: var(--radius-xs);
+    color: var(--accent-brass-on-light);
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
-/* --- DETAILS CONTAINER --- */
+.debug-panel-root .desk-status-badge--complete {
+    background-color: var(--tint-positive-light);
+    border-color: var(--state-positive-on-light);
+    color: var(--state-positive-on-light);
+}
+
+/* --- Details & Elevated Item List --- */
 .debug-details-container {
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--space-2);
 }
 
-.debug-detail-info-label {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-sm);
+.debug-panel-root .debug-detail-info-label {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    color: var(--ink-secondary);
+    margin-bottom: var(--space-2);
+    white-space: normal;
 }
 
 .debug-item-list {
     flex-direction: column;
-    min-height: 10px;
+    background-color: var(--surface-paper-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-paper-subtle);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
 }
 
-/* --- ITEM ROW & ICON (Dynamic elements created by View) --- */
+/* --- Declarative Empty State --- */
+.desk-empty-state {
+    flex-direction: column;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
+}
+
+.debug-panel-root .desk-empty-title {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-light);
+    margin-bottom: 2px;
+}
+
+.debug-panel-root .desk-empty-body {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    color: var(--ink-muted);
+    white-space: normal;
+}
+
+/* --- Declarative Item Row Slots --- */
 .desk-item-row {
     flex-direction: row;
     align-items: center;
-    margin-top: var(--spacing-xs);
-    margin-bottom: var(--spacing-xs);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    margin-bottom: 2px;
 }
 
 .desk-item-icon {
-    width: 24px;
-    height: 24px;
-    margin-right: var(--spacing-sm);
-    background-color: var(--color-bg-button-base);
-    border-radius: var(--radius-sm);
+    width: 22px;
+    height: 22px;
+    margin-right: var(--space-2);
+    background-color: var(--surface-paper-muted);
+    border-width: var(--border-thin);
+    border-color: var(--border-paper-subtle);
+    border-radius: var(--radius-xs);
+    flex-shrink: 0;
 }
 
-.desk-item-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-primary);
-    -unity-font-style: var(--font-style-normal);
+.debug-panel-root .desk-item-label {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    color: var(--ink-primary);
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
 }
 
-.desk-item-label--collected {
-    color: var(--color-success);
-    -unity-font-style: var(--font-style-bold);
+.debug-panel-root .desk-item-label--collected {
+    -unity-font-definition: var(--font-ui-bold);
+    color: var(--state-positive-on-light);
 }
 
-/* --- ACTION CONTAINER --- */
+.debug-panel-root .desk-item-check {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    color: var(--state-positive-on-light);
+    background-color: var(--tint-positive-light);
+    border-width: var(--border-thin);
+    border-color: var(--state-positive-on-light);
+    border-radius: var(--radius-xs);
+    padding-top: 1px;
+    padding-bottom: 1px;
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
+    margin-left: var(--space-2);
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* --- Informational Action Callout Strip (Non-Interactive) --- */
 .debug-action-container {
-    margin-top: var(--spacing-sm);
+    margin-top: var(--space-2);
 }
 
-/* --- ACTION BUTTON --- */
-.debug-action-button {
-    height: var(--size-btn-height);
-    background-color: var(--color-bg-button-primary);
-    color: var(--color-text-primary);
-    -unity-font-style: var(--font-style-bold);
-    font-size: var(--font-size-md);
-    border-radius: var(--radius-sm);
-    border-width: var(--border-width);
-    border-color: var(--color-border);
+.debug-panel-root .debug-action-button {
+    min-height: 32px;
+    background-color: var(--tint-brass-light);
+    color: var(--ink-primary);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--accent-brass-on-light);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
     -unity-text-align: middle-center;
-}
-
-.debug-action-button:hover {
-    opacity: 0.85;
-}
-
-.debug-action-button:active {
-    scale: 0.95;
+    white-space: normal;
 }

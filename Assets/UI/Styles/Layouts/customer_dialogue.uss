@@ -1,18 +1,38 @@
 @import url("../_variables.uss");
 
-/* --- ROOT DIALOGUE CARD --- */
-.dialogue-card-root {
-    background-color: rgba(18, 24, 38, 0.95);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-md);
-    min-width: 320px;
-    max-width: 440px;
-    border-width: 2px;
-    border-color: rgba(56, 189, 248, 0.4);
+/* ==========================================================================
+   Wave 3C — Customer Dialogue (Warm Walnut & Brass Register)
+   Lower-center card preserves >= 70% upper viewport for customer visibility.
+   ========================================================================== */
+
+.dialogue-root {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: var(--space-5);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
 }
 
-.dialogue-card-root:hover {
-    border-color: rgba(56, 189, 248, 0.8);
+/* --- ROOT DIALOGUE CARD --- */
+.dialogue-card-root {
+    width: 560px;
+    min-width: 340px;
+    max-width: 94%;
+    background-color: var(--surface-panel-dark);
+    border-radius: var(--radius-lg);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+    border-width: var(--border-medium);
+    border-color: var(--border-brass);
+    flex-direction: column;
+    align-items: stretch;
 }
 
 /* --- HEADER CONTAINER --- */
@@ -20,77 +40,129 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.15);
-    padding-bottom: var(--spacing-sm);
-    margin-bottom: var(--spacing-sm);
+    flex-wrap: wrap;
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-dark-subtle);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-2);
 }
 
-.dialogue-speaker-name {
-    font-size: var(--font-size-md);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
+.dialogue-card-root .dialogue-speaker-name {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.dialogue-keyword-pill {
-    font-size: var(--font-size-xs);
-    background-color: rgba(56, 189, 248, 0.2);
-    border-color: rgba(56, 189, 248, 0.6);
-    border-width: 1px;
-    border-radius: var(--radius-sm);
-    padding: var(--spacing-xs) var(--spacing-sm);
-    color: #38BDF8;
-    -unity-font-style: var(--font-style-bold);
+.dialogue-card-root .dialogue-keyword-pill {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    background-color: var(--tint-brass-dark);
+    border-color: var(--border-brass);
+    border-width: var(--border-thin);
+    border-radius: var(--radius-xs);
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    color: var(--accent-brass-on-dark);
+    white-space: nowrap;
+}
+
+.dialogue-card-root .dialogue-keyword-pill--repair {
+    background-color: var(--tint-warning-dark);
+    border-color: var(--state-warning-on-dark);
+    color: var(--state-warning-on-dark);
 }
 
 /* --- SPEECH CONTAINER --- */
 .dialogue-speech-container {
-    margin-bottom: var(--spacing-md);
-    min-height: 48px;
+    margin-bottom: var(--space-3);
+    min-height: 44px;
     justify-content: center;
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
 }
 
-.dialogue-speech-label {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
+.dialogue-card-root .dialogue-speech-label {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
     white-space: normal;
     -unity-text-align: middle-left;
 }
 
-/* --- CHOICES CONTAINER --- */
+/* --- CHOICES CONTAINER (Unity 6 native flex margin spacing) --- */
 .dialogue-choices-container {
     flex-direction: column;
-    gap: 6px;
-    margin-top: var(--spacing-xs);
+    align-items: stretch;
+    margin-top: var(--space-1);
 }
 
 /* --- CHOICE BUTTON STYLES --- */
 .dialogue-choice-button {
-    min-height: 34px;
-    background-color: rgba(30, 41, 59, 0.9);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.2);
+    min-height: var(--size-target-min);
+    height: auto;
+    margin-bottom: var(--space-2);
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-left-width: var(--border-accent);
+    border-color: var(--border-dark-subtle);
+    border-left-color: var(--border-brass);
     border-radius: var(--radius-sm);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
-    padding: 6px 10px;
+    color: var(--text-on-dark-primary);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
     -unity-text-align: middle-left;
     white-space: normal;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
 }
 
 .dialogue-choice-button:hover {
-    background-color: rgba(56, 189, 248, 0.25);
-    border-color: #38BDF8;
+    background-color: var(--surface-panel-hover);
+    border-color: var(--border-brass);
+    border-left-color: var(--accent-brass-on-dark);
+    color: var(--accent-brass-on-dark);
+}
+
+.dialogue-choice-button:focus {
+    border-color: var(--accent-brass-on-dark);
 }
 
 .dialogue-choice-button:active {
-    background-color: rgba(56, 189, 248, 0.4);
+    background-color: var(--tint-brass-dark);
+    scale: 0.99 0.99;
 }
 
 .dialogue-choice-button:disabled {
-    background-color: rgba(15, 23, 42, 0.5);
-    border-color: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.35);
+    background-color: var(--surface-panel-pressed);
+    border-color: var(--border-dark-subtle);
+    border-left-color: var(--text-on-dark-muted);
+    color: var(--text-on-dark-muted);
+    opacity: 0.55;
+}
+
+.dialogue-choice-button:disabled:hover,
+.dialogue-choice-button:disabled:active {
+    background-color: var(--surface-panel-pressed);
+    border-color: var(--border-dark-subtle);
+    border-left-color: var(--text-on-dark-muted);
+    color: var(--text-on-dark-muted);
+    scale: 1 1;
 }
 

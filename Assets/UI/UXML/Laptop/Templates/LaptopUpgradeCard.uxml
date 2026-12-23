@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
+    <ui:VisualElement name="upgrade-card-outer" class="laptop-card upgrade-card">
+        <ui:VisualElement name="upgrade-card-inner" class="upgrade-card__inner">
+            <ui:VisualElement class="upgrade-card__header">
+                <ui:Label name="lbl-upgrade-title" text="" class="laptop-card-title" />
+                <ui:Label name="lbl-upgrade-badge" text="" class="laptop-pill is-hidden" />
+            </ui:VisualElement>
+            <ui:Label name="lbl-upgrade-desc" text="" class="upgrade-card__desc" />
+            <ui:Label name="lbl-upgrade-cost" text="" class="laptop-metric-mono upgrade-card__cost" />
+            <ui:Label name="lbl-upgrade-note" text="" class="upgrade-card__note is-hidden" />
+            <ui:VisualElement class="upgrade-card__footer">
+                <ui:Label name="lbl-upgrade-lock" text="" class="laptop-pill is-hidden" />
+                <ui:Button name="btn-upgrade-buy" text="" class="btn btn--cta upgrade-card__btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

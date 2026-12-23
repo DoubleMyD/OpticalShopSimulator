@@ -3,7 +3,7 @@
     <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/day1_checklist.uss" />
 
-    <ui:VisualElement name="day1-checklist-root" picking-mode="Ignore" class="checklist-root">
+    <ui:VisualElement name="day1-checklist-root" picking-mode="Ignore" class="checklist-root hud-safe-frame">
         <ui:VisualElement name="day1-checklist-card" picking-mode="Ignore" class="checklist-card is-hidden">
             <!-- Header -->
             <ui:VisualElement picking-mode="Ignore" class="checklist-header">

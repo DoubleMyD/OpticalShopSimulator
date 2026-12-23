@@ -1,28 +1,35 @@
 /* Snellen Eye Exam 3-Phase Trial Frame Layout (Master GDD §§7.1, 14.2, 20.3) */
 @import url("../_variables.uss");
 
-.is-hidden {
-    display: none;
-}
+/* ==========================================================================
+   Wave 3A — Warm Walnut & Brass Register (Colorblind-Safe Optical Pairs)
+   Lower-docked Trial Frame preserves >= 64% upper 3D Snellen wall chart.
+   ========================================================================== */
 
 .snellen-root {
     position: absolute;
     left: 0;
+    right: 0;
     top: 0;
-    width: 100%;
-    height: 100%;
+    bottom: 0;
     justify-content: flex-end;
     align-items: center;
-    padding-bottom: 24px;
+    padding-bottom: var(--space-4);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
 }
 
 .snellen-panel {
-    width: 820px;
-    background-color: rgba(15, 23, 42, 0.92);
-    border-width: var(--border-width);
-    border-color: var(--color-border);
+    width: 860px;
+    max-width: 96%;
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-medium);
+    border-color: var(--border-brass);
     border-radius: var(--radius-lg);
-    padding: 16px 22px;
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
     flex-direction: column;
     align-items: stretch;
 }
@@ -31,192 +38,316 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
 }
 
 .snellen-header-left {
     flex-direction: column;
+    flex-shrink: 1;
 }
 
-.snellen-title {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: var(--color-text-primary);
+.snellen-panel .snellen-title {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.snellen-phase {
-    font-size: 14px;
-    color: rgb(56, 189, 248);
+.snellen-panel .snellen-phase {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
     margin-top: 2px;
 }
 
 .snellen-trial-frame {
     flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .snellen-eye-box {
-    width: 120px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    border-width: 2px;
-    margin-left: 8px;
+    flex-direction: row;
     align-items: center;
+    min-width: 128px;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-3);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-medium);
+    margin-left: var(--space-2);
+}
+
+.snellen-eye-glyph {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    border-width: var(--border-medium);
+    margin-right: var(--space-2);
+    flex-shrink: 0;
+}
+
+.snellen-eye-meta {
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 .snellen-eye-box--active {
-    background-color: rgba(34, 197, 94, 0.22);
-    border-color: rgb(74, 222, 128);
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+}
+
+.snellen-eye-box--active .snellen-eye-glyph {
+    border-color: var(--state-positive-on-dark);
+    background-color: transparent;
 }
 
 .snellen-eye-box--occluded {
-    background-color: rgba(51, 65, 85, 0.75);
-    border-color: rgb(100, 116, 139);
+    background-color: var(--surface-panel-pressed);
+    border-color: var(--border-dark-subtle);
+    opacity: 0.72;
 }
 
-.snellen-eye-title {
-    font-size: 12px;
-    -unity-font-style: bold;
-    color: var(--color-text-primary);
+.snellen-eye-box--occluded .snellen-eye-glyph {
+    border-color: var(--text-on-dark-muted);
+    background-color: var(--text-on-dark-muted);
 }
 
-.snellen-eye-state {
-    font-size: 11px;
-    color: var(--color-text-secondary);
+.snellen-panel .snellen-eye-title {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    white-space: nowrap;
+}
+
+.snellen-panel .snellen-eye-state {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
+    white-space: nowrap;
+}
+
+.snellen-panel .snellen-eye-box--active .snellen-eye-state {
+    color: var(--state-positive-on-dark);
 }
 
 .snellen-status-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    background-color: rgba(30, 41, 59, 0.85);
-    border-radius: 6px;
-    padding: 8px 14px;
-    margin-bottom: 12px;
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-bottom: var(--space-2);
 }
 
-.snellen-value-pill {
-    min-width: 120px;
-    padding: 4px 12px;
-    border-radius: 6px;
-    background-color: rgba(15, 23, 42, 0.9);
-    color: rgb(250, 204, 21);
-    font-size: 20px;
-    -unity-font-style: bold;
+.snellen-panel .snellen-value-pill {
+    min-width: 132px;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    background-color: var(--surface-panel-pressed);
+    color: var(--accent-brass-on-dark);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
     -unity-text-align: middle-center;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
-.snellen-feedback-label {
+.snellen-panel .snellen-feedback-label {
     flex-grow: 1;
-    margin-left: 16px;
-    font-size: 16px;
+    flex-shrink: 1;
+    margin-left: var(--space-4);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-body);
     -unity-font-style: italic;
-    color: var(--color-text-primary);
+    color: var(--text-on-dark-primary);
     -unity-text-align: middle-left;
+    white-space: normal;
 }
 
 .snellen-rack-section {
     flex-direction: column;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
 }
 
 .snellen-lens-row {
     flex-direction: row;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: var(--space-1);
 }
 
-.snellen-rack-label {
-    width: 175px;
-    font-size: 13px;
-    -unity-font-style: bold;
-    color: var(--color-text-secondary);
+.snellen-panel .snellen-rack-label {
+    width: 184px;
+    flex-shrink: 0;
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
+    padding-right: var(--space-2);
 }
 
-.snellen-rack-label--red {
-    color: rgb(248, 113, 113);
+.snellen-panel .snellen-rack-label--red {
+    color: var(--lens-convex-on-dark);
 }
 
-.snellen-rack-label--blue {
-    color: rgb(96, 165, 250);
+.snellen-panel .snellen-rack-label--blue {
+    color: var(--lens-concave-on-dark);
 }
 
 .snellen-lens-buttons {
     flex-direction: row;
     flex-wrap: wrap;
     flex-grow: 1;
+    align-items: center;
 }
 
 .snellen-lens-btn {
     min-width: 74px;
-    height: 36px;
-    margin-right: 6px;
-    margin-bottom: 4px;
-    border-radius: 6px;
-    border-width: 2px;
-    font-size: 14px;
-    -unity-font-style: bold;
-    color: rgb(248, 250, 252);
+    min-height: 36px;
+    height: auto;
+    margin-right: var(--space-2);
+    margin-bottom: var(--space-1);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-medium);
+    border-left-width: var(--border-accent);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    -unity-text-align: middle-center;
+    color: var(--text-on-dark-primary);
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--border-dark-subtle);
+    white-space: nowrap;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
 }
 
+.snellen-lens-btn:active {
+    scale: 0.98 0.98;
+}
+
+.snellen-lens-btn:focus {
+    border-color: var(--border-brass);
+}
+
+/* Convex (+) — rounded silhouette + colorblind-safe convex token */
 .snellen-lens-btn--red {
-    background-color: rgba(185, 28, 28, 0.45);
-    border-color: rgba(248, 113, 113, 0.65);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--lens-convex-on-dark);
+    color: var(--text-on-dark-primary);
 }
 
 .snellen-lens-btn--red:hover {
-    background-color: rgba(220, 38, 38, 0.72);
+    background-color: var(--lens-convex-color);
+    border-color: var(--text-on-dark-primary);
 }
 
+/* Concave (-) — crisp squared silhouette + colorblind-safe concave token */
 .snellen-lens-btn--blue {
-    background-color: rgba(29, 78, 216, 0.45);
-    border-color: rgba(96, 165, 250, 0.65);
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--lens-concave-on-dark);
+    color: var(--text-on-dark-primary);
 }
 
 .snellen-lens-btn--blue:hover {
-    background-color: rgba(37, 99, 235, 0.72);
+    background-color: var(--lens-concave-color);
+    border-color: var(--text-on-dark-primary);
 }
 
 .snellen-lens-btn--cyl {
-    background-color: rgba(51, 65, 85, 0.75);
-    border-color: rgba(148, 163, 184, 0.65);
+    border-radius: var(--radius-sm);
+    border-left-width: var(--border-medium);
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--border-dark-subtle);
+    color: var(--text-on-dark-primary);
 }
 
 .snellen-lens-btn--cyl:hover {
-    background-color: rgba(71, 85, 105, 0.92);
+    background-color: var(--surface-panel-hover);
+    border-color: var(--border-brass);
 }
 
-.snellen-lens-btn--selected {
-    border-color: rgb(250, 204, 21);
-    background-color: rgba(234, 179, 8, 0.38);
+/* Active Selection overrides convex/concave/cyl borders cleanly */
+.snellen-panel .snellen-lens-btn--selected,
+.snellen-panel .snellen-lens-btn--red.snellen-lens-btn--selected,
+.snellen-panel .snellen-lens-btn--blue.snellen-lens-btn--selected,
+.snellen-panel .snellen-lens-btn--cyl.snellen-lens-btn--selected {
+    background-color: var(--tint-brass-dark);
+    border-color: var(--accent-brass-on-dark);
+    color: var(--accent-brass-on-dark);
+}
+
+.snellen-panel .snellen-lens-btn--selected:hover {
+    border-color: var(--text-on-dark-primary);
 }
 
 .snellen-axis-row {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin-top: 6px;
+    margin-top: var(--space-1);
 }
 
-.snellen-axis-readout {
-    min-width: 110px;
-    font-size: 22px;
-    -unity-font-style: bold;
-    color: rgb(250, 204, 21);
+.snellen-panel .snellen-axis-readout {
+    min-width: 112px;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    background-color: var(--surface-panel-pressed);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-h1);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
     -unity-text-align: middle-center;
-    margin-left: 14px;
-    margin-right: 14px;
+    margin-left: var(--space-3);
+    margin-right: var(--space-3);
+    white-space: nowrap;
 }
 
 .snellen-action-row {
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    margin-top: 6px;
+    margin-top: var(--space-1);
 }
 
-.snellen-controls-hint {
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--color-text-secondary);
+.snellen-action-btn {
+    margin-left: var(--space-2);
+    margin-right: var(--space-2);
+}
+
+.snellen-panel .snellen-controls-hint {
+    margin-top: var(--space-2);
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
     -unity-text-align: middle-center;
 }

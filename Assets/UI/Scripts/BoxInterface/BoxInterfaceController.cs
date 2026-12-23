@@ -2,6 +2,7 @@ using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.Inventory;
+using OpticalShop.Application.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -14,6 +15,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
 
         private DeliveryBox _activeBox;
         private UIDocument _uiDocument;
+        private Label _titleLabel;
         private Label _itemLabel;
         private Label _hintLabel;
 
@@ -119,8 +121,14 @@ namespace Blocks.Gameplay.UI.BoxInterface
             if (root == null) return;
 
             root.pickingMode = PickingMode.Ignore;
+            _titleLabel = root.Q<Label>("delivery-box-title-label");
             _itemLabel = root.Q<Label>("delivery-box-item-label");
             _hintLabel = root.Q<Label>("delivery-box-hint-label");
+
+            if (_titleLabel != null)
+            {
+                _titleLabel.text = UiStringKeys.DeliveryBoxTitle;
+            }
         }
 
         private void SetHudVisible(bool visible)
@@ -135,11 +143,16 @@ namespace Blocks.Gameplay.UI.BoxInterface
         {
             if (_itemLabel == null) return;
 
+            if (_titleLabel != null)
+            {
+                _titleLabel.text = UiStringKeys.DeliveryBoxTitle;
+            }
+
             if (string.IsNullOrEmpty(SelectedItemId) || inv == null)
             {
-                _itemLabel.text = "Empty Box";
+                _itemLabel.text = UiStringKeys.DeliveryBoxEmpty;
                 if (_hintLabel != null)
-                    _hintLabel.text = "[F] Drop Box";
+                    _hintLabel.text = UiStringKeys.DeliveryBoxHintDropOnly;
                 return;
             }
 
@@ -154,9 +167,9 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 ? GetActiveTypedBoxRemaining(inv)
                 : inv.GetBoxedQuantity(SelectedItemId);
 
-            _itemLabel.text = $"{displayName}  (x{qty} left)";
+            _itemLabel.text = string.Format(UiStringKeys.DeliveryBoxItemFormat, displayName, qty);
             if (_hintLabel != null)
-                _hintLabel.text = "[E] Place on Shelf  |  [F] Drop Box";
+                _hintLabel.text = UiStringKeys.DeliveryBoxHintPlaceAndDrop;
         }
     }
 }

@@ -16,11 +16,16 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench.UI
     public class RepairWorkbenchView : MonoBehaviour
     {
         private const int MaxArmButtons = 6;
+        private const string SelectedArmClass = "arm-option-btn--selected";
+        private const string StrikeActiveClass = "repair-strike-pip--active";
+        private const string StrikeSpentClass = "repair-strike-pip--spent";
 
         [SerializeField] private UIDocument m_uiDocument;
 
         private VisualElement m_mainPanel;
         private Label m_titleLabel;
+        private VisualElement m_strikePip0;
+        private VisualElement m_strikePip1;
         private Label m_attemptLabel;
         private Label m_taskTitleLabel;
         private Label m_instructionLabel;
@@ -129,108 +134,54 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench.UI
             if (root == null) return;
 
             m_mainPanel = root.Q<VisualElement>("repairWorkbenchPanel");
-            m_titleLabel = m_mainPanel?.Q<Label>(className: "repair-title");
+            m_titleLabel = root.Q<Label>("repairTitleLabel") ?? m_mainPanel?.Q<Label>(className: "repair-title");
             if (m_titleLabel != null)
                 m_titleLabel.text = UiStringKeys.StationRepairTitle;
 
+            m_strikePip0 = root.Q<VisualElement>("repairStrikePip0");
+            m_strikePip1 = root.Q<VisualElement>("repairStrikePip1");
+            m_attemptLabel = root.Q<Label>("repairAttemptLabel");
             m_taskTitleLabel = root.Q<Label>("taskTitleLabel");
             m_instructionLabel = root.Q<Label>("instructionLabel");
 
-            m_attemptLabel = root.Q<Label>("repairAttemptLabel");
-            if (m_attemptLabel == null && m_mainPanel != null)
-            {
-                m_attemptLabel = new Label { name = "repairAttemptLabel" };
-                m_attemptLabel.AddToClassList("repair-instruction");
-                int insertIdx = m_titleLabel != null ? m_mainPanel.IndexOf(m_titleLabel) + 1 : 0;
-                m_mainPanel.Insert(insertIdx, m_attemptLabel);
-            }
-
             m_looseScrewContainer = root.Q<VisualElement>("looseScrewContainer");
             m_screwTargetZone = root.Q<VisualElement>("screwTargetZone");
+            m_screwBullseyeZone = root.Q<VisualElement>("screwBullseyeZone");
             m_screwFillBar = root.Q<VisualElement>("screwFillBar");
             m_screwValueLabel = root.Q<Label>("screwValueLabel");
-            if (m_screwTargetZone != null && m_screwTargetZone.parent != null)
-            {
-                m_screwBullseyeZone = m_screwTargetZone.parent.Q<VisualElement>("screwBullseyeZone");
-                if (m_screwBullseyeZone == null)
-                {
-                    m_screwBullseyeZone = new VisualElement { name = "screwBullseyeZone" };
-                    m_screwBullseyeZone.style.position = Position.Absolute;
-                    m_screwBullseyeZone.style.top = 0;
-                    m_screwBullseyeZone.style.bottom = 0;
-                    m_screwBullseyeZone.style.backgroundColor = new Color(0.2f, 0.95f, 0.45f, 0.55f);
-                    m_screwTargetZone.parent.Insert(m_screwTargetZone.parent.IndexOf(m_screwTargetZone) + 1, m_screwBullseyeZone);
-                }
-            }
 
             m_bentFrameContainer = root.Q<VisualElement>("bentFrameContainer");
             m_dialCenterZone = root.Q<VisualElement>("dialCenterZone");
+            m_dialBullseyeZone = root.Q<VisualElement>("dialBullseyeZone");
             m_dialNeedle = root.Q<VisualElement>("dialNeedle");
-            if (m_dialCenterZone != null && m_dialCenterZone.parent != null)
-            {
-                m_dialBullseyeZone = m_dialCenterZone.parent.Q<VisualElement>("dialBullseyeZone");
-                if (m_dialBullseyeZone == null)
-                {
-                    m_dialBullseyeZone = new VisualElement { name = "dialBullseyeZone" };
-                    m_dialBullseyeZone.style.position = Position.Absolute;
-                    m_dialBullseyeZone.style.top = 0;
-                    m_dialBullseyeZone.style.bottom = 0;
-                    m_dialBullseyeZone.style.backgroundColor = new Color(0.2f, 0.95f, 0.45f, 0.55f);
-                    m_dialCenterZone.parent.Insert(m_dialCenterZone.parent.IndexOf(m_dialCenterZone) + 1, m_dialBullseyeZone);
-                }
-            }
-            if (m_bentFrameContainer != null)
-            {
-                m_bentFrameHintLabel = m_bentFrameContainer.Q<Label>(className: "cutter-controls-hint");
-            }
+            m_bentFrameHintLabel = root.Q<Label>("bentFrameHintLabel")
+                ?? m_bentFrameContainer?.Q<Label>(className: "cutter-controls-hint");
 
             m_brokenArmContainer = root.Q<VisualElement>("brokenArmContainer");
             m_armOptionsContainer = root.Q<VisualElement>("armOptionsContainer");
-            if (m_brokenArmContainer != null)
-            {
-                m_armCaddyHeaderLabel = m_brokenArmContainer.Q<Label>(className: "cutter-controls-hint");
-                if (m_armCaddyHeaderLabel != null)
-                    m_armCaddyHeaderLabel.text = UiStringKeys.StationRepairBrokenArmCaddyHeader;
-            }
+            m_armCaddyHeaderLabel = root.Q<Label>("armCaddyHeaderLabel")
+                ?? m_brokenArmContainer?.Q<Label>(className: "cutter-controls-hint");
+            if (m_armCaddyHeaderLabel != null)
+                m_armCaddyHeaderLabel.text = UiStringKeys.StationRepairBrokenArmCaddyHeader;
 
             for (int i = 0; i < MaxArmButtons; i++)
             {
-                var btn = root.Q<Button>($"armOptionButton{i}");
-                if (btn == null && m_armOptionsContainer != null)
-                {
-                    btn = new Button { name = $"armOptionButton{i}" };
-                    btn.AddToClassList("arm-option-btn");
-                    m_armOptionsContainer.Add(btn);
-                }
-                m_armOptionButtons[i] = btn;
+                m_armOptionButtons[i] = root.Q<Button>($"armOptionButton{i}");
             }
 
-            if (m_brokenArmContainer != null)
-            {
-                m_pinArmButton = root.Q<Button>("pinSelectedArmButton");
-                if (m_pinArmButton == null)
-                {
-                    m_pinArmButton = new Button { name = "pinSelectedArmButton", text = UiStringKeys.StationRepairArmPinButton };
-                    m_pinArmButton.AddToClassList("btn");
-                    m_brokenArmContainer.Add(m_pinArmButton);
-                }
-                else
-                {
-                    m_pinArmButton.text = UiStringKeys.StationRepairArmPinButton;
-                }
-            }
+            m_pinArmButton = root.Q<Button>("pinSelectedArmButton");
+            if (m_pinArmButton != null)
+                m_pinArmButton.text = UiStringKeys.StationRepairArmPinButton;
 
             m_repairStatusBanner = root.Q<Label>("repairStatusBanner");
             m_stopButton = root.Q<Button>("stopRepairButton");
             if (m_stopButton != null)
                 m_stopButton.text = UiStringKeys.StationRepairCancelButton;
 
-            if (m_mainPanel != null && m_mainPanel.childCount > 0)
-            {
-                m_controlsHintLabel = m_mainPanel[m_mainPanel.childCount - 1] as Label;
-                if (m_controlsHintLabel != null)
-                    m_controlsHintLabel.text = UiStringKeys.StationRepairControlsHint;
-            }
+            m_controlsHintLabel = root.Q<Label>("repairControlsHintLabel")
+                ?? (m_mainPanel != null && m_mainPanel.childCount > 0 ? m_mainPanel[m_mainPanel.childCount - 1] as Label : null);
+            if (m_controlsHintLabel != null)
+                m_controlsHintLabel.text = UiStringKeys.StationRepairControlsHint;
         }
 
         public void SetVisible(bool isVisible)
@@ -245,12 +196,22 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench.UI
 
         public void UpdateAttemptHeader(int attemptsRemaining, bool hasRepairBenchT2)
         {
+            UpdateStrikePip(m_strikePip0, attemptsRemaining >= 2);
+            UpdateStrikePip(m_strikePip1, attemptsRemaining >= 1);
+
             if (m_attemptLabel == null) return;
 
             int currentAttempt = Math.Clamp(DomainRepairSession.MAX_ATTEMPTS - attemptsRemaining + 1, 1, DomainRepairSession.MAX_ATTEMPTS);
             string attemptPart = string.Format(UiStringKeys.StationRepairAttemptFormat, currentAttempt);
             string tierPart = hasRepairBenchT2 ? UiStringKeys.StationRepairTier2Tag : UiStringKeys.StationRepairTier1Tag;
             m_attemptLabel.text = $"{attemptPart} | {tierPart}";
+        }
+
+        private static void UpdateStrikePip(VisualElement pip, bool isAvailable)
+        {
+            if (pip == null) return;
+            pip.EnableInClassList(StrikeActiveClass, isAvailable);
+            pip.EnableInClassList(StrikeSpentClass, !isAvailable);
         }
 
         public void ShowTask(DomainRepairTaskType taskType, TempleArmSide requiredSide = TempleArmSide.Left, TempleArmColor requiredColor = TempleArmColor.Black)
@@ -382,15 +343,7 @@ namespace Blocks.Gameplay.Stations.RepairWorkbench.UI
                 var btn = m_armOptionButtons[i];
                 if (btn == null) continue;
 
-                bool isSelected = i == selectedIndex;
-                btn.style.borderTopWidth = isSelected ? 2 : 1;
-                btn.style.borderBottomWidth = isSelected ? 2 : 1;
-                btn.style.borderLeftWidth = isSelected ? 2 : 1;
-                btn.style.borderRightWidth = isSelected ? 2 : 1;
-                btn.style.borderTopColor = isSelected ? new Color(0.4f, 0.95f, 0.6f) : new Color(1f, 1f, 1f, 0.3f);
-                btn.style.borderBottomColor = isSelected ? new Color(0.4f, 0.95f, 0.6f) : new Color(1f, 1f, 1f, 0.3f);
-                btn.style.borderLeftColor = isSelected ? new Color(0.4f, 0.95f, 0.6f) : new Color(1f, 1f, 1f, 0.3f);
-                btn.style.borderRightColor = isSelected ? new Color(0.4f, 0.95f, 0.6f) : new Color(1f, 1f, 1f, 0.3f);
+                btn.EnableInClassList(SelectedArmClass, i == selectedIndex);
             }
 
             if (m_pinArmButton != null)

@@ -1,43 +1,134 @@
-/* Repair Workbench Minigame UI Layout (GDD Section 7) */
-@namespace u url("urn:unity:ui");
+/* ==========================================================================
+   Wave 3B — Repair Workbench (Warm Walnut & Brass, Bottom 3D Safe-Zone)
+   Preserves >= 62% upper viewport for 3D frame workbench, double-notch
+   colorblind-safe zones, explicit 2-strike pips, and 6-arm parts caddy.
+   ========================================================================== */
 @import url("../_variables.uss");
 
-.repair-workbench-panel {
+.repair-root {
     position: absolute;
-    width: 480px;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    background-color: rgba(25, 28, 35, 0.94);
-    border-width: var(--border-width);
-    border-color: var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--size-panel-padding);
-    flex-direction: column;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    justify-content: flex-end;
     align-items: center;
+    padding-bottom: var(--space-4);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
 }
 
-.repair-title {
-    font-size: var(--font-size-xl);
-    -unity-font-style: var(--font-style-bold);
-    color: var(--color-text-primary);
-    margin-bottom: var(--spacing-xs);
-    -unity-text-align: middle-center;
+.repair-workbench-panel {
+    width: 780px;
+    max-width: 96%;
+    background-color: var(--surface-panel-dark);
+    border-width: var(--border-medium);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-lg);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+    flex-direction: column;
+    align-items: stretch;
 }
 
-.repair-task-name {
-    font-size: var(--font-size-md);
-    color: var(--color-warning);
-    -unity-font-style: var(--font-style-bold);
-    margin-bottom: var(--spacing-xs);
-    -unity-text-align: middle-center;
+.repair-header-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-2);
 }
 
-.repair-instruction {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-lg);
-    -unity-text-align: middle-center;
+.repair-workbench-panel .repair-title {
+    -unity-font-definition: var(--font-display);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    -unity-text-align: middle-left;
+}
+
+.repair-strike-meta {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.repair-strike-pips {
+    flex-direction: row;
+    align-items: center;
+    margin-right: var(--space-2);
+}
+
+.repair-strike-pip {
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    border-width: var(--border-medium);
+    margin-left: var(--space-1);
+    transition-property: background-color, border-color, opacity;
+    transition-duration: 140ms;
+}
+
+.repair-strike-pip--active {
+    background-color: var(--accent-brass-on-dark);
+    border-color: var(--text-on-dark-primary);
+    opacity: 1;
+}
+
+.repair-strike-pip--spent {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    opacity: 0.7;
+}
+
+.repair-workbench-panel .repair-attempt-badge {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    border-radius: var(--radius-xs);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    background-color: var(--surface-panel-elevated);
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
+    white-space: nowrap;
+}
+
+.repair-task-header {
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--border-brass);
+    border-radius: var(--radius-xs);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.repair-workbench-panel .repair-task-name {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
+    margin-bottom: 2px;
+}
+
+.repair-workbench-panel .repair-instruction {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
+    white-space: normal;
 }
 
 /* Task Container Generic */
@@ -45,18 +136,30 @@
     width: 100%;
     flex-direction: column;
     align-items: center;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--space-2);
 }
 
-/* Task 1: Loose Screw */
+/* Task 1: Loose Screw (Double-Notch Target + Bullseye Over Torque Bar) */
 .screw-meter-track {
     width: 100%;
     height: 28px;
-    background-color: rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
+    background-color: var(--surface-panel-pressed);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
     position: relative;
     overflow: hidden;
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--space-2);
+}
+
+.screw-fill-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background-color: var(--state-warning-on-dark);
+    border-radius: var(--radius-xs);
 }
 
 .screw-target-zone {
@@ -65,27 +168,39 @@
     bottom: 0;
     left: 65%;
     width: 20%;
-    background-color: rgba(105, 240, 174, 0.45);
-    border-width: 1px;
-    border-color: var(--color-success);
+    background-color: var(--tint-positive-dark);
+    border-left-width: var(--border-medium);
+    border-right-width: var(--border-medium);
+    border-top-width: var(--border-medium);
+    border-bottom-width: var(--border-medium);
+    border-color: var(--state-positive-on-dark);
 }
 
-.screw-fill-bar {
-    height: 100%;
-    width: 0%;
-    background-color: var(--color-warning);
-    border-radius: var(--radius-md);
+.screw-bullseye-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 72%;
+    width: 6%;
+    background-color: var(--tint-brass-dark);
+    border-left-width: var(--border-medium);
+    border-right-width: var(--border-medium);
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+    border-color: var(--text-on-dark-primary);
 }
 
-/* Task 2: Bent Frame Dial */
+/* Task 2: Bent Frame Dial (Double-Notch Center + High-Contrast Needle) */
 .dial-track {
     width: 100%;
     height: 36px;
-    background-color: rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
+    background-color: var(--surface-panel-pressed);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
     position: relative;
     overflow: hidden;
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--space-2);
     justify-content: center;
 }
 
@@ -95,9 +210,26 @@
     bottom: 0;
     left: 40%;
     width: 20%;
-    background-color: rgba(105, 240, 174, 0.4);
-    border-width: 1px;
-    border-color: var(--color-success);
+    background-color: var(--tint-positive-dark);
+    border-left-width: var(--border-medium);
+    border-right-width: var(--border-medium);
+    border-top-width: var(--border-medium);
+    border-bottom-width: var(--border-medium);
+    border-color: var(--state-positive-on-dark);
+}
+
+.dial-bullseye-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 47%;
+    width: 6%;
+    background-color: var(--tint-brass-dark);
+    border-left-width: var(--border-medium);
+    border-right-width: var(--border-medium);
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+    border-color: var(--text-on-dark-primary);
 }
 
 .dial-needle {
@@ -107,67 +239,128 @@
     left: 50%;
     width: 6px;
     translate: -50% 0;
-    background-color: var(--color-danger);
-    border-radius: 3px;
+    background-color: var(--text-on-dark-primary);
+    border-width: var(--border-thin);
+    border-color: var(--surface-panel-pressed);
+    border-radius: var(--radius-xs);
 }
 
-/* Task 3: Broken Arm Options Tray */
+.repair-workbench-panel .repair-readout-hint {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
+    -unity-text-align: middle-center;
+}
+
+/* Task 3: Broken Arm 6-Part Caddy (Compact 3x2 Flex-Wrap Grid) */
+.repair-workbench-panel .repair-caddy-header {
+    width: 100%;
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-secondary);
+    -unity-text-align: middle-left;
+    margin-bottom: var(--space-2);
+}
+
 .arm-options-row {
     width: 100%;
-    flex-direction: column;
-    margin-bottom: var(--spacing-md);
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
 }
 
 .arm-option-btn {
-    width: 100%;
-    height: 42px;
-    margin-bottom: var(--spacing-sm);
-    background-color: rgba(255, 255, 255, 0.1);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.3);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
-    -unity-text-align: middle-center;
+    width: 32%;
+    min-height: var(--size-target-min);
+    height: auto;
+    margin-bottom: var(--space-2);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    background-color: var(--surface-panel-elevated);
+    border-width: var(--border-medium);
+    border-left-width: var(--border-accent);
+    border-color: var(--border-dark-subtle);
+    border-radius: var(--radius-sm);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    -unity-text-align: middle-left;
+    white-space: normal;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
 }
 
 .arm-option-btn:hover {
-    background-color: rgba(105, 240, 174, 0.25);
-    border-color: var(--color-success);
+    background-color: var(--surface-panel-hover);
+    border-color: var(--border-brass);
+}
+
+.arm-option-btn:active {
+    scale: 0.98 0.98;
+}
+
+.arm-option-btn--selected,
+.arm-option-btn--selected:hover {
+    background-color: var(--tint-brass-dark);
+    border-color: var(--accent-brass-on-dark);
+    color: var(--accent-brass-on-dark);
+}
+
+.repair-pin-btn {
+    min-width: 220px;
+    margin-top: var(--space-1);
 }
 
 /* Result & Hint */
-.repair-status-banner {
+.repair-workbench-panel .repair-status-banner {
     width: 100%;
-    padding: var(--spacing-sm);
-    margin-top: var(--spacing-sm);
-    border-radius: var(--radius-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-top: var(--space-1);
+    border-radius: var(--radius-sm);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
     -unity-text-align: middle-center;
-    font-size: var(--font-size-md);
-    -unity-font-style: var(--font-style-bold);
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
 }
 
-.repair-status-banner--success {
-    background-color: rgba(105, 240, 174, 0.3);
-    color: var(--color-success);
+.repair-workbench-panel .repair-status-banner--success {
+    background-color: var(--tint-positive-dark);
+    border-color: var(--state-positive-on-dark);
+    color: var(--state-positive-on-dark);
 }
 
-.repair-status-banner--fail {
-    background-color: rgba(255, 107, 107, 0.35);
-    color: var(--color-danger);
+.repair-workbench-panel .repair-status-banner--fail {
+    background-color: var(--tint-danger-dark);
+    border-color: var(--state-danger-on-dark);
+    color: var(--state-danger-on-dark);
 }
 
 .layout-button-row {
-    width: auto;
+    width: 100%;
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin-top: var(--spacing-lg);
+    margin-top: var(--space-2);
 }
 
-.cutter-controls-hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-    margin-top: var(--spacing-sm);
+.repair-workbench-panel .cutter-controls-hint {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-caption);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-muted);
+    margin-top: var(--space-2);
     -unity-text-align: middle-center;
 }

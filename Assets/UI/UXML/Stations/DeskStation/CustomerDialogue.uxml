@@ -1,21 +1,31 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/Styles/Layouts/customer_dialogue.uss?fileID=7433441132597879392&amp;guid=customer_dialogue_style&amp;type=3#customer_dialogue"/>
-    
-    <ui:VisualElement name="dialogue_card_root" class="dialogue-card-root" picking-mode="Position">
-        <!-- Header -->
-        <ui:VisualElement name="dialogue_header" class="dialogue-header">
-            <ui:Label name="speaker_name_label" text="Customer" class="dialogue-speaker-name"/>
-            <ui:Label name="keyword_pill" text="EYE EXAM" class="dialogue-keyword-pill"/>
-        </ui:VisualElement>
+    <Style src="project://database/Assets/UI/Styles/_variables.uss"/>
+    <Style src="project://database/Assets/UI/Styles/_base.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Components/buttons.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Components/indicators.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Components/labels.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Layouts/customer_dialogue.uss"/>
 
-        <!-- Speech Body -->
-        <ui:VisualElement name="speech_body_container" class="dialogue-speech-container">
-            <ui:Label name="dialogue_speech_label" text="Customer speech goes here with enlightened text..." class="dialogue-speech-label" />
-        </ui:VisualElement>
+    <ui:VisualElement name="dialogue_root" picking-mode="Ignore" class="dialogue-root hud-safe-frame">
+        <!-- Lower-center Dialogue Card: preserves upper 70%+ view of the customer -->
+        <ui:VisualElement name="dialogue_card_root" class="dialogue-card-root surface-dark" picking-mode="Position">
+            <!-- Header -->
+            <ui:VisualElement name="dialogue_header" class="dialogue-header">
+                <ui:Label name="speaker_name_label" text="Customer" class="dialogue-speaker-name"/>
+                <ui:Label name="keyword_pill" text="EYE EXAM" class="dialogue-keyword-pill"/>
+            </ui:VisualElement>
 
-        <!-- Interactive Choices Container -->
-        <ui:VisualElement name="choices_container" class="dialogue-choices-container">
-            <!-- Dynamically generated choice buttons will be added here -->
+            <!-- Speech Body -->
+            <ui:VisualElement name="speech_body_container" class="dialogue-speech-container">
+                <ui:Label name="dialogue_speech_label" text="Customer speech goes here..." class="dialogue-speech-label"/>
+            </ui:VisualElement>
+
+            <!-- Declarative Interactive Choices Container (3 pre-authored slots) -->
+            <ui:VisualElement name="choices_container" class="dialogue-choices-container">
+                <ui:Button name="dialogue_choice_btn_0" text="[1] Choice 1" class="dialogue-choice-button is-hidden"/>
+                <ui:Button name="dialogue_choice_btn_1" text="[2] Choice 2" class="dialogue-choice-button is-hidden"/>
+                <ui:Button name="dialogue_choice_btn_2" text="[3] Choice 3" class="dialogue-choice-button is-hidden"/>
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
