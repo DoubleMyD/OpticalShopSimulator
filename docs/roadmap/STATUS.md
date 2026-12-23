@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 **Current branch:** `feat/ui-ux-overhaul`
-**Phase:** UI/UX Overhaul in Progress (`Wave 0` Design System & Font/Scaling Foundations verified green; `Wave 1` next)
+**Phase:** UI/UX Overhaul in Progress (`Wave 1` Anti-Collision HUD, Onboarding & DeliveryBox verified green; `Wave 2` next)
 
 ## Current State
 
@@ -273,6 +273,12 @@
   - Wired the 4 imported SIL OFL `Dynamic` SDF Font Assets (`Lora-Bold SDF`, `AtkinsonHyperlegibleNext-Regular SDF`, `AtkinsonHyperlegibleNext-Bold SDF`, `IBMPlexMono-SemiBold SDF`) in `_variables.uss` and `Assets/UI/Panel Text Settings.asset` (replacing `Kenney_Future_SDF.asset`), and aligned `Assets/UI/GamePanelSettings.asset` to `Scale With Screen Size` (`1920x1080`, `Expand`) via Unity Inspector.
   - Preserved all UXML element names, static Inspector `Sort Order` values, `picking-mode` settings, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`) plus multi-aspect visual smoke (16:9 / 16:10 / 21:9).
 
+- **`Wave 1` (2026-12-23) — 6-Zone Anti-Collision HUD, Onboarding Coordination, Tier 1 Toast Stack & `DeliveryBoxHud` Migration:**
+  - Updated `--hud-tips-top` per font scale (`92px` / `100px` / `108px` / `122px`) in `Assets/UI/Styles/_variables.uss`, removed all inline `style="..."` attributes from `GameHUD.uxml`, and restructured `GameHUD.uxml` / `game_hud.uss` inside `.hud-safe-frame` into non-overlapping Top-Left (`Clock + repZone` flex flow), Top-Center (Alert Stack), Top-Right (`moneyZone` with tabular cash + optional `lbl-debt-badge`), Center optical ring crosshair (`6px` ivory / `10px` brass on focus), and Bottom-Right declarative 2-slot Tier 1 `toast-stack`.
+  - Relocated `Day1Checklist.uxml` / `day1_checklist.uss` to Bottom-Left inside `.hud-safe-frame` under the Warm Walnut & Brass register (verified `UiStringKeys.Day1StepFinishShift` was already disambiguated), coordinated `OnboardingTips.uxml` / `onboarding_tips.uss` at Mid-Right via `--hud-tips-top` with a declarative `2px` countdown bar (`onboarding-tip-progress-fill`), and migrated `DeliveryBoxHud.uxml` / `delivery_box_hud.uss` / `BoxInterfaceController.cs` to `_variables.uss`, `_base.uss`, and centralized `UiStringKeys`.
+  - Exposed `OutstandingCreditDebt` on `FpsHudViewModel` (`ViewModels.cs`, `FpsHudPresenter.cs`), added 6 keys to `UiStringKeys.cs`, wired `FpsHudViewAdapter.cs` to `.is-hidden` class toggling, `.hud-cash-balance--negative`, `.cursor-pointer--interactive`, and pause-aware 3.0s Tier 1 toasts (`TickToasts(float)` / `ActiveToastCount`), and wired `OnboardingTipsViewAdapter.cs` progress fill updates.
+  - Updated 4 visibility assertions in `Assets/Tests/PlayMode/MorningRivalAttacksPlayModeTests.cs` from inline `style.display.value` to `ClassListContains(UIConstants.HiddenClass)`; preserved all UXML names, static Inspector `Sort Order` values (`10`/`11`/`12`/`20`), `picking-mode="Ignore"`, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -284,4 +290,4 @@
 
 ##### Next Step
 
-Proceed to **`Wave 1` — Anti-Collision HUD, Onboarding & DeliveryBox** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0` complete): remove inline styles from `GameHUD.uxml`, split Top-Left (`Clock + repZone` flex flow) and Top-Center (Alert Stack), relocate `Day1Checklist` to Bottom-Left (including Step 4 Open text fix), coordinate `OnboardingTips` at Mid-Right (`--hud-tips-top`), wire Tier 1 `toast-stack` in Bottom-Right to `FpsHudViewAdapter.ShowToastNotification`, migrate `DeliveryBoxHud` to `_variables.uss` + `UiStringKeys`, and refine the optical ring crosshair. `REF-004` remains skipped.
+Proceed to **`Wave 2` — Title, System & Document Transitions** (`docs/design/ui_ux_design_art_direction_specification.md`) on `feat/ui-ux-overhaul` atop the verified **181/181 EditMode + 61/61 PlayMode** baseline (`Wave 0`–`Wave 1` complete): left-anchored asymmetric `TitleScreen` (`left: 72px`), `SettingsPanel` styling (+ Language / Accessibility / Keybindings visual slots if scoped), `PauseMenu` (+ 11-slot `Help`), and migrating `EndOfDaySummary` and `BuyoutEnding` to the *Carta & Atelier* register while preserving all UXML names, static `Sort Order` values (`0`/`50`/`60`/`100`/`110`), and `UiFocusService` guards. `REF-004` remains skipped.

@@ -89,6 +89,7 @@ namespace OpticalShop.Application.UI
                 PhaseText = dayCycle.CurrentPhase.ToString().ToUpperInvariant(),
                 ClockText = clockStr,
                 CashBalance = wallet.Balance,
+                OutstandingCreditDebt = wallet.OutstandingCreditDebt,
                 ObjectiveText = _currentObjective,
                 IsGraceWindowWarningActive = dayCycle.IsGraceWindowActive,
                 HasGraffitiWarningActive = rival?.Attacks.HasGraffiti ?? false,

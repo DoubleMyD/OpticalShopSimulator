@@ -167,6 +167,17 @@ namespace OpticalShop.Application.UI
 
         #endregion
 
+        #region Delivery Box HUD & Debt Badge
+
+        public const string HudDebtBadgeFormat = "Debt: ${0:F2}";
+        public const string DeliveryBoxTitle = "DELIVERY BOX";
+        public const string DeliveryBoxEmpty = "Empty Box";
+        public const string DeliveryBoxItemFormat = "{0}  (x{1} left)";
+        public const string DeliveryBoxHintPlaceAndDrop = "[E] Place on Shelf  |  [F] Drop Box";
+        public const string DeliveryBoxHintDropOnly = "[F] Drop Box";
+
+        #endregion
+
         #region Buyout Victory & Free Play
 
         public const string BuyoutEndingBadge = "COMMERCIAL BUYOUT COMPLETE";
@@ -1112,7 +1123,14 @@ namespace OpticalShop.Application.UI
                 { nameof(PromptSidewalkPromoterInfoFormat), PromptSidewalkPromoterInfoFormat },
                 { nameof(HudGraffitiCleanedToast), HudGraffitiCleanedToast },
                 { nameof(HudPromoterDismissedShadyToast), HudPromoterDismissedShadyToast },
-                { nameof(HudPromoterDismissedDealsToast), HudPromoterDismissedDealsToast }
+                { nameof(HudPromoterDismissedDealsToast), HudPromoterDismissedDealsToast },
+
+                { nameof(HudDebtBadgeFormat), HudDebtBadgeFormat },
+                { nameof(DeliveryBoxTitle), DeliveryBoxTitle },
+                { nameof(DeliveryBoxEmpty), DeliveryBoxEmpty },
+                { nameof(DeliveryBoxItemFormat), DeliveryBoxItemFormat },
+                { nameof(DeliveryBoxHintPlaceAndDrop), DeliveryBoxHintPlaceAndDrop },
+                { nameof(DeliveryBoxHintDropOnly), DeliveryBoxHintDropOnly }
             });
 
         public static IReadOnlyDictionary<string, string> AllEntries => _allEntries;

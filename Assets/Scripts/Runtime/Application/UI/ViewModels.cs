@@ -16,6 +16,7 @@ namespace OpticalShop.Application.UI
         public string PhaseText { get; set; }
         public string ClockText { get; set; }
         public decimal CashBalance { get; set; }
+        public decimal OutstandingCreditDebt { get; set; }
         public string ObjectiveText { get; set; }
         public string InteractionPromptText { get; set; }
         public bool IsInteractionPromptVisible { get; set; }

@@ -119,7 +119,7 @@ namespace OpticalShop.PlayMode.Tests
             var hudRoot = hud.GetComponent<UIDocument>()?.rootVisualElement;
             var graffitiAlert = hudRoot?.Q<VisualElement>("graffiti-alert");
             Assert.IsNotNull(graffitiAlert);
-            Assert.AreEqual(DisplayStyle.Flex, graffitiAlert.style.display.value, "HUD graffiti alert must be visible while graffiti is active.");
+            Assert.IsFalse(graffitiAlert.ClassListContains(UIConstants.HiddenClass), "HUD graffiti alert must be visible while graffiti is active.");
 
             // 2. Scrub 2 decals (1.25s each -> 2.5s total) with sponge held and verify partial persistence across save/load
             var scrub0 = controller.TickScrub(1.30f, targetDecalIndex: 0, isHoldingPrimaryMouse: true, isHoldingSponge: true);
@@ -166,7 +166,7 @@ namespace OpticalShop.PlayMode.Tests
             Assert.AreEqual(0, controller.ActiveVisibleDecalCount);
             Assert.IsFalse(gcr.RivalRepository.GetRivalShop().Attacks.HasGraffiti);
             Assert.IsFalse(controller.SpongeBucket.IsHighlightActive);
-            Assert.AreEqual(DisplayStyle.None, graffitiAlert.style.display.value, "HUD graffiti alert must hide once all decals are scrubbed.");
+            Assert.IsTrue(graffitiAlert.ClassListContains(UIConstants.HiddenClass), "HUD graffiti alert must hide once all decals are scrubbed.");
         }
 
         [UnityTest]
@@ -207,7 +207,7 @@ namespace OpticalShop.PlayMode.Tests
             var hudRoot = hud.GetComponent<UIDocument>()?.rootVisualElement;
             var promoterAlert = hudRoot?.Q<VisualElement>("bouncer-alert");
             Assert.IsNotNull(promoterAlert);
-            Assert.AreEqual(DisplayStyle.Flex, promoterAlert.style.display.value);
+            Assert.IsFalse(promoterAlert.ClassListContains(UIConstants.HiddenClass), "HUD promoter alert must be visible while promoter is active.");
 
             // 2. Open Shop -> Promoter stays visible and suppresses optical roster entries
             Assert.IsTrue(gcr.OpenShopUseCase.Execute().IsSuccess);
@@ -228,7 +228,7 @@ namespace OpticalShop.PlayMode.Tests
             Assert.AreEqual(cashBefore - IncomingAttackStatus.SHADY_CONTACT_PROMOTER_FEE, gcr.WalletRepository.GetWallet().Balance);
             Assert.IsFalse(controller.SidewalkPromoter.IsPromoterVisible, "Shady Contact dismissal must hide 3D Sidewalk Promoter.");
             Assert.IsFalse(gcr.ActiveDailyRoster.IsPromoterActive, "Dismissing Promoter must restore future optical roster entries.");
-            Assert.AreEqual(DisplayStyle.None, promoterAlert.style.display.value);
+            Assert.IsTrue(promoterAlert.ClassListContains(UIConstants.HiddenClass), "HUD promoter alert must hide once promoter is dismissed.");
 
             // 4. Re-deploy Promoter and dismiss via 3 Super Deals (zero cash fee)
             rival.Attacks.DeployPromoter();

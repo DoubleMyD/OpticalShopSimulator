@@ -1,56 +1,361 @@
+/* ==========================================================================
+   GameHUD Layout — 6-Zone Anti-Collision Architecture (Sort Order = 10)
+   Warm Walnut & Brass HUD Register · Native USS Only
+   ========================================================================== */
+
 .hud-root {
     flex-grow: 1;
     width: 100%;
     height: 100%;
+    padding: var(--space-5);
+    justify-content: space-between;
 }
 
+.hud-top-bar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+}
+
+/* --- Zone 1: Top-Left Unified Cluster (Clock/Phase + Rep/XP + Objective) --- */
+.hud-top-left-cluster {
+    min-width: 260px;
+    max-width: 360px;
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--border-brass);
+    border-radius: var(--radius-md);
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.hud-clock-section {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    border-bottom-width: var(--border-thin);
+    border-bottom-color: var(--border-dark-subtle);
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud-phase-clock {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-h2);
+    -unity-font-style: normal;
+    color: var(--accent-brass-on-dark);
+    white-space: nowrap;
+}
+
+.hud-rep-section {
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.hud-rep-level {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    -unity-font-style: normal;
+    color: var(--text-on-dark-primary);
+    margin-bottom: var(--space-1);
+    white-space: normal;
+}
+
+.hud-rep-xp {
+    height: 16px;
+    margin-bottom: var(--space-2);
+}
+
+.hud-rep-xp .unity-progress-bar__background {
+    background-color: rgba(247, 242, 232, 0.14);
+    border-radius: var(--radius-pill);
+}
+
+.hud-rep-xp .unity-progress-bar__progress {
+    background-color: var(--accent-brass-on-dark);
+    border-radius: var(--radius-pill);
+}
+
+.hud-rep-xp .unity-progress-bar__title {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    color: var(--text-on-dark-primary);
+}
+
+.hud-objective {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    color: var(--text-on-dark-secondary);
+    white-space: normal;
+}
+
+/* --- Zone 2: Top-Center Alert Stack (Max-Width 540px) --- */
+.hud-alert-stack {
+    flex-grow: 1;
+    max-width: 540px;
+    margin-left: var(--space-4);
+    margin-right: var(--space-4);
+    flex-direction: column;
+    align-items: center;
+}
+
+.hud-alert-banner {
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-left-width: var(--border-accent);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-2);
+    max-width: 100%;
+}
+
+.hud-alert-banner--warning {
+    border-color: var(--state-warning-on-dark);
+    border-left-color: var(--state-warning-on-dark);
+    background-color: rgba(54, 36, 16, 0.94);
+}
+
+.hud-alert-banner--danger {
+    border-color: var(--state-danger-on-dark);
+    border-left-color: var(--state-danger-on-dark);
+    background-color: rgba(58, 22, 19, 0.94);
+}
+
+.hud-early-close-banner {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(20, 48, 34, 0.94);
+    border-width: var(--border-thin);
+    border-color: var(--state-positive-on-dark);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--state-positive-on-dark);
+    border-radius: var(--radius-sm);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    margin-bottom: var(--space-2);
+    max-width: 100%;
+}
+
+.hud-alert-glyph {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    margin-right: var(--space-2);
+    flex-shrink: 0;
+}
+
+.hud-alert-glyph--warning {
+    background-color: var(--state-warning-on-dark);
+}
+
+.hud-alert-glyph--danger {
+    background-color: var(--state-danger-on-dark);
+    border-radius: 2px;
+}
+
+.hud-alert-glyph--positive {
+    background-color: var(--state-positive-on-dark);
+}
+
+.hud-alert-label {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    color: var(--text-on-dark-primary);
+    white-space: normal;
+}
+
+.hud-early-close-label {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-ui-sm);
+    color: var(--state-positive-on-dark);
+    white-space: normal;
+}
+
+/* --- Zone 3: Top-Right Cash & Optional Debt Pill --- */
+.hud-money-zone {
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-right-width: var(--border-accent);
+    border-right-color: var(--state-positive-on-dark);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.hud-cash-balance {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-h1);
+    -unity-font-style: normal;
+    color: var(--state-positive-on-dark);
+    white-space: nowrap;
+}
+
+.hud-cash-balance--negative {
+    color: var(--state-danger-on-dark);
+}
+
+.hud-debt-badge {
+    -unity-font-definition: var(--font-numeric);
+    font-size: var(--fs-caption);
+    color: var(--state-warning-on-dark);
+    margin-top: var(--space-1);
+    white-space: nowrap;
+}
+
+/* --- Center: Optical Ring Crosshair & Contextual Prompt --- */
+.zone-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.cursor-ring-halo {
+    padding: 1px;
+    border-radius: var(--radius-full);
+    background-color: rgba(22, 18, 14, 0.55);
+    align-items: center;
+    justify-content: center;
+}
+
+.cursor-pointer {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    border-width: 1.5px;
+    border-color: var(--text-on-dark-primary);
+    background-color: transparent;
+    transition-property: width, height, border-color;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+}
+
+.cursor-pointer--interactive {
+    width: 10px;
+    height: 10px;
+    border-width: 2px;
+    border-color: var(--accent-brass-on-dark);
+}
+
+.hud-prompt-container {
+    position: absolute;
+    top: 22px;
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-brass);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    min-width: 140px;
+    max-width: 440px;
+    align-items: center;
+    justify-content: center;
+}
+
+.hud-prompt-label {
+    -unity-font-definition: var(--font-ui-bold);
+    font-size: var(--fs-body);
+    color: var(--text-on-dark-primary);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* --- Zone 6B: Bottom-Right Tier 1 Toast Stack --- */
+.hud-toast-stack {
+    position: absolute;
+    right: var(--space-5);
+    bottom: var(--space-6);
+    width: 340px;
+    max-width: 380px;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.hud-toast {
+    background-color: var(--surface-hud-base);
+    border-width: var(--border-thin);
+    border-color: var(--border-dark-subtle);
+    border-left-width: var(--border-accent);
+    border-left-color: var(--state-info-on-dark);
+    border-radius: var(--radius-md);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+.hud-toast--info {
+    border-left-color: var(--state-info-on-dark);
+}
+
+.hud-toast--success {
+    border-left-color: var(--state-positive-on-dark);
+}
+
+.hud-toast--warning {
+    border-left-color: var(--state-warning-on-dark);
+}
+
+.hud-toast--danger {
+    border-left-color: var(--state-danger-on-dark);
+}
+
+.hud-toast-label {
+    -unity-font-definition: var(--font-ui);
+    font-size: var(--fs-ui-sm);
+    color: var(--text-on-dark-primary);
+    white-space: normal;
+}
+
+/* --- Legacy Zone Selectors Kept Compatible for External Screens --- */
 .zone-left {
     position: absolute;
-    left: var(--size-panel-padding);
-    top: var(--size-panel-padding);
-    width: 200px;
+    left: var(--space-5);
+    top: var(--space-5);
     flex-direction: column;
 }
 
 .zone-right {
     position: absolute;
-    right: var(--size-panel-padding);
-    top: var(--size-panel-padding);
+    right: var(--space-5);
+    top: var(--space-5);
     flex-direction: column;
     align-items: flex-end;
 }
 
-.zone-center {
-    position: absolute;
-    width: 20%;
-    height: 15%;
-    top: 50%;
-    left: 50%;
-    translate: -50% 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
 .zone-bottom-center {
     position: absolute;
-    bottom: 40px;
+    bottom: var(--space-6);
     left: 50%;
     translate: -50% 0;
     flex-direction: column;
     align-items: center;
-}
-
-.hud-early-close-banner {
-    background-color: rgba(15, 92, 61, 0.92);
-    padding: 8px 18px;
-    border-radius: 6px;
-    margin-bottom: 6px;
-}
-
-.hud-early-close-label {
-    color: rgb(219, 255, 235);
-    font-size: 15px;
-    -unity-font-style: bold;
 }
