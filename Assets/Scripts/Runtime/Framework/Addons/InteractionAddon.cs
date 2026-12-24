@@ -42,6 +42,9 @@ namespace Blocks.Gameplay.Core
         [Tooltip("GameEvent raised when the player presses the interaction button.")]
         [SerializeField] private GameEvent onInteractPressed;
 
+        [Header("Debugging")]
+        [SerializeField] private bool _debugLogs = false;
+
         public bool IsEnabled { get; set; } = true;
         public float RaycastDistance => raycastDistance;
         public IInteractable CurrentFocusedInteractable => m_CurrentFocusedInteractable;
@@ -253,14 +256,18 @@ namespace Blocks.Gameplay.Core
         {
             if (!IsEnabled || m_CooldownTimer > 0 || m_CurrentFocusedInteractable == null)
             {
-                if (!IsEnabled) Debug.Log("[InteractionAddon.TryInteract] IsEnabled=false");
-                else if (m_CooldownTimer > 0) Debug.Log($"[InteractionAddon.TryInteract] cooldown={m_CooldownTimer:F2}s remaining");
+                if (_debugLogs)
+                {
+                    if (!IsEnabled) Debug.Log("[InteractionAddon.TryInteract] IsEnabled=false");
+                    else if (m_CooldownTimer > 0) Debug.Log($"[InteractionAddon.TryInteract] cooldown={m_CooldownTimer:F2}s remaining");
+                }
                 return;
             }
 
             if (m_CurrentFocusedInteractable.TriggerMode != InteractionTriggerMode.OnButtonPress)
             {
-                Debug.Log($"[InteractionAddon.TryInteract] TriggerMode={m_CurrentFocusedInteractable.TriggerMode} (need OnButtonPress) on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
+                if (_debugLogs)
+                    Debug.Log($"[InteractionAddon.TryInteract] TriggerMode={m_CurrentFocusedInteractable.TriggerMode} (need OnButtonPress) on '{(m_CurrentFocusedInteractable as MonoBehaviour)?.name ?? "unknown"}'");
                 return;
             }
 

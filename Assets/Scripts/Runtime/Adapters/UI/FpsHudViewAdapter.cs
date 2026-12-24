@@ -415,8 +415,6 @@ namespace OpticalShop.Adapters.UI
 
         public void ShowToastNotification(string message, string level = "info")
         {
-            Debug.Log($"[HUD Toast - {level}] {message}");
-
             if (string.IsNullOrWhiteSpace(message))
                 return;
 

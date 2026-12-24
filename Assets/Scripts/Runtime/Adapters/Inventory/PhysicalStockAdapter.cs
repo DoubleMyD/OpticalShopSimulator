@@ -17,6 +17,9 @@ namespace OpticalShop.Adapters.Inventory
         [SerializeField] private Transform _deliveryDropZone;
         [SerializeField] private GameObject _deliveryBoxPrefab;
 
+        [Header("Debugging")]
+        [SerializeField] private bool _debugLogs = false;
+
         // Shelf slot occupancy (slotIndex -> productId), tracked for physical store inventory.
         private readonly Dictionary<int, string> _shelfOccupancy = new Dictionary<int, string>();
 
@@ -49,7 +52,8 @@ namespace OpticalShop.Adapters.Inventory
 
         public void ProcessMorningDeliveries()
         {
-            Debug.Log("[PhysicalStockAdapter] Morning Phase started. Spawning delivery boxes at storefront.");
+            if (_debugLogs)
+                Debug.Log("[PhysicalStockAdapter] Morning Phase started. Spawning delivery boxes at storefront.");
 
             if (_deliveryDropZone != null && _deliveryBoxPrefab != null)
             {
@@ -62,7 +66,8 @@ namespace OpticalShop.Adapters.Inventory
 
         public void RecordShelfItemPlacement(string productId, int slotIndex)
         {
-            Debug.Log($"[PhysicalStockAdapter] Item '{productId}' placed onto display shelf slot {slotIndex}.");
+            if (_debugLogs)
+                Debug.Log($"[PhysicalStockAdapter] Item '{productId}' placed onto display shelf slot {slotIndex}.");
             _shelfOccupancy[slotIndex] = productId;
             GameCompositionRoot.Instance?.EventBus?.Publish(new ItemPlacedOnShelfDomainEvent(productId, slotIndex));
         }
