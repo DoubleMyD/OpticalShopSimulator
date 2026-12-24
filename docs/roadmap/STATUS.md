@@ -1,8 +1,8 @@
 # Project Status — Optical Shop Simulator
 
 **Last updated:** 2026-12-24
-**Current branch:** `feat/ui-007-item-previews`
-**Phase:** `UI-007` Visual Item Previews & Iconography Complete (ready to commit & merge to `main`)
+**Current branch:** `chore/post-ui007-cleanup`
+**Phase:** Post-`UI-007` Technical Debt Cleanup (`UI-007` merged to `main` at `5531ed48` / `v0.6-ui-007-item-previews-complete`; `CLN-004` Docs & UXML Path Hygiene complete on `chore/post-ui007-cleanup`)
 
 ## Current State
 
@@ -163,7 +163,7 @@
   - Routine EditMode (`unity command run_tests --mode editor --async_tests true --format json` + `test_status`): **111/111 passed, 0 failed, 0 skipped** (`9.25s` — `OpticalShop.Tests`: **86/86 passed** (`7.54s`, 1 `[Explicit]` 75,000-day simulation excluded from default filter and unchanged at its `7e1a26b6` baseline); `OpticalShop.Adapters.Tests`: **25/25 passed** (`0.41s`)).
   - PlayMode (`unity command run_tests --mode playmode --async_tests true --format json` + `test_status`): **34/34 passed, 0 failed, 0 skipped** (`19.77s` — `OpticalShop.PlayMode.Tests`: `PlayModeAssemblySmokeTests` **1/1**, `LaptopHubIntegrationTests` **2/2**, `DayCycleAndBedSavePlayModeTests` **3/3**, `PlacementNavMeshValidationTests` **4/4**, `SnellenStationPlayModeTests` **3/3**, `LensCutterStationPlayModeTests` **4/4**, `RepairBenchStationPlayModeTests` **4/4**, `CashRegisterCheckoutPlayModeTests` **5/5**, `CustomerRosterAndCapacityPlayModeTests` **6/6**, `FullDayCoreLoopSmokeTests` **2/2**).
 
-## Technical Debt Cleanup (`CLN-001`–`CLN-003`)
+## Technical Debt Cleanup (`CLN-001`–`CLN-004`)
 
 - **`CLN-001` (`eaddd39e`, 2026-12-18):** Removed `Assets/_Quarantine~/` (186 legacy files), `Assets/_Recovery/` crash-recovery scenes, orphaned `StationBridgeBase.cs`, legacy HUD data structs (`MoneyData.cs`, `RepData.cs`), orphan Shop UXML/USS files (and `@import` lines in `GameTheme.tss`), broken `OnReloadStarted.asset`, and dead `Type.GetType("ItemCardElement, Assembly-CSharp")` reflection in `DeliveryBoxUnboxProvider.cs`.
 - **`CLN-002` (`d3a9e406`, 2026-12-18):** Eliminated all 19 project compiler warnings (`CS8632` nullable annotations, `FindFirstObjectByType` -> `FindAnyObjectByType`, `FindObjectsByType` sort mode), migrated rival `SoundCueId` call sites to canonical GDD §15 cues (`GraffitiScrub`, `SecurityWhistle`, `SabotageSpray`/`Glue`/`LabelSwap`, `LevelUp`), and injected `ICatalogProvider` into `WorkbenchSafetyAdapter` and `InventoryPoolRules.IsCutterHeadItem`.
@@ -173,6 +173,7 @@
   - Aligned `Humanoid` (`agentTypeID = 0`) `agentRadius` to `0.3m` (GDD §20.8) across `ProjectSettings/NavMeshAreas.asset` (`cellSize = 0.1`), `Assets/Prefabs/Customers/Ccasual_Female_K.prefab` (`NavMeshAgent.radius = 0.3`), and `Assets/Scenes/OpticalShop.unity`, and rebaked `NavMesh Surface` in place (`Assets/Scenes/OpticalShop/NavMesh-NavMesh Surface.asset`, GUID `dd7894a14ddb3814ba3192f8fcb2e566`).
   - Removed the 4 empty zero-component stub GameObjects (`/[AudioTestRunner]`, `/[DayCycleTestRunner]`, `/[SnellenTester]`, `/RepairBench_Station`) from `TestScene_Audio.unity`, `TestScene_DayCycle.unity`, `TestScene_Snellen.unity`, and `TestScene_RepairBench.unity`, and verified **0 missing scripts** across `OpticalShop.unity` and all 9 `TestScene_*.unity` scenes.
   - Verified post-cleanup baseline via `unity-cli`: `0` compile errors, `0` project compiler warnings, **111/111** routine EditMode (`9.2s`), and **34/34** PlayMode (`13.83s`).
+- **`CLN-004` (2026-12-24, `chore/post-ui007-cleanup`):** Stripped residual `?fileID=` / `&guid=` query strings from `<Style>` URIs in `Assets/UI/UXML/HUD/GameHUD.uxml` (7 tags) and `Assets/UI/UXML/EyeTest/SnellenTestUXML.uxml` (6 tags), reconciled `/LaptopShopUIDocument` `Sort Order = 30`, removed the obsolete `Deferred to UI-002` backlog line, and synced `STATUS.md`, `TEST_MATRIX.md`, and `DECISIONS.md` post-`UI-007` merge while preserving the `203/203` EditMode + `61/61` PlayMode baseline.
 
 ## Pre-UI Refactoring Mini-Track (`REF-001`–`REF-003`)
 
@@ -293,10 +294,10 @@
   - Migrated `CustomerDialogue` (`CustomerDialogue.uxml`, `customer_dialogue.uss`, `CustomerDialogueView.cs`, `CustomerDialogueFormatter.cs`) to a lower-center *Warm Walnut & Brass* card (`>=70%` upper viewport clear), remapped rich-text highlights to warm tokens (`#E5B85C` Frame, `#74B9EB` Lens, `#F0A84B` Repair), removed the legacy unsupported `gap: 6px` USS warning and inline `style.display`, and replaced procedural `new Button()` choice generation with 3 pre-authored declarative buttons (`dialogue_choice_btn_0..2`).
   - Preserved all UXML element names, static Inspector `Sort Order = 20`, `picking-mode` settings, `UIConstants.InvisibleClass` / `.is-hidden` visibility contracts, `UiFocusService` guards, and `noEngineReferences: true` boundaries; verified **0** compile errors, **0** project/USS warnings, **181/181** routine EditMode (`OpticalShop.Tests` 125/125, `OpticalShop.Adapters.Tests` 56/56), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
-- **`Wave 4` (2026-12-23) — `LaptopHub` (*OpticOS*, `Sort Order = 20`, *Carta & Atelier* Editorial Register):**
+- **`Wave 4` (2026-12-23) — `LaptopHub` (*OpticOS*, `/LaptopShopUIDocument` `Sort Order = 30` in `OpticalShop.unity`, *Carta & Atelier* Editorial Register):**
   - Created `Assets/UI/Styles/Layouts/laptop_hub.uss` (native Unity 6000.4 USS only; zero `gap:`, `backdrop-filter`, `grid`, or pseudo-elements), 6 declarative row/card UXML templates under `Assets/UI/UXML/Laptop/Templates/` (`LaptopPriceRow`, `LaptopStockCard`, `LaptopFinanceHistoryRow`, `LaptopFinanceTxRow`, `LaptopRivalOpCard`, `LaptopUpgradeCard`), and `Assets/Scripts/Runtime/Adapters/UI/Tabs/LaptopLockStateHelper.cs`.
   - Rewrote `Assets/UI/UXML/Laptop/LaptopHub.uxml` with clean path-only `<Style>` and `<ui:Template>` links (zero `?fileID=`/`&guid=`, zero inline `style="..."`), warm ivory `.surface-paper` workspace + walnut/brass header chrome, Limited Mode banner, 2-column Financial Reports with Day 1 empty states, Emergency Credit (`1.2x`) active debt card, and flagship double-brass Buyout Deed frame in both `RivalIntel` and `ShopUpgrades`.
-  - Refactored `LaptopHubViewAdapter.cs` and all 5 `*TabViewAdapter.cs` files to bind pre-authored declarative slots with zero procedural UI creation, zero inline `style.*` mutations, `.is-hidden` class toggling, and strict single-priority semantic lock classes (`.is-locked-limited`, `.is-locked-progression`, `.is-locked-funds`), preserving all UXML `name="..."` attributes, static `Sort Order = 20`, and `UiFocusService` guards.
+  - Refactored `LaptopHubViewAdapter.cs` and all 5 `*TabViewAdapter.cs` files to bind pre-authored declarative slots with zero procedural UI creation, zero inline `style.*` mutations, `.is-hidden` class toggling, and strict single-priority semantic lock classes (`.is-locked-limited`, `.is-locked-progression`, `.is-locked-funds`), preserving all UXML `name="..."` attributes, static `Sort Order = 30` on `/LaptopShopUIDocument`, and `UiFocusService` guards.
   - Added 27 centralized English string keys to `UiStringKeys.cs` (all registered in `_allEntries`) and 3 EditMode adapter tests in `Assets/Tests/Adapters/LaptopHubViewAdapterTests.cs`; verified **0** compile errors, **0** project/USS warnings, **185/185** routine EditMode (`OpticalShop.Tests` 126/126, `OpticalShop.Adapters.Tests` 59/59), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
 - **`Wave 5` (2026-12-23) — World-Space UI (`CustomerBillboard` & `DeskRequestDisplay`), Editorial Radius Refinement, Legacy Alias Cleanup & Targeted EditMode Tests:**
@@ -319,7 +320,6 @@
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
-- **Deferred to `UI-002` (Pause / Settings):** Extract `pause-menu-overlay` out of `GameHUD.uxml` (`Sort Order = 10`) into a dedicated `/PauseMenuUIDocument` (`Sort Order = 100` in Inspector) so Pause renders cleanly above all station overlays (`Sort Order = 20`) without mutating `sortingOrder` in C#.
 
 #### Frontier Tickets (Available Next)
 
@@ -327,4 +327,4 @@
 
 ##### Next Step
 
-**`UI-007` (Visual Item Previews & Iconography) is complete and verified green** atop the **203/203 EditMode + 61/61 PlayMode** baseline on `feat/ui-007-item-previews`. Commit `UI-007` and merge `feat/ui-007-item-previews` into `main`. Final 3D models and the optional 3D Editor Thumbnail Baker remain deferred to future 3D art production (zero UXML/USS/C# rewrite required thanks to the `Sprite`-based `UiItemIconResolver` boundary); `REF-004` remains skipped.
+**`CLN-004` (Docs & UXML Path Hygiene) is complete and verified green** atop the **203/203 EditMode + 61/61 PlayMode** baseline on `chore/post-ui007-cleanup` (following `UI-007` merge to `main` at `5531ed48` / `v0.6-ui-007-item-previews-complete`). Next step: **`CLN-005` pending user approval** (`REF-004` remains skipped). Final 3D models and the optional 3D Editor Thumbnail Baker remain deferred to future 3D art production (zero UXML/USS/C# rewrite required thanks to the `Sprite`-based `UiItemIconResolver` boundary).
