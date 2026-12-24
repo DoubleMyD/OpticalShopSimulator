@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-24
 **Current branch:** `chore/post-ui007-cleanup`
-**Phase:** Post-`UI-007` Technical Debt Cleanup (`UI-007` merged to `main` at `5531ed48` / `v0.6-ui-007-item-previews-complete`; `CLN-004` Docs & UXML Path Hygiene complete on `chore/post-ui007-cleanup`)
+**Phase:** Post-`UI-007` Technical Debt Cleanup (`UI-007` merged to `main` at `5531ed48` / `v0.6-ui-007-item-previews-complete`; `CLN-004` & `CLN-005` complete on `chore/post-ui007-cleanup`)
 
 ## Current State
 
@@ -163,7 +163,7 @@
   - Routine EditMode (`unity command run_tests --mode editor --async_tests true --format json` + `test_status`): **111/111 passed, 0 failed, 0 skipped** (`9.25s` — `OpticalShop.Tests`: **86/86 passed** (`7.54s`, 1 `[Explicit]` 75,000-day simulation excluded from default filter and unchanged at its `7e1a26b6` baseline); `OpticalShop.Adapters.Tests`: **25/25 passed** (`0.41s`)).
   - PlayMode (`unity command run_tests --mode playmode --async_tests true --format json` + `test_status`): **34/34 passed, 0 failed, 0 skipped** (`19.77s` — `OpticalShop.PlayMode.Tests`: `PlayModeAssemblySmokeTests` **1/1**, `LaptopHubIntegrationTests` **2/2**, `DayCycleAndBedSavePlayModeTests` **3/3**, `PlacementNavMeshValidationTests` **4/4**, `SnellenStationPlayModeTests` **3/3**, `LensCutterStationPlayModeTests` **4/4**, `RepairBenchStationPlayModeTests` **4/4**, `CashRegisterCheckoutPlayModeTests` **5/5**, `CustomerRosterAndCapacityPlayModeTests` **6/6**, `FullDayCoreLoopSmokeTests` **2/2**).
 
-## Technical Debt Cleanup (`CLN-001`–`CLN-004`)
+## Technical Debt Cleanup (`CLN-001`–`CLN-005`)
 
 - **`CLN-001` (`eaddd39e`, 2026-12-18):** Removed `Assets/_Quarantine~/` (186 legacy files), `Assets/_Recovery/` crash-recovery scenes, orphaned `StationBridgeBase.cs`, legacy HUD data structs (`MoneyData.cs`, `RepData.cs`), orphan Shop UXML/USS files (and `@import` lines in `GameTheme.tss`), broken `OnReloadStarted.asset`, and dead `Type.GetType("ItemCardElement, Assembly-CSharp")` reflection in `DeliveryBoxUnboxProvider.cs`.
 - **`CLN-002` (`d3a9e406`, 2026-12-18):** Eliminated all 19 project compiler warnings (`CS8632` nullable annotations, `FindFirstObjectByType` -> `FindAnyObjectByType`, `FindObjectsByType` sort mode), migrated rival `SoundCueId` call sites to canonical GDD §15 cues (`GraffitiScrub`, `SecurityWhistle`, `SabotageSpray`/`Glue`/`LabelSwap`, `LevelUp`), and injected `ICatalogProvider` into `WorkbenchSafetyAdapter` and `InventoryPoolRules.IsCutterHeadItem`.
@@ -174,6 +174,7 @@
   - Removed the 4 empty zero-component stub GameObjects (`/[AudioTestRunner]`, `/[DayCycleTestRunner]`, `/[SnellenTester]`, `/RepairBench_Station`) from `TestScene_Audio.unity`, `TestScene_DayCycle.unity`, `TestScene_Snellen.unity`, and `TestScene_RepairBench.unity`, and verified **0 missing scripts** across `OpticalShop.unity` and all 9 `TestScene_*.unity` scenes.
   - Verified post-cleanup baseline via `unity-cli`: `0` compile errors, `0` project compiler warnings, **111/111** routine EditMode (`9.2s`), and **34/34** PlayMode (`13.83s`).
 - **`CLN-004` (2026-12-24, `chore/post-ui007-cleanup`):** Stripped residual `?fileID=` / `&guid=` query strings from `<Style>` URIs in `Assets/UI/UXML/HUD/GameHUD.uxml` (7 tags) and `Assets/UI/UXML/EyeTest/SnellenTestUXML.uxml` (6 tags), reconciled `/LaptopShopUIDocument` `Sort Order = 30`, removed the obsolete `Deferred to UI-002` backlog line, and synced `STATUS.md`, `TEST_MATRIX.md`, and `DECISIONS.md` post-`UI-007` merge while preserving the `203/203` EditMode + `61/61` PlayMode baseline.
+- **`CLN-005` (2026-12-24, `chore/post-ui007-cleanup`):** Retired approved orphan legacy assets/scripts/broken prefabs via `unity-cli` `delete_asset` (`Kenney_Future_SDF.asset`, `Assets/OthersAssets/kenney_kenney-fonts`, `SItemDefinition.cs`, `UIWorldSpaceDebugger.cs`, `InventoryStack.cs`, `WheelButton.prefab`, `WheelMenu.prefab` + folder, `[BB] FreeLook.prefab`, `[BB] FreeLook (No Collision).prefab`, `SoundGameObject.prefab`, empty `Assets/Scripts/Runtime/Framework/UI`) plus root `AgentScripts/` (15 files) and `tools/`; updated the stale `SItemDefinition` comment in `LegacyItemEnums.cs`; replaced the last legacy placeholder sprite on `SFurniture_Chair.asset` (`b74c31d447d2f5d41a61081bdf5e7126` → `item_fallback.png` GUID `29ea9bfdebde93848865e3ae256ec250`) via external `eval_file`. Verified **0 missing scripts** across all 23 remaining prefabs under `Assets/Prefabs/**`, **0** remaining references to retired symbols/GUID in `Assets/Scripts/**`, `Assets/UI/**`, `Assets/Data/**`, `Assets/Prefabs/**`, and `Assets/Scenes/**`, **0** compile errors/warnings, **203/203** EditMode (`OpticalShop.Tests` `126/126`, `OpticalShop.Adapters.Tests` `77/77`, `11.3s`), and **61/61** PlayMode (`40.36s`).
 
 ## Pre-UI Refactoring Mini-Track (`REF-001`–`REF-003`)
 
@@ -327,4 +328,4 @@
 
 ##### Next Step
 
-**`CLN-004` (Docs & UXML Path Hygiene) is complete and verified green** atop the **203/203 EditMode + 61/61 PlayMode** baseline on `chore/post-ui007-cleanup` (following `UI-007` merge to `main` at `5531ed48` / `v0.6-ui-007-item-previews-complete`). Next step: **`CLN-005` pending user approval** (`REF-004` remains skipped). Final 3D models and the optional 3D Editor Thumbnail Baker remain deferred to future 3D art production (zero UXML/USS/C# rewrite required thanks to the `Sprite`-based `UiItemIconResolver` boundary).
+**`CLN-005` (Retire Orphan Legacy Assets/Scripts/Broken Prefabs & Replace Chair Placeholder Sprite) is complete and verified green** atop the **203/203 EditMode + 61/61 PlayMode** baseline on `chore/post-ui007-cleanup` (following `UI-007` merge to `main` at `5531ed48` / `v0.6-ui-007-item-previews-complete`). Next step: **`CLN-006` pending user approval** (`REF-004` remains skipped). Final 3D models and the optional 3D Editor Thumbnail Baker remain deferred to future 3D art production (zero UXML/USS/C# rewrite required thanks to the `Sprite`-based `UiItemIconResolver` boundary).
