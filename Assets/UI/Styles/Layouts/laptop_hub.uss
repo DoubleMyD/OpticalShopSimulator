@@ -1103,6 +1103,29 @@
     color: var(--accent-brass-on-light);
 }
 
+/* --- UI-007 Item Preview Thumbnails (LaptopHub surfaces) --- */
+.stock-card__thumb {
+    margin-right: var(--space-3);
+}
+
+.price-row__thumb {
+    margin-right: var(--space-2);
+}
+
+.upgrade-card__top {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.upgrade-card__thumb {
+    margin-right: var(--space-3);
+}
+
+.upgrade-card__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
 /* --- Reduced motion --- */
 .a11y--reduced-motion .laptop-window .btn {
     transition-duration: 0s;

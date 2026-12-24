@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a998069582197c9488405967e6f1ba10, type: 3}
+  m_Name: UiItemIconCatalog
+  m_EditorClassIdentifier: OpticalShop.Adapters::OpticalShop.Adapters.UI.UiItemIconCatalog
+  _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
+  _furnitureDefinitions:
+  - {fileID: 11400000, guid: 894f00157d53f88449bfd618d4b05a68, type: 2}
+  _entries:
+  - key: testina_steel
+    sprite: {fileID: 21300000, guid: d1066e0ecfdf7014ba75e98e696015bb, type: 3}
+  - key: testina_carbide
+    sprite: {fileID: 21300000, guid: 9ee16206057daaa4f9989d7993fa557c, type: 3}
+  - key: testina_diamond
+    sprite: {fileID: 21300000, guid: 7af416d7b4175c14f8e2bbcbfa6501a1, type: 3}
+  - key: buyout_deed
+    sprite: {fileID: 21300000, guid: 593b3a542b9592e48a4ae4ee63cdef2d, type: 3}
+  - key: upgrade_cutter_carbide
+    sprite: {fileID: 21300000, guid: 122af809381c55b4c9042c034ca126d0, type: 3}
+  - key: upgrade_cutter_diamond
+    sprite: {fileID: 21300000, guid: 5dea8aa94e4cdf6448bae90183d70715, type: 3}
+  - key: upgrade_repair_bench_t2
+    sprite: {fileID: 21300000, guid: d5e99475c04a7c94daeae569c7363727, type: 3}
+  - key: upgrade_auto_phoropter
+    sprite: {fileID: 21300000, guid: ea4dfc2ab041d42449611f4022c46d6f, type: 3}
+  - key: upgrade_smart_register
+    sprite: {fileID: 21300000, guid: ceba6758146137e459aed18834af127d, type: 3}
+  - key: upgrade_auto_feed_clamp
+    sprite: {fileID: 21300000, guid: 487b7e948c867e54fb4cdd79c082cc10, type: 3}
+  - key: upgrade_digital_refractor
+    sprite: {fileID: 21300000, guid: 83f023353f7de9b4588b05cb2e47de87, type: 3}
+  - key: upgrade_order_tablet
+    sprite: {fileID: 21300000, guid: c1956ae810d255145829707e644ef2c3, type: 3}
+  - key: upgrade_seating_lounge
+    sprite: {fileID: 21300000, guid: 976458a19cf384f4f90ac399c6d089ad, type: 3}
+  - key: upgrade_seating_luxury_sofa
+    sprite: {fileID: 21300000, guid: 685bd8ab373493e42b5b8a797664de3c, type: 3}
+  - key: furniture_extra_shelf
+    sprite: {fileID: 21300000, guid: 17b8b493d990b44438e80d5d7e088b61, type: 3}
+  - key: fixture_magazine_rack
+    sprite: {fileID: 21300000, guid: 03301703208775c43846f1524b7ddf91, type: 3}
+  - key: fixture_potted_plant
+    sprite: {fileID: 21300000, guid: a217f815e6c87c240b979f98535bd30c, type: 3}
+  - key: fixture_framed_poster
+    sprite: {fileID: 21300000, guid: abf7a6ff3672ca64fbb746efd78ae38b, type: 3}
+  - key: fixture_rug
+    sprite: {fileID: 21300000, guid: 8a11862e310e8a042a104a2e4f0b8205, type: 3}
+  - key: fixture_mannequin_head
+    sprite: {fileID: 21300000, guid: 00954cee123e60641a54e48956fee305, type: 3}
+  - key: fixture_neon_sign
+    sprite: {fileID: 21300000, guid: 69cf2ce2d48b2d441b293804b09e66f9, type: 3}
+  - key: service_optical_rx
+    sprite: {fileID: 21300000, guid: 9004fceb27dd1ea4eabe4c56f301f9e9, type: 3}
+  - key: service_repair_screw
+    sprite: {fileID: 21300000, guid: ddab25afa5f296d44bc075ef497ba8f7, type: 3}
+  - key: service_repair_bent
+    sprite: {fileID: 21300000, guid: 2b151532e4c3b284381d445d9abcb06d, type: 3}
+  - key: service_repair_arm
+    sprite: {fileID: 21300000, guid: 167ec04e237f260419cddc462aa4dc31, type: 3}
+  _fallbackSprite: {fileID: 21300000, guid: 29ea9bfdebde93848865e3ae256ec250, type: 3}

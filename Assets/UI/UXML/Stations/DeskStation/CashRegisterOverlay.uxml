@@ -3,6 +3,7 @@
     <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/indicators.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/item_thumbnails.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/cash_register.uss" />
 
@@ -63,9 +64,24 @@
             <ui:VisualElement name="impulseRackPanel" class="register-section-box">
                 <ui:Label name="impulseRackHeaderLabel" text="COUNTERTOP IMPULSE RACK" class="register-section-header" />
                 <ui:VisualElement class="impulse-slots-row">
-                    <ui:Label name="impulseSlot0Label" text="Microfiber: $8 (x0)" class="impulse-slot-label" />
-                    <ui:Label name="impulseSlot1Label" text="Spray: $12 (x0)" class="impulse-slot-label" />
-                    <ui:Label name="impulseSlot2Label" text="Case: $15 (x0)" class="impulse-slot-label" />
+                    <ui:VisualElement name="impulseSlot0Item" class="impulse-slot-item">
+                        <ui:VisualElement name="impulseSlot0ThumbFrame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--cr item-thumb-frame--dark impulse-slot-thumb">
+                            <ui:Image name="impulseSlot0Icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+                        </ui:VisualElement>
+                        <ui:Label name="impulseSlot0Label" text="Microfiber: $8 (x0)" class="impulse-slot-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="impulseSlot1Item" class="impulse-slot-item">
+                        <ui:VisualElement name="impulseSlot1ThumbFrame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--cr item-thumb-frame--dark impulse-slot-thumb">
+                            <ui:Image name="impulseSlot1Icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+                        </ui:VisualElement>
+                        <ui:Label name="impulseSlot1Label" text="Spray: $12 (x0)" class="impulse-slot-label" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="impulseSlot2Item" class="impulse-slot-item">
+                        <ui:VisualElement name="impulseSlot2ThumbFrame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--cr item-thumb-frame--dark impulse-slot-thumb">
+                            <ui:Image name="impulseSlot2Icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+                        </ui:VisualElement>
+                        <ui:Label name="impulseSlot2Label" text="Case: $15 (x0)" class="impulse-slot-label" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label name="impulseBarkLabel" text="" class="impulse-bark-label is-hidden" />
             </ui:VisualElement>

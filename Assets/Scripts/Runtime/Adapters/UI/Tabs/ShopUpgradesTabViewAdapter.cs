@@ -18,12 +18,17 @@ namespace OpticalShop.Adapters.UI.Tabs
         private const string FullWidthSlotClass = "laptop-upgrade-slot--full";
         private const string OwnedPillClass = "laptop-pill--owned";
         private const string AuthorizedPillClass = "laptop-pill--authorized";
+        private const string ThumbMdClass = "item-thumb-frame--md";
+        private const string ThumbLgClass = "item-thumb-frame--lg";
+        private const string ThumbFlagshipClass = "item-thumb-frame--flagship";
 
         private sealed class UpgradeCardSlot
         {
             public VisualElement Root;
             public VisualElement Outer;
             public VisualElement Inner;
+            public VisualElement ThumbFrame;
+            public Image IconImage;
             public Label TitleLabel;
             public Label BadgeLabel;
             public Label DescLabel;
@@ -39,12 +44,22 @@ namespace OpticalShop.Adapters.UI.Tabs
         private Label _statusSummaryLabel;
         private Button _repayDebtButton;
         private ShopUpgradesTabPresenter _presenter;
+        private UiItemIconResolver _iconResolver;
 
         private readonly List<UpgradeCardSlot> _slots = new List<UpgradeCardSlot>();
 
-        public void Bind(VisualElement tabRoot, ShopUpgradesTabPresenter presenter)
+        public void SetIconResolver(UiItemIconResolver iconResolver)
+        {
+            _iconResolver = iconResolver;
+        }
+
+        public void Bind(VisualElement tabRoot, ShopUpgradesTabPresenter presenter, UiItemIconResolver iconResolver = null)
         {
             _presenter = presenter;
+            if (iconResolver != null)
+            {
+                _iconResolver = iconResolver;
+            }
             _feedbackLabel = tabRoot.Q<Label>("upgrades-feedback");
             _statusSummaryLabel = tabRoot.Q<Label>("lbl-upgrades-status");
             _repayDebtButton = tabRoot.Q<Button>("btn-upgrades-repay-debt");
@@ -73,6 +88,8 @@ namespace OpticalShop.Adapters.UI.Tabs
                 Root = root,
                 Outer = root.Q<VisualElement>("upgrade-card-outer"),
                 Inner = root.Q<VisualElement>("upgrade-card-inner"),
+                ThumbFrame = root.Q<VisualElement>("upgrade-card-thumb-frame"),
+                IconImage = root.Q<Image>("img-upgrade-icon"),
                 TitleLabel = root.Q<Label>("lbl-upgrade-title"),
                 BadgeLabel = root.Q<Label>("lbl-upgrade-badge"),
                 DescLabel = root.Q<Label>("lbl-upgrade-desc"),
@@ -138,6 +155,13 @@ namespace OpticalShop.Adapters.UI.Tabs
                 if (i >= upgrades.Count)
                 {
                     slot.BoundUpgradeId = null;
+                    if (slot.IconImage != null) slot.IconImage.sprite = null;
+                    if (slot.ThumbFrame != null)
+                    {
+                        slot.ThumbFrame.EnableInClassList(ThumbMdClass, true);
+                        slot.ThumbFrame.EnableInClassList(ThumbLgClass, false);
+                        slot.ThumbFrame.EnableInClassList(ThumbFlagshipClass, false);
+                    }
                     LaptopLockStateHelper.SetVisible(slot.Root, false);
                     continue;
                 }
@@ -157,7 +181,7 @@ namespace OpticalShop.Adapters.UI.Tabs
             LaptopLockStateHelper.ClearLockClasses(pill);
         }
 
-        private static void ApplyUpgrade(UpgradeCardSlot slot, ShopUpgradeCardViewModel up)
+        private void ApplyUpgrade(UpgradeCardSlot slot, ShopUpgradeCardViewModel up)
         {
             slot.BoundUpgradeId = up.UpgradeId;
             slot.BoundCost = up.Cost;
@@ -166,6 +190,18 @@ namespace OpticalShop.Adapters.UI.Tabs
             slot.Root.EnableInClassList(FullWidthSlotClass, isBuyout);
             slot.Outer?.EnableInClassList(BuyoutFrameClass, isBuyout);
             slot.Inner?.EnableInClassList(BuyoutInnerClass, isBuyout);
+
+            if (slot.ThumbFrame != null)
+            {
+                slot.ThumbFrame.EnableInClassList(ThumbMdClass, !isBuyout);
+                slot.ThumbFrame.EnableInClassList(ThumbLgClass, isBuyout);
+                slot.ThumbFrame.EnableInClassList(ThumbFlagshipClass, isBuyout);
+            }
+
+            if (slot.IconImage != null)
+            {
+                slot.IconImage.sprite = _iconResolver?.Resolve(up.UpgradeId);
+            }
 
             if (slot.TitleLabel != null)
             {

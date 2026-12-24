@@ -2,6 +2,9 @@
     <ui:VisualElement name="price-row-card" class="laptop-card price-row">
         <ui:VisualElement class="price-row__header">
             <ui:VisualElement class="price-row__title-group">
+                <ui:VisualElement name="price-row-thumb-frame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--sm price-row__thumb">
+                    <ui:Image name="img-price-icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+                </ui:VisualElement>
                 <ui:Label name="lbl-price-name" text="" class="laptop-card-title" />
                 <ui:Label name="lbl-price-category" text="" class="laptop-pill laptop-pill--neutral" />
                 <ui:Label name="lbl-price-lock-badge" text="" class="laptop-pill is-hidden" />

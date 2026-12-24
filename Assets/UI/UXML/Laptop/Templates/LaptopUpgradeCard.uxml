@@ -1,11 +1,18 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
     <ui:VisualElement name="upgrade-card-outer" class="laptop-card upgrade-card">
         <ui:VisualElement name="upgrade-card-inner" class="upgrade-card__inner">
-            <ui:VisualElement class="upgrade-card__header">
-                <ui:Label name="lbl-upgrade-title" text="" class="laptop-card-title" />
-                <ui:Label name="lbl-upgrade-badge" text="" class="laptop-pill is-hidden" />
+            <ui:VisualElement class="upgrade-card__top">
+                <ui:VisualElement name="upgrade-card-thumb-frame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--md upgrade-card__thumb">
+                    <ui:Image name="img-upgrade-icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+                </ui:VisualElement>
+                <ui:VisualElement class="upgrade-card__body">
+                    <ui:VisualElement class="upgrade-card__header">
+                        <ui:Label name="lbl-upgrade-title" text="" class="laptop-card-title" />
+                        <ui:Label name="lbl-upgrade-badge" text="" class="laptop-pill is-hidden" />
+                    </ui:VisualElement>
+                    <ui:Label name="lbl-upgrade-desc" text="" class="upgrade-card__desc" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="lbl-upgrade-desc" text="" class="upgrade-card__desc" />
             <ui:Label name="lbl-upgrade-cost" text="" class="laptop-metric-mono upgrade-card__cost" />
             <ui:Label name="lbl-upgrade-note" text="" class="upgrade-card__note is-hidden" />
             <ui:VisualElement class="upgrade-card__footer">

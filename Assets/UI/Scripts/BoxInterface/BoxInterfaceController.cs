@@ -2,6 +2,7 @@ using Blocks.Gameplay.Inventory;
 using Blocks.Gameplay.Pickup;
 using OpticalShop.Adapters.Composition;
 using OpticalShop.Adapters.Inventory;
+using OpticalShop.Adapters.UI;
 using OpticalShop.Application.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,9 +16,18 @@ namespace Blocks.Gameplay.UI.BoxInterface
 
         private DeliveryBox _activeBox;
         private UIDocument _uiDocument;
+        private VisualElement _overlayRoot;
+        private VisualElement _thumbFrame;
+        private Image _itemIcon;
         private Label _titleLabel;
         private Label _itemLabel;
         private Label _hintLabel;
+        private UiItemIconResolver _iconResolverOverride;
+
+        public void SetIconResolver(UiItemIconResolver iconResolver)
+        {
+            _iconResolverOverride = iconResolver;
+        }
 
         private bool HasTypedActiveBox =>
             _activeBox != null && !string.IsNullOrEmpty(_activeBox.ContainedItemId);
@@ -41,6 +51,7 @@ namespace Blocks.Gameplay.UI.BoxInterface
         {
             _activeBox = null;
             SelectedItemId = null;
+            ClearItemPreviewIcon();
             SetHudVisible(false);
         }
 
@@ -118,9 +129,17 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 _uiDocument = GetComponent<UIDocument>();
 
             var root = _uiDocument != null ? _uiDocument.rootVisualElement : null;
+            BindVisualTree(root);
+        }
+
+        public void BindVisualTree(VisualElement root)
+        {
             if (root == null) return;
 
             root.pickingMode = PickingMode.Ignore;
+            _overlayRoot = root.Q<VisualElement>("delivery-box-hud-overlay");
+            _thumbFrame = root.Q<VisualElement>("delivery-box-thumb-frame");
+            _itemIcon = root.Q<Image>("delivery-box-item-icon");
             _titleLabel = root.Q<Label>("delivery-box-title-label");
             _itemLabel = root.Q<Label>("delivery-box-item-label");
             _hintLabel = root.Q<Label>("delivery-box-hint-label");
@@ -133,26 +152,23 @@ namespace Blocks.Gameplay.UI.BoxInterface
 
         private void SetHudVisible(bool visible)
         {
+            if (_overlayRoot != null)
+            {
+                _overlayRoot.EnableInClassList(UIConstants.HiddenClass, !visible);
+                return;
+            }
+
             if (_uiDocument != null && _uiDocument.rootVisualElement != null)
             {
-                _uiDocument.rootVisualElement.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+                _uiDocument.rootVisualElement.EnableInClassList(UIConstants.HiddenClass, !visible);
             }
         }
 
         private void UpdateHudVisuals(InventoryService inv)
         {
-            if (_itemLabel == null) return;
-
-            if (_titleLabel != null)
-            {
-                _titleLabel.text = UiStringKeys.DeliveryBoxTitle;
-            }
-
             if (string.IsNullOrEmpty(SelectedItemId) || inv == null)
             {
-                _itemLabel.text = UiStringKeys.DeliveryBoxEmpty;
-                if (_hintLabel != null)
-                    _hintLabel.text = UiStringKeys.DeliveryBoxHintDropOnly;
+                RenderBoxDisplay(null, null, 0);
                 return;
             }
 
@@ -167,9 +183,50 @@ namespace Blocks.Gameplay.UI.BoxInterface
                 ? GetActiveTypedBoxRemaining(inv)
                 : inv.GetBoxedQuantity(SelectedItemId);
 
-            _itemLabel.text = string.Format(UiStringKeys.DeliveryBoxItemFormat, displayName, qty);
+            RenderBoxDisplay(SelectedItemId, displayName, qty);
+        }
+
+        public void RenderBoxDisplay(string itemId, string displayName, int quantity)
+        {
+            if (_titleLabel != null)
+            {
+                _titleLabel.text = UiStringKeys.DeliveryBoxTitle;
+            }
+
+            bool hasItem = !string.IsNullOrEmpty(itemId) && quantity > 0;
+            if (!hasItem)
+            {
+                ClearItemPreviewIcon();
+                if (_itemLabel != null)
+                    _itemLabel.text = UiStringKeys.DeliveryBoxEmpty;
+                if (_hintLabel != null)
+                    _hintLabel.text = UiStringKeys.DeliveryBoxHintDropOnly;
+                return;
+            }
+
+            var resolver = _iconResolverOverride ?? GameCompositionRoot.Instance?.ItemIconResolver;
+            Sprite resolvedSprite = resolver?.Resolve(itemId);
+            if (_itemIcon != null)
+            {
+                _itemIcon.sprite = resolvedSprite;
+            }
+            if (_thumbFrame != null)
+            {
+                _thumbFrame.EnableInClassList(UIConstants.HiddenClass, resolvedSprite == null);
+            }
+
+            string safeName = string.IsNullOrEmpty(displayName) ? itemId : displayName;
+            if (_itemLabel != null)
+                _itemLabel.text = string.Format(UiStringKeys.DeliveryBoxItemFormat, safeName, quantity);
             if (_hintLabel != null)
                 _hintLabel.text = UiStringKeys.DeliveryBoxHintPlaceAndDrop;
+        }
+
+        private void ClearItemPreviewIcon()
+        {
+            if (_itemIcon != null)
+                _itemIcon.sprite = null;
+            _thumbFrame?.AddToClassList(UIConstants.HiddenClass);
         }
     }
 }

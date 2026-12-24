@@ -47,6 +47,10 @@ namespace OpticalShop.Adapters.Composition
         [Tooltip("SO asset catalog (SItemCatalog) — single source of truth for products. Adopted into CatalogRegistry before repos construct.")]
         [SerializeField] private SItemCatalog _itemCatalog;
 
+        [Header("UI Iconography (UI-007)")]
+        [Tooltip("Unified UI icon catalog combining SItemCatalog, SFurnitureItemDefinition, supplementary entries, and fallback sprite.")]
+        [SerializeField] private UiItemIconCatalog _uiItemIconCatalog;
+
         [Header("Event Bus Debugging")]
         [SerializeField] private bool _logDomainEvents = false;
 
@@ -99,6 +103,15 @@ namespace OpticalShop.Adapters.Composition
 
         /// <summary>SO catalog lookup service (wayfinder 09) — replaces EconomyManager.GetCatalogEntry.</summary>
         public StationCatalog StationCatalog { get; private set; }
+
+        /// <summary>Unified O(1) UI item icon resolver (UI-007).</summary>
+        public UiItemIconResolver ItemIconResolver { get; private set; }
+
+        /// <summary>Overrides the active UI item icon resolver (primarily for isolated test setups).</summary>
+        public void SetItemIconResolver(UiItemIconResolver resolver)
+        {
+            ItemIconResolver = resolver;
+        }
 
         // Day Cycle & Roster State
         public DailyRosterScheduler ActiveDailyRoster { get; private set; }
@@ -294,6 +307,7 @@ namespace OpticalShop.Adapters.Composition
                 CatalogProvider = new InMemoryCatalogProvider(CatalogRegistry.AllItems.Values);
             }
 
+            ItemIconResolver = new UiItemIconResolver(_uiItemIconCatalog, _itemCatalog);
             StationQuery = new StationQueryService();
             UiFocusService = new UiFocusService(inputHandlerResolver: () => FindAnyObjectByType<CInputHandler>());
 

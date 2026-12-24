@@ -70,7 +70,7 @@ namespace OpticalShop.Adapters.Tests
             public int ElementCountAfterBind;
         }
 
-        private BoundHarness CreateHarness(int repLevel = 1, decimal cash = 250m)
+        private BoundHarness CreateHarness(int repLevel = 1, decimal cash = 250m, UiItemIconResolver iconResolver = null)
         {
             var visualTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LaptopHubUxmlPath);
             Assert.IsNotNull(visualTree, $"Expected UXML asset at {LaptopHubUxmlPath}");
@@ -112,11 +112,11 @@ namespace OpticalShop.Adapters.Tests
             var rivalPres = new RivalIntelTabPresenter(rivalAdapter, rivalRepo, walletRepo, repRepo, authSabotage, buyout, dismiss, dayCycleRepo);
             var upgradesPres = new ShopUpgradesTabPresenter(upgradesAdapter, walletRepo, repRepo, progressionRepo, dayCycleRepo, rivalRepo, buyout);
 
-            priceAdapter.Bind(root.Q<VisualElement>("tab-page-pricing"), pricePres);
-            stockAdapter.Bind(root.Q<VisualElement>("tab-page-stock"), stockPres);
+            priceAdapter.Bind(root.Q<VisualElement>("tab-page-pricing"), pricePres, iconResolver);
+            stockAdapter.Bind(root.Q<VisualElement>("tab-page-stock"), stockPres, iconResolver);
             financeAdapter.Bind(root.Q<VisualElement>("tab-page-finance"), financePres);
             rivalAdapter.Bind(root.Q<VisualElement>("tab-page-rival"), rivalPres);
-            upgradesAdapter.Bind(root.Q<VisualElement>("tab-page-upgrades"), upgradesPres);
+            upgradesAdapter.Bind(root.Q<VisualElement>("tab-page-upgrades"), upgradesPres, iconResolver);
 
             var presenter = new LaptopHubPresenter(
                 hubAdapter,
@@ -308,6 +308,102 @@ namespace OpticalShop.Adapters.Tests
                 Assert.IsTrue(UiStringKeys.TryGetValue(key, out string value), $"Key '{key}' missing from UiStringKeys.AllEntries.");
                 Assert.IsFalse(string.IsNullOrWhiteSpace(value), $"Key '{key}' must have a non-empty value.");
             }
+        }
+
+        [Test]
+        public void Given_LaptopHubWithRealIconResolver_When_RenderingStockPriceAndUpgrades_Then_BindsDistinctSpritesClearsHiddenSlotsAndStylesBuyoutThumb()
+        {
+            const string iconCatalogPath = "Assets/Data/UI/UiItemIconCatalog.asset";
+            var iconCatalog = AssetDatabase.LoadAssetAtPath<UiItemIconCatalog>(iconCatalogPath);
+            Assert.IsNotNull(iconCatalog, $"Expected UiItemIconCatalog at '{iconCatalogPath}'.");
+
+            var resolver = new UiItemIconResolver(iconCatalog, logMissingWarningsInEditor: false);
+            var h = CreateHarness(repLevel: 6, cash: 5000m, iconResolver: resolver);
+
+            h.Presenter.OpenHub();
+
+            // 1. Price Matrix (12 visible retail SKUs + 4 hidden recycled slots)
+            h.Presenter.SwitchTab(LaptopTab.PriceMatrix);
+            for (int i = 0; i < 16; i++)
+            {
+                var row = h.Root.Q<VisualElement>($"price-row-{i}");
+                var thumbFrame = row.Q<VisualElement>("price-row-thumb-frame");
+                var icon = row.Q<Image>("img-price-icon");
+                Assert.IsNotNull(thumbFrame, $"Missing price-row-thumb-frame on price-row-{i}");
+                Assert.IsNotNull(icon, $"Missing img-price-icon on price-row-{i}");
+                Assert.AreEqual(PickingMode.Ignore, thumbFrame.pickingMode);
+                Assert.AreEqual(PickingMode.Ignore, icon.pickingMode);
+
+                bool isVisible = !row.ClassListContains(UIConstants.HiddenClass);
+                if (isVisible)
+                {
+                    Assert.IsNotNull(icon.sprite, $"Visible price-row-{i} must have a bound Sprite.");
+                    Assert.AreNotSame(iconCatalog.FallbackSprite, icon.sprite, $"Visible price-row-{i} must not resolve to fallback.");
+                }
+                else
+                {
+                    Assert.IsNull(icon.sprite, $"Hidden price-row-{i} must clear sprite to null.");
+                }
+            }
+
+            // 2. Stock & Supplies (12 retail SKUs + 3 testine visible, remaining slots cleared)
+            h.Presenter.SwitchTab(LaptopTab.StockAndSupplies);
+            for (int i = 0; i < 18; i++)
+            {
+                var card = h.Root.Q<VisualElement>($"stock-card-{i}");
+                var thumbFrame = card.Q<VisualElement>("stock-card-thumb-frame");
+                var icon = card.Q<Image>("img-stock-icon");
+                Assert.IsNotNull(thumbFrame, $"Missing stock-card-thumb-frame on stock-card-{i}");
+                Assert.IsNotNull(icon, $"Missing img-stock-icon on stock-card-{i}");
+                Assert.AreEqual(PickingMode.Ignore, thumbFrame.pickingMode);
+                Assert.AreEqual(PickingMode.Ignore, icon.pickingMode);
+
+                bool isVisible = !card.ClassListContains(UIConstants.HiddenClass);
+                if (isVisible)
+                {
+                    Assert.IsNotNull(icon.sprite, $"Visible stock-card-{i} must have a bound Sprite.");
+                    Assert.AreNotSame(iconCatalog.FallbackSprite, icon.sprite, $"Visible stock-card-{i} must not resolve to fallback.");
+                }
+                else
+                {
+                    Assert.IsNull(icon.sprite, $"Hidden stock-card-{i} must clear sprite to null.");
+                }
+            }
+
+            // 3. Shop Upgrades (17 standard upgrades + 1 flagship buyout_deed at slot 17, slots 18..19 cleared)
+            h.Presenter.SwitchTab(LaptopTab.ShopUpgrades);
+            for (int i = 0; i < 20; i++)
+            {
+                var card = h.Root.Q<VisualElement>($"upgrade-card-{i}");
+                var thumbFrame = card.Q<VisualElement>("upgrade-card-thumb-frame");
+                var icon = card.Q<Image>("img-upgrade-icon");
+                Assert.IsNotNull(thumbFrame, $"Missing upgrade-card-thumb-frame on upgrade-card-{i}");
+                Assert.IsNotNull(icon, $"Missing img-upgrade-icon on upgrade-card-{i}");
+                Assert.AreEqual(PickingMode.Ignore, thumbFrame.pickingMode);
+                Assert.AreEqual(PickingMode.Ignore, icon.pickingMode);
+
+                bool isVisible = !card.ClassListContains(UIConstants.HiddenClass);
+                if (isVisible)
+                {
+                    Assert.IsNotNull(icon.sprite, $"Visible upgrade-card-{i} must have a bound Sprite.");
+                    Assert.AreNotSame(iconCatalog.FallbackSprite, icon.sprite, $"Visible upgrade-card-{i} must not resolve to fallback.");
+
+                    bool isBuyoutSlot = i == 17;
+                    Assert.AreEqual(isBuyoutSlot, thumbFrame.ClassListContains("item-thumb-frame--lg"), $"Unexpected --lg class on upgrade-card-{i}");
+                    Assert.AreEqual(isBuyoutSlot, thumbFrame.ClassListContains("item-thumb-frame--flagship"), $"Unexpected --flagship class on upgrade-card-{i}");
+                    Assert.AreEqual(!isBuyoutSlot, thumbFrame.ClassListContains("item-thumb-frame--md"), $"Unexpected --md class on upgrade-card-{i}");
+                }
+                else
+                {
+                    Assert.IsNull(icon.sprite, $"Hidden upgrade-card-{i} must clear sprite to null.");
+                    Assert.IsFalse(thumbFrame.ClassListContains("item-thumb-frame--flagship"), $"Hidden upgrade-card-{i} must reset --flagship.");
+                }
+            }
+
+            Assert.AreEqual(
+                h.ElementCountAfterBind,
+                CountVisualElements(h.Root),
+                "UI-007 icon binding must never instantiate procedural VisualElements.");
         }
 
         private static int CountVisualElements(VisualElement root)

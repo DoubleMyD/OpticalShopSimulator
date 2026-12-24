@@ -251,11 +251,12 @@ namespace OpticalShop.Adapters.UI
 
             if (_tabPages != null)
             {
-                if (_tabPages[0] != null) _priceMatrixAdapter.Bind(_tabPages[0], pricePres);
-                if (_tabPages[1] != null) _stockSuppliesAdapter.Bind(_tabPages[1], stockPres);
+                var iconResolver = compRoot.ItemIconResolver;
+                if (_tabPages[0] != null) _priceMatrixAdapter.Bind(_tabPages[0], pricePres, iconResolver);
+                if (_tabPages[1] != null) _stockSuppliesAdapter.Bind(_tabPages[1], stockPres, iconResolver);
                 if (_tabPages[2] != null) _financialReportsAdapter.Bind(_tabPages[2], financePres);
                 if (_tabPages[3] != null) _rivalIntelAdapter.Bind(_tabPages[3], rivalPres);
-                if (_tabPages[4] != null) _shopUpgradesAdapter.Bind(_tabPages[4], upgradesPres);
+                if (_tabPages[4] != null) _shopUpgradesAdapter.Bind(_tabPages[4], upgradesPres, iconResolver);
             }
 
             _presenter = new LaptopHubPresenter(

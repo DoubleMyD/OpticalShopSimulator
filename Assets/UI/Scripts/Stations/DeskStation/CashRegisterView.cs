@@ -1,4 +1,6 @@
 using System;
+using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.UI;
 using OpticalShop.Application.Ports;
 using OpticalShop.Application.UI;
 using OpticalShop.Domain.Economy;
@@ -62,7 +64,9 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
         private Label m_impulseSlot0Label;
         private Label m_impulseSlot1Label;
         private Label m_impulseSlot2Label;
+        private readonly Image[] m_impulseSlotIcons = new Image[InventoryPoolRules.IMPULSE_RACK_SLOT_COUNT];
         private Label m_impulseBarkLabel;
+        private UiItemIconResolver m_iconResolverOverride;
 
         // Status & Footer
         private Label m_statusBannerLabel;
@@ -70,6 +74,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
         private Label m_controlsHintLabel;
 
         public bool IsVisible => m_mainPanel != null && !m_mainPanel.ClassListContains(UIConstants.InvisibleClass);
+
+        public void SetIconResolver(UiItemIconResolver iconResolver)
+        {
+            m_iconResolverOverride = iconResolver;
+        }
 
         public event Action OnOpenDrawerClicked;
         public event Action<decimal> OnDenominationClicked;
@@ -115,8 +124,13 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
             if (m_uiDocument == null)
                 m_uiDocument = GetComponent<UIDocument>();
 
-            if (m_uiDocument == null) return;
-            var root = m_uiDocument.rootVisualElement;
+            if (m_uiDocument == null)
+                return;
+            BindVisualTree(m_uiDocument.rootVisualElement);
+        }
+
+        public void BindVisualTree(VisualElement root)
+        {
             if (root == null) return;
 
             m_mainPanel = root.Q<VisualElement>("cashRegisterPanel");
@@ -164,6 +178,10 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
             m_impulseSlot0Label = root.Q<Label>("impulseSlot0Label");
             m_impulseSlot1Label = root.Q<Label>("impulseSlot1Label");
             m_impulseSlot2Label = root.Q<Label>("impulseSlot2Label");
+            for (int i = 0; i < m_impulseSlotIcons.Length; i++)
+            {
+                m_impulseSlotIcons[i] = root.Q<Image>($"impulseSlot{i}Icon");
+            }
             m_impulseBarkLabel = root.Q<Label>("impulseBarkLabel");
 
             m_statusBannerLabel = root.Q<Label>("registerStatusBanner");
@@ -396,6 +414,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
             string pickedDisplayName)
         {
             Label[] slotLabels = { m_impulseSlot0Label, m_impulseSlot1Label, m_impulseSlot2Label };
+            var iconResolver = m_iconResolverOverride ?? GameCompositionRoot.Instance?.ItemIconResolver;
             bool anyStock = false;
 
             for (int i = 0; i < InventoryPoolRules.IMPULSE_RACK_SLOT_COUNT && i < slotLabels.Length; i++)
@@ -403,6 +422,11 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
                 string itemId = InventoryPoolRules.GetImpulseItemIdForSlot(i);
                 int qty = inventoryService != null ? inventoryService.GetImpulseRackQuantity(itemId) : 0;
                 if (qty > 0) anyStock = true;
+
+                if (i < m_impulseSlotIcons.Length && m_impulseSlotIcons[i] != null)
+                {
+                    m_impulseSlotIcons[i].sprite = iconResolver?.Resolve(itemId);
+                }
 
                 if (slotLabels[i] != null)
                 {

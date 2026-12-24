@@ -1,8 +1,8 @@
 # Project Status — Optical Shop Simulator
 
-**Last updated:** 2026-12-23
-**Current branch:** `feat/ui-ux-overhaul`
-**Phase:** UI/UX Overhaul Waves 0–5 Complete (pending final manual Visual QA & merge to `main`)
+**Last updated:** 2026-12-24
+**Current branch:** `feat/ui-007-item-previews`
+**Phase:** `UI-007` Visual Item Previews & Iconography Complete (ready to commit & merge to `main`)
 
 ## Current State
 
@@ -307,6 +307,15 @@
   - Migrated `desk_panel.uss` (last consumer of legacy tokens) and safely removed all **26 unused transitional legacy aliases** (plus 6 colorblind override lines) from `Assets/UI/Styles/_variables.uss` with **0** remaining references across `Assets/UI/**`.
   - Added 10 centralized English string keys to `UiStringKeys.cs` (all registered in `_allEntries`), 2 EditMode HUD tests to `FpsHudViewAdapterTests.cs` (`toast-stack` 2-slot cap/shift/expiry/compaction/levels & `lbl-debt-badge`), and 3 EditMode world-space tests in new `Assets/Tests/Adapters/WorldSpaceUiAdapterTests.cs`; verified **0** compile errors, **0** project/USS warnings, **190/190** routine EditMode (`OpticalShop.Tests` 126/126, `OpticalShop.Adapters.Tests` 64/64), and **61/61** PlayMode (`OpticalShop.PlayMode.Tests`).
 
+##### Visual Item Previews & Iconography (`UI-007`, `docs/design/ui_007_visual_item_previews_specification.md`)
+
+- **`UI-007` (2026-12-24) — 2D Editorial Item Previews (38 Sprites), Unified SSoT Icon Resolver & Core Operational UI Binding:**
+  - **Step 1 — Contracts, Catalog & O(1) Resolver:** Added pure C# `Assets/Scripts/Runtime/Application/UI/UiIconKeys.cs` (`noEngineReferences: true` preserved on Domain/Application/Tests), `Assets/Scripts/Runtime/Adapters/UI/UiItemIconCatalog.cs` (`ScriptableObject`), and `Assets/Scripts/Runtime/Adapters/UI/UiItemIconResolver.cs` (`O(1)` case-insensitive lookup with precedence `SItemCatalog` → `SFurnitureItemDefinition[]` → `entries` → `fallbackSprite` and deduplicated `#if UNITY_EDITOR` missing-key warnings), wired once at bootstrap in `GameCompositionRoot.cs`.
+  - **Step 2 — 38 Editorial Sprites (`256×256` RGBA) & SSoT Wiring:** Authored and imported 38 Dual-Register-safe *Ink & Brass Editorial* transparent PNGs under `Assets/UI/Icons/Items/` (12 retail SKUs including colorblind-safe internal symbols on all 3 lenses, 3 cutter heads, `buyout_deed`, 17 stations/upgrades/fixtures, 4 `service_*` icons, and `item_fallback`) after validating a 4-icon Light/Dark pilot batch. Added Editor-only `Assets/Scripts/Editor/UiItemIconCatalogSetup.cs` to configure Sprite import settings, wire all 12 `SGlassesItemDefinition.uiSprite` fields in `SItemCatalog.asset`, generate `Assets/Data/UI/UiItemIconCatalog.asset`, and bind `_uiItemIconCatalog` on `/GameManager` in `OpticalShop.unity` strictly via Unity Editor APIs (zero raw YAML edits).
+  - **Step 3 — `LaptopHub` Surfaces:** Created shared native Unity 6000.4 component `Assets/UI/Styles/Components/item_thumbnails.uss` (`.item-thumb-frame`, fixed size variants `--xs`/`--cr`/`--sm`/`--box`/`--md`/`--lg`, Dual-Register `.surface-paper`/`.surface-dark`, and `--flagship` brass accent), imported it in `GameTheme.tss` and `LaptopHub.uxml`, updated `LaptopStockCard.uxml` (`48×48`), `LaptopPriceRow.uxml` (`32×32`), and `LaptopUpgradeCard.uxml` (`48×48` / `56×56` flagship for `buyout_deed`), and bound `<ui:Image>.sprite` in `LaptopHubViewAdapter` + the 3 Tab ViewAdapters with explicit `.sprite = null` cleanup on hidden recycled slots.
+  - **Step 4 — Counter, Logistics & Checkout Surfaces:** Updated `DeskRequestDisplay.uxml` / `desk_panel.uss` / `DeskRequestDisplayView.cs` / `DeskRequestDisplayPresenter.cs` (removed inline `style.backgroundImage`, bound `24×24` Frame/Lens/Rx/Repair sprites while preserving recursive `picking-mode="Ignore"`), `DeliveryBoxHud.uxml` / `delivery_box_hud.uss` / `BoxInterfaceController.cs` (`40×40` dark-register preview + `.is-hidden` visibility migration), and `CashRegisterOverlay.uxml` / `cash_register.uss` / `CashRegisterView.cs` (3 declarative `28×28` *Impulse Rack* icons).
+  - **Verification:** Added `Assets/Tests/Adapters/UiItemIconResolverTests.cs` (9 tests: precedence, fallback/warning dedup, normalization, 37/37 canonical real-asset integrity & 38/38 Sprite import settings), extended `LaptopHubViewAdapterTests.cs` (+1 test), and created `Assets/Tests/Adapters/UiItemPreviewSurfacesTests.cs` (3 tests); verified **0** compile errors, **0** project/USS warnings, **203/203** routine EditMode (`OpticalShop.Tests` 126/126, `OpticalShop.Adapters.Tests` 77/77), **61/61** PlayMode (`OpticalShop.PlayMode.Tests`), and multi-aspect / `.font-scale--150` / `.theme--cb-*` visual QA.
+
 ##### Active Playtest Bugfix Backlog
 
 - **Core-loop manual playtest check:** No open core-loop bugs currently queued (`BUG-001`–`BUG-005` resolved, tested, and documented); run a full manual verification pass in `OpticalShop.unity` to confirm whether any additional runtime bugs remain before unpausing new UI milestones.
@@ -318,4 +327,4 @@
 
 ##### Next Step
 
-**UI/UX Overhaul Waves 0–5 Complete (pending final manual Visual QA & merge to `main`)** atop the verified **190/190 EditMode + 61/61 PlayMode** baseline on `feat/ui-ux-overhaul`. Run the final manual Visual QA checklist (16:9 / 16:10 / 21:9, `.font-scale--150`, 3 colorblind profiles, `.a11y--reduced-motion`, audio muted / volume 0) before committing Wave 5 and merging `feat/ui-ux-overhaul` into `main`. `REF-004` remains skipped; item preview thumbnails/icons remain deferred to a separate post-overhaul task.
+**`UI-007` (Visual Item Previews & Iconography) is complete and verified green** atop the **203/203 EditMode + 61/61 PlayMode** baseline on `feat/ui-007-item-previews`. Commit `UI-007` and merge `feat/ui-007-item-previews` into `main`. Final 3D models and the optional 3D Editor Thumbnail Baker remain deferred to future 3D art production (zero UXML/USS/C# rewrite required thanks to the `Sprite`-based `UiItemIconResolver` boundary); `REF-004` remains skipped.

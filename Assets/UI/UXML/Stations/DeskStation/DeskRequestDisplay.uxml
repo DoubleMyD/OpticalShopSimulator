@@ -1,6 +1,7 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/Styles/_variables.uss"/>
     <Style src="project://database/Assets/UI/Styles/_base.uss"/>
+    <Style src="project://database/Assets/UI/Styles/Components/item_thumbnails.uss"/>
     <Style src="project://database/Assets/UI/Styles/Layouts/desk_panel.uss"/>
     <ui:VisualElement name="desk_panel_root" class="surface-paper debug-panel-root" picking-mode="Ignore">
         <ui:VisualElement name="header_container" class="debug-header-container" picking-mode="Ignore">
@@ -15,17 +16,23 @@
                     <ui:Label name="desk_empty_body" text="Waiting for next customer order." class="desk-empty-body" picking-mode="Ignore"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="desk_item_row_0" class="desk-item-row is-hidden" picking-mode="Ignore">
-                    <ui:VisualElement name="desk_item_icon_0" class="desk-item-icon" picking-mode="Ignore"/>
+                    <ui:VisualElement name="desk_item_icon_0" class="desk-item-icon item-thumb-frame item-thumb-frame--xs" picking-mode="Ignore">
+                        <ui:Image name="desk_item_icon_img_0" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img"/>
+                    </ui:VisualElement>
                     <ui:Label name="desk_item_label_0" text="" class="desk-item-label" picking-mode="Ignore"/>
                     <ui:Label name="desk_item_check_0" text="OK" class="desk-item-check font-numeric is-hidden" picking-mode="Ignore"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="desk_item_row_1" class="desk-item-row is-hidden" picking-mode="Ignore">
-                    <ui:VisualElement name="desk_item_icon_1" class="desk-item-icon" picking-mode="Ignore"/>
+                    <ui:VisualElement name="desk_item_icon_1" class="desk-item-icon item-thumb-frame item-thumb-frame--xs" picking-mode="Ignore">
+                        <ui:Image name="desk_item_icon_img_1" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img"/>
+                    </ui:VisualElement>
                     <ui:Label name="desk_item_label_1" text="" class="desk-item-label" picking-mode="Ignore"/>
                     <ui:Label name="desk_item_check_1" text="OK" class="desk-item-check font-numeric is-hidden" picking-mode="Ignore"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="desk_item_row_2" class="desk-item-row is-hidden" picking-mode="Ignore">
-                    <ui:VisualElement name="desk_item_icon_2" class="desk-item-icon" picking-mode="Ignore"/>
+                    <ui:VisualElement name="desk_item_icon_2" class="desk-item-icon item-thumb-frame item-thumb-frame--xs" picking-mode="Ignore">
+                        <ui:Image name="desk_item_icon_img_2" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img"/>
+                    </ui:VisualElement>
                     <ui:Label name="desk_item_label_2" text="" class="desk-item-label" picking-mode="Ignore"/>
                     <ui:Label name="desk_item_check_2" text="OK" class="desk-item-check font-numeric is-hidden" picking-mode="Ignore"/>
                 </ui:VisualElement>

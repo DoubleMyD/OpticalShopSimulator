@@ -1,5 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
     <ui:VisualElement name="stock-card-root" class="laptop-card stock-card">
+        <ui:VisualElement name="stock-card-thumb-frame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--md stock-card__thumb">
+            <ui:Image name="img-stock-icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+        </ui:VisualElement>
         <ui:VisualElement class="stock-card__info">
             <ui:VisualElement class="stock-card__header">
                 <ui:Label name="lbl-stock-title" text="" class="laptop-card-title" />

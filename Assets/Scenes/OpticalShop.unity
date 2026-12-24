@@ -2977,6 +2977,7 @@ MonoBehaviour:
   _audioSource: {fileID: 564486856}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
   _itemCatalog: {fileID: 11400000, guid: 4ce28f4aa45199a49b3226887543d44f, type: 2}
+  _uiItemIconCatalog: {fileID: 11400000, guid: 38cc8db4aa3410f4c9b592ef8a904054, type: 2}
   _logDomainEvents: 0
   _useFixedSeed: 0
   _debugSeed: 0
