@@ -24,6 +24,7 @@ namespace OpticalShop.Adapters.UI.Tabs
         {
             public VisualElement Root;
             public VisualElement Card;
+            public Image IconImage;
             public Label NameLabel;
             public Label CategoryLabel;
             public Label LockBadge;
@@ -46,14 +47,24 @@ namespace OpticalShop.Adapters.UI.Tabs
         private Button _btnAllSuggested;
         private Button _btnAllMarginPlus15;
         private PriceMatrixTabPresenter _presenter;
+        private UiItemIconResolver _iconResolver;
 
         private readonly List<PriceRowSlot> _slots = new List<PriceRowSlot>();
         private readonly Dictionary<string, PriceRowSlot> _rowLookup = new Dictionary<string, PriceRowSlot>(StringComparer.Ordinal);
         private bool _suppressCallbacks;
 
-        public void Bind(VisualElement tabRoot, PriceMatrixTabPresenter presenter)
+        public void SetIconResolver(UiItemIconResolver iconResolver)
+        {
+            _iconResolver = iconResolver;
+        }
+
+        public void Bind(VisualElement tabRoot, PriceMatrixTabPresenter presenter, UiItemIconResolver iconResolver = null)
         {
             _presenter = presenter;
+            if (iconResolver != null)
+            {
+                _iconResolver = iconResolver;
+            }
             _scrollView = tabRoot.Q<ScrollView>("price-matrix-scroll");
             _feedbackLabel = tabRoot.Q<Label>("price-matrix-feedback");
 
@@ -94,6 +105,7 @@ namespace OpticalShop.Adapters.UI.Tabs
             {
                 Root = root,
                 Card = root.Q<VisualElement>("price-row-card"),
+                IconImage = root.Q<Image>("img-price-icon"),
                 NameLabel = root.Q<Label>("lbl-price-name"),
                 CategoryLabel = root.Q<Label>("lbl-price-category"),
                 LockBadge = root.Q<Label>("lbl-price-lock-badge"),
@@ -200,6 +212,7 @@ namespace OpticalShop.Adapters.UI.Tabs
                 else
                 {
                     slot.BoundProductId = null;
+                    if (slot.IconImage != null) slot.IconImage.sprite = null;
                     LaptopLockStateHelper.SetVisible(slot.Root, false);
                 }
             }
@@ -241,6 +254,7 @@ namespace OpticalShop.Adapters.UI.Tabs
             if (slot == null || item == null)
                 return;
 
+            if (slot.IconImage != null) slot.IconImage.sprite = _iconResolver?.Resolve(item.ProductId);
             if (slot.NameLabel != null) slot.NameLabel.text = item.DisplayName;
             if (slot.CategoryLabel != null) slot.CategoryLabel.text = item.Category;
             if (slot.CostSuggestedLabel != null)

@@ -4,6 +4,7 @@
 @import url("/Assets/UI/Styles/_base.uss");
 @import url("/Assets/UI/Styles/Components/buttons.uss");
 @import url("/Assets/UI/Styles/Components/indicators.uss");
+@import url("/Assets/UI/Styles/Components/item_thumbnails.uss");
 @import url("/Assets/UI/Styles/Components/labels.uss");
 @import url("/Assets/UI/Styles/Components/tooltip.uss");
 @import url("/Assets/UI/Styles/Components/npcProgressBar.uss");

@@ -2,6 +2,7 @@
     <Style src="project://database/Assets/UI/Styles/_variables.uss" />
     <Style src="project://database/Assets/UI/Styles/_base.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/buttons.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/item_thumbnails.uss" />
     <Style src="project://database/Assets/UI/Styles/Components/labels.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/laptop_hub.uss" />
     <ui:Template name="PriceRowTemplate" src="project://database/Assets/UI/UXML/Laptop/Templates/LaptopPriceRow.uxml" />

@@ -1,12 +1,18 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/Styles/_variables.uss" />
     <Style src="project://database/Assets/UI/Styles/_base.uss" />
+    <Style src="project://database/Assets/UI/Styles/Components/item_thumbnails.uss" />
     <Style src="project://database/Assets/UI/Styles/Layouts/delivery_box_hud.uss" />
 
     <ui:VisualElement name="delivery-box-hud-overlay" picking-mode="Ignore" class="delivery-box-hud-overlay hud-safe-frame">
         <ui:VisualElement name="delivery-box-hud-card" picking-mode="Ignore" class="delivery-box-hud-card">
             <ui:Label name="delivery-box-title-label" text="" picking-mode="Ignore" class="delivery-box-hud-title" />
-            <ui:Label name="delivery-box-item-label" text="" picking-mode="Ignore" class="delivery-box-hud-item" />
+            <ui:VisualElement name="delivery-box-item-row" picking-mode="Ignore" class="delivery-box-hud-item-row">
+                <ui:VisualElement name="delivery-box-thumb-frame" picking-mode="Ignore" class="item-thumb-frame item-thumb-frame--box item-thumb-frame--dark delivery-box-hud-thumb is-hidden">
+                    <ui:Image name="delivery-box-item-icon" scale-mode="scale-to-fit" picking-mode="Ignore" class="item-thumb-img" />
+                </ui:VisualElement>
+                <ui:Label name="delivery-box-item-label" text="" picking-mode="Ignore" class="delivery-box-hud-item" />
+            </ui:VisualElement>
             <ui:Label name="delivery-box-hint-label" text="" picking-mode="Ignore" class="delivery-box-hud-hint" />
         </ui:VisualElement>
     </ui:VisualElement>

@@ -23,4 +23,4 @@ MonoBehaviour:
   category: 3
   requiredUnlock: 0
   previewPrefab: {fileID: 7824476795748654208, guid: f4abc59a7822d7c409d89e0e020ae913, type: 3}
-  uiSprite: {fileID: 21300000, guid: b74c31d447d2f5d41a61081bdf5e7126, type: 3}
+  uiSprite: {fileID: 21300000, guid: f3ee15ced07535248976bc428ec97edf, type: 3}

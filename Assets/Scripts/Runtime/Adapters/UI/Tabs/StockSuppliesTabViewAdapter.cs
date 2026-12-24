@@ -20,6 +20,7 @@ namespace OpticalShop.Adapters.UI.Tabs
         {
             public VisualElement Root;
             public VisualElement Card;
+            public Image IconImage;
             public Label TitleLabel;
             public Label UnitCostLabel;
             public Label LockLabel;
@@ -38,14 +39,24 @@ namespace OpticalShop.Adapters.UI.Tabs
         private Button _repayDebtButton;
         private Label _feedbackLabel;
         private StockSuppliesTabPresenter _presenter;
+        private UiItemIconResolver _iconResolver;
 
         private readonly List<StockCardSlot> _slots = new List<StockCardSlot>();
         private bool _suppressCallbacks;
         private bool _isLimitedMode;
 
-        public void Bind(VisualElement tabRoot, StockSuppliesTabPresenter presenter)
+        public void SetIconResolver(UiItemIconResolver iconResolver)
+        {
+            _iconResolver = iconResolver;
+        }
+
+        public void Bind(VisualElement tabRoot, StockSuppliesTabPresenter presenter, UiItemIconResolver iconResolver = null)
         {
             _presenter = presenter;
+            if (iconResolver != null)
+            {
+                _iconResolver = iconResolver;
+            }
             _scrollView = tabRoot.Q<ScrollView>("stock-supplies-scroll");
             _orderSummaryLabel = tabRoot.Q<Label>("lbl-order-summary");
             _orderButton = tabRoot.Q<Button>("btn-submit-order");
@@ -94,6 +105,7 @@ namespace OpticalShop.Adapters.UI.Tabs
             {
                 Root = root,
                 Card = root.Q<VisualElement>("stock-card-root"),
+                IconImage = root.Q<Image>("img-stock-icon"),
                 TitleLabel = root.Q<Label>("lbl-stock-title"),
                 UnitCostLabel = root.Q<Label>("lbl-stock-unit-cost"),
                 LockLabel = root.Q<Label>("lbl-stock-lock"),
@@ -127,6 +139,7 @@ namespace OpticalShop.Adapters.UI.Tabs
                 if (i >= catalogItems.Count)
                 {
                     slot.BoundProductId = null;
+                    if (slot.IconImage != null) slot.IconImage.sprite = null;
                     LaptopLockStateHelper.SetVisible(slot.Root, false);
                     continue;
                 }
@@ -136,6 +149,7 @@ namespace OpticalShop.Adapters.UI.Tabs
                 _isLimitedMode = item.IsLimitedMode;
                 LaptopLockStateHelper.SetVisible(slot.Root, true);
 
+                if (slot.IconImage != null) slot.IconImage.sprite = _iconResolver?.Resolve(item.ProductId);
                 if (slot.TitleLabel != null) slot.TitleLabel.text = item.DisplayName;
                 if (slot.UnitCostLabel != null) slot.UnitCostLabel.text = string.Format(UiStringKeys.StockUnitCostFormat, item.UnitCost);
                 if (slot.CountsLabel != null)

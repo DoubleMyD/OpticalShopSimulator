@@ -4,6 +4,7 @@ using OpticalShop.Adapters.Composition;
 using OpticalShop.Application.UI;
 using OpticalShop.Domain.Economy;
 using UnityEngine;
+using DomainRepairTaskType = OpticalShop.Domain.Stations.Repair.RepairTaskType;
 
 namespace Blocks.Gameplay.Stations.CustomerDesk
 {
@@ -144,11 +145,34 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_view.SetPrimaryDetailLabel(detailText);
 
             m_view.ClearItemList();
-            if (request.Type == RequestType.FrameSale && !request.IsPendingFrontDeskOrder)
+            if (request.Type == RequestType.FrameSale)
             {
-                string assembledId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
-                bool hasGlassesItem = m_bowl != null && (m_bowl.CollectedItems.ContainsKey(assembledId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled"));
-                m_view.AddItemToView(assembledId, hasGlassesItem);
+                if (!request.IsPendingFrontDeskOrder)
+                {
+                    string assembledId = $"glasses_{request.FrameItemId}_{request.LensItemId}";
+                    bool hasGlassesItem = m_bowl != null && (m_bowl.CollectedItems.ContainsKey(assembledId) || m_bowl.CollectedItems.ContainsKey("glasses_assembled"));
+
+                    if (!string.IsNullOrEmpty(request.FrameItemId))
+                    {
+                        m_view.AddItemToView(request.FrameItemId, hasGlassesItem, ResolveCatalogDisplayName(request.FrameItemId));
+                    }
+
+                    if (!string.IsNullOrEmpty(request.LensItemId))
+                    {
+                        m_view.AddItemToView(request.LensItemId, hasGlassesItem, ResolveCatalogDisplayName(request.LensItemId));
+                    }
+
+                    m_view.AddItemToView(UiIconKeys.ServiceOpticalRx, !needsExam, UiStringKeys.CustomerServiceOptical);
+                }
+                else
+                {
+                    m_view.AddItemToView(UiIconKeys.ServiceOpticalRx, false, UiStringKeys.CustomerServiceOptical);
+                }
+            }
+            else if (request.Type == RequestType.RepairJob)
+            {
+                (string repairIconKey, string repairLabel) = ResolveRepairServiceDisplay(request.RepairTaskType);
+                m_view.AddItemToView(repairIconKey, request.RepairCompleted, repairLabel);
             }
             else
             {
@@ -170,6 +194,39 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             else
             {
                 m_view.SetActionButton(string.Empty, false);
+            }
+        }
+
+        private static string ResolveCatalogDisplayName(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId))
+                return string.Empty;
+
+            var catalogProvider = GameCompositionRoot.Instance?.CatalogProvider;
+            if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out var domainItem) && !string.IsNullOrEmpty(domainItem.DisplayName))
+                return domainItem.DisplayName;
+
+            if (CatalogRegistry.TryGetItem(itemId, out var defaultItem) && !string.IsNullOrEmpty(defaultItem.DisplayName))
+                return defaultItem.DisplayName;
+
+            var stationEntry = GameCompositionRoot.Instance?.StationCatalog?.GetEntry(itemId);
+            if (stationEntry != null && !string.IsNullOrEmpty(stationEntry.displayName))
+                return stationEntry.displayName;
+
+            return itemId;
+        }
+
+        private static (string iconKey, string label) ResolveRepairServiceDisplay(DomainRepairTaskType taskType)
+        {
+            switch (taskType)
+            {
+                case DomainRepairTaskType.BentFrame:
+                    return (UiIconKeys.ServiceRepairBent, UiStringKeys.StationRepairTaskBentFrame);
+                case DomainRepairTaskType.BrokenArm:
+                    return (UiIconKeys.ServiceRepairArm, UiStringKeys.StationRepairTaskBrokenArm);
+                case DomainRepairTaskType.LooseScrew:
+                default:
+                    return (UiIconKeys.ServiceRepairScrew, UiStringKeys.StationRepairTaskLooseScrew);
             }
         }
 

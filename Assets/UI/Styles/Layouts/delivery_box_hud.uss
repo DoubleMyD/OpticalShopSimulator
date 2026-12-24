@@ -38,13 +38,25 @@
     white-space: nowrap;
 }
 
+.delivery-box-hud-item-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-2);
+}
+
+.delivery-box-hud-thumb {
+    margin-right: var(--space-3);
+}
+
 .delivery-box-hud-item {
     -unity-font-definition: var(--font-numeric);
     font-size: var(--fs-h2);
     -unity-font-style: normal;
     color: var(--text-on-dark-primary);
-    margin-bottom: var(--space-2);
-    -unity-text-align: middle-center;
+    margin-bottom: 0;
+    -unity-text-align: middle-left;
+    flex-shrink: 1;
     white-space: normal;
 }
 

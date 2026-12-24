@@ -123,13 +123,9 @@
 }
 
 .desk-item-icon {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     margin-right: var(--space-2);
-    background-color: var(--surface-paper-muted);
-    border-width: var(--border-thin);
-    border-color: var(--border-paper-subtle);
-    border-radius: var(--radius-xs);
     flex-shrink: 0;
 }
 

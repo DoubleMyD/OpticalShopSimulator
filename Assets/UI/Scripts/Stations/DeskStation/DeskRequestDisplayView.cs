@@ -1,6 +1,8 @@
 using Blocks.Gameplay.Economy;
 using OpticalShop.Adapters.Composition;
+using OpticalShop.Adapters.UI;
 using OpticalShop.Application.UI;
+using OpticalShop.Domain.Economy;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -36,12 +38,24 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private readonly VisualElement[] m_itemRows = new VisualElement[MaxItemSlots];
         private readonly VisualElement[] m_itemIcons = new VisualElement[MaxItemSlots];
+        private readonly Image[] m_itemIconImages = new Image[MaxItemSlots];
         private readonly Label[] m_itemLabels = new Label[MaxItemSlots];
         private readonly Label[] m_itemChecks = new Label[MaxItemSlots];
+        private UiItemIconResolver m_iconResolverOverride;
         private int m_activeItemCount;
         private bool m_isShown;
 
         public int ActiveItemCount => m_activeItemCount;
+
+        public void SetIconResolver(UiItemIconResolver iconResolver)
+        {
+            m_iconResolverOverride = iconResolver;
+        }
+
+        private UiItemIconResolver ResolveIconResolver()
+        {
+            return m_iconResolverOverride ?? GameCompositionRoot.Instance?.ItemIconResolver;
+        }
 
         private void Awake()
         {
@@ -164,6 +178,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_itemRows[i] = m_root.Q<VisualElement>($"desk_item_row_{i}");
                 m_itemIcons[i] = m_root.Q<VisualElement>($"desk_item_icon_{i}");
+                m_itemIconImages[i] = m_root.Q<Image>($"desk_item_icon_img_{i}");
                 m_itemLabels[i] = m_root.Q<Label>($"desk_item_label_{i}");
                 m_itemChecks[i] = m_root.Q<Label>($"desk_item_check_{i}");
             }
@@ -202,8 +217,8 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             {
                 m_itemRows[i]?.AddToClassList(UIConstants.HiddenClass);
 
-                if (m_itemIcons[i] != null)
-                    m_itemIcons[i].style.backgroundImage = StyleKeyword.None;
+                if (m_itemIconImages[i] != null)
+                    m_itemIconImages[i].sprite = null;
 
                 if (m_itemLabels[i] != null)
                 {
@@ -218,36 +233,50 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
             m_emptyStateContainer?.RemoveFromClassList(UIConstants.HiddenClass);
         }
 
-        public void AddItemToView(string itemId, bool isCollected, string displayNameOverride = null)
+        public void AddItemToView(string itemId, bool isCollected, string displayNameOverride = null, string iconKeyOverride = null)
         {
             if (m_itemList == null || m_activeItemCount >= MaxItemSlots) return;
 
             string displayName = displayNameOverride;
-            Sprite uiSprite = null;
+            SGlassesItemDefinition stationEntry = null;
 
             if (string.IsNullOrEmpty(displayName))
             {
-                var catalog = GameCompositionRoot.Instance?.StationCatalog;
-                var entry = catalog?.GetEntry(itemId);
-                if (entry == null) return;
-
-                displayName = entry.displayName;
-                uiSprite = entry.uiSprite;
+                var catalogProvider = GameCompositionRoot.Instance?.CatalogProvider;
+                if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out var domainItem) && !string.IsNullOrEmpty(domainItem.DisplayName))
+                {
+                    displayName = domainItem.DisplayName;
+                }
+                else if (CatalogRegistry.TryGetItem(itemId, out var defaultItem) && !string.IsNullOrEmpty(defaultItem.DisplayName))
+                {
+                    displayName = defaultItem.DisplayName;
+                }
+                else
+                {
+                    var stationCatalog = GameCompositionRoot.Instance?.StationCatalog;
+                    stationEntry = stationCatalog?.GetEntry(itemId);
+                    if (stationEntry == null) return;
+                    displayName = stationEntry.displayName;
+                }
             }
+
+            string iconKey = !string.IsNullOrEmpty(iconKeyOverride) ? iconKeyOverride : itemId;
+            var resolver = ResolveIconResolver();
+            Sprite uiSprite = resolver != null
+                ? resolver.Resolve(iconKey)
+                : stationEntry?.uiSprite;
 
             int slot = m_activeItemCount++;
             VisualElement row = m_itemRows[slot];
-            VisualElement icon = m_itemIcons[slot];
+            Image iconImg = m_itemIconImages[slot];
             Label label = m_itemLabels[slot];
             Label check = m_itemChecks[slot];
 
             if (row == null || label == null) return;
 
-            if (icon != null)
+            if (iconImg != null)
             {
-                icon.style.backgroundImage = uiSprite != null
-                    ? new StyleBackground(uiSprite)
-                    : StyleKeyword.None;
+                iconImg.sprite = uiSprite;
             }
 
             label.text = isCollected

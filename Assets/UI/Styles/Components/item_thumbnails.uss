@@ -1,0 +1,81 @@
+/* ==========================================================================
+   UI-007 Shared Item Thumbnail Frame & Image Component (Dual-Register Safe)
+   Native Unity 6000.4 USS only: no gap, no backdrop-filter, no grid, no pseudo-elements.
+   ========================================================================== */
+@import url("../_variables.uss");
+
+.item-thumb-frame {
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border-width: var(--border-thin);
+    padding: var(--space-1);
+    background-color: var(--surface-paper-muted);
+    border-color: var(--border-paper-subtle);
+}
+
+/* --- Size Variants (fixed px + flex-shrink: 0 for .font-scale--150 stability) --- */
+.item-thumb-frame--xs {
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    border-radius: var(--radius-xs);
+}
+
+.item-thumb-frame--cr {
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    border-radius: var(--radius-xs);
+}
+
+.item-thumb-frame--sm {
+    width: 32px;
+    height: 32px;
+    padding: 3px;
+}
+
+.item-thumb-frame--box {
+    width: 40px;
+    height: 40px;
+    padding: 3px;
+}
+
+.item-thumb-frame--md {
+    width: 48px;
+    height: 48px;
+    padding: var(--space-1);
+}
+
+.item-thumb-frame--lg {
+    width: 56px;
+    height: 56px;
+    padding: var(--space-1);
+}
+
+/* --- Register Variants --- */
+.surface-paper .item-thumb-frame {
+    background-color: var(--surface-paper-muted);
+    border-color: var(--border-paper-subtle);
+}
+
+.surface-dark .item-thumb-frame,
+.item-thumb-frame--dark {
+    background-color: var(--surface-panel-elevated);
+    border-color: var(--border-dark-subtle);
+}
+
+/* --- Flagship Accent (Commercial Buyout Deed) --- */
+.item-thumb-frame--flagship,
+.surface-paper .item-thumb-frame--flagship {
+    border-color: var(--border-brass);
+    border-width: var(--border-medium);
+    background-color: var(--tint-brass-light);
+}
+
+/* --- Inner Sprite Image (<ui:Image scale-mode="scale-to-fit" picking-mode="Ignore" />) --- */
+.item-thumb-img {
+    width: 100%;
+    height: 100%;
+}

@@ -290,12 +290,23 @@
     margin-bottom: 2px;
 }
 
+.impulse-slot-item {
+    flex-direction: row;
+    align-items: center;
+    margin-right: var(--space-3);
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.impulse-slot-thumb {
+    margin-right: var(--space-2);
+}
+
 .cash-register-panel .impulse-slot-label {
     -unity-font-definition: var(--font-numeric);
     font-size: var(--fs-caption);
     -unity-font-style: normal;
     color: var(--text-on-dark-secondary);
-    margin-right: var(--space-2);
 }
 
 .cash-register-panel .impulse-bark-label {
