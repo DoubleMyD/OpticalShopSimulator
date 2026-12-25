@@ -1,4 +1,5 @@
 using System;
+using OpticalShop.Adapters.Composition;
 using OpticalShop.Domain.Economy;
 using UnityEngine;
 
@@ -77,11 +78,11 @@ namespace Blocks.Gameplay.Stations.LensCutter
             if (string.IsNullOrWhiteSpace(itemId))
                 return 1;
 
-            ProductItem item = null;
-            if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out item) && item != null)
-                return Math.Max(1, item.Tier);
-
-            if (CatalogRegistry.TryGetItem(itemId, out item) && item != null)
+            var effectiveCatalog = catalogProvider ?? GameCompositionRoot.Instance?.CatalogProvider;
+            bool found = effectiveCatalog != null
+                ? effectiveCatalog.TryGetItem(itemId, out var item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
+            if (found && item != null)
                 return Math.Max(1, item.Tier);
 
             string lower = itemId.ToLowerInvariant();

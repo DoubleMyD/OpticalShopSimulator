@@ -57,24 +57,20 @@ public abstract class PickableObject : MonoBehaviour, IPickableItem
     {
         if (!CanBePickedUp) return false;
 
-        Debug.Log("[PickableObject] CanInteract called by '" + interactor.name + "'");
         return true;
     }
 
     public virtual void Interact(GameObject interactor)
     {
-        //Debug.Log($"[PickableObject] '{name}' Interact called by '{interactor.name}'");
         var pickupAddon = interactor.GetComponent<PickupAddon>();
         if (pickupAddon != null)
         {
-            //Debug.Log($"[PickableObject] Found PickupAddon on '{interactor.name}', calling TryPickUp");
             pickupAddon.TryPickUp(this);
         }
     }
 
     public virtual void InteractionFailed(GameObject interactor)
     {
-        Debug.Log($"[PickableObject] '{name}' Interaction failed (CanBePickedUp is false).");
         // Because this is virtual, any specific keys, tools, or heavy objects 
         // that inherit from PickableObject can override this to play custom sounds.
     }

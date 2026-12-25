@@ -27,11 +27,13 @@ namespace OpticalShop.Adapters.Audio
         // ponytail: single source per cue (no pool, deferred per 01) — retriggering a cue cuts its own tail; StopCue cannot reach one-shots on the injected source or on temp one-shot sources. Upgrade to a small pool + per-cue source list if overlap becomes audible.
         private readonly Dictionary<SoundCueId, AudioSource> _followSources = new Dictionary<SoundCueId, AudioSource>();
         private readonly Dictionary<SoundCueId, int> _lastClipIndex = new Dictionary<SoundCueId, int>();
+        [SerializeField] private bool _logMissingClips = false;
 
-        public UnityAudioAdapter(AudioSource audioSource = null)
+        public UnityAudioAdapter(AudioSource audioSource = null, bool logMissingClips = false)
         {
             _audioSource = audioSource;
             _defaultMixerGroup = audioSource != null ? audioSource.outputAudioMixerGroup : null;
+            _logMissingClips = logMissingClips;
         }
 
         public void RegisterClip(
@@ -106,8 +108,11 @@ namespace OpticalShop.Adapters.Audio
         {
             if (!_settingsMap.TryGetValue(cueId, out var setting) || setting == null || setting.Clips == null || setting.Clips.Length == 0)
             {
-                string groupName = setting != null && setting.MixerGroup != null ? setting.MixerGroup.name : "Default";
-                Debug.Log($"[AudioAdapter] PlayCue triggered (unmapped/no clip): {cueId} (Vol: {volume:F2}, MixerGroup: {groupName})");
+                if (_logMissingClips)
+                {
+                    string groupName = setting != null && setting.MixerGroup != null ? setting.MixerGroup.name : "Default";
+                    Debug.Log($"[AudioAdapter] PlayCue triggered (unmapped/no clip): {cueId} (Vol: {volume:F2}, MixerGroup: {groupName})");
+                }
                 return;
             }
 
@@ -115,7 +120,10 @@ namespace OpticalShop.Adapters.Audio
             AudioClip clip = PickClip(cueId, setting);
             if (clip == null)
             {
-                Debug.Log($"[AudioAdapter] PlayCue skipped (null clip): {cueId} (Vol: {volume:F2})");
+                if (_logMissingClips)
+                {
+                    Debug.Log($"[AudioAdapter] PlayCue skipped (null clip): {cueId} (Vol: {volume:F2})");
+                }
                 return;
             }
 

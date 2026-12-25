@@ -505,15 +505,20 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
                 : UiStringKeys.StationCheckoutCardPos;
         }
 
+        private static bool TryGetCatalogItem(string itemId, ICatalogProvider catalogProvider, out ProductItem item)
+        {
+            var effectiveCatalog = catalogProvider ?? GameCompositionRoot.Instance?.CatalogProvider;
+            return effectiveCatalog != null
+                ? effectiveCatalog.TryGetItem(itemId, out item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
+        }
+
         private static string ResolveItemDisplayName(string itemId, ICatalogProvider catalogProvider)
         {
             if (string.IsNullOrEmpty(itemId))
                 return string.Empty;
 
-            if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out var item))
-                return item.DisplayName;
-
-            if (CatalogRegistry.TryGetItem(itemId, out item))
+            if (TryGetCatalogItem(itemId, catalogProvider, out var item) && item != null)
                 return item.DisplayName;
 
             return itemId;
@@ -524,10 +529,7 @@ namespace Blocks.Gameplay.Stations.CustomerDesk.UI
             if (string.IsNullOrEmpty(itemId))
                 return 0m;
 
-            if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out var item))
-                return item.SuggestedRetail;
-
-            if (CatalogRegistry.TryGetItem(itemId, out item))
+            if (TryGetCatalogItem(itemId, catalogProvider, out var item) && item != null)
                 return item.SuggestedRetail;
 
             return 0m;

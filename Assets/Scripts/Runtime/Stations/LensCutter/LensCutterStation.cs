@@ -101,6 +101,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private IRandomProvider m_randomProviderOverride;
         private IInventoryService m_inventoryServiceOverride;
         private IShopProgressionRepository m_progressionRepoOverride;
+        private ICatalogProvider m_catalogProviderOverride;
 
         public event Action<LensCutterSession> OnSessionStarted;
         public event Action<bool, string> OnShatterResolved;
@@ -214,6 +215,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
             m_progressionRepoOverride = progressionRepository;
             SyncLedIndicators();
         }
+        public void SetCatalogProvider(ICatalogProvider catalogProvider) => m_catalogProviderOverride = catalogProvider;
 
         /// <summary>Upgrades the machine tier (1..3).</summary>
         public void SetMachineTier(int tier)
@@ -1131,7 +1133,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
 
         private int ResolveCurrentMaterialTier()
         {
-            var catalogProvider = GameCompositionRoot.Instance?.CatalogProvider;
+            var catalogProvider = ResolveCatalogProvider();
             if (config != null)
                 return config.ResolveMaterialTier(m_loadedFrameItemId, m_loadedLensItemId, catalogProvider);
 
@@ -1143,10 +1145,13 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private static int ResolveFallbackItemTier(string itemId, ICatalogProvider catalogProvider)
         {
             if (string.IsNullOrWhiteSpace(itemId)) return 1;
-            if (catalogProvider != null && catalogProvider.TryGetItem(itemId, out var item) && item != null)
+
+            var effectiveCatalog = catalogProvider ?? GameCompositionRoot.Instance?.CatalogProvider;
+            bool found = effectiveCatalog != null
+                ? effectiveCatalog.TryGetItem(itemId, out var item)
+                : CatalogRegistry.TryGetItem(itemId, out item);
+            if (found && item != null)
                 return Math.Max(1, item.Tier);
-            if (CatalogRegistry.TryGetItem(itemId, out var regItem) && regItem != null)
-                return Math.Max(1, regItem.Tier);
 
             string lower = itemId.ToLowerInvariant();
             if (lower.Contains("acetate") || lower.Contains("photochromic")) return 3;
@@ -1191,6 +1196,7 @@ namespace Blocks.Gameplay.Stations.LensCutter
         private IRandomProvider ResolveRandomProvider() => m_randomProviderOverride ?? GameCompositionRoot.Instance?.RandomProvider ?? new DefaultRandomProvider();
         private IInventoryService ResolveInventoryService() => m_inventoryServiceOverride ?? GameCompositionRoot.Instance?.InventoryPort;
         private IShopProgressionRepository ResolveProgressionRepository() => m_progressionRepoOverride ?? GameCompositionRoot.Instance?.ShopProgressionRepository;
+        private ICatalogProvider ResolveCatalogProvider() => m_catalogProviderOverride ?? GameCompositionRoot.Instance?.CatalogProvider;
 
         #endregion
     }

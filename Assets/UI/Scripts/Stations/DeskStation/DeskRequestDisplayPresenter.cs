@@ -97,7 +97,6 @@ namespace Blocks.Gameplay.Stations.CustomerDesk
 
         private void RenderRequest(CustomerRequest request)
         {
-            Debug.Log($"[REQUEST] Rendering request: {request.Type}");
             m_view.Show();
 
             bool needsExam = false;

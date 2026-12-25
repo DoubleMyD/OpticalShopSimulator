@@ -19,6 +19,9 @@ public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
     [Tooltip("Set this to the specific Layer your UI is on (e.g., 'UI')")]
     public LayerMask uiLayerMask;
 
+    [Header("Debugging")]
+    [SerializeField] private bool _debugLogs = false;
+
     private Camera mainCam;
     private VisualElement lastHoveredElement = null;
     private IPanel currentPanel = null;
@@ -137,7 +140,8 @@ public class UIWorldSpaceCrosshairInteractor : MonoBehaviour
             currentPickedElement.SendEvent(clickEvent);
         }
 
-        Debug.Log($"<color=cyan>[UI Interactor]</color> Custom Click fired at {currentPickedElement.name}");
+        if (_debugLogs)
+            Debug.Log($"<color=cyan>[UI Interactor]</color> Custom Click fired at {currentPickedElement.name}");
     }
 
     public bool CanInteractWithWorldSpaceUi()
