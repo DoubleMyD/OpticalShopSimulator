@@ -551,12 +551,21 @@ MonoBehaviour:
   _audioSource: {fileID: 630075440}
   _audioCueDatabase: {fileID: 11400000, guid: 1b3eee46e2655114084489c003b3aae3, type: 2}
   _itemCatalog: {fileID: 0}
+  _uiItemIconCatalog: {fileID: 0}
   _logDomainEvents: 0
   _useFixedSeed: 0
   _debugSeed: 0
+  _autoInitializeDay1StarterBoxesOnStart: 0
   _enableLiveIncomingRivalAttacks: 0
   _laptopHubView: {fileID: 0}
   _fpsHudView: {fileID: 0}
+  _pauseMenuView: {fileID: 0}
+  _settingsView: {fileID: 0}
+  _endOfDaySummaryView: {fileID: 0}
+  _day1ChecklistView: {fileID: 0}
+  _onboardingTipsView: {fileID: 0}
+  _buyoutEndingView: {fileID: 0}
+  _morningRivalAttackController: {fileID: 0}
   _customerAnimationAdapterTemplate: {fileID: 0}
 --- !u!82 &630075440
 AudioSource:
@@ -845,7 +854,7 @@ MonoBehaviour:
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6f80c07efbcffac4380910b5aac93c8d, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 942a8091f4e38054ba1096df997b98b2, type: 2}
   m_ParentUI: {fileID: 0}
   sourceAsset: {fileID: 9197481963319205126, guid: 9ef1ac0012d6b7f4cb8695d2d7245dec, type: 3}
   m_SortingOrder: 0
@@ -1113,6 +1122,7 @@ MonoBehaviour:
   chairTransform: {fileID: 593644093}
   approachPoint: {fileID: 422784888}
   sitPoint: {fileID: 2001037121}
+  snellenChartBlur: {fileID: 0}
   ticketSpawnAnchor: {fileID: 2123235303}
   defaultTicketPrefab: {fileID: 7342207492693194858, guid: b8e584c747e03dc4582c8b7fa5e9f2af, type: 3}
   morningOnly: 0
